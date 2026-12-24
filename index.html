@@ -3748,6 +3748,10 @@ const SUBS = [1, 10, 4, 4, 4, 4, 4, 4], SUBN = ['Sơ Kỳ', 'Trung Kỳ', 'Hậu
 const rname = (r, s) => r === 0 ? 'Phàm Nhân' : r === 1 ? `Ngưng Khí tầng ${s + 1}` : `${RLM[r]} ${SUBN[s]}`;
 // cultivation needed to fill the bar at (r, s)
 const needTv = (r, s) => Math.round([60, 120, 2400, 9000, 30000, 90000, 250000, 700000][r] * (1 + s * (r === 1 ? .45 : .6)));
+// a beast's level (cấp) counts like the hero's: cấp n = Ngưng Khí tầng n, cấp 11–14 = Trúc Cơ; lvPow turns it into the strength unit the numbers were tuned in
+const lvPow = L => L <= 10 ? 1 + (L - 1) / 2 : L - 5;
+const heroLvOf = (r, s) => r === 0 ? 1 : r === 1 ? s + 1 : 11 + (r - 2) * 4 + s;
+console.assert(lvPow(1) === 1 && lvPow(10) === 5.5 && lvPow(11) === 6 && heroLvOf(1, 9) === 10 && heroLvOf(2, 3) === 14, 'levels');
 const nextOf = (r, s) => s + 1 < SUBS[r] ? [r, s + 1] : r + 1 < RLM.length ? [r + 1, 0] : null;
 const STONES = { 2: [300, 600, 1000, 1500], 3: [2000, 3000, 4000, 5000], 4: [6000, 9000, 12000, 15000], 5: [20000, 30000, 40000, 50000], 6: [60000, 90000, 120000, 150000], 7: [200000, 300000, 400000, 500000] };
 // what breaking out of (r, s) asks: spirit stones, items, and the bolts of a tribulation when it opens a new realm
@@ -3779,9 +3783,9 @@ const ITEM = {
   dankhi: ['Dẫn Khí Đan', 'pill_g', 'Phàm nhân uống vào thì dẫn được khí nhập thể, lên Ngưng Khí.'],
   tukhi: ['Tụ Khí Đan', 'pill_b', 'Cần để qua Ngưng Khí tầng 5. Đổi ở Cống Hiến Đường, hoặc nhờ Đan sư luyện từ 5 Linh Chi.'],
   hnlenh: ['Hằng Nhạc lệnh', 'jade', 'Lệnh bài nội môn. Thiền ở hậu sơn nhanh thêm 30%.'],
-  trucco: ['Trúc Cơ Đan', 'pill_r', 'Cần để lên Trúc Cơ. Luyện từ Trúc Cơ Quả của môn phái.'],
-  yeudan1: ['Yêu đan cấp 1', 'core', 'Rơi từ yêu thú cấp 1 và 2.'],
-  yeudan3: ['Yêu đan cấp 3', 'core', 'Rơi từ yêu thú cấp 3.'], yeudan4: ['Yêu đan cấp 4', 'core', 'Rơi từ yêu thú cấp 4.'],
+  trucco: ['Trúc Cơ Đan', 'pill_r', 'Cần để lên Trúc Cơ. Đổi 400 cống hiến ở Cống Hiến Đường, hoặc nhờ Đan sư luyện từ 20 Linh Chi và 2 Yêu đan cấp 1.'],
+  yeudan1: ['Yêu đan cấp 1', 'core', 'Rơi từ yêu thú và boss các bãi cấp 1–10. Cần cho các tầng Trúc Cơ.'],
+  yeudan3: ['Yêu đan cấp 3', 'core', 'Rơi từ yêu thú Động Hỏa Thú (cấp 12) và Hỏa Thú. Cần cho các tầng Kết Đan.'], yeudan4: ['Yêu đan cấp 4', 'core', 'Cần cho các tầng Nguyên Anh. Bãi quái cấp đó chưa có trong bản này.'],
   ketkim: ['Kết Kim Thảo', 'herb', 'Cần để lên Kết Đan. Rơi từ Hỏa Thú, boss phụ bản Động Hỏa Thú (cửa hang ở cuối Hẻm núi đông).'], anhnguyen: ['Anh Nguyên Quả', 'herb', 'Boss phụ bản Loạn Tinh.'],
   hoathanlenh: ['Hóa Thần Lệnh', 'talisman', 'Hết chuỗi nhiệm vụ người bí ẩn.'], anhbienngoc: ['Anh Biến Ngọc', 'jade', 'Tông chủ Luyện Hồn Tông.'],
   loitienan: ['Lôi Tiên Ấn', 'crystal', 'Điện chủ Lôi Tiên Điện.'], tanphien: ['Tàn phiến môn phái', 'scroll', 'Thắng chiến môn phái.'], tienvat: ['Vật phẩm tiên môn', 'crystal', 'Chiến tiên môn.'],
@@ -3988,25 +3992,25 @@ const MATS = [
 ];
 // bosses of chapter 1: key, beast art, name, level, map, x, y, scale, drops [item, chance][], tier (BOSS_TIER)
 const BOSSES = [
-  ['b_tru', 'boar', 'Hắc Mao Trư Vương', 3, 'heo', 0, 0, 2, [[bookKey('tho', 0), .5], ['trumao', 1], ['yeudan1', .6], ['thietkhoang', .5]], 0],
-  ['b_nguu', 'bull', 'Man Ngưu Vương', 5, 'dong', 0, 0, 1, [[bookKey('loi', 0), .5], ['ngugiac', 1], ['tp_kimcang', .1], ['yeudan1', 1]], 1],
-  ['b_lang', 'blood', 'Huyết Lang Vương', 5, 'dong', 0, 0, 2, [[bookKey('hoa', 0), .5], ['langnha', 1], ['huyettinh', .4]], 1],
+  ['b_tru', 'boar', 'Hắc Mao Trư Vương', 4, 'heo', 0, 0, 2, [[bookKey('tho', 0), .5], ['trumao', 1], ['yeudan1', .6], ['thietkhoang', .5]], 0],
+  ['b_nguu', 'bull', 'Man Ngưu Vương', 11, 'dong', 0, 0, 1, [[bookKey('loi', 0), .5], ['ngugiac', 1], ['tp_kimcang', .1], ['yeudan1', 1]], 1],
+  ['b_lang', 'blood', 'Huyết Lang Vương', 11, 'dong', 0, 0, 2, [[bookKey('hoa', 0), .5], ['langnha', 1], ['huyettinh', .4]], 1],
   // each beast ground has its own king, on the same map as its beasts (region = the ground's id; x, y are picked when the map is made)
   ['b_soi', 'grey', 'Phong Lang Vương', 2, 'soi', 0, 0, 2, [[bookKey('phong', 0), .4], ['nanhsoi', 1], ['dasoi', 1]], 0],
-  ['b_gau', 'bear', 'Thạch Giáp Hùng Vương', 4, 'gau', 0, 0, 2, [[bookKey('tho', 0), .5], ['dagau', 1], ['yeudan1', .6]], 1],
-  ['b_xa', 'snake', 'Độc Nhãn Xà Vương', 4, 'ran', 0, 0, 2, [[bookKey('moc', 0), .5], ['xadam', 1], ['yeudan1', .6]], 1],
-  ['b_suong', 'frost', 'Hàn Sương Lang Vương', 4, 'song', 0, 0, 2, [[bookKey('bang', 0), .5], ['langnha', 1], ['yeudan1', .6]], 1],
-  // Huyền Đạo's red toad king guards the valley; the flood dragon sleeps at its far end, a boss far beyond chapter 1
+  ['b_gau', 'bear', 'Thạch Giáp Hùng Vương', 7, 'gau', 0, 0, 2, [[bookKey('tho', 0), .5], ['dagau', 1], ['yeudan1', .6]], 1],
+  ['b_xa', 'snake', 'Độc Nhãn Xà Vương', 9, 'ran', 0, 0, 2, [[bookKey('moc', 0), .5], ['xadam', 1], ['yeudan1', .6]], 1],
+  ['b_suong', 'frost', 'Hàn Sương Lang Vương', 6, 'song', 0, 0, 2, [[bookKey('bang', 0), .5], ['langnha', 1], ['yeudan1', .6]], 1],
+  // Huyền Đạo's red toad king guards the valley; the flood dragon sleeps at its far end, the valley's strongest
   ['b_thiem', 'toad_v', 'Kim Thiềm Vương', 7, 'thucoc', 0, 0, 1, [[bookKey('tho', 1), .3], ['yeudan1', 1], ['huyettinh', .5]], 1],
-  ['b_giao', 'thuonggiao', 'Thương Giao', 16, 'thucoc', 0, 0, 1, [[bookKey('loi', 2), .3], ['yeudan1', 1], ['huyettinh', 1], ['ngugiac', .6]], 2],
+  ['b_giao', 'thuonggiao', 'Thương Giao', 8, 'thucoc', 0, 0, 1, [[bookKey('loi', 2), .3], ['yeudan1', 1], ['huyettinh', 1], ['ngugiac', .6]], 2],
   // Hằng Nhạc's back mountain: a red sword spirit king among the sword spirits
   // the beasts Ahn added: a white tiger king on the scree, a spider mother in the boar wood, a winged demon panther leading the howlers
-  ['b_ho', 'hovuong', 'Hổ Vương', 5, 'gau', 0, 0, 2, [[bookKey('kim', 0), .4], ['daho', 1], ['yeudan1', .6]], 1],
-  ['b_chu', 'nhenbach', 'Bạch Chu Mẫu', 5, 'hangnhen', 0, 0, 2, [[bookKey('moc', 0), .4], ['tonhen', 1], ['yeudan1', .6]], 1],
-  ['b_bao', 'songduc', 'Song Dực Ma Báo', 6, 'dong', 0, 0, 1.5, [[bookKey('phong', 1), .25], ['madu', 1], ['huyettinh', .4]], 1],
-  ['b_kiem', 'kiemlinh_v', 'Huyết Kiếm Linh Vương', 8, 'rungcui', 0, 0, 1, [[bookKey('kiem', 1), .3], ['yeudan1', 1], ['thietkhoang', .8]], 1],
-  ['b_buc', 'bat', 'Huyết Bức Vương', 4, 'cave', 0, 0, 2, [[bookKey('phong', 0), .5], ['bucdu', 1], ['huyettinh', .3]], 0],
-  ['b_mang', 'snake', 'Thanh Lân Mãng', 6, 'hangnhac', 2060, 1880, 2, [[bookKey('moc', 1), .25], ['xadam', 1], ['yeudan1', 1]], 2],
+  ['b_ho', 'hovuong', 'Hổ Vương', 7, 'gau', 0, 0, 2, [[bookKey('kim', 0), .4], ['daho', 1], ['yeudan1', .6]], 1],
+  ['b_chu', 'nhenbach', 'Bạch Chu Mẫu', 10, 'hangnhen', 0, 0, 2, [[bookKey('moc', 0), .4], ['tonhen', 1], ['yeudan1', .6]], 1],
+  ['b_bao', 'songduc', 'Song Dực Ma Báo', 11, 'dong', 0, 0, 1.5, [[bookKey('phong', 1), .25], ['madu', 1], ['huyettinh', .4]], 1],
+  ['b_kiem', 'kiemlinh_v', 'Huyết Kiếm Linh Vương', 3, 'rungcui', 0, 0, 1, [[bookKey('kiem', 1), .3], ['yeudan1', 1], ['thietkhoang', .8]], 1],
+  ['b_buc', 'bat', 'Huyết Bức Vương', 2, 'cave', 0, 0, 2, [[bookKey('phong', 0), .5], ['bucdu', 1], ['huyettinh', .3]], 0],
+  ['b_mang', 'snake', 'Thanh Lân Mãng', 11, 'hangnhac', 2060, 1880, 2, [[bookKey('moc', 1), .25], ['xadam', 1], ['yeudan1', 1]], 2],
 ];
 const BOSS_RESPAWN = 180;
 // boss tiers: name, health as a multiple of a plain beast of the same level, bite as a multiple of its bite
@@ -4818,9 +4822,9 @@ Object.assign(LOOK, {
 });
 // [look, name, level, boss tier, sect move shown when it strikes]
 const DUEL = {
-  hangnhac: { pho: ['pho_hn', 'Phó chưởng môn Hằng Nhạc', 8, 1], cm: ['chuongmon', 'Chưởng môn Hằng Nhạc', 11, 2] },
-  huyendao: { pho: ['pho_hd', 'Phó chưởng môn Huyền Đạo', 8, 1], cm: ['phuclang', 'Phúc Lãng Khách', 11, 2] },
-  thiam: { pho: ['pho_ta', 'Phó chưởng môn Thi Âm', 8, 1], cm: ['cm_ta', 'Chưởng môn Thi Âm', 11, 2] },
+  hangnhac: { pho: ['pho_hn', 'Phó chưởng môn Hằng Nhạc', 13, 1], cm: ['chuongmon', 'Chưởng môn Hằng Nhạc', 16, 2] },
+  huyendao: { pho: ['pho_hd', 'Phó chưởng môn Huyền Đạo', 13, 1], cm: ['phuclang', 'Phúc Lãng Khách', 16, 2] },
+  thiam: { pho: ['pho_ta', 'Phó chưởng môn Thi Âm', 13, 1], cm: ['cm_ta', 'Chưởng môn Thi Âm', 16, 2] },
 };
 for (const sk in DUEL) for (const kind in DUEL[sk]) { const [look, name] = DUEL[sk][kind]; BEAST['duel_' + sk + '_' + kind] = { w: 36, h: 64, sh: 10, label: 70, name, eyes: [] }; }
 const duelSprite = (look, f) => { const c = person(look, f < 4 ? 'walk' : 'stand', f < 4 ? f : 0, 'side'); return c; };
@@ -4861,11 +4865,11 @@ Object.assign(ITEM, {
   thiamchau: ['Thi Âm Châu', 'treasure', 'Bảo vật của Thi Âm Tông: linh châu hình đầu lâu tỏa ánh trắng. Đoạt được khi hạ Chưởng môn Thi Âm trên võ đài. Dùng để lên bậc trong phái.'],
 });
 for (const k of ['yeudanlo', 'thuhondan', 'thiamchau', 'kiemhon']) ICO[k] = treasureIcon(k);
-Object.assign(DROPS, { thima: [['xadam', .3], ['yeudan1', .2]], lamthi: [['huyettinh', .2], ['yeudan1', .2]], hacquy: [['bucdu', .4]], tuthan: [['thietkhoang', .4], ['yeudan1', .2]], hoama: [['huyettinh', .3], ['yeudan1', .3]], hoatinh: [['huyettinh', .3]], hoanguyen: [['thietkhoang', .5]], tamkhuyen: [['nanhsoi', .5], ['yeudan1', .3]] });
-CX_BEAST.push(['thima', 'Thi ma', 5, 'Mộ Địa Thi Âm', 'Xà đảm'], ['lamthi', 'Lam thi', 5, 'Mộ Địa Thi Âm', 'Huyết tinh'], ['hacquy', 'Hắc quỷ', 5, 'Mộ Địa Thi Âm', 'Bức dực'], ['tuthan', 'Tử thần', 6, 'Mộ Địa Thi Âm', 'Thiết khoáng'], ['thigiao', 'Thi Giao Ma', 6, 'Mộ Địa Thi Âm', ''],
-  ['hoama', 'Hỏa ma', 9, 'Động Hỏa Thú', 'Huyết tinh'], ['hoatinh', 'Hỏa tinh', 9, 'Động Hỏa Thú', 'Huyết tinh'], ['hoanguyen', 'Hỏa nguyên', 10, 'Động Hỏa Thú', 'Thiết khoáng'], ['tamkhuyen', 'Tam đầu khuyển', 10, 'Động Hỏa Thú', 'Nanh sói'], ['hoathu', 'Hỏa Thú', 11, 'Động Hỏa Thú', 'Kết Kim Thảo']);
-BOSSES.push(['b_malang', 'thigiao', 'Thi Giao Ma', 6, 'modia', 0, 0, 1.2, [[bookKey('hoa', 1), .25], ['yeudan1', 1], ['huyettinh', .5]], 1],
-  ['b_hoathu', 'hoathu', 'Hỏa Thú', 11, 'hoadong', 0, 0, 1.15, [['ketkim', 1], ['yeudan1', 1], ['huyettinh', 1], [bookKey('hoa', 2), .2]], 2]);
+Object.assign(DROPS, { thima: [['xadam', .3], ['yeudan1', .2]], lamthi: [['huyettinh', .2], ['yeudan1', .2]], hacquy: [['bucdu', .4]], tuthan: [['thietkhoang', .4], ['yeudan1', .2]], hoama: [['huyettinh', .3], ['yeudan3', .12]], hoatinh: [['huyettinh', .3], ['yeudan3', .12]], hoanguyen: [['thietkhoang', .5], ['yeudan3', .12]], tamkhuyen: [['nanhsoi', .5], ['yeudan3', .12]] });
+CX_BEAST.push(['thima', 'Thi ma', 7, 'Mộ Địa Thi Âm', 'Xà đảm'], ['lamthi', 'Lam thi', 7, 'Mộ Địa Thi Âm', 'Huyết tinh'], ['hacquy', 'Hắc quỷ', 7, 'Mộ Địa Thi Âm', 'Bức dực'], ['tuthan', 'Tử thần', 7, 'Mộ Địa Thi Âm', 'Thiết khoáng'], ['thigiao', 'Thi Giao Ma', 8, 'Mộ Địa Thi Âm', ''],
+  ['hoama', 'Hỏa ma', 12, 'Động Hỏa Thú', 'Huyết tinh'], ['hoatinh', 'Hỏa tinh', 12, 'Động Hỏa Thú', 'Huyết tinh'], ['hoanguyen', 'Hỏa nguyên', 12, 'Động Hỏa Thú', 'Thiết khoáng'], ['tamkhuyen', 'Tam đầu khuyển', 12, 'Động Hỏa Thú', 'Nanh sói'], ['hoathu', 'Hỏa Thú', 15, 'Động Hỏa Thú', 'Kết Kim Thảo']);
+BOSSES.push(['b_malang', 'thigiao', 'Thi Giao Ma', 8, 'modia', 0, 0, 1.2, [[bookKey('hoa', 1), .25], ['yeudan1', 1], ['huyettinh', .5]], 1],
+  ['b_hoathu', 'hoathu', 'Hỏa Thú', 15, 'hoadong', 0, 0, 1.15, [['ketkim', 1], ['yeudan3', 1], ['huyettinh', 1], [bookKey('hoa', 2), .2]], 2]);
 
 // ---- arena furniture ----
 function arenaProp(k, season) {
@@ -11629,7 +11633,12 @@ const GUIDE = [
     const mon = [];
     for (const k of ["bat", "bat", "bat", "bat", "spider", "spider", "spider", "scorpion", "scorpion", "scorpion"]) {
       const q = pick(220);
-      if (q) mon.push(MON(k, q[0], q[1]));
+      if (q) {
+        const w = MON(k, q[0], q[1]);
+        w.lv = 1;
+        w.max = beastHp(1);
+        mon.push(w);
+      }
     }
     {
       const q = pick(320) || pick(200);
@@ -11687,8 +11696,8 @@ const GUIDE = [
       rocks: 26,
       rockSet: ["rockG", "pebG", "rockTallG", "pebG2"],
       dry: 1,
-      lv: [1, 2],
-      mon: [["grey", 4, "S\xF3i gi\xF3"], ["nganmao", 2, 0, 2], ["mosquito", 2], ["haclang", 2, 0, 2]]
+      lv: 1,
+      mon: [["grey", 4, "S\xF3i gi\xF3"], ["nganmao", 2, 0], ["mosquito", 2], ["haclang", 2, 0]]
     },
     song: {
       n: "B\u1EDD s\xF4ng \u0111\xF4ng",
@@ -11702,8 +11711,8 @@ const GUIDE = [
       rocks: 16,
       rockSet: ["rockG", "pebG", "pebG2"],
       river: 1,
-      lv: [2, 3],
-      mon: [["frost", 3, "H\xE0n s\u01B0\u01A1ng lang"], ["hohoa", 3, 0, 3]]
+      lv: 4,
+      mon: [["frost", 3, "H\xE0n s\u01B0\u01A1ng lang"], ["hohoa", 3, 0]]
     },
     heo: {
       n: "B\xE3i heo r\u1EEBng",
@@ -11717,8 +11726,8 @@ const GUIDE = [
       rocks: 10,
       rockSet: ["rockB", "pebB"],
       mud: 1,
-      lv: [1, 2],
-      mon: [["boar", 4], ["thomoc", 2, 0, 2], ["daotinh", 2, 0, 2]]
+      lv: 3,
+      mon: [["boar", 4], ["thomoc", 2, 0], ["daotinh", 2, 0]]
     },
     gau: {
       n: "B\xE3i g\u1EA5u t\xE2y",
@@ -11734,8 +11743,8 @@ const GUIDE = [
       rockSet: ["rockG", "rockTallG", "rockD", "rockTallD", "pebG", "pebD"],
       den: 1,
       dry: 1,
-      lv: [3, 4],
-      mon: [["bear", 3, 0, 3], ["baho", 2, 0, 3], ["thachnhan", 2, 0, 4], ["hacbuc", 1, 0, 4]]
+      lv: 6,
+      mon: [["bear", 3, 0], ["baho", 2, 0], ["thachnhan", 2, 0], ["hacbuc", 1, 0]]
     },
     ran: {
       n: "H\u1ED1c r\u1EAFn",
@@ -11749,8 +11758,8 @@ const GUIDE = [
       rocks: 8,
       rockSet: ["rockD", "pebD"],
       ponds: 1,
-      lv: [3, 4],
-      mon: [["snake", 3, 0, 3], ["uminh", 2, 0, 4], ["lucxa", 2, 0, 3], ["thuyquy", 1, 0, 4]]
+      lv: 8,
+      mon: [["snake", 3, 0], ["uminh", 2, 0], ["lucxa", 2, 0], ["thuyquy", 1, 0]]
     },
     dong: {
       layout: "canyon",
@@ -11766,8 +11775,8 @@ const GUIDE = [
       rocks: 46,
       rockSet: ["rockB", "rockTallB", "rockD", "pebB", "pebD"],
       dry: 1,
-      lv: [5, 6],
-      mon: [["blood", 3, "Huy\u1EBFt lang", 5], ["xichhoa", 3, 0, 5], ["bull", 2, 0, 6]]
+      lv: 10,
+      mon: [["blood", 3, "Huy\u1EBFt lang"], ["xichhoa", 3, 0], ["bull", 2, 0]]
     },
     // spiders and bats live underground: the pit east of the river drops into a cave of their own
     hangnhen: {
@@ -11780,8 +11789,8 @@ const GUIDE = [
       plants: [],
       rocks: 20,
       rockSet: ["rockD", "rockTallD", "pebD"],
-      lv: [3, 4],
-      mon: [["nhenbach", 3, 0, 3], ["spider", 2, 0, 3], ["bat", 3, 0, 3], ["hacbuc", 2, 0, 4]]
+      lv: 9,
+      mon: [["nhenbach", 3, 0], ["spider", 2, 0], ["bat", 3, 0], ["hacbuc", 2, 0]]
     },
     // the beast-taming sect: purple roofs, pale walls and dark stone under a gloomy sky; its beasts are kept in a fenced valley to the east
     hdt: {
@@ -11853,8 +11862,8 @@ const GUIDE = [
       plants: ["sprout", "fern", "leafy"],
       rocks: 12,
       rockSet: ["rockD", "pebD"],
-      lv: [5, 7],
-      mon: [["toad", 3, 0, 5], ["hoyeu", 3, 0, 6], ["loidieu", 3, 0, 6], ["luchoa", 2, 0, 7]]
+      lv: 5,
+      mon: [["toad", 3, 0], ["hoyeu", 3, 0], ["loidieu", 3, 0], ["luchoa", 2, 0]]
     },
     modia: {
       layout: "canyon",
@@ -11870,8 +11879,8 @@ const GUIDE = [
       plants: ["mushB", "mush", "twigs"],
       rocks: 14,
       rockSet: ["rockD", "pebD"],
-      lv: [5, 6],
-      mon: [["thima", 3, 0, 5], ["lamthi", 3, 0, 5], ["hacquy", 3, 0, 5], ["tuthan", 2, 0, 6]]
+      lv: 7,
+      mon: [["thima", 3, 0], ["lamthi", 3, 0], ["hacquy", 3, 0], ["tuthan", 2, 0]]
     },
     // Thi Âm's own dead, led by the grey lizard-demon (BOSSES)
     // Động Hỏa Thú: a lava cave behind the head of the east canyon; Hỏa Thú at the bottom holds the Kết Kim Thảo for Kết Đan
@@ -11889,8 +11898,8 @@ const GUIDE = [
       plants: [],
       rocks: 6,
       rockSet: ["rockD", "rockTallD", "pebD"],
-      lv: [9, 11],
-      mon: [["hoama", 3, 0, 9], ["hoatinh", 3, 0, 9], ["hoanguyen", 2, 0, 10], ["tamkhuyen", 2, 0, 10]]
+      lv: 12,
+      mon: [["hoama", 3, 0], ["hoatinh", 3, 0], ["hoanguyen", 2, 0], ["tamkhuyen", 2, 0]]
     },
     // Thành Triệu Quốc: the walled town at the end of the south road; shops, an inn, the lord's hall, no beasts
     thanh: {
@@ -11939,8 +11948,8 @@ const GUIDE = [
       plants: ["twigs", "fern", "sprout"],
       rocks: 10,
       rockSet: ["rockG", "pebD"],
-      lv: [6, 8],
-      mon: [["kiemlinh", 2, 0, 6], ["kimkiem", 2, 0, 7], ["boar", 3, "Thi\u1EBFt b\u1ED1i tr\u01B0 gi\xE0", 6], ["snake", 2, 0, 7]]
+      lv: 2,
+      mon: [["kiemlinh", 2, 0], ["kimkiem", 2, 0], ["boar", 3, "Thi\u1EBFt b\u1ED1i tr\u01B0 gi\xE0"], ["snake", 2, 0]]
     }
   };
   var F_PAL = { R_A: ramp("#06060a", "#100e16", "#1c1824", "#2a2434", "#3a3248", "#544a66"), R_P: ramp("#120818", "#22102e", "#341a46", "#48265e", "#5e347a", "#7e4c9a"), HB: [[40, 36, 48], [62, 56, 72], [84, 78, 96], [98, 92, 112], [128, 122, 142]], R_M: ramp("#3a0a2a", "#62124a", "#8e206c", "#bc3a92", "#e070b8", "#f8a8d8"), R_T: ramp("#06302e", "#0c4e4c", "#147270", "#249896", "#4ec4bc", "#9ae8e0") };
@@ -12405,12 +12414,10 @@ const GUIDE = [
       return VALLEY ? [1560, 940] : [700, 360];
     };
     const mon = [];
-    for (const [k, n, nm, lv] of F.mon) for (let j = 0; j < n; j++) {
+    for (const [k, n, nm] of F.mon) for (let j = 0; j < n; j++) {
       const [x, y] = spot(), w = MON(k, x, y, nm || void 0);
-      if (lv) {
-        w.lv = lv;
-        w.max = beastHp(lv);
-      }
+      w.lv = F.lv;
+      w.max = beastHp(lvPow(F.lv));
       mon.push(w);
     }
     for (const b0 of BOSSES.filter((b) => b[4] === id)) {
@@ -12573,7 +12580,7 @@ const GUIDE = [
   function duelMon(sk, kind) {
     const [, name, lv, tier] = DUEL[sk][kind], w = MON("duel_" + sk + "_" + kind, W3.stage.wait[0], W3.stage.wait[1], name);
     w.lv = lv;
-    w.max = bossHp(lv, tier);
+    w.max = bossHp(lvPow(lv), tier);
     w.boss = { key: "duel", sc: 1, drops: [], tier };
     w.duel = { sk, kind, t: 2, wait: 1 };
     w.aggro = 0;
@@ -12653,7 +12660,7 @@ const GUIDE = [
     setTimeout(() => {
       if (w.dead || W3.mon[0] !== w) return;
       sheet2(fx, x, y - 10);
-      if (Math.hypot(hero.x - x, (hero.y - y) / 0.6) < 46) heroHit(Math.round((w.lv * 9 + 10) * (D4.kind === "cm" ? 1.4 : 1)));
+      if (Math.hypot(hero.x - x, (hero.y - y) / 0.6) < 46) heroHit(Math.round((lvPow(w.lv) * 9 + 10) * (D4.kind === "cm" ? 1.4 : 1)));
     }, 900);
   }
   function duelWin(w) {
@@ -12727,7 +12734,7 @@ const GUIDE = [
     demo = false;
     showBanner(F.n);
     if (F.arena) arenaArrive();
-    if (F.lv) setTimeout(() => toast(heroLv() < F.lv[0] ? `Y\xEAu th\xFA \u1EDF \u0111\xE2y c\u1EA5p ${F.lv[0]}\u2013${F.lv[1]}, qu\xE1 s\u1EE9c b\u1EA1n (h\u1EE3p c\u1EA5p ${heroLv()}). C\u1EA9n th\u1EADn, mang theo thu\u1ED1c.` : `Y\xEAu th\xFA c\u1EA5p ${F.lv[0]}\u2013${F.lv[1]}.`), 900);
+    if (F.lv) setTimeout(() => toast(heroLv() < F.lv ? `Y\xEAu th\xFA \u1EDF \u0111\xE2y c\u1EA5p ${F.lv}, qu\xE1 s\u1EE9c b\u1EA1n (b\u1EA1n c\u1EA5p ${heroLv()}). C\u1EA9n th\u1EADn, mang theo thu\u1ED1c.` : `Y\xEAu th\xFA c\u1EA5p ${F.lv}.`), 900);
   }
   function leaveField() {
     const F = FIELD[fieldId];
@@ -12751,16 +12758,17 @@ const GUIDE = [
   function subDoor(src2) {
     for (const id in FIELD) {
       const F = FIELD[id];
-      if (F.from === src2 && F.door && Math.hypot(hero.x - F.door[0], hero.y - F.door[1]) < 46) return { x: F.door[0], y: F.door[1] - 74, t: "F  V\xE0o " + F.n + (F.lv ? ` \xB7 c\u1EA5p ${F.lv[0]}\u2013${F.lv[1]}` : ""), go: () => enterField(id) };
+      if (F.from === src2 && F.door && Math.hypot(hero.x - F.door[0], hero.y - F.door[1]) < 46) return { x: F.door[0], y: F.door[1] - 74, t: "F  V\xE0o " + F.n + (F.lv ? ` \xB7 c\u1EA5p ${F.lv}` : ""), go: () => enterField(id) };
     }
     return null;
   }
-  var heroLv = () => !S ? 1 : S.r === 0 ? 1 : S.r === 1 ? 1 + (S.s >> 1) : 6 + S.s;
-  var goodGrounds = () => {
-    const L = heroLv(), g2 = Object.values(FIELD).filter((F) => F.lv && L >= F.lv[0] && L <= F.lv[1]);
-    return (g2.length ? g2 : Object.values(FIELD).filter((F) => F.lv && F.lv[0] <= L).slice(-2)).map((F) => `${F.n} (c\u1EA5p ${F.lv[0]}\u2013${F.lv[1]})`);
+  var heroLv = () => !S ? 1 : heroLvOf(S.r, S.s);
+  var fitGrounds = () => {
+    const L = heroLv(), top = Math.max(0, ...Object.values(FIELD).filter((F) => F.lv && F.lv <= L).map((F) => F.lv));
+    return Object.keys(FIELD).filter((id) => FIELD[id].lv === top);
   };
-  var adviseGrounds = () => toast(`H\u1EE3p s\u1EE9c b\u1EA1n b\xE2y gi\u1EDD (y\xEAu th\xFA c\u1EA5p ${heroLv()}): ${goodGrounds().join(", ")}. \u0110\xE1nh \u1EDF \u0111\xF3 l\u1EA5y tu vi, linh th\u1EA1ch v\xE0 l\xE0m nhi\u1EC7m v\u1EE5.`);
+  var goodGrounds = () => fitGrounds().map((id) => `${FIELD[id].n} (c\u1EA5p ${FIELD[id].lv})`);
+  var adviseGrounds = () => toast(`B\u1EA1n c\u1EA5p ${heroLv()}. B\xE3i h\u1EE3p s\u1EE9c: ${goodGrounds().join(", ") || "ch\u01B0a c\xF3"}. \u0110\xE1nh \u1EDF \u0111\xF3 l\u1EA5y tu vi, linh th\u1EA1ch v\xE0 l\xE0m nhi\u1EC7m v\u1EE5.`);
   var fBack = (id) => {
     const F = FIELD[id];
     return F.from && F.from !== "hangnhac" ? FIELD[F.from].back : F.back;
@@ -12817,7 +12825,7 @@ const GUIDE = [
   var BOSS_MON = (b) => {
     const [key, art, n, lv, , x, y, sc, drops, tier] = b, w = MON(art, x, y, n);
     w.lv = lv;
-    w.max = bossHp(lv, tier);
+    w.max = bossHp(lvPow(lv), tier);
     w.boss = { key, sc, drops, tier };
     return w;
   };
@@ -12856,7 +12864,7 @@ const GUIDE = [
     if (k === "g") setAuto(!autoOn);
     if (k === "x") {
       S.af = S.af === false;
-      toast(S.af ? "T\u1EF1 \u0111\xE1nh: B\u1EACT. \u0110\u1EE9ng y\xEAn l\xE0 t\u1EF1 \u0111\xE1nh qu\xE1i v\xE0 ra chi\xEAu." : "T\u1EF1 \u0111\xE1nh: T\u1EAET. Ch\u1EC9 \u0111\xE1nh khi b\u1EA5m Space, chi\xEAu 1\u20138, E, R.");
+      toast(S.af ? "T\u1EF1 \u0111\xE1nh: B\u1EACT. \u1EDE b\xE3i qu\xE1i th\xEC t\u1EF1 t\xECm qu\xE1i m\xE0 \u0111\xE1nh, t\u1EF1 ra chi\xEAu." : "T\u1EF1 \u0111\xE1nh: T\u1EAET. Ch\u1EC9 \u0111\xE1nh khi b\u1EA5m Space, chi\xEAu 1\u20138, E, R.");
       save();
     }
     if (k === " ") {
@@ -13000,7 +13008,7 @@ const GUIDE = [
     for (const id in FIELD) {
       if (!FIELD[id].door || FIELD[id].from) continue;
       const [dx, dy] = FIELD[id].door;
-      if (Math.hypot(hero.x - dx, hero.y - dy) < 46) return { x: dx, y: dy - 74, t: (id === "hdt" ? "F  \u0110\xE8o sang " : "F  V\xE0o ") + FIELD[id].n + (FIELD[id].lv ? ` \xB7 c\u1EA5p ${FIELD[id].lv[0]}\u2013${FIELD[id].lv[1]}` : ""), go: () => enterField(id) };
+      if (Math.hypot(hero.x - dx, hero.y - dy) < 46) return { x: dx, y: dy - 74, t: (id === "hdt" ? "F  \u0110\xE8o sang " : "F  V\xE0o ") + FIELD[id].n + (FIELD[id].lv ? ` \xB7 c\u1EA5p ${FIELD[id].lv}` : ""), go: () => enterField(id) };
     }
     const hb = HERBS.find((h) => h.t <= 0 && Math.hypot(h.x - hero.x, h.y - hero.y) < 30);
     if (hb) return { x: hb.x, y: hb.y - 30, t: "F  H\xE1i " + ITEM[hb.k][0], go: () => {
@@ -13403,13 +13411,13 @@ const GUIDE = [
     w.dead = 25;
     w.hp = 0;
     w.aggro = 0;
-    const tv = Math.round(w.lv * 12 * (1 + tierIdx() * 0.3)), st = w.lv * 3 + (Math.random() * (w.lv + 2) | 0);
+    const P2 = lvPow(w.lv), tv = Math.round(P2 * 12 * (1 + tierIdx() * 0.3)), st = Math.round(P2 * 3) + (Math.random() * (P2 + 2) | 0);
     addTv(tv);
     S.stone += st;
     if (fight) {
       fight.kills++;
       fight.tv += tv;
-      fight.st += st + (w.boss ? w.lv * 20 : 0);
+      fight.st += st + (w.boss ? Math.round(P2 * 20) : 0);
     }
     floats.push({ x: w.x, y: w.y - 50, s: `+${tv} tu vi  \u25C6${st}`, c: "#9ad0ff", t: 0 });
     for (const [it, ch] of w.boss ? w.boss.drops : DROPS[w.k] || []) if (Math.random() < ch) {
@@ -13420,7 +13428,7 @@ const GUIDE = [
     else if (w.boss) {
       w.dead = BOSS_RESPAWN;
       toast(`H\u1EA1 ${w.n}! N\xF3 s\u1EBD hi\u1EC7n l\u1EA1i sau ${BOSS_RESPAWN / 60} ph\xFAt.`);
-      S.stone += w.lv * 20;
+      S.stone += Math.round(P2 * 20);
       if (fight) {
         fight.boss = w.n;
         setTimeout(() => showFight("H\u1EA1 " + w.n), 1500);
@@ -13497,7 +13505,7 @@ const GUIDE = [
       w.run = 0;
       if (w.cd <= 0) {
         w.cd = 1.3;
-        heroHit(Math.round((w.lv * 4 + 2) * (S.r === 0 ? 0.55 : 1) * (w.boss ? BOSS_TIER[w.boss.tier][2] : 1)));
+        heroHit(Math.round((lvPow(w.lv) * 4 + 2) * (S.r === 0 ? 0.55 : 1) * (w.boss ? BOSS_TIER[w.boss.tier][2] : 1)));
         w.kx = w.f * 4;
       }
     }
@@ -14339,7 +14347,9 @@ const GUIDE = [
       return w && [w.x, w.y];
     }
     if (W3.sect && q.where === "hauson") return [1930, 420];
-    if (q.where === "herb" && vil()) {
+    const fang = q.goal.collect && (S.items.nanhsoi || 0) < (q.goal.collect.nanhsoi || 0) && (S.items.linhchi || 0) >= (q.goal.collect.linhchi || 0), where = fang ? "grey" : q.where;
+    if (q.goal.ev === "buy") return npc(q.to);
+    if (where === "herb" && vil()) {
       let b = null, d = 1e9;
       for (const h of HERBS) if (h.t <= 0) {
         const dd = Math.hypot(h.x - hero.x, h.y - hero.y);
@@ -14350,8 +14360,8 @@ const GUIDE = [
       }
       return b && [b.x, b.y];
     }
-    if (q.where === "grey" && vil()) return FIELD.soi.door;
-    if (q.where === "grey") {
+    if (where === "grey" && vil()) return FIELD.soi.door;
+    if (where === "grey" && fieldId === "soi") {
       let b = null, d = 1e9;
       for (const w of W3.mon) if (!w.dead && w.k === "grey") {
         const dd = Math.hypot(w.x - hero.x, w.y - hero.y);
@@ -14411,9 +14421,66 @@ const GUIDE = [
     if (on) toast("T\u1EF1 l\xE0m nhi\u1EC7m v\u1EE5: nh\xE2n v\u1EADt t\u1EF1 t\xECm \u0111\u01B0\u1EDDng, nh\u1EADn vi\u1EC7c, l\xE0m vi\u1EC7c, tr\u1EA3 vi\u1EC7c. B\u1EA5m G, b\u1EA5m chu\u1ED9t hay ph\xEDm \u0111i \u0111\u1EC3 th\xF4i.");
   }
   autoBtn.onclick = () => setAuto(!autoOn);
+  var huntT = 0;
+  function hunt(dt, now) {
+    if (!(W3.field || W3.cave) || W3.arena || hero.hp < hpMax() * 0.35) return false;
+    if (!now && (huntT += dt) < 0.6) return false;
+    huntT = 0;
+    const L = heroLv(), R4 = reachOf();
+    let b = null, d = 1e9;
+    for (const w of W3.mon) {
+      if (w.dead || w.duel || w.boss && w.lv > L) continue;
+      const dd = Math.hypot(w.x - hero.x, w.y - hero.y);
+      if (dd < d) {
+        d = dd;
+        b = w;
+      }
+    }
+    if (b && d > R4) {
+      const k = (d - R4 + 40) / d;
+      goTo(hero.x + (b.x - hero.x) * k, hero.y + (b.y - hero.y) * k);
+    }
+    return !!b;
+  }
+  var doorHere = (F) => F.door && (F.from ? F.from === fieldId || F.from === "hangnhac" && inSect : vil() && !inCave);
+  function cultStep(q) {
+    if (S.tv >= needTv(S.r, S.s)) {
+      setAuto(false);
+      const c = cost(S.r, S.s), ok = S.stone >= c.stone && Object.entries(c.items).every(([k, n]) => (S.items[k] || 0) >= n);
+      return toast(ok ? "Tu vi \u0111\u1EA7y, \u0111\u1EE7 linh th\u1EA1ch v\xE0 v\u1EADt ph\u1EA9m: b\u1EA5m B \u0111\u1EC3 \u0111\u1ED9t ph\xE1." : "Tu vi \u0111\u1EA7y. B\u1EA5m B xem c\xF2n thi\u1EBFu linh th\u1EA1ch hay v\u1EADt ph\u1EA9m g\xEC.");
+    }
+    const fit2 = q.goal.full ? [] : fitGrounds().filter((id2) => fieldOpen(FIELD[id2]));
+    if (fit2.includes(fieldId)) return void hunt(0, true);
+    const id = fit2.find((id2) => doorHere(FIELD[id2]));
+    if (id) {
+      const [dx, dy] = FIELD[id].door;
+      if (Math.hypot(dx - hero.x, dy - hero.y) > 40) return goTo(dx, dy + 10);
+      return enterField(id);
+    }
+    if (W3.cave || fieldId && FIELD[fieldId].lv) return goTo(W3.T.exit[0], W3.T.exit[1] + 2) || setAuto(false);
+    const F = fit2.length && FIELD[fit2[0]], dest = F && (!F.from ? "village" : { hdt: "huyendao", tat: "thiam" }[F.from] || F.from);
+    if (dest && W3.T.portal) {
+      if (!atPortal()) return goTo(W3.T.portal[0], W3.T.portal[1] + 10) || setAuto(false);
+      return travel2(dest);
+    }
+    if (!S.open.meditate) {
+      setAuto(false);
+      return toast("Ch\u01B0a bi\u1EBFt t\xE2m ph\xE1p n\xEAn ch\u01B0a ng\u1ED3i thi\u1EC1n \u0111\u01B0\u1EE3c.");
+    }
+    if (!hero.med) {
+      toast(fit2.length ? `B\xE3i h\u1EE3p s\u1EE9c (${goodGrounds().join(", ")}) kh\xF4ng \u1EDF map n\xE0y: ng\u1ED3i thi\u1EC1n t\u1EA1i ch\u1ED7.` : "Ng\u1ED3i thi\u1EC1n t\u1EDBi khi \u0111\u1EA7y tu vi.");
+      toggleMed();
+    }
+  }
   function autoQuest(dt) {
-    if (!S || hero.med || kiep || hero.cast > 0) return;
-    const sig = [S.q, S.qc, S.qtake, hero.carry, Object.values(S.items).join()].join("|");
+    if (!S || kiep || hero.cast > 0) return;
+    if (document.querySelector(".modal:not([hidden])")) {
+      autoT = 0;
+      return;
+    }
+    const q = Q(), sitting = q && (q.goal.full || q.goal.realm || q.where === "hauson" && !qDone());
+    if (hero.med && !(sitting && S.tv < needTv(S.r, S.s))) stopMed();
+    const sig = [S.q, S.qc, S.qtake, hero.carry, Object.values(S.items).join(), Math.floor(S.tv), S.stone, fieldId, inSect].join("|");
     if (sig !== autoSig) {
       autoSig = sig;
       autoT = 0;
@@ -14421,18 +14488,23 @@ const GUIDE = [
       setAuto(false);
       return toast("T\u1EF1 l\xE0m nhi\u1EC7m v\u1EE5 d\u1EEBng: 40 gi\xE2y kh\xF4ng ti\u1EBFn tri\u1EC3n. Th\u1EED t\u1EF1 \u0111i m\u1ED9t \u0111o\u1EA1n r\u1ED3i b\u1EADt l\u1EA1i.");
     }
-    if (hero.tx !== null || hero.path && hero.path.length) return;
-    const q = Q();
+    if (hero.med || hero.tx !== null || hero.path && hero.path.length) return;
+    if (!q) {
+      setAuto(false);
+      return toast("H\u1EBFt vi\u1EC7c ch\xEDnh \u0111\u1EC3 t\u1EF1 l\xE0m. B\u1EADt t\u1EF1 \u0111\xE1nh (X) \u1EDF b\xE3i h\u1EE3p s\u1EE9c \u0111\u1EC3 luy\u1EC7n ti\u1EBFp.");
+    }
+    if (q.goal.join && S.invite && !S.sect && atPortal()) return travel2(S.invite);
     let t = qTarget();
-    if (!t && (W3.cave || W3.field) && q) t = [W3.T.exit[0], W3.T.exit[1] + 2];
-    if (!t && q && q.goal.kill) {
+    if (!t && qActive() && !qDone() && (q.goal.full || q.goal.realm)) return cultStep(q);
+    if (!t && (W3.cave || W3.field)) t = [W3.T.exit[0], W3.T.exit[1] + 2];
+    if (!t && q.goal.kill) {
       const w = W3.mon.find((w2) => w2.k === q.goal.kill && w2.dead);
       if (w && Math.hypot(w.hx - hero.x, w.hy - hero.y) > 60) goTo(w.hx, w.hy);
       return;
     }
     if (!t) {
       setAuto(false);
-      return toast(!q ? "H\u1EBFt vi\u1EC7c ch\xEDnh \u0111\u1EC3 t\u1EF1 l\xE0m." : q.goal.full || q.goal.realm ? "Vi\u1EC7c n\xE0y ph\u1EA3i t\u1EF1 ng\u1ED3i thi\u1EC1n (Q) ho\u1EB7c \u0111\u1ED9t ph\xE1 (B)." : "Vi\u1EC7c n\xE0y kh\xF4ng t\u1EF1 l\xE0m \u0111\u01B0\u1EE3c, l\xE0m tay nh\xE9.");
+      return toast("Vi\u1EC7c n\xE0y kh\xF4ng t\u1EF1 l\xE0m \u0111\u01B0\u1EE3c, l\xE0m tay nh\xE9.");
     }
     const mon = W3.mon.some((w) => !w.dead && Math.hypot(w.x - t[0], w.y - t[1]) < 4);
     if (mon) {
@@ -14445,10 +14517,17 @@ const GUIDE = [
       if (hero.path.length > 1 || Math.hypot(hero.path[0][0] - hero.x, hero.path[0][1] - hero.y) > 6) return;
       hero.path = null;
     }
+    if (q.where === "hauson" && W3.sect && qActive() && !qDone()) {
+      if (!hero.med) toggleMed();
+      return;
+    }
     const a = nearAct();
-    if (a && (autoActT -= dt) <= 0) {
-      autoActT = 0.8;
-      a.go();
+    if (!a || (autoActT -= dt) > 0) return;
+    autoActT = 0.8;
+    a.go();
+    if (q.goal.ev === "buy" && qActive() && !qDone()) {
+      setAuto(false);
+      toast("Ch\u1ECDn m\u1ED9t m\xF3n \u1EDF C\u1ED1ng Hi\u1EBFn \u0110\u01B0\u1EDDng \u0111\u1EC3 xong vi\u1EC7c.");
     }
   }
   function openSectPick() {
@@ -15847,6 +15926,8 @@ const GUIDE = [
     if (!hero.fly && !hero.med && !kiep && hero.cast <= 0) {
       const moving = hero.tx !== null || hero.path && hero.path.length || Object.values(keys).some(Boolean);
       if ((autoOn || !moving) && S.af !== false) autoFight(dt);
+      if (!autoOn && !moving && S.af !== false) hunt(dt);
+      else huntT = 0;
     }
     if (autoOn && hero.hp < hpMax() * 0.25 && !(S.items.hoixuan > 0) && !(S.items.daihoan > 0)) {
       setAuto(false);
@@ -18487,7 +18568,7 @@ const GUIDE = [
     hazeEl.style.opacity = W3.cave ? 0 : Math.max(0, 1 - night * 1.6) * (WX.kind === "sun" ? 1 : 0.45);
     document.getElementById("clock").textContent = `${W3.cave ? "Trong hang" : SN[season] + " \xB7 " + WX_NAME[WX.kind]} \xB7 ${String(Math.floor(hour)).padStart(2, "0")}:${String(Math.floor(hour % 1 * 60)).padStart(2, "0")}`;
   }
-  window.dbg = { resetCd: () => {
+  window.dbg = { fid: () => fieldId, resetCd: () => {
     artCd = 0;
     sectT = 0;
     fskT = 0;
