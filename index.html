@@ -3913,6 +3913,7 @@ const Cloud = (() => {
       meRef = r; sentMe = { ...me };
       const q = rt.d.ref(rt.db, 'pres/' + map);
       offs = [rt.d.onChildAdded(q, put), rt.d.onChildChanged(q, put), rt.d.onChildRemoved(q, s => others.delete(s.key))];
+      if (!inboxOff) inbox();
     } catch (e) { console.warn('cloud presence', e); }
   }
   // called every frame by the game: changes room when the map changes, sends only what changed, at most 3 times a second
@@ -3923,6 +3924,24 @@ const Cloud = (() => {
     const up = {}; for (const k in me) if (JSON.stringify(me[k]) !== JSON.stringify(sentMe[k])) up[k] = me[k];
     if (!Object.keys(up).length) return;
     lastT = performance.now(); Object.assign(sentMe, up); rt.d.update(meRef, up).catch(e => console.warn('cloud presence', e));
+  }
+  // ---- duels between players: pvp/{id}/s = { a, b, an, bn, r, st: ask|go|no|end, t, t0, hp: {uid: 0..1}, win, pay, paid, left }, pvp/{id}/h = hits, inbox/{uid} = an invitation's id
+  // each side keeps its own health: a hit is sent with where it landed, and the one hit only takes it if still standing there (moving away is a dodge)
+  let duel = null, inboxOff = null, onDuel = () => {};
+  const S_ = id => rt.d.ref(rt.db, `pvp/${id}/s`);
+  function duelWatch(id) {
+    duelDrop(); const offs = [];
+    offs.push(rt.d.onValue(S_(id), s => { const v = s.val(); if (!v || !duel || duel.id !== id) return; duel.s = v; onDuel('state', duel); }));
+    offs.push(rt.d.onChildAdded(rt.d.ref(rt.db, `pvp/${id}/h`), s => { const h = s.val(); if (h && h.to === user.uid && Number.isFinite(h.d) && Number.isFinite(h.x) && Number.isFinite(h.y)) onDuel('hit', h); }));
+    duel = { id, s: null, offs };
+  }
+  function duelDrop() { if (duel) { duel.offs.forEach(f => f()); duel = null; } }
+  function inbox() { // invitations come to inbox/{me}; the one invited reads the duel once and answers
+    if (inboxOff) { inboxOff(); inboxOff = null; } if (!user) return;
+    inboxOff = rt.d.onValue(rt.d.ref(rt.db, 'inbox/' + user.uid), async s => {
+      const id = s.val(); if (typeof id !== 'string' || !/^[-\w]{6,40}$/.test(id)) return; rt.d.set(rt.d.ref(rt.db, 'inbox/' + user.uid), null);
+      try { const v = (await rt.d.get(S_(id))).val(); if (v && v.st === 'ask' && v.b === user.uid && !duel) onDuel('ask', { id, s: v }); } catch (e) { }
+    });
   }
   setInterval(push, EVERY);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { push(); room(null); } });
@@ -3939,6 +3958,17 @@ const Cloud = (() => {
     async signIn() { await load(); return fb.u.signInWithPopup(fb.auth, new fb.u.GoogleAuthProvider()); },
     async signOut() { await push(); await room(null); await fb.u.signOut(fb.auth); },
     pres, others,
+    get duel() { return duel; },
+    onDuel(f) { onDuel = f; },
+    async invite(uid, me, foe, r) { await rtLoad(); const id = rt.d.push(rt.d.ref(rt.db, 'pvp')).key;
+      await rt.d.set(S_(id), { a: user.uid, b: uid, an: me, bn: foe, r, st: 'ask', t: rt.d.serverTimestamp() }); duelWatch(id); await rt.d.set(rt.d.ref(rt.db, 'inbox/' + uid), id); return id; },
+    async answer(id, yes) { await rtLoad(); if (yes) { duelWatch(id); rt.d.onDisconnect(rt.d.ref(rt.db, `pvp/${id}/s/left`)).set(user.uid); }
+      await rt.d.update(S_(id), { st: yes ? 'go' : 'no', t0: rt.d.serverTimestamp() }); },
+    hit(to, d, x, y) { if (duel) rt.d.push(rt.d.ref(rt.db, `pvp/${duel.id}/h`), { to, d: Math.round(d), x: Math.round(x), y: Math.round(y) }); },
+    hp(v) { if (duel) rt.d.update(rt.d.ref(rt.db, `pvp/${duel.id}/s/hp`), { [user.uid]: Math.round(v * 1000) / 1000 }); },
+    set(o) { if (duel) return rt.d.update(S_(duel.id), o); },
+    arm() { if (duel) rt.d.onDisconnect(rt.d.ref(rt.db, `pvp/${duel.id}/s/left`)).set(user.uid); }, // leaving mid-fight is giving up
+    drop: duelDrop,
     push,
     async wipe(i) { if (!user) return; delete sent[i]; try { await fb.f.setDoc(ref(), { ['s' + i]: fb.f.deleteField() }, { merge: true }); } catch (e) { console.warn('cloud wipe', e); } },
   };
@@ -12978,6 +13008,13 @@ const GUIDE = [
   var atPortal = () => W3.T.portal && Math.hypot(hero.x - W3.T.portal[0], hero.y - W3.T.portal[1]) < 44;
   function nearAct() {
     if (hero.fly) return null;
+    if (S && S.r >= 3 && !pvp) {
+      const pn = pvpNear();
+      if (pn) {
+        const [uid, o] = pn;
+        return { x: o.x, y: o.y - 84, t: "F  Th\xE1ch \u0111\u1EA5u \xB7 " + String(o.d.n || "\u0110\u1EA1o h\u1EEFu").slice(0, 16), go: () => pvpInvite(uid, o) };
+      }
+    }
     if (atPortal()) return { x: W3.T.portal[0], y: W3.T.portal[1] - 36, t: "F  Tr\u1EADn d\u1ECBch chuy\u1EC3n", go: openWorld };
     {
       const a = ambNear();
@@ -13062,6 +13099,7 @@ const GUIDE = [
     setTimeout(() => {
       if (w.dead) return;
       d = Math.round(d * dmgMul() * mul2);
+      if (w.pvp) return pvpHit(w, d);
       if (fight) fight.dmg[sc] = (fight.dmg[sc] || 0) + d;
       w.hit = 0.16;
       w.kx = 6;
@@ -13473,6 +13511,10 @@ const GUIDE = [
     if (hero.hp <= 0) faint();
   }
   function faint() {
+    if (pvp) {
+      hero.hp = 0;
+      return pvpLose("B\u1ECB y\xEAu th\xFA \u0111\xE1nh g\u1EE5c gi\u1EEFa tr\u1EADn.");
+    }
     if (kiep) return kiepFail();
     setAuto(false);
     toast(inSect ? "B\u1EA1n ng\u1EA5t \u0111i, t\u1EC9nh l\u1EA1i \u1EDF s\u01A1n m\xF4n. M\u1EA5t 10% linh th\u1EA1ch." : "B\u1EA1n ng\u1EA5t \u0111i, t\u1EC9nh l\u1EA1i \u1EDF nh\xE0. M\u1EA5t 10% linh th\u1EA1ch.");
@@ -14467,6 +14509,191 @@ const GUIDE = [
     }
     return !!b;
   }
+  var PVP_RING = 200;
+  var PVP_TIME = 180;
+  var PVP_PAY = 0.1;
+  var PVP_DMG = 0.1;
+  var pvpLive = () => pvp && performance.now() >= pvp.at;
+  var pvp = null;
+  function pvpCheck(o) {
+    if (!Cloud.user) return "Ph\u1EA3i \u0111\u0103ng nh\u1EADp Google m\u1EDBi \u0111\u1EA5u \u0111\u01B0\u1EE3c.";
+    if (S.r < 3) return "T\u1EEB K\u1EBFt \u0110an tr\u1EDF l\xEAn m\u1EDBi \u0111\u1EA5u ph\xE1p \u0111\u01B0\u1EE3c.";
+    if (!o || !o.d || o.d.r !== S.r) return "Ch\u1EC9 \u0111\u1EA5u v\u1EDBi ng\u01B0\u1EDDi c\xF9ng c\u1EA3nh gi\u1EDBi.";
+    if (W3.arena || pvp || Cloud.duel) return "\u0110ang c\xF3 tr\u1EADn kh\xE1c.";
+    return null;
+  }
+  function pvpNear() {
+    let b = null, bd = 50;
+    for (const [uid, o] of Cloud.others) {
+      const d = Math.hypot(o.x - hero.x, o.y - hero.y);
+      if (d < bd && !o.bad) {
+        bd = d;
+        b = [uid, o];
+      }
+    }
+    return b;
+  }
+  function pvpInvite(uid, o) {
+    const why = pvpCheck(o);
+    if (why) return toast(why);
+    const n = String(o.d.n || "\u0110\u1EA1o h\u1EEFu").slice(0, 16);
+    Cloud.invite(uid, S.name, n, S.r).then(() => toast(`\u0110\xE3 g\u1EEDi l\u1EDDi th\xE1ch \u0111\u1EA5u t\u1EDBi ${n}. Ch\u1EDD ng\u01B0\u1EDDi \u1EA5y nh\u1EADn.`)).catch(() => toast("Kh\xF4ng g\u1EEDi \u0111\u01B0\u1EE3c l\u1EDDi th\xE1ch \u0111\u1EA5u."));
+    setTimeout(() => {
+      const d = Cloud.duel;
+      if (d && d.s && d.s.st === "ask" && d.s.a === Cloud.user.uid) Cloud.set({ st: "no" });
+    }, 3e4);
+  }
+  function pvpAsk(d) {
+    const v = d.s, o = Cloud.others.get(v.a), why = o ? pvpCheck(o) : "Ng\u01B0\u1EDDi th\xE1ch \u0111\u1EA5u kh\xF4ng c\xF2n \u1EDF map n\xE0y.";
+    if (why) return void Cloud.answer(d.id, false);
+    const m = document.getElementById("cult");
+    m.textContent = "";
+    const el = (t, x, c) => {
+      const e = document.createElement(t);
+      if (x) e.textContent = x;
+      if (c) c.append(e);
+      return e;
+    };
+    el("h3", "Th\xE1ch \u0111\u1EA5u", m);
+    el("p", `${String(v.an).slice(0, 16)} (${rname(o.d.r, o.d.s | 0)}) th\xE1ch b\u1EA1n \u0111\u1EA5u ph\xE1p. M\xE1u v\u1EC1 0 tr\u01B0\u1EDBc l\xE0 thua; ng\u01B0\u1EDDi thua m\u1EA5t 10% linh th\u1EA1ch cho ng\u01B0\u1EDDi th\u1EAFng. Di chuy\u1EC3n \u0111\u1EC3 n\xE9 \u0111\xF2n. \u0110\u1EA5u trong ${PVP_TIME / 60} ph\xFAt.`, m);
+    const row = el("div", "", m);
+    row.className = "row2";
+    const yes = el("button", "Nh\u1EADn", row), no = el("button", "T\u1EEB ch\u1ED1i", row);
+    const done = (ok) => {
+      if (m.dataset.pvp !== d.id) return;
+      m.dataset.pvp = "";
+      m.hidden = true;
+      Cloud.answer(d.id, ok);
+    };
+    yes.onclick = () => done(true);
+    no.onclick = () => done(false);
+    m.dataset.pvp = d.id;
+    m.hidden = false;
+    stopMed();
+    setTimeout(() => done(false), 25e3);
+  }
+  function pvpStart(id, foe, foeN) {
+    const o = Cloud.others.get(foe);
+    if (!o) {
+      Cloud.set({ st: "end", win: null, pay: 0 });
+      return;
+    }
+    const w = MON("grey", o.x, o.y, foeN);
+    w.pvp = foe;
+    w.lv = heroLv();
+    w.max = 1;
+    w.hp = 1;
+    w.aggro = 0;
+    W3.mon.push(w);
+    pvp = { id, foe, foeN, mon: w, W: W3, cx: (hero.x + o.x) / 2, cy: (hero.y + o.y) / 2, t: -3, at: performance.now() + 3e3, sentHp: 1 };
+    Cloud.arm();
+    stopMed();
+    setAuto(false);
+    hero.fly = 0;
+    hero.hp = hpMax();
+    showBanner("\u0110\u1EA5u ph\xE1p");
+    toast(`\u0110\u1EA5u v\u1EDBi ${foeN}: 3 gi\xE2y n\u1EEFa b\u1EAFt \u0111\u1EA7u. Ra kh\u1ECFi v\xF2ng hay r\u1EDDi map l\xE0 ch\u1ECBu thua.`);
+  }
+  function pvpHit(w, d) {
+    if (!pvpLive() || w !== pvp.mon) return;
+    Cloud.hit(w.pvp, d, w.x, w.y);
+    w.hit = 0.16;
+    Snd.play("hit");
+    sheet2("impacts-hit-spark", w.x, w.y - 22);
+    nums.push({ x: w.x, y: w.y - 42, v: d, t: 0 });
+  }
+  function pvpTake(h) {
+    if (Math.hypot(hero.x - h.x, hero.y - h.y) > 50) return void floats.push({ x: hero.x, y: hero.y - 60, s: "N\xE9!", c: "#bfe6ff", t: 0 });
+    const loss = Math.max(1, Math.min(Math.round(hpMax() * 0.25), Math.round(h.d * PVP_DMG)));
+    Snd.play("hurt");
+    hero.hp -= loss;
+    hero.hitT = 4;
+    floats.push({ x: hero.x, y: hero.y - 60, s: "-" + loss, c: "#ff6a5a", t: 0 });
+    if (hero.hp <= 0) {
+      hero.hp = 0;
+      pvpLose();
+    }
+  }
+  function pvpStep(dt) {
+    pvp.t = (performance.now() - pvp.at) / 1e3;
+    if (!pvp.live && pvp.t >= 0) {
+      pvp.live = true;
+      showBanner("B\u1EAFt \u0111\u1EA7u!");
+    }
+    if (W3 !== pvp.W) return pvpLose("R\u1EDDi kh\u1ECFi ch\u1ED7 \u0111\u1EA5u.");
+    const d = Math.hypot(hero.x - pvp.cx, (hero.y - pvp.cy) / 0.6);
+    if (d > PVP_RING) {
+      const k = PVP_RING / d;
+      hero.x = pvp.cx + (hero.x - pvp.cx) * k;
+      hero.y = pvp.cy + (hero.y - pvp.cy) * k;
+      hero.path = null;
+    }
+    const f = Math.max(0, hero.hp / hpMax());
+    if (Math.abs(f - pvp.sentHp) > 0.01) {
+      pvp.sentHp = f;
+      Cloud.hp(f);
+    }
+    if (pvp.live && pvp.t > PVP_TIME) {
+      const fh = pvp.mon.hp;
+      if (f < fh) pvpLose("H\u1EBFt gi\u1EDD, m\xE1u c\xF2n \xEDt h\u01A1n.");
+      else if (f === fh && Cloud.duel && Cloud.duel.s && Cloud.duel.s.a === Cloud.user.uid) Cloud.set({ st: "end", win: null, pay: 0 });
+    }
+  }
+  function pvpLose(why) {
+    if (!pvp || pvp.lost) return;
+    pvp.lost = 1;
+    const pay = Math.floor(S.stone * PVP_PAY);
+    S.stone -= pay;
+    Cloud.set({ st: "end", win: pvp.foe, pay });
+    pvpEnd({ st: "end", win: pvp.foe, pay }, why);
+  }
+  function pvpEnd(v, why) {
+    const p = pvp;
+    if (!p) return;
+    pvp = null;
+    p.W.mon = p.W.mon.filter((w) => w !== p.mon);
+    const me = Cloud.user && Cloud.user.uid;
+    if (v.win === me) {
+      const pay = Math.max(0, v.pay | 0);
+      if (!v.paid) {
+        S.stone += pay;
+        Cloud.set({ paid: true });
+      }
+      showBanner("Th\u1EAFng");
+      toast(`Th\u1EAFng ${p.foeN}` + (pay ? `, nh\u1EADn ${pay} linh th\u1EA1ch.` : ". \u0110\u1ED1i th\u1EE7 b\u1ECF ch\u1EA1y n\xEAn kh\xF4ng c\xF3 linh th\u1EA1ch."));
+    } else if (v.win == null) toast(`H\xF2a v\u1EDBi ${p.foeN}.`);
+    else {
+      showBanner("Thua");
+      toast(`Thua ${p.foeN}${why ? " (" + why + ")" : ""}, m\u1EA5t ${v.pay | 0} linh th\u1EA1ch.`);
+    }
+    Cloud.drop();
+    hero.hp = Math.max(hero.hp, Math.round(hpMax() * 0.3));
+    renderBag();
+    save();
+    Cloud.push();
+  }
+  Cloud.onDuel((kind, d) => {
+    if (!S) return;
+    const me = Cloud.user && Cloud.user.uid;
+    if (kind === "ask") return pvpAsk(d);
+    if (kind === "hit") {
+      if (pvpLive()) pvpTake(d);
+      return;
+    }
+    const v = d.s, foe = v.a === me ? v.b : v.a;
+    if (v.st === "no" && !pvp) {
+      if (v.a === me) toast(`${String(v.bn).slice(0, 16)} kh\xF4ng nh\u1EADn l\u1EDDi th\xE1ch \u0111\u1EA5u.`);
+      Cloud.drop();
+      return;
+    }
+    if (v.st === "go" && !pvp) pvpStart(d.id, foe, String(v.a === me ? v.bn : v.an).slice(0, 16));
+    if (!pvp) return;
+    const fh = v.hp && v.hp[foe];
+    if (Number.isFinite(fh)) pvp.mon.hp = Math.max(0, Math.min(1, fh));
+    if (v.left && v.left !== me && v.st !== "end") Cloud.set({ st: "end", win: me, pay: 0 });
+    if (v.st === "end" && v.win === me) pvpEnd(v);
+    else if (v.st === "end" && v.win == null) pvpEnd(v);
+  });
   var doorHere = (F) => F.door && (F.from ? F.from === fieldId || F.from === "hangnhac" && inSect : vil() && !inCave);
   function cultStep(q) {
     if (S.tv >= needTv(S.r, S.s)) {
@@ -15959,6 +16186,7 @@ const GUIDE = [
       toast("T\u1EF1 l\xE0m nhi\u1EC7m v\u1EE5 t\u1EAFt: m\xE1u d\u01B0\u1EDBi 25% m\xE0 h\u1EBFt thu\u1ED1c. V\u1EC1 th\xF4n h\u1ED3i s\u1EE9c (P d\xF9ng ph\xF9).");
     }
     if (autoOn) autoQuest(dt);
+    if (pvp) pvpStep(dt);
     hero.medT = hero.med ? (hero.medT || 0) + dt : 0;
     if (hero.medGo && hero.tx === null && !(hero.path && hero.path.length)) {
       hero.medGo = 0;
@@ -18009,6 +18237,14 @@ const GUIDE = [
       }
     }
     for (const w of W3.mon) {
+      if (w.pvp) {
+        const o = Cloud.others.get(w.pvp);
+        if (o) {
+          w.x = o.x;
+          w.y = o.y;
+        }
+        continue;
+      }
       if (w.dead) {
         if ((w.dead -= dt) <= 0) {
           w.dead = 0;
@@ -18215,7 +18451,7 @@ const GUIDE = [
       const s0 = xbeast(p2.k, p2.run ? (p2.t * 9 | 0) % 4 : 4 + (p2.t * 1.5 | 0) % 2);
       draw5(p2.life < 2 && (p2.t * 8 | 0) % 2 ? tinted(s0, "#ffffff", 0.5) : s0, p2.x, p2.y + 2 - fly - hop, p2.f);
     }]);
-    for (const w of W3.mon) if (!w.dead && inView(w.x, w.y)) D4.push([w.y, () => {
+    for (const w of W3.mon) if (!w.dead && !w.pvp && inView(w.x, w.y)) D4.push([w.y, () => {
       const B2 = BEAST[w.k], fly = B2 && B2.fly ? B2.fly + Math.round(Math.sin(w.t * 3) * 3) : 0;
       const sc2 = w.boss ? w.boss.sc : 1;
       if (w.boss) {
@@ -18320,6 +18556,16 @@ const GUIDE = [
         }
       }
     }]);
+    if (pvp && pvp.W === W3) {
+      g.save();
+      g.strokeStyle = `rgba(240,90,60,${0.55 + 0.2 * Math.sin(T * 4)})`;
+      g.lineWidth = 3;
+      g.setLineDash([10, 6]);
+      g.beginPath();
+      g.ellipse(pvp.cx - cx, pvp.cy - cy, PVP_RING, PVP_RING * 0.6, 0, 0, 7);
+      g.stroke();
+      g.restore();
+    }
     D4.sort((a, b) => a[0] - b[0]).forEach((d) => d[1]());
     naFx(cx, cy, night);
     sheetDraw(cx, cy);
@@ -18506,7 +18752,7 @@ const GUIDE = [
         p.dot(x + Math.sin(k * 9 + T) * 7, y + 20 - a * 44, hex2(hero.wglow), 1 - a);
       }
     }
-    for (const w of W3.mon) if (!w.dead && inView(w.x, w.y)) {
+    for (const w of W3.mon) if (!w.dead && !w.pvp && inView(w.x, w.y)) {
       const B2 = BEAST[w.k], fly = B2 && B2.fly ? B2.fly + Math.round(Math.sin(w.t * 3) * 3) : 0, sw = B2 ? B2.w : 70, sh2 = B2 ? B2.h : 46;
       const E = B2 ? B2.eyes : [eyeOf(w.k, 4)];
       for (const [ex, ey, col] of E) {
@@ -18577,7 +18823,7 @@ const GUIDE = [
       og.font = '600 14px "Be Vietnam Pro",system-ui';
     }
     overlayPlay(cx, cy);
-    for (const w of W3.mon) if (!w.dead && inView(w.x, w.y)) {
+    for (const w of W3.mon) if (!w.dead && !w.pvp && inView(w.x, w.y)) {
       const B2 = BEAST[w.k], bs = w.boss ? w.boss.sc : 1, ly = w.y - (B2 ? B2.label * bs + (B2.fly || 0) : 50 * bs);
       label((w.boss ? `Boss ${BOSS_TIER[w.boss.tier][0]} \xB7 ` : "") + w.n, w.x, ly - 11, w.boss ? "#ff7a5a" : "#f6d27a");
       og.font = '600 12px "Be Vietnam Pro",system-ui';
@@ -18618,7 +18864,7 @@ const GUIDE = [
     mm2.fillStyle = "rgba(10,14,30," + night * 0.5 + ")";
     mm2.fillRect(0, 0, 200, 200);
     for (const w of W3.mon) {
-      if (w.dead) continue;
+      if (w.dead || w.pvp) continue;
       mm2.fillStyle = "#ff5040";
       mm2.fillRect(ox + w.x * sc * 2.4 - 2, oy + w.y * sc * 2.4 - 2, 4, 4);
     }
@@ -18640,7 +18886,13 @@ const GUIDE = [
           b = w;
         }
       }
-      bossBar.hidden = !b;
+      if (pvp && pvp.W === W3) {
+        bossBar.hidden = false;
+        bbN.textContent = `\u0110\u1EA5u ph\xE1p \xB7 ${pvp.foeN}` + (pvp.live ? ` \xB7 c\xF2n ${Math.max(0, Math.ceil(PVP_TIME - pvp.t))} gi\xE2y` : ` \xB7 b\u1EAFt \u0111\u1EA7u sau ${Math.ceil(-pvp.t)}`);
+        bbF.style.width = (pvp.mon.hp * 100).toFixed(1) + "%";
+        bbT.textContent = `${Math.round(pvp.mon.hp * 100)}%`;
+      } else
+        bossBar.hidden = !b;
       if (b) {
         const hp = Math.max(0, Math.round(b.hp * b.max));
         bbN.textContent = `Boss ${BOSS_TIER[b.boss.tier][0]} \xB7 ${b.n} \xB7 c\u1EA5p ${b.lv}`;
@@ -18651,7 +18903,7 @@ const GUIDE = [
     hazeEl.style.opacity = W3.cave ? 0 : Math.max(0, 1 - night * 1.6) * (WX.kind === "sun" ? 1 : 0.45);
     document.getElementById("clock").textContent = `${W3.cave ? "Trong hang" : SN[season] + " \xB7 " + WX_NAME[WX.kind]} \xB7 ${String(Math.floor(hour)).padStart(2, "0")}:${String(Math.floor(hour % 1 * 60)).padStart(2, "0")}`;
   }
-  window.dbg = { fid: () => fieldId, resetCd: () => {
+  window.dbg = { fid: () => fieldId, pvp: () => pvp, nearAct, near: (r) => near(r), shots: () => shots.length, atk: () => [hero.atk, hero.cast, hero.pose, autoGap], resetCd: () => {
     artCd = 0;
     sectT = 0;
     fskT = 0;
