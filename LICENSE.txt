@@ -42,7 +42,8 @@ Be Vietnam Pro, Noto Serif and Charm, served from fonts/ as woff2 files taken fr
 SIL Open Font License, Version 1.1 (https://openfontlicense.org): Be Vietnam Pro, Copyright The Be Vietnam Pro
 Project Authors; Noto Serif, Copyright The Noto Project Authors; Charm, Copyright The Charm Project Authors.
 
-The public build leaves out the calligraphy font Fz Thư Pháp Giao Long (Fontzin); titles fall back to Charm.
+Fz Thư Pháp Giao Long (fonts/giao-long-subset.woff2), © Thái Hiếu, Fontzin.com, supplied by the game's owner for this
+private game and cut down to the letters of its titles. Its terms are Fontzin's, not the MIT license above.
 
 # Ninja Adventure (pixel-boy, https://pixel-boy.itch.io/ninja-adventure-asset-pack), CC0 1.0
 Music (audio/*.ogg) and the falling-petal and rain-splash sprites in img/na/ come from it. Attribution is not required;
