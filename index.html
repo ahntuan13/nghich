@@ -3799,7 +3799,7 @@ const QUESTS = [
   { id: 'linhchi', from: 'Mẹ', to: 'Mẹ', title: 'Linh Chi cho mẹ', text: 'Hái 3 Linh Chi ở bìa rừng phía tây nam (đứng cạnh, bấm F).', goal: { collect: { linhchi: 3 } }, take: true, pay: { stone: 20, tv: 30 }, end: 'Mẹ: "Con ngoan. Thôn mình nghèo, nhưng con thì nên đi xa hơn."', where: 'herb' },
   { id: 'soi', from: 'Thợ săn', to: 'Thợ săn', title: 'Sói ven sông', text: 'Diệt 3 Sói gió ở Bãi sói gió: qua cầu, rẽ lên phía bắc tới cổng gỗ (Space để đánh).', goal: { kill: 'grey', n: 3 }, pay: { stone: 30, tv: 40, items: { nanhsoi: 1 } }, end: 'Thợ săn: "Tay chân được đấy. Cầm thêm cái nanh này mà làm vốn."', where: 'grey' },
   { id: 'bia', from: 'Lão tiều phu', to: 'Lão tiều phu', title: 'Bia đá trong hang', text: 'Vào Hang viên châu (chân vách núi tây bắc), tìm bia đá cổ ở cuối hang.', goal: { reach: 'stele' }, pay: { tv: 20, open: 'meditate' }, end: 'Lão tiều phu: "Chữ trên bia là Dẫn Khí Quyết. Từ giờ cháu bấm Q mà ngồi thiền."', where: 'stele' },
-  { id: 'thien', from: null, to: null, title: 'Dẫn khí nhập thể', text: 'Ngồi thiền (Q) tới khi đầy thanh tu vi.', goal: { full: 1 }, pay: {} },
+  { id: 'thien', from: null, to: null, title: 'Dẫn khí nhập thể', text: 'Tới am thờ trong thôn, ngồi thiền (Q) tới khi đầy thanh tu vi. Bế quan chỉ ngồi được ở am thờ, tĩnh thất trong thành hoặc chỗ bế quan của phái.', goal: { full: 1 }, pay: {} },
   { id: 'dan', from: 'Thư sinh', to: 'Thư sinh', title: 'Dẫn Khí Đan', text: 'Mang 3 Linh Chi và 1 Nanh sói cho Thư sinh luyện đan.', goal: { collect: { linhchi: 3, nanhsoi: 1 } }, take: true, pay: { items: { dankhi: 1, bt_moc0: 1 } }, end: 'Thư sinh: "Đan thành rồi. Tặng thêm cuốn Đằng Mạn Thuật, lên Ngưng Khí thì học được. Giờ bấm B mà phá cảnh."', where: 'herb' },
   { id: 'pha', from: null, to: null, title: 'Phá cảnh', text: 'Bấm B mở bảng Tu luyện, đột phá lên Ngưng Khí tầng 1.', goal: { realm: [1, 0] }, pay: { stone: 30 } },
   { id: 'tong', from: 'Trưởng thôn', to: 'Trưởng thôn', title: 'Ba tông thu đồ', text: 'Gặp Trưởng thôn ở sân đá, chọn một trong ba tông.', goal: { sect: 1 }, pay: { tv: 60 } },
@@ -11319,7 +11319,10 @@ const GUIDE = [
         if (k === "AM" && am) continue;
         if (tryPut(k, x, y)) {
           placed++;
-          if (k === "AM") am = 1;
+          if (k === "AM") {
+            am = 1;
+            T2.seclude = { x, y: y + 24, n: "Am th\u1EDD trong th\xF4n" };
+          }
         }
       }
       T2.grown = placed;
@@ -11535,6 +11538,7 @@ const GUIDE = [
     mini.width = 240;
     mini.height = 150;
     mini.getContext("2d").drawImage(gr.cv, 0, 0, 240, 150);
+    if (T2.seclude) clearUnder({ ...gr, w: WW }, bins, T2.seclude.x + 50, T2.seclude.y + 50, 150, 56);
     {
       const px = T2.cave[0] + 40, py = T2.cave[1] + 60, pa = portalArt(s);
       T2.portal = [px, py];
@@ -12279,6 +12283,12 @@ const GUIDE = [
           T2.lamps.push([1250 + dx, 1130 + dy, "#ffb060", 24]);
         }
       }
+      {
+        const pd = medPad("#c8a060");
+        g2.drawImage(pd, 1460 - pd.width / 2, 520 - pd.height / 2);
+        T2.seclude = { x: 1460, y: 520, n: "T\u0129nh th\u1EA5t tr\xEAn \u0111\u1ED3i th\xE1p" };
+        T2.lamps.push([1460, 510, "#ffd27a", 26]);
+      }
       P2.push([hall(s, 150, true, SLATE), 900, FH - 60]);
       for (const [x, y] of [[96, 172], [FW - 96, 172], [96, FH - 70], [FW - 96, FH - 70]]) P2.push([LOFT, x, y]);
       {
@@ -12401,6 +12411,10 @@ const GUIDE = [
       T2.portal = [900, 955];
       T2.portalTh = F.sect;
       T2.lamps.push([900, 955, GATE_TH[F.sect].glow, 40]);
+      const pd = medPad(GATE_TH[F.sect].glow);
+      g2.drawImage(pd, 1290 - pd.width / 2, 420 - pd.height / 2);
+      T2.seclude = { x: 1290, y: 420, n: "T\u0129nh t\u1ECDa \u0111\xE0i " + SECTS[F.sect].n, mul: 1.5 };
+      T2.lamps.push([1290, 410, GATE_TH[F.sect].glow, 26]);
     }
     if (F.den) putB(caveMouth(s), 1060, 250, 40);
     if (F.mud) for (const [x, y] of [[560, 470], [1e3, 610], [300, 520]]) putB(logPile(), x, y, 28);
@@ -14233,9 +14247,20 @@ const GUIDE = [
     if (!S) return;
     if (!S.open.meditate) return toast('Ch\u01B0a bi\u1EBFt t\xE2m ph\xE1p. L\xE0m xong vi\u1EC7c "Bia \u0111\xE1 trong hang" tr\u01B0\u1EDBc.');
     if (hero.fly || kiep) return;
+    if (!hero.med && !seclusionHere()) {
+      const sp = seclusionSpot();
+      hero.medGo = 0;
+      if (!sp) return toast("\u1EDE \u0111\xE2y kh\xF4ng b\u1EBF quan \u0111\u01B0\u1EE3c. V\u1EC1 am th\u1EDD trong th\xF4n, t\u0129nh th\u1EA5t \u1EDF Th\xE0nh Tri\u1EC7u Qu\u1ED1c ho\u1EB7c ch\u1ED7 b\u1EBF quan c\u1EE7a ph\xE1i.");
+      if (goTo(sp[0], sp[1])) {
+        hero.medGo = 1;
+        toast(`B\u1EBF quan ph\u1EA3i ng\u1ED3i \u1EDF ${sp[2]}. \u0110ang \u0111i t\u1EDBi \u0111\xF3.`);
+      }
+      return;
+    }
     hero.med = hero.med ? 0 : 1;
+    hero.medGo = 0;
     hero.tx = hero.path = null;
-    toast(hero.med ? "Ng\u1ED3i thi\u1EC1n: tu vi t\u0103ng d\u1EA7n. B\u1EA5m ph\xEDm \u0111i \u0111\u1EC3 \u0111\u1EE9ng d\u1EADy." : "\u0110\u1EE9ng d\u1EADy.");
+    toast(hero.med ? "B\u1EBF quan: tu vi t\u0103ng d\u1EA7n. B\u1EA5m ph\xEDm \u0111i \u0111\u1EC3 \u0111\u1EE9ng d\u1EADy." : "\u0110\u1EE9ng d\u1EADy.");
   }
   var stopMed = () => {
     if (hero.med) hero.med = 0;
@@ -15935,6 +15960,13 @@ const GUIDE = [
     }
     if (autoOn) autoQuest(dt);
     hero.medT = hero.med ? (hero.medT || 0) + dt : 0;
+    if (hero.medGo && hero.tx === null && !(hero.path && hero.path.length)) {
+      hero.medGo = 0;
+      if (seclusionHere()) {
+        hero.med = 1;
+        toast("B\u1EBF quan: tu vi t\u0103ng d\u1EA7n. B\u1EA5m ph\xEDm \u0111i \u0111\u1EC3 \u0111\u1EE9ng d\u1EADy.");
+      }
+    }
     if (hero.med) {
       const n = needTv(S.r, S.s);
       if (S.tv < n) S.tv = Math.min(n, S.tv + medRate(S.r, S.s) * medMul() * dt);
@@ -17506,8 +17538,50 @@ const GUIDE = [
       }
     }
   }
+  function medPad(col) {
+    const c = document.createElement("canvas");
+    c.width = 76;
+    c.height = 40;
+    const x = c.getContext("2d");
+    x.fillStyle = "rgba(0,0,0,.28)";
+    x.beginPath();
+    x.ellipse(38, 24, 36, 14, 0, 0, 7);
+    x.fill();
+    x.fillStyle = "#6e6a62";
+    x.beginPath();
+    x.ellipse(38, 22, 34, 13, 0, 0, 7);
+    x.fill();
+    x.fillStyle = "#9a958a";
+    x.beginPath();
+    x.ellipse(38, 19, 32, 11, 0, 0, 7);
+    x.fill();
+    x.strokeStyle = col;
+    x.globalAlpha = 0.7;
+    x.lineWidth = 1.5;
+    x.beginPath();
+    x.ellipse(38, 19, 24, 8, 0, 0, 7);
+    x.stroke();
+    x.globalAlpha = 1;
+    x.fillStyle = "#8a6a3a";
+    x.beginPath();
+    x.ellipse(38, 19, 9, 4, 0, 0, 7);
+    x.fill();
+    x.fillStyle = "#b08a4a";
+    x.beginPath();
+    x.ellipse(38, 18, 7, 3, 0, 0, 7);
+    x.fill();
+    x.fillStyle = "#4a3a2a";
+    x.fillRect(62, 10, 6, 6);
+    x.fillStyle = "#c8a060";
+    x.fillRect(63, 8, 4, 2);
+    x.fillStyle = "rgba(220,220,220,.5)";
+    x.fillRect(64, 2, 1, 6);
+    return c;
+  }
+  var seclusionHere = () => W3.T.seclude && Math.hypot(hero.x - W3.T.seclude.x, hero.y - W3.T.seclude.y) < 60 || W3.sect && (onAltar() || hero.inH);
+  var seclusionSpot = () => W3.T.seclude ? [W3.T.seclude.x, W3.T.seclude.y, W3.T.seclude.n] : W3.sect && W3.T.altar ? [W3.T.altar[0], W3.T.altar[1] + 20, "B\u1EBF Quan \u0110\xE0i (h\u1EADu s\u01A1n)"] : null;
   var onAltar = () => W3.T.altar && Math.hypot(hero.x - W3.T.altar[0], hero.y - W3.T.altar[1]) < 56;
-  var medMul = () => (W3.sect && onAltar() ? 2 : 1) * (W3.sect && hero.inH && !onAltar() ? 1.5 * ((S.items.hnlenh || 0) > 0 ? 1.3 : 1) : 1) * (pass("tp_honnguyen") ? 1.9 : pass("tp_thaihu") ? 1.5 : pass("tp_tunguyen") ? 1.25 : 1);
+  var medMul = () => (W3.T.seclude && W3.T.seclude.mul && seclusionHere() ? W3.T.seclude.mul : 1) * (W3.sect && onAltar() ? 2 : 1) * (W3.sect && hero.inH && !onAltar() ? 1.5 * ((S.items.hnlenh || 0) > 0 ? 1.3 : 1) : 1) * (pass("tp_honnguyen") ? 1.9 : pass("tp_thaihu") ? 1.5 : pass("tp_tunguyen") ? 1.25 : 1);
   function teleport(id) {
     Snd.play("dash");
     closeModals();
@@ -17522,6 +17596,14 @@ const GUIDE = [
       setTimeout(() => showBanner(W3.name || "Tri\u1EC7u Qu\u1ED1c"), 500);
     }, 900);
   }
+  var onPad = () => {
+    const P2 = W3.T.portal;
+    if (P2) {
+      hero.x = P2[0];
+      hero.y = P2[1] + 34;
+      hero.view = "front";
+    }
+  };
   function travel2(id) {
     closeWorld();
     for (const w of W3.mon) w.aggro = 0;
@@ -17536,6 +17618,7 @@ const GUIDE = [
       inSect = false;
       W3 = surf;
       enterField("thanh");
+      onPad();
       updQuest();
       save();
       return;
@@ -17545,6 +17628,7 @@ const GUIDE = [
       inSect = false;
       W3 = surf;
       enterField(id === "thiam" ? "tat" : "hdt");
+      if (fieldId === (id === "thiam" ? "tat" : "hdt")) onPad();
       updQuest();
       save();
       return;
@@ -17553,9 +17637,7 @@ const GUIDE = [
       inCave = false;
       inSect = false;
       W3 = surf;
-      hero.x = 850;
-      hero.y = 915;
-      hero.view = "back";
+      onPad();
       toast("V\u1EC1 th\xF4n d\u01B0\u1EDBi n\xFAi.");
     } else if (id === "hangnhac" && !SECTW[season]) {
       showBanner("\u0110ang l\xEAn n\xFAi\u2026");
@@ -17571,6 +17653,7 @@ const GUIDE = [
       hero.x = HN_IN[0];
       hero.y = HN_IN[1];
       hero.view = "back";
+      onPad();
       showBanner("H\u1EB1ng Nh\u1EA1c Ph\xE1i");
       setTimeout(() => toast(S.invite === "hangnhac" && !S.sect ? "\u0110\u1EC7 t\u1EED ti\u1EBFp d\u1EABn \u0111\u1EE9ng d\u01B0\u1EDBi c\u1ED5ng s\u01A1n m\xF4n. Tr\xECnh th\u01B0 ti\u1EBFn c\u1EED cho h\u1EAFn." : member() ? "L\xEAn b\u1EADc \u0111\xE1 t\u1EDBi ngo\u1EA1i vi\u1EC7n, g\u1EB7p Qu\u1EA3n s\u1EF1 t\u1EA1p v\u1EE5." : "B\u1EA1n t\u1EDBi l\xE0m kh\xE1ch. Vi\u1EC7c t\xF4ng m\xF4n ch\u1EC9 d\xE0nh cho \u0111\u1EC7 t\u1EED H\u1EB1ng Nh\u1EA1c."), 1500);
     }
