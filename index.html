@@ -3846,7 +3846,8 @@ const FIREBASE_CONFIG = {
   projectId: "nghich-6b5eb",
   storageBucket: "nghich-6b5eb.firebasestorage.app",
   messagingSenderId: "766316803966",
-  appId: "1:766316803966:web:9b900a1f3d72c432f9252f"
+  appId: "1:766316803966:web:9b900a1f3d72c432f9252f",
+  databaseURL: "https://nghich-6b5eb-default-rtdb.asia-southeast1.firebasedatabase.app"
 };
 const Cloud = (() => {
   const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/', EVERY = 15 * 60e3;
@@ -3856,7 +3857,7 @@ const Cloud = (() => {
     if (fb) return fb;
     const [a, u, f] = await Promise.all(['app', 'auth', 'firestore'].map(n => import(SDK + 'firebase-' + n + '.js')));
     const app = a.initializeApp(FIREBASE_CONFIG);
-    return fb = { u, f, auth: u.getAuth(app), db: f.getFirestore(app) };
+    return fb = { app, u, f, auth: u.getAuth(app), db: f.getFirestore(app) };
   }
   const ref = () => fb.f.doc(fb.db, 'saves', user.uid);
   const acctOf = u => 'g-' + u.uid;
@@ -3886,8 +3887,41 @@ const Cloud = (() => {
       .finally(() => busy = null);
     return busy;
   }
+  // ---- seeing each other: Realtime Database pres/{map}/{uid}; only signed-in players, only the map you are in, gone when the tab closes
+  let rt = null, here = null, meRef = null, sentMe = {}, lastT = 0, offs = [], gen = 0;
+  const others = new Map(); // uid -> { d: their latest data, x, y: where they are drawn }
+  async function rtLoad() { if (!rt) { await load(); const d = await import(SDK + 'firebase-database.js'); rt = { d, db: d.getDatabase(fb.app) }; } return rt; }
+  const put = snap => { // someone else's data is untrusted: only finite positions get in, the game checks the rest as it draws
+    if (snap.key === (user && user.uid)) return; const v = snap.val();
+    if (!v || !Number.isFinite(v.x) || !Number.isFinite(v.y)) return others.delete(snap.key);
+    const o = others.get(snap.key) || { x: v.x, y: v.y }; o.d = v; if (Math.hypot(o.x - v.x, o.y - v.y) > 300) { o.x = v.x; o.y = v.y; } others.set(snap.key, o);
+  };
+  async function room(map, me) {
+    const g = ++gen; here = map; sentMe = {};
+    offs.forEach(f => f()); offs = []; others.clear();
+    if (meRef) { const r = meRef; meRef = null; try { rt.d.onDisconnect(r).cancel(); await rt.d.remove(r); } catch (e) { } }
+    if (!map || !user) return;
+    try {
+      await rtLoad(); if (g !== gen) return;
+      const r = rt.d.ref(rt.db, `pres/${map}/${user.uid}`);
+      await rt.d.onDisconnect(r).remove(); await rt.d.set(r, me);
+      if (g !== gen) { rt.d.remove(r); return; }
+      meRef = r; sentMe = { ...me };
+      const q = rt.d.ref(rt.db, 'pres/' + map);
+      offs = [rt.d.onChildAdded(q, put), rt.d.onChildChanged(q, put), rt.d.onChildRemoved(q, s => others.delete(s.key))];
+    } catch (e) { console.warn('cloud presence', e); }
+  }
+  // called every frame by the game: changes room when the map changes, sends only what changed, at most 3 times a second
+  function pres(map, me) {
+    if (!user || !FIREBASE_CONFIG.databaseURL || document.hidden || !me) map = null;
+    if (map !== here) { room(map, me); return; }
+    if (!meRef || performance.now() - lastT < 330) return;
+    const up = {}; for (const k in me) if (JSON.stringify(me[k]) !== JSON.stringify(sentMe[k])) up[k] = me[k];
+    if (!Object.keys(up).length) return;
+    lastT = performance.now(); Object.assign(sentMe, up); rt.d.update(meRef, up).catch(e => console.warn('cloud presence', e));
+  }
   setInterval(push, EVERY);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') push(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { push(); room(null); } });
   return {
     get on() { return !!FIREBASE_CONFIG; },
     get user() { return user; },
@@ -3899,7 +3933,8 @@ const Cloud = (() => {
       catch (e) { console.warn('cloud load', e); }
     },
     async signIn() { await load(); return fb.u.signInWithPopup(fb.auth, new fb.u.GoogleAuthProvider()); },
-    async signOut() { await push(); await fb.u.signOut(fb.auth); },
+    async signOut() { await push(); await room(null); await fb.u.signOut(fb.auth); },
+    pres, others,
     push,
     async wipe(i) { if (!user) return; delete sent[i]; try { await fb.f.setDoc(ref(), { ['s' + i]: fb.f.deleteField() }, { merge: true }); } catch (e) { console.warn('cloud wipe', e); } },
   };
@@ -15849,6 +15884,7 @@ const GUIDE = [
       saveT = 5;
       save();
     }
+    Cloud.pres(S && !menuOn ? mapKey() : null, S && { x: Math.round(hero.x), y: Math.round(hero.y), f: hero.f < 0 ? -1 : 1, v: hero.view, p: hero.fly ? "fly" : hero.med || asc ? "sit" : hero.pose === "walk" ? "walk" : "stand", n: S.name, r: S.r, s: S.s, l: S.look, sk: S.sect || 0, rk: S.rk || 0 });
     for (const f of floats) f.t += dt;
     for (let i = floats.length; i--; ) if (floats[i].t > 1.4) floats.splice(i, 1);
   }
@@ -16562,18 +16598,21 @@ const GUIDE = [
     return { g: L.g, hair: HCOL[L.hc][1], ...(HSTY[L.g][L.hs] || HSTY[L.g][0])[1], robe: b.robe, inner: b.inner, trim: b.trim, sash: b.sash, lower: b.lower, collar: b.collar, tassel: b.tassel, tie: b.tie, strap: L.robe === 0 ? 1 : 0, skirt: L.g === "nu" ? 1 : 0 };
   };
   var RANK_CAP = ["khan", "moc", "sat", "ngoc", "lien"];
-  var setPlayerLook = (L) => {
-    LOOK.player = buildLook(L);
-    const P2 = LOOK.player;
-    if (S && S.look === L && member() && !P2.hat) {
-      const i = S.rk || 0;
-      P2.cap = RANK_CAP[Math.min(i, 4)];
+  var lookOf = (L, sk, rk) => {
+    const P2 = buildLook(L);
+    if (sk && !P2.hat) {
+      const i = Math.max(0, Math.min(4, rk | 0));
+      P2.cap = RANK_CAP[i];
       if (P2.cap !== "khan") {
         P2.knot = 1;
         P2.bun = 0;
       }
-      if (hnMember()) Object.assign(P2, HN_ROBE(i));
+      if (sk === "hangnhac") Object.assign(P2, HN_ROBE(i));
     }
+    return P2;
+  };
+  var setPlayerLook = (L) => {
+    LOOK.player = S && S.look === L ? lookOf(L, S.sect, S.rk) : buildLook(L);
     for (const k in pc) if (k.startsWith("player")) delete pc[k];
   };
   var COURT = null;
@@ -17457,6 +17496,7 @@ const GUIDE = [
     updQuest();
     save();
   }
+  var mapKey = () => inCave ? "cave" : fieldId || (inSect ? "hangnhac" : "thon");
   var placeId = () => {
     const r = fieldId && (FIELD[fieldId].from || fieldId);
     return inSect ? "hangnhac" : r === "hdt" ? "huyendao" : r === "tat" ? "thiam" : r === "thanh" ? "thanh" : "thon";
@@ -18024,6 +18064,40 @@ const GUIDE = [
       const f = (w.run || fly) && w.ice <= 0 ? (w.t * (fly ? 12 : 9) | 0) % 4 : 4 + (w.t * 1.5 | 0) % 2, s0 = sc2 > 1 ? bigOf(W_(w.k, f), sc2) : W_(w.k, f), s = w.boss && w.n.includes("V\u01B0\u01A1ng") && !XB[w.k] ? tinted(s0, "#ff2a1a", 0.38) : s0;
       draw5(w.hit > 0 ? tinted(s, "#ffffff", 1) : w.ice > 0 ? tinted(s, "#8ad8ff") : w.burn > 0 ? tinted(s, "#ff6a2a") : s, w.x + w.kx, w.y + 2 - fly - (w.jz || 0), w.f);
     }]);
+    for (const [uid, o] of Cloud.others) {
+      const d = o.d, w = "pl_" + uid;
+      if (d !== o.seen) {
+        o.seen = d;
+        const lk = JSON.stringify([d.l, d.sk, d.rk]);
+        if (lk !== o.lk) {
+          o.lk = lk;
+          try {
+            LOOK[w] = lookOf(d.l, d.sk, d.rk);
+            o.bad = 0;
+          } catch (e2) {
+            o.bad = 1;
+          }
+          for (const k in pc) if (k.startsWith(w)) delete pc[k];
+        }
+      }
+      const dx = d.x - o.x, dy = d.y - o.y, e = 1 - Math.exp(-12 * (T - (o.t ?? T)));
+      o.t = T;
+      o.mv = Math.hypot(dx, dy) > 1;
+      o.x += dx * e;
+      o.y += dy * e;
+      if (o.bad || !inView(o.x, o.y)) continue;
+      D4.push([o.y, () => {
+        try {
+          const fly = d.p === "fly", pose2 = fly ? "fly" : d.p === "sit" ? "sit" : o.mv ? "walk" : "stand", fr = pose2 === "walk" ? (T * 10 | 0) % 4 : pose2 === "fly" ? (T * 4 | 0) % 6 : pose2 === "stand" ? (T * 1.6 | 0) % 2 : 0;
+          const v = fly || pose2 === "sit" ? "front" : ["front", "back", "side"].includes(d.v) ? d.v : "front", y = o.y - (fly ? 14 : 0);
+          shadow(o.x, o.y, fly ? 5 : 6);
+          if (fly) draw5(BIG2, o.x, y + 6, d.f);
+          draw5(P_(w, pose2, fr, v), o.x, y + 2, d.f < 0 ? -1 : 1);
+        } catch (e2) {
+          o.bad = 1;
+        }
+      }]);
+    }
     D4.push([hero.y, () => {
       const y = hero.y - hero.alt + (hero.fly ? Math.round(Math.sin(T * 3) * 1.5) : 0);
       shadow(hero.x, hero.y, hero.fly ? 5 : 6);
@@ -18320,6 +18394,18 @@ const GUIDE = [
     };
     for (const n of W3.npc) if (inView(n.x, n.y) && (!n.crowd || Math.hypot(n.x - hero.x, n.y - hero.y) < 60)) label(n.n, n.x, n.y - 62, n.q ? "#f2d070" : "#efe3c6");
     for (const o of W3.amb || []) if (o.n && inView(o.x, o.y)) label(o.n, o.x, o.y - 62, "#bfe0c8");
+    for (const o of Cloud.others.values()) if (!o.bad && inView(o.x, o.y)) {
+      const d = o.d, y = o.y - (d.p === "fly" ? 14 : 0);
+      label(String(d.n || "\u0110\u1EA1o h\u1EEFu").slice(0, 16), o.x, y - 72, "#bfe6ff");
+      if (RLM[d.r]) {
+        og.font = '600 11px "Be Vietnam Pro",system-ui';
+        try {
+          label(rname(d.r, d.s | 0), o.x, y - 62, "#9fc8e8");
+        } catch (e) {
+        }
+        og.font = '600 14px "Be Vietnam Pro",system-ui';
+      }
+    }
     label(document.getElementById("nm").textContent, hero.x, hero.y - hero.alt - 72, "#ffffff");
     if (S) {
       og.font = '600 11px "Be Vietnam Pro",system-ui';
