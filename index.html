@@ -18717,7 +18717,7 @@ const GUIDE = [
     });
     setTimeout(check, 2e4);
   }
-  window.dbg = { buildLook: (L) => buildLook(L), wepName: () => wepName(hero.weapon), walkable: (x, y) => walkable(x, y), qTarget: () => qTarget(), needTv: (r, s) => needTv(r, s), ff: (sec) => {
+  window.dbg = { wepName: () => wepName(hero.weapon), walkable: (x, y) => walkable(x, y), qTarget: () => qTarget(), needTv: (r, s) => needTv(r, s), ff: (sec) => {
     for (let t = 0; t < sec; t += 0.05) {
       T += 0.05;
       hero.t += 0.05;
