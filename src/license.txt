@@ -1,0 +1,63 @@
+MIT License
+
+Copyright (c) 2026 Patch
+Copyright (c) 2026 Hugo Duprez
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+# Notices
+
+**Hugo Duprez.** `src/core/sim.js` and the effects that say so at the top of their file adapt Sprite Fusion's
+open-source pixel art VFX (https://www.spritefusion.com/pixel-art-vfx), Copyright (c) 2026 Hugo Duprez, MIT License.
+
+**Hollow Crown.** `src/core/act.js` adapts how Hollow Crown plays its skills (poses on 12 fps steps, hit-stops, the springy
+straw target), from
+https://github.com/rehan-remade/hollow-crown, Copyright (c) 2026 rehan-remade, MIT License.
+
+**Patch Pixel.** The font in `gallery/fonts` is Patch's own and is not covered by this repository's MIT license. See
+`gallery/fonts/NOTICE.md`.
+
+
+# Fonts in fonts/
+
+Be Vietnam Pro, Noto Serif and Charm, served from fonts/ as woff2 files taken from the Fontsource packages
+(@fontsource/be-vietnam-pro, @fontsource/noto-serif, @fontsource/charm). Each is licensed under the
+SIL Open Font License, Version 1.1 (https://openfontlicense.org): Be Vietnam Pro, Copyright The Be Vietnam Pro
+Project Authors; Noto Serif, Copyright The Noto Project Authors; Charm, Copyright The Charm Project Authors.
+
+Fz Thư Pháp Giao Long (fonts/giao-long-subset.woff2), © Thái Hiếu, Fontzin.com, supplied by the game's owner for this
+private game and cut down to the letters of its titles. Its terms are Fontzin's, not the MIT license above.
+
+# Ninja Adventure (pixel-boy, https://pixel-boy.itch.io/ninja-adventure-asset-pack), CC0 1.0
+Music (audio/*.ogg) and the falling-petal and rain-splash sprites in img/na/ come from it. Attribution is not required;
+it is given here with thanks.
+
+# PVFX Foundry 1.4 (Pixel VFX Studio), CC0 1.0 — effect sheets in img/fx/
+25 effect sheets (lit tier, grid layout) with frame data in fxsheets.js, from the copy of the pack Ahn supplied.
+CC0 asks for no attribution; it is given here with thanks.
+
+# Pixel Crawler - Free Pack, by Anokolisa — a few rocks and plants in pcenv.js
+The pack's terms allow use and alteration in any project, commercial included; the art may not be sold as assets.
+
+# Xianxia Pixel Pack 2.1, CC0 1.0 — the new beasts in img/xp/ (xbeasts.js)
+  grey, frost, blood, nganmao, tamkhuyen, hovuong, baho, songduc, bear, boar in img/xp/ are repainted and reshaped from the pack's wolf (xf_mob_wolf).
+Fifteen kinds of beast, two red kings and the flood dragon Thương Giao are cut from the pack's mob and boss sheets and
+turned to face right; common beasts at half size, kings full size and washed red. CC0 asks for no attribution; it is given here with thanks.
+- img/xp/baohao.png: Bào Hào, a hunt boss redrawn offline on the Xianxia Pixel Pack's wolf (CC0), as the other four-legged beasts. img/xp/tuonglieu.png, oanhon.png, khoiloi.png, hinhthien.png, daxoa.png, tamdien.png: drawn for this game (procedural serpent; the game's own figure painter plus hand-placed parts). Archetypes after Sơn Hải Kinh and folk ghost tales, which are public lore; no picture was traced.
