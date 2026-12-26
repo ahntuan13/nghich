@@ -46,6 +46,13 @@ rows = [
  ('Tự động', 'Kiểm tra tự đánh quái và tự làm nhiệm vụ', 'Đã sửa', '26/12/2026', 'Giả lập từ đầu: lỗi đứng im 50 phút vì đòn lan đánh thức boss SĂN. Đã sửa: boss SĂN chỉ nhận đòn khi bạn bấm chọn nó, đi xa thì nó nguôi. Sau khi sửa: tới Trúc Cơ sau khoảng 76 phút'),
  ('Nhân vật', 'Nhân vật cao theo hình Phàm Nhân, khung 56x106, có 3 hướng (trước, sau, ngang), đứng thở và đi 4 khung', 'Bước 1', '26/12/2026', 'Đổi màu theo 17 bộ trang phục và màu tóc; nam và nữ. Đang hiện ở màn tạo nhân vật và bảng Hành Trang. Ngoài bản đồ vẫn là nhân vật cũ cho tới bước 2 (phóng to NPC, nhà, cầu theo)'),
  ('Avatar', 'Avatar chân dung chi tiết nam và nữ', 'Đã cập nhật', '26/12/2026', 'Tự vẽ 80x80, đổi màu tóc và áo theo nhân vật; ở góc trên, ô chọn nhân vật và khung hội thoại'),
+ ('Thôn', 'Cây Linh Lực dời lên, tán xòe rộng hai bên; tinh thạch dời vào sân đá, không chắn đường', 'Đã cập nhật', '26/12/2026', ''),
+ ('Nhân vật', 'Dáng nghiêng vẽ lại thật (mặt nghiêng, mũi, một mắt, tóc sau gáy), đi có sải chân và vung tay', 'Đã cập nhật', '26/12/2026', ''),
+ ('Nhân vật', 'Thêm động tác: chém (4 khung), ra chiêu (4 khung), ngồi thiền (2 khung); ngự kiếm dùng dáng đứng', 'Đã cập nhật', '26/12/2026', 'Nam và nữ, đổi màu theo 17 bộ trang phục'),
+ ('Nhân vật', 'Nhân vật cao đã vào bản đồ (cách A: lớp người vẽ mịn gấp rưỡi)', 'Đã cập nhật', '26/12/2026', 'Bản đồ giữ nguyên. Cây, mái nhà, vũ khí, hiệu ứng đứng trước vẫn che lên người; người nhận ánh sáng ngày đêm. NPC và người chơi khác vẫn dáng chibi'),
+ ('Tự động', 'Không tự đánh boss màu; tự gỡ khi kẹt 25 giây', 'Đã sửa', '26/12/2026', 'Chạy giả lập từ đầu không còn kẹt, tới Trúc Cơ khoảng 69 phút'),
+ ('Mã nguồn', 'Đưa mã nguồn chia file lên GitHub (src/) và công cụ vẽ hình (tools/)', 'Đã cập nhật', '26/12/2026', 'Trang chơi vẫn là index.html gộp một file'),
+ ('Tài liệu', 'File Phan_bo_quai.xlsx: quái, boss theo bãi và cảnh giới', 'Đã gửi', '26/12/2026', 'Ghi vào ô vàng rồi gửi lại'),
 ]
 W = [16, 52, 14, 12, 80]
 def cell(r, c, v, s): return f'<c r="{"ABCDE"[c]}{r}" s="{s}" t="inlineStr"><is><t xml:space="preserve">{escape(v)}</t></is></c>'
