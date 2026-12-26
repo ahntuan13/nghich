@@ -57,7 +57,7 @@ const BOSSES = [
   ['b_tuonglieu', 'tuonglieu', 'Tương Liễu', 18, 'ran', 0, 0, 1.4, [['anhnguyen', .35], ['yeudan4', .5], ['yeudan3', 1], ['robe_xichlong', .2], ['robe_tu', 0.05]], 3],
 ];
 const BOSS_RESPAWN = 180;
-const ORB_DROP = { hunt: .3, cm: .25 }; // about one kill in two or three of a hunt boss, one win in four over a sect master (Ahn: 'đánh 1 lần or 3 lần mới ra')
+const ORB_DROP = { hunt: .3, cm: .1 }; // a hunt boss about one kill in three; a sect master, fought again every 15 minutes, one win in ten
 // boss tiers: name, health as a multiple of a plain beast of the same level, bite as a multiple of its bite
 const BOSS_TIER = [['thường', 1.5, 1.3], ['trung', 2, 1.6], ['cao', 2.5, 2], ['SĂN', 4, 2.6]];
 const beastHp = lv => Math.round(80 * Math.pow(2.1, lv - 1));

@@ -923,15 +923,23 @@ const DUEL_FX = { hangnhac: ['melee-blade-beam-slash', '#7ac8ff'], huyendao: ['l
 // every few seconds the opponent marks where you stand and strikes there with its sect's move: step out of the circle
 function duelAct(w, dt) { const D = w.duel; if ((D.t -= dt) > 0) return; D.t = w.duel.kind === 'cm' ? 3.2 : 4.2; const x = hero.x, y = hero.y, [fx] = DUEL_FX[D.sk];
   sheet('telegraphs-aoe-circle-warn', x, y); setTimeout(() => { if (w.dead || W.mon[0] !== w) return; sheet(fx, x, y - 10); if (Math.hypot(hero.x - x, (hero.y - y) / .6) < 46) heroHit(Math.round((lvPow(w.lv) * 9 + 10) * (D.kind === 'cm' ? 1.4 : 1)), sectNh(D.sk)); }, 900); }
-function duelWin(w) { const { sk, kind } = w.duel, v = SECTS[sk]; w.dead = 1e9; { const e = sectNh(sk); if (S.hes && !S.hes.includes(e)) { S.hes.push(e); setTimeout(() => { showBanner('Thêm hệ ' + NH[e][0]); toast(`Thắng ${v.n}, ngộ thêm hệ ${NH[e][0]}. Đánh quái sẽ tự dùng hệ khắc nó.`); }, 3200); } } W.cheer = 0; for (const n of W.npc.slice(0, 5)) floats.push({ x: n.x, y: n.y - 74, s: 'Thua rồi!', c: '#ffb0a0', t: 0 });
-  { S.vd = S.vd || {}; const first = !S.vd[sk + kind], st = (kind === 'cm' ? 600 : 300) / (first ? 1 : 3) | 0; S.vd[sk + kind] = 1; S.stone += st; if (first && S.sect) addCong(kind === 'cm' ? 200 : 100);
-    toast(first ? `Thắng ${w.n} lần đầu: ${st} linh thạch, ${kind === 'cm' ? 200 : 100} bạc. Trận thắng này được tính khi xin lên bậc.` : `Thắng ${w.n} lần nữa: ${st} linh thạch.`); }
+function duelWin(w) { const { sk, kind } = w.duel, v = SECTS[sk], own = sk === S.sect; w.dead = 1e9;
+  if (!own) { const e = sectNh(sk); if (S.hes && !S.hes.includes(e)) { S.hes.push(e); setTimeout(() => { showBanner('Thêm hệ ' + NH[e][0]); toast(`Thắng ${v.n}, ngộ thêm hệ ${NH[e][0]}. Đánh quái sẽ tự dùng hệ khắc nó.`); }, 3200); } }
+  W.cheer = 0; for (const n of W.npc.slice(0, 5)) floats.push({ x: n.x, y: n.y - 74, s: 'Thua rồi!', c: '#ffb0a0', t: 0 });
+  S.vd = S.vd || {}; S.vdT = S.vdT || {}; const key = sk + kind, first = !S.vd[key], st = (kind === 'cm' ? 600 : 300) / (first ? 1 : 3) | 0; S.vd[key] = 1; S.vdT[key] = Date.now(); S.stone += st;
+  if (first && kind === 'pho') { ownWep(v.wep); showBanner('Đoạt ' + wepName(v.wep)); toast(`Thắng ${w.n}: đoạt ${wepName(v.wep)}${own ? '' : ' (vũ khí phái khác, mạnh 80%)'} và ${st} linh thạch. Muốn có chiêu của nó phải đoạt bí tịch từ Chưởng môn.`); }
+  else if (first) { S.bitich = S.bitich || {}; S.bitich[v.wep] = 1; showBanner('Đoạt bí tịch ' + wepName(v.wep)); toast(`Thắng ${w.n}: đoạt bí tịch ${wepName(v.wep)}${own ? '' : ' (80%)'} và ${st} linh thạch. Cầm ${wepName(v.wep)} là dùng được chiêu: ${GIFT_SK[heMain()] || ''}`); }
+  else toast(`Thắng ${w.n} lần nữa: ${st} linh thạch.`);
   if (fight) { fight.boss = w.n; setTimeout(() => showFight('Thắng ' + w.n), 1500); } save(); Cloud.push(); }
-function duelAsk(k, n) { const m = document.getElementById('cult'), v = SECTS[k], P = DUEL[k].pho, C = DUEL[k].cm, vd = S.vd || {}, he = NH[sectNh(k)][0], got = (S.hes || []).includes(sectNh(k));
-  const pay = (kind, st, cg) => vd[k + kind] ? `thắng lại được ${st / 3 | 0} linh thạch` : `thắng lần đầu được ${st} linh thạch, ${cg} bạc${got ? '' : ', ngộ hệ ' + he}`;
-  m.innerHTML = `<h3>${n.n} · ${v.n}</h3><p style="margin:0 0 8px;font-size:13px">"Người của ${SECTS[S.sect].n} tới ${v.n} làm gì?"</p>
-  <div style="display:flex;flex-direction:column;gap:6px"><button data-k="pho">Tỷ thí: lên võ đài đấu ${P[1]} (cấp ${P[2]}), ${pay('pho', 300, 100)}</button>
-  <button data-k="cm" ${vd[k + 'pho'] ? '' : 'disabled'}>Tỷ thí chưởng môn: lên võ đài đấu ${C[1]} (cấp ${C[2]}), ${vd[k + 'pho'] ? pay('cm', 600, 200) : 'phải thắng ' + P[1] + ' trước'}</button><button data-k="">Chỉ đi ngang qua</button></div>`;
+// the arena (Ahn 26/12): vice master from chân truyền (Trúc Cơ) for the sect's weapon, master from trưởng lão (Kết Đan) for its manual; any of the three sects
+const DUEL_RK = { pho: 2, cm: 3 }, DUEL_CD = 15 * 60e3; // the rank each needs; a rematch waits a quarter of an hour
+function duelAsk(k, n) { const m = document.getElementById('cult'), v = SECTS[k], P = DUEL[k].pho, C = DUEL[k].cm, vd = S.vd || {}, own = k === S.sect, he = NH[sectNh(k)][0], got = own || (S.hes || []).includes(sectNh(k));
+  const wait = kind => (((S.vdT || {})[k + kind] || 0) + DUEL_CD - Date.now()) / 60e3, rkOk = kind => (S.rk || 0) >= DUEL_RK[kind];
+  const line = (kind, prize, st) => !rkOk(kind) ? `cần bậc ${rankList()[DUEL_RK[kind]][1]} (${rname(...rankList()[DUEL_RK[kind]][0])})` : wait(kind) > 0 ? `đấu lại sau ${Math.ceil(wait(kind))} phút` : vd[k + kind] ? `thắng lại được ${st / 3 | 0} linh thạch` : `thắng lần đầu được ${prize}${own ? '' : ' (80%)'}, ${st} linh thạch${got ? '' : ', ngộ hệ ' + he}`;
+  const ok = kind => rkOk(kind) && wait(kind) <= 0;
+  m.innerHTML = `<h3>${n.n} · ${v.n}</h3><p style="margin:0 0 8px;font-size:13px">${own ? '"Đồng môn muốn lên võ đài thử sức với các vị trưởng bối?"' : `"Người của ${SECTS[S.sect].n} tới ${v.n} làm gì?"`}</p>
+  <div style="display:flex;flex-direction:column;gap:6px"><button data-k="pho" ${ok('pho') ? '' : 'disabled'}>Đoạt Bảo Khí: đấu ${P[1]} (cấp ${P[2]}), ${line('pho', wepName(v.wep), 300)}</button>
+  <button data-k="cm" ${ok('cm') ? '' : 'disabled'}>Đoạt Bảo Vật: đấu ${C[1]} (cấp ${C[2]}), ${line('cm', 'bí tịch ' + wepName(v.wep), 600)}</button><button data-k="">${own ? 'Để lúc khác' : 'Chỉ đi ngang qua'}</button></div>`;
   m.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { m.hidden = true; if (!b.dataset.k) return; duelKind = b.dataset.k; stopMed(); say(n.n, `Được. Ta đưa ngươi tới võ đài gặp ${duelKind === 'cm' ? C[1] : P[1]}. Nhớ né vòng đỏ dưới chân.`); setTimeout(() => enterField('vd_' + k), 900); });
   m.hidden = false; }
 let fieldId = null; // which beast ground (or the Huyệt Phù sect) the hero is in, null elsewhere
@@ -1004,8 +1012,7 @@ function fieldNpcAct(n) {
 }
 // ---------- joining a sect: the village head writes a letter, the sect's greeter at the gate takes it ----------
 function greetAct(k, n) {
-  if (S.sect === k) return { t: 'F  Nói chuyện · ' + n.n, go: () => say(n.n, 'Đồng môn cả, có việc cứ hỏi các chấp sự.') };
-  if (S.sect) return { t: 'F  Nói chuyện · ' + n.n, go: () => duelAsk(k, n) };
+  if (S.sect) return { t: 'F  Võ đài · ' + n.n, go: () => duelAsk(k, n) }; // own sect or another: the arena
   if (S.invite === k && !S.sect) return { t: 'F  Trình thư tiến cử · ' + n.n, go: () => joinSect(k) };
   return { t: 'F  Nói chuyện · ' + n.n, go: () => say(n.n, S.invite && !S.sect ? `Thư này gửi ${SECTS[S.invite].n}, không phải ở đây.` : S.sect ? 'Người phái khác chỉ được làm khách.' : n.line || 'Không có thư tiến cử thì chỉ được làm khách. Muốn nhập môn hãy về gặp Trưởng thôn.') };
 }
@@ -1014,10 +1021,9 @@ const GIFT_N = { tulong: { kim: 'Kim Long Trảm Kiếm', moc: 'Mộc Long Kiế
   phuto: { kim: 'Canh Kim Phá Giáp Phù', moc: 'Thanh Mộc Phệ Linh Phù', thuy: 'Huyền Thủy Băng Bạo Phù', hoa: 'Xích Viêm Phần Thiên Phù', tho: 'Hậu Thổ Trấn Nhạc Phù' },
   amthi: { kim: 'Thái Bạch Kim Cương Phiên', moc: 'Thanh Mộc Vạn Linh Phiên', thuy: 'Huyền Minh Hàn Thủy Phiên', hoa: 'Xích Viêm Phần Hồn Phiên', tho: 'Hậu Thổ Trấn Nhạc Phiên' } };
 const GIFT_SK = { kim: 'Kim khí xuyên giáp: đòn đầu mỗi lượt 35% bạo kích gấp đôi.', moc: 'Linh mộc trói chân 1,5 giây, hút 4% khí huyết về cho mình.', thuy: 'Thủy triều đẩy lùi kẻ địch quanh mục tiêu, làm chậm 2,5 giây.', hoa: 'Nổ lan quanh mục tiêu, thiêu đốt cả đám.', tho: 'Địa chấn làm choáng 1 giây, phá khiên (đánh boss +25%).' };
-const isGift = k => !!GIFT_N[k];
+const isGift = k => !!GIFT_N[k], hasBT = k => !!(S && S.bitich && S.bitich[k]), ownGift = k => !!(S && SECTS[S.sect] && SECTS[S.sect].wep === k);
 const wepName = k => isGift(k) ? GIFT_N[k][(S && S.hes && S.hes[0]) || 'kim'] : (CX_WEP.find(r => r[0] === k) || [, k])[1];
 function ownWep(k) { S.weps = S.weps || []; if (!S.weps.includes(k)) S.weps.push(k); equip(k, (CX_WEP.find(r => r[0] === k) || [])[8] || '#c8d2dc'); S.weapon = k; }
-function giveSectWep() { const v = SECTS[S.sect]; if (!v || (S.weps || []).includes(v.wep)) return; ownWep(v.wep); setTimeout(() => { showBanner('Nhận ' + wepName(v.wep)); toast(`Chưởng môn ban ${wepName(v.wep)}, vũ khí riêng của ${v.n}.`); }, 2400); }
 function joinSect(k) {
   const v = SECTS[k]; S.sect = k; S.hes = [sectNh(k)]; S.rk = 0; S.invite = null; showBanner('Nhập môn ' + v.n); sheet('ui-quest-complete', 0, 0, { follow: hero, oy: -40 }); gain('phu_phai', 3);
   const w1 = { hangnhac: 'kiemthuong', huyendao: 'phuthuong', thiam: 'phienthuong' }[k]; toast(`Vào ${v.n}, bậc ${rankOf()[1]}. Nhận ${wepName(w1)}, vũ khí thường. Săn quái ở bãi thấp lấy bạc mua vũ khí theo hệ ở thợ rèn của phái (300, 500, 700 bạc). ${wepName(v.wep)} phái ban khi lên Trúc Cơ.`); setPlayerLook(S.look); ownWep(w1); if (S.r >= 2) giveSectWep(); { const e = S.hes[0]; setTimeout(() => toast(`Linh căn hệ ${NH[e][0]}: đánh quái hệ ${NH[KHAC[e]][0]} mạnh thêm 20% (tương khắc), quái hệ ${NH[SINH[e]][0]} yếu đi 20% (mình sinh ra nó). Vũ khí của phái theo hệ ${NH[e][0]}.`), 4200); } /* plain iron on joining; the element weapons are bought with bạc; the sect's own weapon waits for Trúc Cơ */ updQuest(); save(); Cloud.push();
@@ -1166,7 +1172,7 @@ const tierIdx = () => !S ? 0 : S.r === 0 ? 0 : S.r === 1 ? 1 + S.s : 11 + (S.r -
 const SECT_SHOP = { hangnhac: [['thanhcuong', 300, 1.3], ['xichdong', 500, 1.6], ['huyenthiet', 700, 1.9]], huyendao: [['thapluc', 300, 1.3], ['thaplam', 500, 1.6], ['thaptim', 700, 1.9]], thiam: [['phienluc', 300, 1.3], ['phienlam', 500, 1.6], ['phientim', 700, 1.9]] }; // green, blue, purple by damage
 const SHOP_WEP = Object.values(SECT_SHOP).flat();
 const GRADE_MUL = { 'Phàm phẩm': 1, 'Linh phẩm': 1.6, 'Bảo phẩm': 1.8, 'Địa phẩm': 2.2, 'Thiên phẩm': 2.6, 'Tiên phẩm': 3 };
-const wepMul = k => { if (!k) return 1; const sw = SHOP_WEP.find(r => r[0] === k); if (sw) return sw[2]; const r = typeof CX_WEP !== 'undefined' && CX_WEP.find(r => r[0] === k); return r ? GRADE_MUL[r[2]] || (r[2].startsWith('Thần') ? 3.4 : 1.5) : 1; };
+const wepMul = k => isGift(k) && !ownGift(k) ? .8 * wepMul0(k) : wepMul0(k), wepMul0 = k => { if (!k) return 1; const sw = SHOP_WEP.find(r => r[0] === k); if (sw) return sw[2]; const r = typeof CX_WEP !== 'undefined' && CX_WEP.find(r => r[0] === k); return r ? GRADE_MUL[r[2]] || (r[2].startsWith('Thần') ? 3.4 : 1.5) : 1; };
 // ngũ hành: each sect gives a character one element, drawn at random per character; beating another sect's arena adds that sect's.
 // Every beast and boss has one too. Damage dealt follows Ahn's sheet (Vu_khi_va_tuyet_ky.xlsx, its yellow cells): striking the element
 // yours feeds (sinh) +20%, the element yours overcomes (khắc) -20%, any other x1. (Taking damage: heIn below.)
@@ -1176,7 +1182,7 @@ const SINH = { moc: 'hoa', hoa: 'tho', tho: 'kim', kim: 'thuy', thuy: 'moc' }, K
 const NH_KHAC_B = .2, NH_SINH_B = -.2, nhRel = (a, b) => KHAC[a] === b ? 1 + NH_KHAC_B : SINH[a] === b ? 1 + NH_SINH_B : 1;
 const sectNh = k => { if (!S.nhs) { const p = NH_K.slice().sort(() => Math.random() - .5); S.nhs = { hangnhac: p[0], huyendao: p[1], thiam: p[2] }; } return S.nhs[k]; };
 const heMain = () => S && S.hes && S.hes[0]; window.heMain = () => heMain() || 'kim';
-const heOut = w => !S || !S.hes || !w.he ? 1 : Math.max(...S.hes.map(e => nhRel(e, w.he))); // the hero picks the element that suits the foe best
+const heOut = w => !S || !S.hes || !w.he ? 1 : Math.max(...S.hes.map(e => { const r = nhRel(e, w.he); return r !== 1 && isGift(hero.weapon) ? 1 + (r - 1) * 1.5 : r; })); // the sect's weapon: ±30% instead of ±20% (Ahn's sheet) // the hero picks the element that suits the foe best
 const heIn = w => !heMain() || !w.he ? 1 : KHAC[w.he] === heMain() ? 1.3 : KHAC[heMain()] === w.he ? .8 : 1;
 // beasts' elements: by what they are where it is plain, else a fixed draw from the kind's name
 const KIND_NH = { grey: 'kim', kiemlinh: 'kim', kimkiem: 'kim', thima: 'kim', frost: 'thuy', toad: 'thuy', toad_v: 'thuy', bat: 'thuy', thuyquy: 'thuy', thuonggiao: 'thuy', boar: 'tho', bear: 'tho', thachnhan: 'tho', thomoc: 'moc', snake: 'moc', lucxa: 'moc', nhenbach: 'moc', spider: 'moc', daotinh: 'moc', blood: 'hoa', hoama: 'hoa', hoatinh: 'hoa', xichhoa: 'hoa', hohoa: 'hoa', luchoa: 'hoa' };
@@ -1264,10 +1270,11 @@ function basic() {
     return; }
   // from Ngưng Khí the weapon leaves the hand, flies at the foe and strikes
   const w = near(reachOf()); hero.atk = .2; if (!w) return; face(w); hero.cast = .3; hero.pose = 'cast'; Snd.play('sword');
-  const [ux, uy] = dirTo(w), n = flyN(); for (let i = 0; i < n; i++) shots.push({ kind: 'fly', wep: hero.weapon, w, x: hero.x + ux * 10, y: hero.y - 30 - hero.alt, side: [0, 140, -140, 260][i], sp: 380, delay: i * .06, fx: null, t: 0, a: Math.atan2(uy, ux), sk: isGift(hero.weapon) && i === 0 ? heMain() : null });
+  const [ux, uy] = dirTo(w), n = flyN(); for (let i = 0; i < n; i++) shots.push({ kind: 'fly', wep: hero.weapon, w, x: hero.x + ux * 10, y: hero.y - 30 - hero.alt, side: [0, 140, -140, 260][i], sp: 380, delay: i * .06, fx: null, t: 0, a: Math.atan2(uy, ux), sk: isGift(hero.weapon) && hasBT(hero.weapon) && i === 0 ? heMain() : null });
 }
 // the skill of the sect's weapon, on the first sword of each volley (Ahn's sheet, column Q)
-function giftHit(w, e) {
+function giftHit(w, e) { const m0 = skMul; if (!ownGift(hero.weapon)) skMul = m0 * .8; try { giftHit0(w, e); } finally { skMul = m0; } } // another sect's manual works at 80%
+function giftHit0(w, e) {
   const near = r => W.mon.filter(o => o !== w && !o.dead && !o.duel && Math.hypot(o.x - w.x, o.y - w.y) < r);
   if (e === 'kim') { const cr = Math.random() < .35; hurt(w, cr ? 18 : 9); if (cr) { sheet('impacts-crit-hit', w.x, w.y - 18); floats.push({ x: w.x, y: w.y - 64, s: 'Bạo kích!', c: NH.kim[1], t: 0 }); } }
   else if (e === 'moc') { sheet('nature-vine-snare', w.x, w.y + 2); hurt(w, 8, 0, () => { w.ice = Math.max(w.ice, 1.5); hero.hp = Math.min(hpMax(), hero.hp + hpMax() * .04); }); }
@@ -1329,7 +1336,7 @@ function castSkill(auto) {
   const w = clickMon && !clickMon.dead && W.mon.includes(clickMon) ? clickMon : near(reachOf()); if (!w) { if (!auto) toast('Không có quái trong tầm.'); return false; }
   hero.mp -= c; stopMed(); face(w); hero.cast = .4; hero.pose = 'cast'; hero.ring = .8; Snd.play('sword'); src = SKN[e];
   sheet('arcane-magic-circle', w.x, w.y + 2); floats.push({ x: hero.x, y: hero.y - 90, s: SKN[e], c: NH[e][1], t: 0 });
-  for (const o of W.mon.filter(o => !o.dead && !o.duel && Math.hypot(o.x - w.x, o.y - w.y) < 70)) { hurt(o, isGift(hero.weapon) ? 22 : 14); giftHit(o, e); }
+  for (const o of W.mon.filter(o => !o.dead && !o.duel && Math.hypot(o.x - w.x, o.y - w.y) < 70)) { hurt(o, isGift(hero.weapon) ? 22 : 14); if (isGift(hero.weapon) && hasBT(hero.weapon)) giftHit(o, e); }
   return true;
 }
 function autoFight(dt) {
@@ -1639,7 +1646,7 @@ function doBreak() {
   if (big) { showBanner('Linh khí thiên hạ đổ về một người'); setTimeout(() => showBanner(asc ? asc.name : rname(S.r, S.s)), 3800); add(X.holyPillar, { x: hero.x, y: hero.y + 4 }, 3.6); add(X.healAoe, { x: hero.x, y: hero.y + 2, palette: GOLD }, 4.4); }
   else { showBanner(rname(S.r, S.s)); add(X.healAoe, { x: hero.x, y: hero.y + 2, palette: GOLD }, .3); }
   learnBooks();
-  if (S.r === 2 && S.s === 0) { hero.learned = true; giveSectWep(); setTimeout(() => toast('Lên Trúc Cơ: mở ngự kiếm, bấm V để bay.'), 1200); }
+  if (S.r === 2 && S.s === 0) { hero.learned = true; setTimeout(() => toast('Lên Trúc Cơ: mở ngự kiếm (V), thành chân truyền. Gặp Đệ tử tiếp dẫn để lên võ đài đoạt vũ khí phái.'), 1200); }
   else setTimeout(() => toast(`Phá cảnh thành công: ${rname(S.r, S.s)}.`), 600);
   setTimeout(adviseGrounds, 5200); updQuest(); save(); Cloud.push();
 }
@@ -2024,7 +2031,7 @@ function htAttr(mid) {
   const hes = (S.hes || []).filter(Boolean), dot = e => `<b style="color:${NH[e][1]}">${NH[e][0]}</b>`, by = e => NH_K.find(k => KHAC[k] === e), sect = S.sect && SECTS[S.sect], wk = hero.weapon;
   mid.innerHTML = `<div class="htAttr"><p><b style="font-size:16px">${String(S.name || '').slice(0, 20)}</b><br>${rname(S.r, S.s | 0)} · cấp ${heroLv()}<br>${sect ? `${sect.n} · bậc ${rankOf()[1]}` : 'Chưa vào môn phái'}</p>
     <p><b>Linh căn và ngũ hành</b></p><ul>${hes.length ? hes.map(e => `<li>${dot(e)}: đánh hệ ${dot(KHAC[e])} (mình khắc nó) +20%, đánh hệ ${dot(SINH[e])} (mình sinh ra nó) −20%. Bị hệ ${dot(by(e))} đánh đau hơn.</li>`).join('') : '<li>Chưa vào môn phái, chưa định hệ.</li>'}</ul>
-    <p><b>Chiêu thức</b></p><ul><li>Đánh thường (Space): ${S.r >= 1 && wk ? `${flyN()} ${wk.startsWith('phien') || wk === 'amthi' ? 'đầu lâu nhỏ' : wk.startsWith('phu') ? 'linh phù' : 'phi kiếm'} bay ra` : 'quyền cước'}</li>${heMain() ? `<li>Tuyệt kỹ (phím 1): <b>${SKN[heMain()]}</b>, tốn ${skCost()} linh lực, không hồi chiêu. Đánh quái mục tiêu và mọi quái quanh nó trong 70 bước.</li>` : ''}${isGift(wk || '') ? `<li>Vũ khí phái: ${GIFT_SK[heMain()] || ''}</li>` : ''}${orbHave().length ? `<li>${ORB_SK} (phím 2): tốn ${orbCost()} linh lực, hồi ${ORB_CD} giây. Vệt sáng chở ${orbHave().length}/5 viên châu, nổ trúng mục tiêu và quái quanh 60 bước${orbOn('kim') ? ', làm chậm' : ''}${orbOn('hoa') ? ', 20% chí mạng' : ''}.</li>` : ''}</ul></div>`;
+    <p><b>Chiêu thức</b></p><ul><li>Đánh thường (Space): ${S.r >= 1 && wk ? `${flyN()} ${wk.startsWith('phien') || wk === 'amthi' ? 'đầu lâu nhỏ' : wk.startsWith('phu') ? 'linh phù' : 'phi kiếm'} bay ra` : 'quyền cước'}</li>${heMain() ? `<li>Tuyệt kỹ (phím 1): <b>${SKN[heMain()]}</b>, tốn ${skCost()} linh lực, không hồi chiêu. Đánh quái mục tiêu và mọi quái quanh nó trong 70 bước.</li>` : ''}${isGift(wk || '') ? `<li>Chiêu của ${wepName(wk)}: ${hasBT(wk) ? (GIFT_SK[heMain()] || '') + (ownGift(wk) ? '' : ' (80%)') : 'chưa có bí tịch, đoạt từ Chưởng môn trên võ đài'}</li>` : ''}${orbHave().length ? `<li>${ORB_SK} (phím 2): tốn ${orbCost()} linh lực, hồi ${ORB_CD} giây. Vệt sáng chở ${orbHave().length}/5 viên châu, nổ trúng mục tiêu và quái quanh 60 bước${orbOn('kim') ? ', làm chậm' : ''}${orbOn('hoa') ? ', 20% chí mạng' : ''}.</li>` : ''}</ul></div>`;
 }
 function renderBag() {
   const pnl = document.getElementById('bagPanel'), bag = document.getElementById('bag'); if (!bag || !S) return; bag.innerHTML = '';
@@ -2173,7 +2180,8 @@ function startGame(save0) {
   // full screen on entering the game: the page always fills the window; the browser's own full screen only where it is allowed
   document.body.classList.add('play'); const de = document.documentElement; if (!document.fullscreenElement && de.requestFullscreen) de.requestFullscreen().catch(() => {});
   document.getElementById('frame').classList.remove('creating');
-  S = save0; if (S.sect && S.rk == null) S.rk = (S.congAll || 0) >= 250 ? 1 : 0; // older saves ranked by robe automatically; keep at most the first step, the rest now needs asking
+  S = save0; if (S.sect && SECTS[S.sect] && (S.weps || []).includes(SECTS[S.sect].wep) && !S.bitich) S.bitich = { [SECTS[S.sect].wep]: 1 }; // the skill came with the weapon before (26/12)
+  if (S.sect && S.rk == null) S.rk = (S.congAll || 0) >= 250 ? 1 : 0; // older saves ranked by robe automatically; keep at most the first step, the rest now needs asking
   lastRobes = -1; if (!outfitOpen(S.look.robe || 0, S.r, S.s)) S.look.robe = 0; setPlayerLook(S.look); hero.look = 'player'; demo = false; hero.tx = hero.path = null;
   // saves from before the manuals: whoever is already past Phàm Nhân gets the Kim manual they would have earned
   learnBooks();
@@ -2239,7 +2247,7 @@ Object.assign(CHAT, {
 });
 // ranks: [realm reached, name, arena wins against other sects needed]; you ask to go up, it is never automatic.
 // Hằng Hà ranks by robe colour as in the novel, and the robe goes with the rank
-const RANKS = { all: [[[0, 0], 'ngoại môn', 0], [[1, 4], 'nội môn', 0], [[2, 0], 'chân truyền', 1], [[3, 0], 'trưởng lão', 3]] }; // [realm reached, title, arena wins over other sects]; the same in every sect (Ahn 26/12)
+const RANKS = { all: [[[0, 0], 'ngoại môn', 0], [[1, 4], 'nội môn', 0], [[2, 0], 'chân truyền', 0], [[3, 0], 'trưởng lão', 0]] }; // [realm reached, title, arena wins over other sects]; the same in every sect (Ahn 26/12)
 const rankOk = nx => !!nx && (S.r > nx[0][0] || (S.r === nx[0][0] && S.s >= nx[0][1])) && winsN() >= nx[2];
 const winsN = () => Object.keys(S.vd || {}).filter(k => !k.startsWith(S.sect)).length; // different arena opponents beaten, each counted once
 const rankList = () => RANKS.all;
