@@ -32,7 +32,7 @@ const GUIDE = [
   ['Ngũ hành', 'Đánh hệ mình khắc thì mạnh hơn 20% (vũ khí phái 30%), đánh hệ khắc mình thì yếu đi chừng ấy. Quái ghi hệ trong ngoặc trước tên.'],
   ['Linh lực', 'Thanh lam dưới thanh máu. Tự hồi chậm, ngồi thiền hồi nhanh. <kbd>R</kbd> uống Hồi Linh Đan, <kbd>T</kbd> uống thuốc máu.'],
   ['Tu luyện', 'Ngưng Khí chủ yếu lên bằng săn quái và nhiệm vụ; ngồi thiền (<kbd>Q</kbd>) được rất ít, chỉ ngồi được ở chỗ bế quan. <kbd>B</kbd> mở bảng Tu luyện: đủ tu vi, linh thạch và vật phẩm thì đột phá.'],
-  ['Trúc Cơ Đan', 'Săn ba vị linh thảo: Thạch Hùng Quả (Thạch Giáp Hùng Vương, Bãi gấu tây), Xà Linh Thảo (Độc Nhãn Xà Vương, Hốc rắn), Chu Ty Hoa (Bạch Chu Mẫu, Hang nhện); mỗi boss rơi 40%. Đem về Đan sư cùng 400 linh thạch để luyện.'],
+  ['Trúc Cơ Đan', 'Săn ba vị linh thảo, mỗi vị có hai boss khác hệ, rơi 40% mỗi lần: Thạch Hùng Quả (Thạch Giáp Hùng Vương ở Bãi gấu tây, hoặc Hàn Sương Lang Vương ở Bờ sông đông), Xà Linh Thảo (Độc Nhãn Xà Vương ở Hốc rắn, hoặc Hắc A Cẩu ở Mộ Địa Âm Phiến), Chu Ty Hoa (Bạch Chu Mẫu ở Hang nhện, hoặc Hổ Vương ở Bãi gấu tây). Bị boss khắc hệ thì đánh con kia. Đem về Đan sư cùng 400 linh thạch để luyện.'],
   ['Thiên kiếp', 'Lên Trúc Cơ 3 đạo lôi, Kết Đan 6, mỗi đại cảnh giới sau thêm 3. Đứng yên mà hứng sét: mỗi đạo chịu được làm thân thể mạnh thêm. Lắp pháp bảo chống kiếp trước khi độ.'],
   ['Bậc trong phái', 'Tự lên theo cảnh giới, hiện dưới tên nhân vật: nội môn (Ngưng Khí 5), chân truyền (Trúc Cơ), trưởng lão (Kết Đan).'],
   ['Võ đài', 'Gặp Đệ tử tiếp dẫn phái nào thì đấu ở phái đó, cả phái mình. Phó chưởng môn (từ chân truyền) cho vũ khí phái; Chưởng môn (từ trưởng lão) cho bí tịch, chiêu của vũ khí ấy. Đồ phái khác mạnh 80%, thắng phái khác lần đầu ngộ thêm hệ. Đấu lại phải chờ 15 phút.'],

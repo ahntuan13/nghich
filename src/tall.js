@@ -116,7 +116,7 @@ const TALL_K = 1.5, TALL_FOOT = [33, 102], TALL_STRIKE_HAND = [[-4.7, -48, -2.3]
 const TQ = [];
 function tallQ(g, c, sx, sy, f, VW, VH, under) {
   const x0 = Math.max(0, sx - 24), y0 = Math.max(0, sy - 70), w = Math.min(VW, sx + 24) - x0, h = Math.min(VH, sy + 2) - y0;
-  const t0 = performance.now(); if (w > 0 && h > 0) TQ.push({ c, sx, sy, f, x0, y0, w, h, under, pre: g.getImageData(x0, y0, w, h).data }); TALL.ms = (TALL.ms || 0) + performance.now() - t0;
+  const t0 = performance.now(); if (w > 0 && h > 0) TQ.push({ c, sx, sy, f, x0, y0, w, h, under, nofx: !!(TALL.pz && Math.abs(sx - TALL.pz[0]) < 70 && Math.abs(sy - TALL.pz[1]) < 46), pre: g.getImageData(x0, y0, w, h).data }); // on the teleport circle its glow is light, not something in front TALL.ms = (TALL.ms || 0) + performance.now() - t0;
 }
 // the scene under each tall figure as it stood once every sprite was drawn, before the river ripples and the light of the hour
 function tallPost(d8, VW) { for (const q of TQ) { const a = new Uint8ClampedArray(q.w * q.h * 4); for (let y = 0; y < q.h; y++) a.set(d8.subarray(((q.y0 + y) * VW + q.x0) * 4, ((q.y0 + y) * VW + q.x0 + q.w) * 4), y * q.w * 4); q.post = a; } }
@@ -138,7 +138,7 @@ function tallFlush(pc, outd, VW) {
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const i = ((y0 + y) * VW + x0 + x) * 4, j = (y * 48 + x) * 4, base = q.post, k = (y * w + x) * 4;
       const fx = Math.abs(outd[i] - base[k] * lr) + Math.abs(outd[i + 1] - base[k + 1] * lg) + Math.abs(outd[i + 2] - base[k + 2] * lb) > 60;
-      if (!same[y * w + x] || fx) { od[j] = outd[i]; od[j + 1] = outd[i + 1]; od[j + 2] = outd[i + 2]; od[j + 3] = 255; any = 1; }
+      if (!same[y * w + x] || (fx && !q.nofx)) { od[j] = outd[i]; od[j + 1] = outd[i + 1]; od[j + 2] = outd[i + 2]; od[j + 3] = 255; any = 1; }
     }
     // the figure, in the light around it (a tint only when it is darker than day)
     let fig = q.c;

@@ -31,19 +31,19 @@ const BOSSES = [
   ['b_soi', 'grey', 'Phong Lang Vương', 2, 'soi', 0, 0, 2, [['nanhsoi', 1], ['dasoi', 1]], 0],
   ['b_gau', 'bear', 'Thạch Giáp Hùng Vương', 7, 'gau', 0, 0, 2, [['dagau', 1], ['yeudan1', .6], ['hungqua', .4], ['robe_hac', 0.08]], 1],
   ['b_xa', 'snake', 'Độc Nhãn Xà Vương', 9, 'ran', 0, 0, 2, [['xadam', 1], ['yeudan1', .6], ['xalinh', .4], ['robe_hac', 0.08]], 1],
-  ['b_suong', 'frost', 'Hàn Sương Lang Vương', 6, 'song', 0, 0, 2, [['langnha', 1], ['yeudan1', .6], ['robe_tulan', .05], ['robe_hac', 0.08]], 1],
+  ['b_suong', 'frost', 'Hàn Sương Lang Vương', 6, 'song', 0, 0, 2, [['langnha', 1], ['yeudan1', .6], ['hungqua', .4], ['robe_tulan', .05], ['robe_hac', 0.08]], 1],
   // Huyệt Phù's red toad king guards the valley; the flood dragon sleeps at its far end, the valley's strongest
   ['b_thiem', 'toad_v', 'Kim Thiềm Vương', 7, 'thucoc', 0, 0, 1, [['yeudan1', 1], ['huyettinh', .5]], 1],
   ['b_giao', 'thuonggiao', 'Thương Giao', 8, 'thucoc', 0, 0, 1, [['yeudan1', 1], ['huyettinh', 1], ['ngugiac', .6], ['robe_lukim', .05]], 2],
   // Hằng Hà's back mountain: a red sword spirit king among the sword spirits
   // the beasts Ahn added: a white tiger king on the scree, a spider mother in the boar wood, a winged demon panther leading the howlers
-  ['b_ho', 'hovuong', 'Hổ Vương', 7, 'gau', 0, 0, 2, [['daho', 1], ['yeudan1', .6], ['robe_tulan', .06]], 1],
+  ['b_ho', 'hovuong', 'Hổ Vương', 7, 'gau', 0, 0, 2, [['daho', 1], ['yeudan1', .6], ['chuty', .4], ['robe_tulan', .06]], 1],
   ['b_chu', 'nhenbach', 'Bạch Chu Mẫu', 10, 'hangnhen', 0, 0, 2, [['tonhen', 1], ['yeudan1', .6], ['chuty', .4]], 1],
   ['b_bao', 'songduc', 'Song Dực Ma Báo', 11, 'dong', 0, 0, 1.5, [['madu', 1], ['huyettinh', .4], ['robe_kimgiap', .04], ['robe_bach', 0.06]], 1],
   ['b_kiem', 'kiemlinh_v', 'Huyết Kiếm Linh Vương', 3, 'rungcui', 0, 0, 1, [['yeudan1', 1], ['thietkhoang', .8]], 1],
   ['b_buc', 'bat', 'Huyết Bức Vương', 11, 'bucdoi', 0, 0, 2, [['bucdu', 1], ['huyettinh', .3], ['robe_bach', 0.06]], 1],
   // Ahn's black hell-hound: horns, a collar of gold bells, a tail of fire, loose among the graves
-  ['b_cau', 'hacacau', 'Hắc A Cẩu', 9, 'modia', 0, 0, 1.5, [['yeudan1', 1], ['huyettinh', .6], ['robe_lukim', .05], ['robe_hac', 0.08]], 1],
+  ['b_cau', 'hacacau', 'Hắc A Cẩu', 9, 'modia', 0, 0, 1.5, [['yeudan1', 1], ['huyettinh', .6], ['xalinh', .4], ['robe_lukim', .05], ['robe_hac', 0.08]], 1],
   ['b_mang', 'snake', 'Thanh Lân Mãng', 11, 'hangnhac', 2060, 1880, 2, [['xadam', 1], ['yeudan1', 1], ['robe_kimgiap', .04]], 2],
   // hunt bosses and the sect masters can drop a Ngũ Hành Châu (orbDrop in index.html): a random one the player lacks, at ORB_DROP
   // hunt bosses (tier 3, 'săn'): one or two a chapter, far above their ground, left alone until struck, back after 15 minutes;

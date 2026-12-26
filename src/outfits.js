@@ -51,8 +51,8 @@ const OUT_ST = [[0], [0], [.04], [.06, 'moc', .1], [.08, 'tho', .1], [.1, 'kim',
   [.08, 'hoa', .15], [.12, 'moc', .2], [.15, 'kim', .2], [.18, 'hoa', .25], [.08, 'thuy', .15], [.12, 'kim', .2], [.15, 'hoa', .2], [.18, 'tho', .25]];
 const DROP_NEED = { 13: [1, 4], 14: [2, 0], 15: [2, 2], 16: [3, 0], 17: [1, 4], 18: [2, 0], 19: [2, 2], 20: [3, 0] }; // a dropped robe can be worn only from this realm (Ahn: không đủ bậc không mặc được)
 const outfitWear = (i, r, s) => { const q = DROP_NEED[i]; return outfitOpen(i, r, s) && (!q || r > q[0] || (r === q[0] && s >= q[1])); };
-console.assert(OUT_ST.length === 21, 'outfit stats');
-const outfitOpen = (i, r, s) => { const q = OUTFITS[i][2]; if (q === 'drop') return !!(typeof S !== 'undefined' && S && S.robes && S.robes.includes(i)); return r > q[0] || (r === q[0] && s >= q[1]); };
+
+const outfitOpen = (i, r, s) => { const q = OUTFITS[i][2]; if (typeof q === 'string' && q.startsWith('sect:')) return !!(typeof S !== 'undefined' && S && S.sect === q.slice(5)); if (q !== 'drop' && i > 1 && typeof S !== 'undefined' && S && !S.sect) return false; /* realm robes only once in a sect */ if (q === 'drop') return !!(typeof S !== 'undefined' && S && S.robes && S.robes.includes(i)); return r > q[0] || (r === q[0] && s >= q[1]); };
 console.assert(OUTFITS.every(o => LOOK[o[1]]) && outfitOpen(0, 0, 0) && !outfitOpen(2, 0, 9) && outfitOpen(3, 1, 4) && Object.values(ROBE_DROP).every(i => OUTFITS[i][2] === 'drop'), 'outfits');
 // Hằng Hà robes by rank, as in the novel: grey, black, white, red, purple. A disciple wears the robe of the rank, and only that
 const HN_ROBES = [
@@ -68,3 +68,11 @@ console.assert(HN_ROBES.length === 5 && HN_ROBE(9).robe, 'hn robes');
 Object.assign(LOOK, { rb1: HN_ROBE(1), rb2: HN_ROBE(2), rb3: HN_ROBE(3), rb4: HN_ROBE(4) });
 OUTFITS.push(['Hắc Bào', 'rb1', 'drop', 'Áo đen trơn.'], ['Bạch Bào', 'rb2', 'drop', 'Áo trắng trơn.'], ['Xích Bào', 'rb3', 'drop', 'Áo đỏ viền vàng.'], ['Tử Bào', 'rb4', 'drop', 'Áo tím viền vàng.']);
 Object.assign(ROBE_DROP, { robe_hac: 17, robe_bach: 18, robe_xich: 19, robe_tu: 20 });
+// each sect's uniform, put on when one joins (Ahn 26/12: lên phái mới thay đồ, mỗi phái một màu áo): the colours of its disciples
+{ const uf = (k, src) => { let v; Object.defineProperty(LOOK, k, { configurable: true, enumerable: true, get: () => v || (v = (L => ({ robe: L.robe, inner: L.inner, trim: L.trim, sash: L.sash, lower: L.lower || L.robe, collar: L.collar, tassel: L.tassel }))(src())) }); }; // the disciples' looks load later (ambient.js)
+  uf('uf_hangnhac', () => HN_ROBE(0)); uf('uf_huyendao', () => LOOK.hd1); uf('uf_thiam', () => LOOK.ta1);
+  OUTFITS.push(['Đạo bào Hằng Hà', 'uf_hangnhac', 'sect:hangnhac', 'Áo đệ tử Hằng Hà Phái.'], ['Đạo bào Huyệt Phù', 'uf_huyendao', 'sect:huyendao', 'Áo đệ tử Huyệt Phù Phái: tím viền vàng.'], ['Đạo bào Âm Phiến', 'uf_thiam', 'sect:thiam', 'Áo đệ tử Âm Phiến Phái: lục thẫm viền ngọc.']);
+  OUT_ST.push([.03], [.03], [.03]); }
+const SECT_UF = { hangnhac: 21, huyendao: 22, thiam: 23 };
+
+console.assert(OUT_ST.length === OUTFITS.length, 'outfit stats');

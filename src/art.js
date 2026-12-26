@@ -544,6 +544,6 @@ function bigCenser(kind) {
     s.ell(cx, 60, 11, 10, hexv('#c8d0c4')); s.ell(cx - 4, 58, 3, 3, B[0]); s.ell(cx + 4, 58, 3, 3, B[0]); s.rect(cx - 4, 65, 8, 2, B[0]); s.px(cx - 4, 58, G); s.px(cx + 4, 58, G); // a skull with green eyes
     for (const x of [8, 76]) { s.rect(x - 2, 20, 4, 20, B[2]); s.ell(x, 18, 4, 5, G); s.ell(x, 19, 2, 3, hexv('#d8fff0')); } // ghost-fire on its two horns
   }
-  for (const [x, h] of [[cx - 8, 20], [cx, 26], [cx + 8, 18]]) { const top = (kind === 'huyendao' ? 14 : kind === 'hangnhac' ? 30 : 38) - h; s.rect(x, top, 2, h, hexv('#a82418')); s.rect(x, top - 1, 2, 2, hexv('#ffb050')); } // three thick sticks of incense
+  for (const [x, h] of [[cx - 8, 20], [cx, 26], [cx + 8, 18]]) { const top = (kind === 'huyendao' ? 46 : kind === 'hangnhac' ? 30 : 38) - h; /* Huyệt Phù's: in the rim before the pagoda lid, where they show (above the lid they fell off the sprite) */ s.rect(x, top, 2, h, hexv('#a82418')); s.rect(x, top - 1, 2, 2, hexv('#ffb050')); } // three thick sticks of incense
   return s.done();
 }
