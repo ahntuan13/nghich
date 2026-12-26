@@ -241,9 +241,9 @@ Object.assign(LOOK, {
 });
 // [look, name, level, boss tier, sect move shown when it strikes]
 const DUEL = {
-  hangnhac: { pho: ['pho_hn', 'Phó chưởng môn Hằng Hà', 13, 1], cm: ['chuongmon', 'Chưởng môn Hằng Hà', 16, 2] },
-  huyendao: { pho: ['pho_hd', 'Phó chưởng môn Huyệt Phù', 13, 1], cm: ['phuclang', 'Phúc Lãng Khách', 16, 2] },
-  thiam: { pho: ['pho_ta', 'Phó chưởng môn Âm Phiến', 13, 1], cm: ['cm_ta', 'Chưởng môn Âm Phiến', 16, 2] },
+  hangnhac: { pho: ['pho_hn', 'Phó chưởng môn Hằng Hà', 11, 1], cm: ['chuongmon', 'Chưởng môn Hằng Hà', 15, 2] }, // the level of a fresh Trúc Cơ / Kết Đan (Ahn 26/12)
+  huyendao: { pho: ['pho_hd', 'Phó chưởng môn Huyệt Phù', 11, 1], cm: ['phuclang', 'Phúc Lãng Khách', 15, 2] },
+  thiam: { pho: ['pho_ta', 'Phó chưởng môn Âm Phiến', 11, 1], cm: ['cm_ta', 'Chưởng môn Âm Phiến', 15, 2] },
 };
 for (const sk in DUEL) for (const kind in DUEL[sk]) { const [look, name] = DUEL[sk][kind]; BEAST['duel_' + sk + '_' + kind] = { w: 36, h: 64, sh: 10, label: 70, name, eyes: [] }; }
 const duelSprite = (look, f) => { const c = person(look, f < 4 ? 'walk' : 'stand', f < 4 ? f : 0, 'side'); return c; };
