@@ -42,7 +42,7 @@ const AMB = {
     ...[0, 1, 2].flatMap(r => [-220, -180, -140, 140, 180, 220].map((d, i) => { const k = r * 6 + i, base = ['dtvang', 'disciple', 'dtden'][r], v = (hash(k, 11) * 5) | 0;
       return { who: v ? base + v : base, act: hash(k, 13) > .2 ? 'train' : 'stand', x: 1100 + d + Math.round((hash(k, 17) - .5) * 10), y: 1196 + r * 36 + Math.round((hash(k, 19) - .5) * 8), ph: hash(k, 23) }; })),
     // counters: pills by Đan Phòng, blades by Binh Khí Các, tea on the landing where the way forks
-    { who: 'chapsu', act: 'stand', x: 480, y: 862, prop: 'dan', px: 480, py: 852, n: 'Quầy đan dược', line: 'Đan bán bằng điểm cống hiến, không bán bằng linh thạch. Làm việc rồi hẵng quay lại.' },
+    { who: 'chapsu', act: 'stand', x: 480, y: 862, prop: 'dan', px: 480, py: 852, n: 'Quầy đan dược', line: 'Đan bán bằng bạc. Trúc Cơ Đan thì phải nhờ Đan sư luyện.' },
     { who: 'tapdich2', act: 'stand', x: 1470, y: 1436, prop: 'binh', px: 1470, py: 1426, n: 'Quầy binh khí', line: 'Kiếm gỗ, kiếm sắt cho đệ tử mới. Pháp khí thật thì lên Cống Hiến Đường.' },
     { who: 'dtden1', act: 'stand', x: 950, y: 2120, prop: 'tra', px: 950, py: 2110, n: 'Quán trà', line: 'Trà hậu sơn, uống một chén tỉnh cả người. Đệ tử ngoại môn được uống không mất tiền.' },
     // chores and errands: water from the spring to the vats, runners on the stairs

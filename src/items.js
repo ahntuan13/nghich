@@ -25,38 +25,39 @@ const MATS = [
 // bosses of chapter 1: key, beast art, name, level, map, x, y, scale, drops [item, chance][], tier (BOSS_TIER)
 const BOSSES = [
   ['b_tru', 'boar', 'Hắc Mao Trư Vương', 4, 'heo', 0, 0, 2, [['trumao', 1], ['yeudan1', .6], ['thietkhoang', .5]], 0],
-  ['b_nguu', 'bull', 'Man Ngưu Vương', 11, 'dong', 0, 0, 1, [['ngugiac', 1], ['tp_kimcang', .1], ['yeudan1', 1]], 1],
-  ['b_lang', 'blood', 'Huyết Lang Vương', 11, 'dong', 0, 0, 2, [['langnha', 1], ['huyettinh', .4]], 1],
+  ['b_nguu', 'bull', 'Man Ngưu Vương', 11, 'dong', 0, 0, 1, [['ngugiac', 1], ['tp_kimcang', .1], ['yeudan1', 1], ['robe_bach', 0.06]], 1],
+  ['b_lang', 'blood', 'Huyết Lang Vương', 11, 'dong', 0, 0, 2, [['langnha', 1], ['huyettinh', .4], ['robe_bach', 0.06]], 1],
   // each beast ground has its own king, on the same map as its beasts (region = the ground's id; x, y are picked when the map is made)
   ['b_soi', 'grey', 'Phong Lang Vương', 2, 'soi', 0, 0, 2, [['nanhsoi', 1], ['dasoi', 1]], 0],
-  ['b_gau', 'bear', 'Thạch Giáp Hùng Vương', 7, 'gau', 0, 0, 2, [['dagau', 1], ['yeudan1', .6]], 1],
-  ['b_xa', 'snake', 'Độc Nhãn Xà Vương', 9, 'ran', 0, 0, 2, [['xadam', 1], ['yeudan1', .6]], 1],
-  ['b_suong', 'frost', 'Hàn Sương Lang Vương', 6, 'song', 0, 0, 2, [['langnha', 1], ['yeudan1', .6], ['robe_tulan', .05]], 1],
+  ['b_gau', 'bear', 'Thạch Giáp Hùng Vương', 7, 'gau', 0, 0, 2, [['dagau', 1], ['yeudan1', .6], ['hungqua', .4], ['robe_hac', 0.08]], 1],
+  ['b_xa', 'snake', 'Độc Nhãn Xà Vương', 9, 'ran', 0, 0, 2, [['xadam', 1], ['yeudan1', .6], ['xalinh', .4], ['robe_hac', 0.08]], 1],
+  ['b_suong', 'frost', 'Hàn Sương Lang Vương', 6, 'song', 0, 0, 2, [['langnha', 1], ['yeudan1', .6], ['robe_tulan', .05], ['robe_hac', 0.08]], 1],
   // Huyệt Phù's red toad king guards the valley; the flood dragon sleeps at its far end, the valley's strongest
   ['b_thiem', 'toad_v', 'Kim Thiềm Vương', 7, 'thucoc', 0, 0, 1, [['yeudan1', 1], ['huyettinh', .5]], 1],
   ['b_giao', 'thuonggiao', 'Thương Giao', 8, 'thucoc', 0, 0, 1, [['yeudan1', 1], ['huyettinh', 1], ['ngugiac', .6], ['robe_lukim', .05]], 2],
   // Hằng Hà's back mountain: a red sword spirit king among the sword spirits
   // the beasts Ahn added: a white tiger king on the scree, a spider mother in the boar wood, a winged demon panther leading the howlers
   ['b_ho', 'hovuong', 'Hổ Vương', 7, 'gau', 0, 0, 2, [['daho', 1], ['yeudan1', .6], ['robe_tulan', .06]], 1],
-  ['b_chu', 'nhenbach', 'Bạch Chu Mẫu', 10, 'hangnhen', 0, 0, 2, [['tonhen', 1], ['yeudan1', .6]], 1],
-  ['b_bao', 'songduc', 'Song Dực Ma Báo', 11, 'dong', 0, 0, 1.5, [['madu', 1], ['huyettinh', .4], ['robe_kimgiap', .04]], 1],
+  ['b_chu', 'nhenbach', 'Bạch Chu Mẫu', 10, 'hangnhen', 0, 0, 2, [['tonhen', 1], ['yeudan1', .6], ['chuty', .4]], 1],
+  ['b_bao', 'songduc', 'Song Dực Ma Báo', 11, 'dong', 0, 0, 1.5, [['madu', 1], ['huyettinh', .4], ['robe_kimgiap', .04], ['robe_bach', 0.06]], 1],
   ['b_kiem', 'kiemlinh_v', 'Huyết Kiếm Linh Vương', 3, 'rungcui', 0, 0, 1, [['yeudan1', 1], ['thietkhoang', .8]], 1],
-  ['b_buc', 'bat', 'Huyết Bức Vương', 11, 'bucdoi', 0, 0, 2, [['bucdu', 1], ['huyettinh', .3]], 1],
+  ['b_buc', 'bat', 'Huyết Bức Vương', 11, 'bucdoi', 0, 0, 2, [['bucdu', 1], ['huyettinh', .3], ['robe_bach', 0.06]], 1],
   // Ahn's black hell-hound: horns, a collar of gold bells, a tail of fire, loose among the graves
-  ['b_cau', 'hacacau', 'Hắc A Cẩu', 9, 'modia', 0, 0, 1.5, [['yeudan1', 1], ['huyettinh', .6], ['robe_lukim', .05]], 1],
+  ['b_cau', 'hacacau', 'Hắc A Cẩu', 9, 'modia', 0, 0, 1.5, [['yeudan1', 1], ['huyettinh', .6], ['robe_lukim', .05], ['robe_hac', 0.08]], 1],
   ['b_mang', 'snake', 'Thanh Lân Mãng', 11, 'hangnhac', 2060, 1880, 2, [['xadam', 1], ['yeudan1', 1], ['robe_kimgiap', .04]], 2],
-  // hunt bosses (tier 3, 'săn'): five of them guard the Ngũ Hành Châu, each dropped once, the first time it falls (Ahn 26/12)
+  // hunt bosses and the sect masters can drop a Ngũ Hành Châu (orbDrop in index.html): a random one the player lacks, at ORB_DROP
   // hunt bosses (tier 3, 'săn'): one or two a chapter, far above their ground, left alone until struck, back after 15 minutes;
   // the realm each is meant for: Ngưng Khí late · Trúc Cơ ×3 · Kết Đan ×2 · Nguyên Anh (the hardest content this build has)
-  ['b_oanhon', 'oanhon', 'Oán Hồn Nữ', 10, 'modia', 0, 0, 2, [['chau_thuy', 1], ['yeudan1', 1], ['huyettinh', 1], ['robe_tulan', .15]], 3],
-  ['b_khoiloi', 'khoiloi', 'Khôi Lỗi Sư', 12, 'hangnhen', 0, 0, 2, [['chau_moc', 1], ['yeudan1', 1], ['tonhen', 1], ['robe_lukim', .15]], 3],
-  ['b_hinhthien', 'hinhthien', 'Hình Thiên', 13, 'dong', 0, 0, 2.2, [['chau_tho', 1], ['yeudan1', 1], ['huyettinh', 1], ['robe_kimgiap', .12]], 3],
-  ['b_daxoa', 'daxoa', 'Dạ Xoa', 14, 'bucdoi', 0, 0, 2, [['chau_hoa', 1], ['yeudan3', .6], ['huyettinh', 1], ['robe_xichlong', .1]], 3],
-  ['b_baohao', 'baohao', 'Bào Hào', 15, 'hoadong', 0, 0, 1.8, [['yeudan3', 1], ['huyettinh', 1], ['robe_xichlong', .12]], 3],
-  ['b_tamdien', 'tamdien', 'Tam Diện Quỷ Tướng', 16, 'song', 0, 0, 2.2, [['chau_kim', 1], ['yeudan3', 1], ['robe_kimgiap', .15], ['robe_xichlong', .1]], 3],
-  ['b_tuonglieu', 'tuonglieu', 'Tương Liễu', 18, 'ran', 0, 0, 1.4, [['yeudan4', .5], ['yeudan3', 1], ['robe_xichlong', .2]], 3],
+  ['b_oanhon', 'oanhon', 'Oán Hồn Nữ', 10, 'modia', 0, 0, 2, [['yeudan1', 1], ['huyettinh', 1], ['robe_tulan', .15]], 3],
+  ['b_khoiloi', 'khoiloi', 'Khôi Lỗi Sư', 12, 'hangnhen', 0, 0, 2, [['yeudan1', 1], ['tonhen', 1], ['robe_lukim', .15], ['robe_xich', 0.06]], 3],
+  ['b_hinhthien', 'hinhthien', 'Hình Thiên', 13, 'dong', 0, 0, 2.2, [['yeudan1', 1], ['huyettinh', 1], ['robe_kimgiap', .12], ['robe_xich', 0.06]], 3],
+  ['b_daxoa', 'daxoa', 'Dạ Xoa', 14, 'bucdoi', 0, 0, 2, [['yeudan3', .6], ['huyettinh', 1], ['robe_xichlong', .1], ['robe_xich', 0.06]], 3],
+  ['b_baohao', 'baohao', 'Bào Hào', 15, 'hoadong', 0, 0, 1.8, [['yeudan3', 1], ['huyettinh', 1], ['robe_xichlong', .12], ['robe_tu', 0.05]], 3],
+  ['b_tamdien', 'tamdien', 'Tam Diện Quỷ Tướng', 16, 'song', 0, 0, 2.2, [['yeudan3', 1], ['robe_kimgiap', .15], ['robe_xichlong', .1], ['robe_tu', 0.05]], 3],
+  ['b_tuonglieu', 'tuonglieu', 'Tương Liễu', 18, 'ran', 0, 0, 1.4, [['anhnguyen', .35], ['yeudan4', .5], ['yeudan3', 1], ['robe_xichlong', .2], ['robe_tu', 0.05]], 3],
 ];
 const BOSS_RESPAWN = 180;
+const ORB_DROP = { hunt: .3, cm: .25 }; // about one kill in two or three of a hunt boss, one win in four over a sect master (Ahn: 'đánh 1 lần or 3 lần mới ra')
 // boss tiers: name, health as a multiple of a plain beast of the same level, bite as a multiple of its bite
 const BOSS_TIER = [['thường', 1.5, 1.3], ['trung', 2, 1.6], ['cao', 2.5, 2], ['SĂN', 4, 2.6]];
 const beastHp = lv => Math.round(80 * Math.pow(2.1, lv - 1));

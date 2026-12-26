@@ -25,13 +25,18 @@ function tallRamps(L) {
   return { 1: HAIR[L.hair] || HAIR.black, 3: L.robe, 4: [ink, ...(L.trim || L.robe.slice(0, 3).map(c => dk(c, .6)))], 5: L.inner || L.robe.slice(2), 6: L.sash || L.trim || L.robe.slice(0, 3), 7: (typeof lowerOf === 'function' ? lowerOf(L) : L.lower) || L.robe.slice(0, 3) };
 }
 // one recoloured rectangle of a sheet
+const SKULL = [[125, 98, 75], [184, 152, 122], [213, 179, 146], [232, 200, 162], [248, 218, 178]]; // the sheet's own skin tones, dark to light
 function tallCut(sheet, map, sx, sy, w, h, L, sit) {
   const S = tallPixels(sheet), M = tallPixels(map), { lo, hi } = tallRange(M), R = tallRamps(L), c = document.createElement('canvas'); c.width = w; c.height = h;
   const q = c.getContext('2d'), out = q.createImageData(w, h), o = out.data;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const i = ((sy + y) * S.w + sx + x) * 4, j = (y * w + x) * 4; if (!S.d[i + 3]) continue;
     let p = M.d[i] / 20 | 0;
-    if (p === 1 && L.hair === 'bald' && sheet === 'tall') { if (y < 10 + sit) continue; if (y > 37 + sit) p = 3; } // a shaven head: no knot, no hair down the back
+    if (L.hair === 'bald' && sheet === 'tall' && p !== 1 && p !== 2 && (p !== 8 ? y < 16 + sit : y < 28 + sit && ((x - 33.5) / 9.5) ** 2 + ((y - 21 - sit) / 11) ** 2 > 1)) p = 1; // the knot's band and the hair's outline are shaved with it
+    if (p === 1 && L.hair === 'bald' && sheet === 'tall') { // a shaven head: hair inside the skull turns to skin lit from the upper left; below it the collar; the rest goes
+      const v = (sy / TALL.FH | 0) % 3, ex = (x - (v === 2 ? 33 : 33.5)) / 9.5, ey = (y - 21 - sit) / 11;
+      if (ex * ex + ey * ey <= 1) { const k = Math.max(0, Math.min(4, Math.round(3.2 - (ex + ey) * 1.3 - (ex * ex + ey * ey > .8 ? 1.4 : 0)))), sk = SKULL[k]; o[j] = sk[0]; o[j + 1] = sk[1]; o[j + 2] = sk[2]; o[j + 3] = 255; continue; }
+      if (y > 27 + sit) p = 3; else continue; }
     const r = R[p]; let col;
     if (r) { const t = (M.d[i + 1] - lo[p]) / Math.max(1, hi[p] - lo[p]); col = r[Math.max(0, Math.min(r.length - 1, Math.round(t * (r.length - 1))))]; }
     if (col) { o[j] = col[0]; o[j + 1] = col[1]; o[j + 2] = col[2]; } else { o[j] = S.d[i]; o[j + 1] = S.d[i + 1]; o[j + 2] = S.d[i + 2]; }
@@ -59,13 +64,42 @@ function tallDeco(c, L, v, sit, col) {
   }
   return c;
 }
+// a tool in the hand, drawn at the sheet's own fineness (Ahn: cuốc, gậy, búa cho dáng cao). Idle (cols 0-5): held upright at the
+// hand; work: the strike profile, raised (f 0) or brought down (f 1) into the ground or onto the anvil before the figure
+const TOOL_HAND = { 0: [16, 67], 1: [16, 67], 2: [37, 67] }, TOOL_SIDE = { 3: [35, 66], 5: [39, 66] };
+const WOODC = ['#3a2614', '#6a4a26', '#9a7040'], IRON = ['#2e3036', '#5a5e66', '#a8aeb8'];
+function tallStick(q, x0, y0, x1, y1, C) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) | 0;
+  for (let i = 0; i <= n; i++) { const x = Math.round(x0 + (x1 - x0) * i / n), y = Math.round(y0 + (y1 - y0) * i / n); q.fillStyle = C[0]; q.fillRect(x - 1, y, 3, 1); q.fillStyle = C[1]; q.fillRect(x, y, 1, 1); q.fillStyle = C[2]; q.fillRect(x - 1, y, 1, 1); } }
+function tallTool(c, kind, v, col, work, f) {
+  const q = c.getContext('2d'), side = v === 2;
+  if (work) { // [hand, far end] for raised and lowered, in the strike cells (6 up, 9 down), facing right
+    const up = f === 0, [hx, hy] = up ? [26, 30] : [42, 59], [ex, ey] = kind === 'hoe' ? (up ? [17, 3] : [52, 97]) : (up ? [20, 14] : [51, 84]);
+    tallStick(q, hx, hy, ex, ey, WOODC);
+    if (kind === 'hoe') { q.fillStyle = IRON[1]; if (up) { q.fillRect(ex, ey, 8, 3); q.fillStyle = IRON[2]; q.fillRect(ex + 1, ey, 7, 1); } else { q.fillRect(ex - 7, ey - 1, 8, 3); q.fillStyle = IRON[2]; q.fillRect(ex - 7, ey - 1, 8, 1); } }
+    else { q.fillStyle = IRON[0]; q.fillRect(ex - 3, ey - 3, 7, 6); q.fillStyle = IRON[1]; q.fillRect(ex - 3, ey - 3, 7, 2); q.fillStyle = IRON[2]; q.fillRect(ex - 3, ey - 3, 7, 1); }
+    return c; }
+  const [hx, hy] = (side && TOOL_SIDE[col]) || TOOL_HAND[v], x = side ? hx + 3 : hx - 3;
+  if (kind === 'cane') { tallStick(q, x, hy - 6, x - 1, 103, WOODC); q.fillStyle = WOODC[1]; q.fillRect(x - 3, hy - 8, 5, 2); }
+  else if (kind === 'staff') { tallStick(q, x, 22, x, 103, ['#5a3010', '#9a6a2a', '#d0a050']); q.strokeStyle = '#d8b040'; q.lineWidth = 1; q.beginPath(); q.arc(x + .5, 17.5, 5, 0, 6.283); q.stroke(); q.fillStyle = '#fff0a0'; q.fillRect(x - 4, 21, 1, 2); q.fillRect(x + 5, 21, 1, 2); } // the monk's ringed staff
+  else if (kind === 'spear') { tallStick(q, x, 10, x, 103, WOODC); q.fillStyle = IRON[1]; q.beginPath(); q.moveTo(x + .5, 0); q.lineTo(x + 3, 9); q.lineTo(x - 2, 9); q.fill(); q.fillStyle = IRON[2]; q.fillRect(x, 2, 1, 6); q.fillStyle = '#b02a1a'; q.fillRect(x - 2, 10, 5, 4); q.fillStyle = '#e04a2a'; q.fillRect(x - 1, 10, 2, 5); }
+  else if (kind === 'hoe') { tallStick(q, x, 30, x, 100, WOODC); q.fillStyle = IRON[1]; q.fillRect(side ? x : x - 7, 28, 8, 3); q.fillStyle = IRON[2]; q.fillRect(side ? x : x - 7, 28, 8, 1); }
+  else if (kind === 'axe') { tallStick(q, x, hy - 2, x, hy + 22, WOODC); q.fillStyle = IRON[1]; q.fillRect(side ? x + 1 : x - 7, hy + 15, 7, 7); q.fillStyle = IRON[2]; q.fillRect(side ? x + 7 : x - 7, hy + 15, 1, 7); }
+  else if (kind === 'hammer') { tallStick(q, x, hy - 2, x, hy + 16, WOODC); q.fillStyle = IRON[0]; q.fillRect(x - 3, hy + 14, 7, 5); q.fillStyle = IRON[2]; q.fillRect(x - 3, hy + 14, 7, 1); }
+  return c;
+}
 const TALL_C = new WeakMap(); // per look object: a new look (new robe, new rank) starts a fresh cache
 // a frame of the tall figure for a look: pose 'walk' (f 0-3) or anything else (stand, f 0-1); view front, back or side (facing right)
 function tallSprite(L, pose, f, view) {
   if (!L || !TALL.ready() || TALL.off) return null;
   const row = ({ front: 0, back: 1, side: 2 }[view] || 0) + (L.g === 'nu' ? 3 : 0);
   const col = pose === 'walk' ? 2 + (f % 4) : pose === 'strike' ? 6 + Math.min(3, f) : pose === 'cast' ? 10 + Math.min(3, f) : pose === 'sit' ? 14 + (f % 2) : f % 2; // strike and cast cells hold the profile, sit cells the front
-  let m = TALL_C.get(L); if (!m) TALL_C.set(L, m = {}); const k = row + ',' + col;
+  let m = TALL_C.get(L); if (!m) TALL_C.set(L, m = {});
+  if (pose === 'hoe' || pose === 'hammer') { const k = pose + (f & 1) + row; if (m[k]) return m[k]; const b = tallSprite({ ...L, tool: 0 }, 'strike', f & 1 ? 3 : 0, 'side'), c = document.createElement('canvas'); c.width = TALL.FW; c.height = TALL.FH; c.getContext('2d').drawImage(b, 0, 0); return m[k] = tallTool(c, pose, 2, 0, 1, f & 1); }
+  if (pose === 'sit' && view === 'back') { const k = 'sb' + (f & 1) + row; if (m[k]) return m[k]; // kneeling seen from behind: the back's upper half on the folded robe of the front sit
+    const fr = tallSprite(L, 'sit', f, 'front'), bk = tallSprite(L, 'stand', 0, 'back'), c = document.createElement('canvas'); c.width = TALL.FW; c.height = TALL.FH; const q = c.getContext('2d');
+    q.drawImage(fr, 0, 84, TALL.FW, TALL.FH - 84, 0, 84, TALL.FW, TALL.FH - 84); q.drawImage(bk, 0, 0, TALL.FW, 60, 0, 24, TALL.FW, 60); return m[k] = c; }
+  const k = row + ',' + col;
+  if (L.tool && col < 6 && !m[k]) m[k] = tallTool(tallDeco(tallCut('tall', 'tall_map', col * TALL.FW, row * TALL.FH, TALL.FW, TALL.FH, L, 0), L, row % 3, 0, col), L.tool, row % 3, col, 0);
   return m[k] || (m[k] = tallDeco(tallCut('tall', 'tall_map', col * TALL.FW, row * TALL.FH, TALL.FW, TALL.FH, L, col >= 14 ? 24 : 0), L, col >= 14 ? 0 : row % 3, col >= 14 ? 24 : 0, col));
 }
 // the detailed bust for the HUD, the slots and the talk box

@@ -16,32 +16,32 @@ const nextOf = (r, s) => s + 1 < SUBS[r] ? [r, s + 1] : r + 1 < RLM.length ? [r 
 const STONES = { 2: [300, 600, 1000, 1500], 3: [2000, 3000, 4000, 5000], 4: [6000, 9000, 12000, 15000], 5: [20000, 30000, 40000, 50000], 6: [60000, 90000, 120000, 150000], 7: [200000, 300000, 400000, 500000] };
 // what breaking out of (r, s) asks: spirit stones, items, and the bolts of a tribulation when it opens a new realm
 function cost(r, s) {
-  if (r === 0) return { stone: 0, items: { dankhi: 1 }, kiep: 3 }; // even the first step out of mortality draws three bolts
-  if (r === 1) return { stone: 20 + s * 35, items: s === 4 ? { tukhi: 1 } : s === 9 ? { trucco: 1 } : {}, kiep: s === 9 ? 6 : 0 };
+  if (r === 0) return { stone: 0, items: { dankhi: 1 }, kiep: 0 }; // the first step out of mortality draws no bolt (Ahn 26/12)
+  if (r === 1) return { stone: 20 + s * 35, items: s === 4 ? { tukhi: 1 } : s === 9 ? { trucco: 1 } : {}, kiep: s === 9 ? 3 : 0 };
   const last = s === 3, small = { 2: { yeudan1: 2 }, 3: { yeudan3: 2 }, 4: { yeudan4: 2 }, 5: { tanphien: 3 }, 6: { tienvat: 3 }, 7: { tienvat: 5 } }[r];
   const big = { 2: { ketkim: 1 }, 3: { anhnguyen: 1 }, 4: { hoathanlenh: 1 }, 5: { anhbienngoc: 1 }, 6: { loitienan: 1 } }[r];
-  return { stone: STONES[r][s], items: last && big ? { ...small, ...big } : small, kiep: last ? { 2: 9, 3: 12, 4: 15, 5: 18, 6: 24 }[r] || 0 : 0 };
+  return { stone: STONES[r][s], items: last && big ? { ...small, ...big } : small, kiep: last ? { 2: 6, 3: 9, 4: 12, 5: 15, 6: 18 }[r] || 0 : 0 }; // three more bolts each realm: Trúc Cơ 3, Kết Đan 6, Nguyên Anh 9 …
 }
 // skills open as the hero climbs Ngưng Khí
 const skillsOpen = (r, s) => r === 0 ? 0 : r === 1 ? [1, 1, 2, 2, 3, 3, 4, 4, 5, 5][s] : 7;
 // meditation per second: a full bar takes a minute and a half at the start, longer later
 // Ngưng Khí → Trúc Cơ in an hour to an hour and a half, mostly by quests and hunting (Ahn, 25/12): MIN1 is the minutes of hunting at the
 // ground that fits each tầng. Kills fill 70% of the bar in that time (KPM kills a minute, measured with the auto-hunt), the tầng's quest
-// the other 30%. Meditation is the slow way: three times as long as hunting, twice at a place of seclusion (×1.5).
+// the other 30%. Meditation gives very little (Ahn 26/12): ten times as long as hunting, about seven at a place of seclusion (×1.5).
 const MIN1 = [5, 5, 6, 6, 7, 8, 8, 9, 10, 10], KPM = 7; // simulated: 60 → 74 put the auto run at ~65 min of Ngưng Khí, so a player clicking by hand lands in 1h–1h30
-const medRate = (r, s) => r === 1 ? needTv(r, s) / (MIN1[s] * 60 * 3) : needTv(r, s) / ((90 + r * 30 + s * 6) * (r ? DIFF : 1));
+const medRate = (r, s) => r === 1 ? needTv(r, s) / (MIN1[s] * 60 * 10) : needTv(r, s) / ((90 + r * 30 + s * 6) * (r ? DIFF : 1));
 // a kill at a ground of your own level; a lower ground less, a higher one up to half again more
 const killTv = (r, s, L) => Math.max(1, Math.round((r === 1 ? needTv(r, s) * .7 / (MIN1[s] * KPM) : medRate(r, s) * 10) * Math.min(1.5, Math.max(.3, lvPow(L) / lvPow(heroLvOf(r, s))))));
 console.assert(MIN1.reduce((a, b) => a + b) === 74 && killTv(1, 0, 1) === Math.round(needTv(1, 0) * .7 / (5 * KPM)), 'pacing');
 
 const ITEM = {
   // against the tribulation (Ahn, 25/12): up to two treasures and one pill are set before Độ Kiếp; treasures stay, Dẫn Lôi Trâm and the pills are used up
-  // Ngũ Hành Châu (Ahn 26/12): each a skill on keys 2–6, paid in linh lực; all five owned: Vạn Tượng Đồng Quy, they circle behind the hero
-  chau_moc: ['Mộc Linh Châu', 'img:chau_moc', 'Vạn Mộc Hộ Thể (phím 2): khí huyết tối đa +20% trong 30 giây. Tốn 30% linh lực gốc. Rơi lần đầu hạ Khôi Lỗi Sư.'],
-  chau_thuy: ['Thủy Nguyên Châu', 'img:chau_thuy', 'Hàn Triều Phản Chấn (phím 3): linh lực tối đa +20% trong 30 giây. Tốn 10% linh lực gốc. Rơi lần đầu hạ Oán Hồn Nữ.'],
-  chau_hoa: ['Hỏa Diễm Châu', 'img:chau_hoa', 'Xích Diễm Luân Hồi (phím 4): 20% đòn đánh thành chí mạng gấp đôi trong 30 giây. Tốn 25% linh lực gốc. Rơi lần đầu hạ Dạ Xoa.'],
-  chau_kim: ['Kim Cang Châu', 'img:chau_kim', 'Canh Kim Kiếm Khí (phím 5): chém kiếm khí làm chậm đối thủ; đối thủ càng cao cấp càng nhiều nhát, tối đa 3 lần làm chậm chồng nhau. Tốn 15% linh lực gốc. Rơi lần đầu hạ Tam Diện Quỷ Tướng.'],
-  chau_tho: ['Thổ Hồn Châu', 'img:chau_tho', 'Huyền Thổ Trấn Nhạc (phím 6): phòng vệ +20% (đòn nhận vào chia 1,2) trong 30 giây. Tốn 30% linh lực gốc. Rơi lần đầu hạ Hình Thiên.'],
+  // Ngũ Hành Châu (Ahn 26/12): Mộc, Thủy, Thổ add 20% for good; any orb teaches Ngũ Hành Quy Nhất (key 2); all five: Vạn Tượng Đồng Quy
+  chau_moc: ['Mộc Linh Châu', 'img:chau_moc', 'Khí huyết tối đa +20%, cộng thẳng vào nhân vật khi có châu. Rơi ngẫu nhiên khi hạ boss săn (khoảng 30%) hoặc thắng chưởng môn phái khác (25%), viên nào là may rủi trong những viên còn thiếu. Thua đấu pháp sẽ mất một viên cho người thắng.'],
+  chau_thuy: ['Thủy Nguyên Châu', 'img:chau_thuy', 'Linh lực tối đa +20%, cộng thẳng vào nhân vật khi có châu. Rơi ngẫu nhiên khi hạ boss săn (khoảng 30%) hoặc thắng chưởng môn phái khác (25%), viên nào là may rủi trong những viên còn thiếu. Thua đấu pháp sẽ mất một viên cho người thắng.'],
+  chau_hoa: ['Hỏa Diễm Châu', 'img:chau_hoa', 'Khi dùng Ngũ Hành Quy Nhất (phím 2): 20% đòn nổ thành chí mạng gấp đôi. Rơi ngẫu nhiên khi hạ boss săn (khoảng 30%) hoặc thắng chưởng môn phái khác (25%), viên nào là may rủi trong những viên còn thiếu. Thua đấu pháp sẽ mất một viên cho người thắng.'],
+  chau_kim: ['Kim Cang Châu', 'img:chau_kim', 'Khi dùng Ngũ Hành Quy Nhất (phím 2): làm chậm mục tiêu; đối thủ cao hơn mình thì chồng 2 lớp, cao hơn 4 cấp trở lên 3 lớp. Rơi ngẫu nhiên khi hạ boss săn (khoảng 30%) hoặc thắng chưởng môn phái khác (25%), viên nào là may rủi trong những viên còn thiếu. Thua đấu pháp sẽ mất một viên cho người thắng.'],
+  chau_tho: ['Thổ Hồn Châu', 'img:chau_tho', 'Phòng vệ +20% (đòn nhận vào chia 1,2), cộng thẳng vào nhân vật khi có châu. Rơi ngẫu nhiên khi hạ boss săn (khoảng 30%) hoặc thắng chưởng môn phái khác (25%), viên nào là may rủi trong những viên còn thiếu. Thua đấu pháp sẽ mất một viên cho người thắng.'],
   tiloi1: ['Tị Lôi Châu (Hạ phẩm)', 'img:tiloi', 'Pháp bảo chống kiếp: giảm 20% sát thương lôi suốt lúc độ kiếp. Dùng mãi không mất.'],
   tiloi2: ['Tị Lôi Châu (Trung phẩm)', 'img:tiloi', 'Pháp bảo chống kiếp: giảm 32% sát thương lôi suốt lúc độ kiếp. Dùng mãi không mất.'],
   tiloi3: ['Tị Lôi Châu (Thượng phẩm)', 'img:tiloi', 'Pháp bảo chống kiếp: giảm 45% sát thương lôi suốt lúc độ kiếp. Dùng mãi không mất.'],
@@ -65,6 +65,8 @@ const ITEM = {
   hoilinh2: ['Trung Hồi Linh Đan', 'm:vial:#2a80e0', 'Bình vừa: hồi 120 linh lực.'],
   hoilinh3: ['Đại Hồi Linh Đan', 'm:vial:#3a50e0', 'Bình lớn: hồi 360 linh lực, cho người đã Kết Đan trở lên.'],
   hoilinh4: ['Cực Phẩm Hồi Linh Đan', 'm:vial:#9a6aff', 'Bình cực phẩm: hồi 1000 linh lực.'],
+  robe_hac: ['Hắc Bào', 'm:robe:#242c34', 'Áo đen, kháng Thủy. Rơi từ boss bãi quái cấp 6–9; mặc từ Ngưng Khí tầng 5.'], robe_bach: ['Bạch Bào', 'm:robe:#eef0f4', 'Áo trắng, kháng Kim. Rơi từ boss cấp 11; mặc từ Trúc Cơ.'],
+  robe_xich: ['Xích Bào', 'm:robe:#be3434', 'Áo đỏ, kháng Hỏa. Rơi từ boss săn cấp 12–14; mặc từ Trúc Cơ tầng 3.'], robe_tu: ['Tử Bào', 'm:robe:#663a94', 'Áo tím, kháng Thổ. Rơi từ boss săn cấp 15–18; mặc từ Kết Đan.'],
   robe_tulan: ['Tử Lan Y', 'm:robe:#aaa6d4', 'Y phục rơi từ boss. Nhặt được là có trong Hành Trang.'],
   robe_lukim: ['Lục Kim Bào', 'm:robe:#1e3a2a', 'Y phục rơi từ boss.'],
   robe_kimgiap: ['Kim Giáp Hắc Bạch Bào', 'm:robe:#e8e8f0', 'Y phục rơi từ boss.'],
@@ -77,10 +79,12 @@ const ITEM = {
   dankhi: ['Dẫn Khí Đan', 'pill_g', 'Phàm nhân uống vào thì dẫn được khí nhập thể, lên Ngưng Khí.'],
   tukhi: ['Tụ Khí Đan', 'pill_b', 'Cần để qua Ngưng Khí tầng 5. Đổi ở Cống Hiến Đường, hoặc nhờ Đan sư luyện từ 5 Linh Chi.'],
   hnlenh: ['Hằng Hà lệnh', 'jade', 'Lệnh bài nội môn. Thiền ở hậu sơn nhanh thêm 30%.'],
-  trucco: ['Trúc Cơ Đan', 'pill_r', 'Cần để lên Trúc Cơ. Đổi 400 cống hiến ở Cống Hiến Đường, hoặc nhờ Đan sư luyện từ 20 Linh Chi và 2 Yêu đan cấp 1.'],
+  trucco: ['Trúc Cơ Đan', 'pill_r', 'Cần để lên Trúc Cơ. Đan sư luyện từ Thạch Hùng Quả, Xà Linh Thảo, Chu Ty Hoa (mỗi vị một cây) và 400 linh thạch.'],
   yeudan1: ['Yêu đan cấp 1', 'core', 'Rơi từ yêu thú và boss các bãi cấp 1–10. Cần cho các tầng Trúc Cơ.'],
-  yeudan3: ['Yêu đan cấp 3', 'core', 'Rơi từ yêu thú Động Hỏa Thú (cấp 12) và Hỏa Thú. Cần cho các tầng Kết Đan.'], yeudan4: ['Yêu đan cấp 4', 'core', 'Cần cho các tầng Nguyên Anh. Bãi quái cấp đó chưa có trong bản này.'],
-  ketkim: ['Kết Kim Thảo', 'herb', 'Cần để lên Kết Đan. Rơi từ Hỏa Thú, boss phụ bản Động Hỏa Thú (cửa hang ở cuối Hẻm núi đông).'], anhnguyen: ['Anh Nguyên Quả', 'herb', 'Boss phụ bản Loạn Tinh.'],
+  yeudan3: ['Yêu đan cấp 3', 'core', 'Rơi từ yêu thú Động Hỏa Thú (cấp 12) và Hỏa Thú. Cần cho các tầng Kết Đan.'], yeudan4: ['Yêu đan cấp 4', 'core', 'Cần cho các tầng Nguyên Anh. Tương Liễu (boss săn, Hốc rắn) rơi một nửa số lần; bãi quái cấp Nguyên Anh chưa có trong bản này.'],
+  xalinh: ['Xà Linh Thảo', 'herb', 'Một vị của Trúc Cơ Đan. Độc Nhãn Xà Vương (Hốc rắn) rơi 40% mỗi lần.'], chuty: ['Chu Ty Hoa', 'herb', 'Một vị của Trúc Cơ Đan. Bạch Chu Mẫu (Hang nhện) rơi 40% mỗi lần.'],
+  hungqua: ['Thạch Hùng Quả', 'herb', 'Một vị của Trúc Cơ Đan. Thạch Giáp Hùng Vương (Bãi gấu tây) rơi 40% mỗi lần.'],
+  ketkim: ['Kết Kim Thảo', 'herb', 'Cần để lên Kết Đan. Rơi từ Hỏa Thú, boss phụ bản Động Hỏa Thú (cửa hang ở cuối Hẻm núi đông).'], anhnguyen: ['Anh Nguyên Quả', 'herb', 'Cần để lên Nguyên Anh. Tương Liễu, boss săn ở Hốc rắn (cấp 18), rơi 35% mỗi lần.'],
   hoathanlenh: ['Hóa Thần Lệnh', 'talisman', 'Hết chuỗi nhiệm vụ người bí ẩn.'], anhbienngoc: ['Anh Biến Ngọc', 'jade', 'Tông chủ Luyện Hồn Tông.'],
   loitienan: ['Lôi Tiên Ấn', 'crystal', 'Điện chủ Lôi Tiên Điện.'], tanphien: ['Tàn phiến môn phái', 'scroll', 'Thắng chiến môn phái.'], tienvat: ['Vật phẩm tiên môn', 'crystal', 'Chiến tiên môn.'],
 };
@@ -101,15 +105,15 @@ const QUESTS = [
   { id: 'len', from: null, to: null, title: 'Mang thư lên sơn môn', text: 'Bấm M mở bản đồ thế giới, tới môn phái ghi trong thư tiến cử, gặp Đệ tử tiếp dẫn ở cổng để nhập môn.', goal: { join: 1 }, pay: { tv: 40 } },
   { id: 'nuoc', sect: 'hangnhac', from: 'Quản sự tạp vụ', to: 'Quản sự tạp vụ', title: 'Mười vạc nước', text: 'Múc nước ở suối trong rừng trúc phía tây Khu Tạp Dịch, đổ vào vạc trước Tạp Vụ Phòng. Đổ đầy 3 vạc.', goal: { ev: 'vat', n: 3 }, pay: { cong: 10, stone: 20 }, where: 'vat', end: 'Quản sự: "Ngày nào cũng có mười vạc phải đầy. Làm thêm thì thêm điểm cống hiến."' },
   { id: 'cui', sect: 'hangnhac', from: 'Quản sự tạp vụ', to: 'Quản sự tạp vụ', title: 'Củi cho bếp', text: 'Đốn củi trong rừng phía đông, mang về kho củi cạnh Tạp Vụ Phòng. Nộp 3 bó.', goal: { ev: 'cui', n: 3 }, pay: { cong: 10, stone: 20 }, where: 'tree', end: 'Quản sự: "Được. Lên Nhiệm Vụ Đường mà xem còn việc gì."' },
-  { id: 'yeu', sect: 'hangnhac', from: 'Chấp sự nhiệm vụ', to: 'Chấp sự nhiệm vụ', title: 'Yêu thú rừng củi', text: 'Diệt 3 yêu thú trong rừng củi phía đông, tạp dịch đi đốn củi bị chúng cắn.', goal: { ev: 'yeu', n: 3 }, pay: { cong: 20, tv: 80 }, where: 'yeu', end: 'Chấp sự: "Có chút bản lĩnh. Điểm cống hiến đem lên Cống Hiến Đường ở chủ viện mà đổi."' },
-  { id: 'doi', sect: 'hangnhac', from: 'Chấp sự cống hiến', to: 'Chấp sự cống hiến', title: 'Cống Hiến Đường', text: 'Lên sân diễn võ, đổi một món ở Cống Hiến Đường (bên phải sân).', goal: { ev: 'buy', n: 1 }, pay: { tv: 60 }, end: 'Chấp sự: "Trúc Cơ Đan bốn trăm điểm. Cứ chăm chỉ mà gom."' },
+  { id: 'yeu', sect: 'hangnhac', from: 'Chấp sự nhiệm vụ', to: 'Chấp sự nhiệm vụ', title: 'Yêu thú rừng củi', text: 'Diệt 3 yêu thú trong rừng củi phía đông, tạp dịch đi đốn củi bị chúng cắn.', goal: { ev: 'yeu', n: 3 }, pay: { bac: 20, tv: 80 }, where: 'yeu', end: 'Chấp sự: "Có chút bản lĩnh. Bạc này đem lên Cống Hiến Đường ở chủ viện mà đổi đồ."' },
+  { id: 'doi', sect: 'hangnhac', from: 'Chấp sự cống hiến', to: 'Chấp sự cống hiến', title: 'Cống Hiến Đường', text: 'Lên sân diễn võ, đổi một món ở Cống Hiến Đường (bên phải sân).', goal: { ev: 'buy', n: 1 }, pay: { tv: 60 }, end: 'Chấp sự: "Trúc Cơ Đan thì không bán. Phải tự săn ba vị linh thảo rồi nhờ Đan sư luyện."' },
   { id: 'hauson', sect: 'hangnhac', from: 'Trưởng lão truyền công', to: null, title: 'Hậu sơn', text: 'Lên Động Phủ sau Đại Điện, qua cầu treo phía đông lên hậu sơn, ngồi thiền (Q) ở đó một lúc.', goal: { ev: 'hauson', n: 1 }, pay: { tv: 100 }, where: 'hauson', end: 'Linh khí hậu sơn dày gấp rưỡi chỗ khác. Đây là chỗ tu của bạn từ giờ.' },
-  // Ngưng Khí, every sect: each tầng a hunt on the ground that fits (30% of the bar, 55 cống hiến, linh thạch), then its breakthrough
+  // Ngưng Khí, every sect: each tầng a hunt on the ground that fits (30% of the bar, 55 bạc, linh thạch), then its breakthrough
   ...[['grey', 'Sói gió', 'Bãi sói gió', 10], ['grey', 'Sói gió', 'Bãi sói gió', 14], ['boar', 'Heo rừng', 'Bãi heo rừng', 12], ['frost', 'Hàn sương lang', 'Bờ sông đông', 12], ['frost', 'Hàn sương lang', 'Bờ sông đông', 14],
     ['bear', 'Gấu', 'Bãi gấu tây', 12], ['bear', 'Gấu', 'Bãi gấu tây', 14], ['snake', 'Thủy mãng', 'Hốc rắn', 12], ['nhenbach', 'Bạch nhện', 'Hang nhện', 12], ['blood', 'Huyết lang', 'Hẻm núi đông', 14]].flatMap(([k, bn, gn, n], s) => [
-    { id: 'nk' + s, from: null, to: null, title: `Ngưng Khí tầng ${s + 1}: săn ${bn}`, text: `Diệt ${n} ${bn} ở ${gn}. Xong được 30% tu vi tầng này, 55 điểm cống hiến và linh thạch.`, goal: { kill: k, n }, pay: { tv: Math.round(needTv(1, s) * .3), cong: 55, stone: 30 + s * 12 }, where: k },
-    ...(s < 9 ? [{ id: 'pk' + s, from: null, to: null, title: `Đột phá Ngưng Khí tầng ${s + 2}`, text: `Săn tiếp cho đầy tu vi (ngồi thiền cũng được, nhưng chậm), đủ linh thạch${s === 3 ? ' và 1 Tụ Khí Đan (Cống Hiến Đường)' : ''} thì bấm B đột phá.`, goal: { realm: [1, s + 1] }, pay: {} }] : [])]),
-  { id: 'truc', from: null, to: null, title: 'Trúc Cơ', text: 'Đầy tu vi tầng 10, đổi Trúc Cơ Đan (400 cống hiến) ở Cống Hiến Đường, lắp pháp bảo chống kiếp rồi bấm B độ kiếp lên Trúc Cơ.', goal: { realm: [2, 0] }, pay: { stone: 200 } },
+    { id: 'nk' + s, from: null, to: null, title: `Ngưng Khí tầng ${s + 1}: săn ${bn}`, text: `Diệt ${n} ${bn} ở ${gn}. Xong được 30% tu vi tầng này, 55 bạc và linh thạch.`, goal: { kill: k, n }, pay: { tv: Math.round(needTv(1, s) * .3), bac: 55, stone: 30 + s * 12 }, where: k },
+    ...(s < 9 ? [{ id: 'pk' + s, from: null, to: null, title: `Đột phá Ngưng Khí tầng ${s + 2}`, text: `Săn tiếp cho đầy tu vi (ngồi thiền thì rất chậm), linh thạch có từ săn quái, đủ linh thạch${s === 3 ? ' và 1 Tụ Khí Đan (Đan sư hoặc Cống Hiến Đường)' : ''} thì bấm B đột phá.`, goal: { realm: [1, s + 1] }, pay: {} }] : [])]),
+  { id: 'truc', from: null, to: null, title: 'Trúc Cơ', text: 'Đầy tu vi tầng 10, săn ba vị linh thảo (Thạch Giáp Hùng Vương, Độc Nhãn Xà Vương, Bạch Chu Mẫu rơi 40% mỗi lần) rồi nhờ Đan sư luyện Trúc Cơ Đan (thêm 400 linh thạch), lắp pháp bảo chống kiếp rồi bấm B độ kiếp lên Trúc Cơ.', goal: { realm: [2, 0] }, pay: { stone: 200 } },
 ];
 // the five chapters, by realm: I Phàm Nhân → Trúc Cơ, II Kết Đan, III Nguyên Anh, IV Hóa Thần, V Anh Biến → Vấn Đỉnh
 const CHAPTERS = [['I', 'Triệu Quốc'], ['II', 'Tu Ma Hải'], ['III', 'Sở Quốc'], ['IV', 'Chu Tước'], ['V', 'Thiên Vận']];
