@@ -142,7 +142,7 @@ function tallFlush(pc, outd, VW) {
     }
     // the figure, in the light around it (a tint only when it is darker than day)
     let fig = q.c;
-    if (lr < .97 || lg < .97 || lb < .97) { const tc = TALL.tc || (TALL.tc = document.createElement('canvas')); tc.width = q.c.width; tc.height = q.c.height; const hg = tc.getContext('2d');
+    if (lr < .97 || lg < .97 || lb < .97) { const tc = TALL.tc || (TALL.tc = document.createElement('canvas')); if (tc.width !== q.c.width || tc.height !== q.c.height) { tc.width = q.c.width; tc.height = q.c.height; } const hg = tc.getContext('2d'); hg.clearRect(0, 0, tc.width, tc.height); /* resizing a canvas per figure reallocates it */
       hg.drawImage(q.c, 0, 0); hg.globalCompositeOperation = 'multiply'; hg.fillStyle = `rgb(${lr * 255 | 0},${lg * 255 | 0},${lb * 255 | 0})`; hg.fillRect(0, 0, tc.width, tc.height); hg.globalCompositeOperation = 'destination-in'; hg.drawImage(q.c, 0, 0); hg.globalCompositeOperation = 'source-over'; fig = tc; }
     if (q.under) q.under(pg, Math.round(q.sx * TALL_K), Math.round(q.sy * TALL_K)); // drawn behind the figure (Vạn Tượng Đồng Quy)
     pg.save(); pg.translate(Math.round(q.sx * TALL_K), Math.round(q.sy * TALL_K)); if (q.f < 0) pg.scale(-1, 1); pg.drawImage(fig, -TALL_FOOT[0], -TALL_FOOT[1]); pg.restore();

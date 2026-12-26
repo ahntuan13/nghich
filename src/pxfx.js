@@ -1296,10 +1296,18 @@ function createFx(mod, o = {}) {
     }
   };
 }
-function composite(f, out, bg = null, lightK = 1) {
+function composite(f, out, bg = null, lightK = 1, tint = null) {
   const n = f.w * f.h, C = f.color, L = f.light, flat = typeof bg === "number";
+  /* NGHỊCH: the light of the hour folded in here as lookup tables, and pixels with no effect on them copied straight, so the
+     whole screen is walked once a frame instead of three times (Ahn 27/12: lag) */
+  const fast = bg !== null && !flat, o32 = fast ? new Uint32Array(out.buffer, out.byteOffset, n) : null;
+  let TR = null, TG = null, TB = null;
+  if (fast && tint) { TR = new Uint32Array(256); TG = new Uint32Array(256); TB = new Uint32Array(256);
+    for (let v = 0; v < 256; v++) { TR[v] = Math.min(255, v * tint[0] + .5 | 0); TG[v] = Math.min(255, v * tint[1] + .5 | 0) << 8; TB[v] = Math.min(255, v * tint[2] + .5 | 0) << 16; } }
   for (let i = 0; i < n; i++) {
     const c = C[i], l = L[i] & 16777215;
+    if (fast) { let k = bg[i]; if (TR) k = TR[k & 255] | TG[k >>> 8 & 255] | TB[k >>> 16 & 255];
+      if (!c && !l) { o32[i] = k | 0xff000000; continue; } if (TR) bg[i] = k; }
     let r, g, b, a;
     const ca = c >>> 24;
     if (ca === 255) {

@@ -144,7 +144,8 @@ const SECTS = {
 // the save: one object in localStorage; a new key, so nothing of the old ink-wash game carries over
 const SAVE_KEY = 'nghichmenh.c1';
 // SAVE_V 2 (25/12/2026): skills, treasures and all but the element weapons were removed, so every character starts again (Ahn's call)
-const SAVE_V = 2;
+// SAVE_V 3 (27/12/2026): Ahn asked for every player to start over after the chapter I rework
+const SAVE_V = 3;
 const newSave = (name, gender, look) => ({ v: SAVE_V, name, gender, look, r: 0, s: 0, tv: 0, stone: 10, items: {}, q: 0, qc: 0, qtake: false, sect: null, open: {}, kills: {}, tut: 0, seen: Date.now(), hp: 100 });
 // three characters per account on this device; the login screen picks the account, the select screen the slot
 const SLOTS = 3, slotKey = (acct, i) => `${SAVE_KEY}.${acct}.${i}`;

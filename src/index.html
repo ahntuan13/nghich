@@ -333,7 +333,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
   <div id="chap" aria-live="polite"><small></small><b></b><p></p></div>
   <div class="modal wide" id="guidePanel" hidden><h3>Hướng dẫn</h3><div class="guide" id="guide"></div>
     <h4>Truyện đã qua</h4><ol class="tale" id="tale"></ol>
-    <div class="row2"><button id="gIntro">Xem lại lời mở đầu</button><button id="gMus" aria-pressed="true">Nhạc: bật</button><button id="gSnd" aria-pressed="true">Tiếng: bật</button><button data-close>Đóng (H)</button></div></div>
+    <div class="row2"><button id="gIntro">Xem lại lời mở đầu</button><button id="gMus" aria-pressed="true">Nhạc: bật</button><button id="gSnd" aria-pressed="true">Tiếng: bật</button><button id="gLite" aria-pressed="false">Đồ họa: đầy đủ</button><button data-close>Đóng (H)</button></div></div>
   <div id="story" hidden><canvas id="stBg" width="1440" height="810"></canvas><div class="stBox"><p id="stT"></p><div class="row2"><button id="stSkip" class="ghost">Bỏ qua</button><button id="stNext">Tiếp ▸</button></div></div></div>
 </div>
 <details class="dev"><summary>Công cụ thử: mùa, giờ, ảnh đại diện, kho hình (mặc định game chạy theo giờ thật, mỗi tuần một mùa)</summary>
@@ -1859,8 +1859,8 @@ function openGuide() {
   togglePanel('guidePanel');
 }
 const SND_KEY = 'nghich.snd'; let sndSet = { m: 0, q: 0 }; try { sndSet = { ...sndSet, ...JSON.parse(localStorage.getItem(SND_KEY)) }; } catch (e) { }
-const sndUI = () => { Snd.set(sndSet.m, sndSet.q); $('gMus').textContent = 'Nhạc: ' + (sndSet.q ? 'tắt' : 'bật'); $('gMus').setAttribute('aria-pressed', !sndSet.q); $('gSnd').textContent = 'Tiếng: ' + (sndSet.m ? 'tắt' : 'bật'); $('gSnd').setAttribute('aria-pressed', !sndSet.m); try { localStorage.setItem(SND_KEY, JSON.stringify(sndSet)); } catch (e) { } };
-$('gMus').onclick = () => { sndSet.q = sndSet.q ? 0 : 1; sndUI(); }; $('gSnd').onclick = () => { sndSet.m = sndSet.m ? 0 : 1; sndUI(); }; sndUI();
+const sndUI = () => { Snd.set(sndSet.m, sndSet.q); $('gLite').textContent = 'Đồ họa: ' + (sndSet.lite ? 'nhẹ (30 hình/giây)' : 'đầy đủ'); $('gLite').setAttribute('aria-pressed', !!sndSet.lite); $('gMus').textContent = 'Nhạc: ' + (sndSet.q ? 'tắt' : 'bật'); $('gMus').setAttribute('aria-pressed', !sndSet.q); $('gSnd').textContent = 'Tiếng: ' + (sndSet.m ? 'tắt' : 'bật'); $('gSnd').setAttribute('aria-pressed', !sndSet.m); try { localStorage.setItem(SND_KEY, JSON.stringify(sndSet)); } catch (e) { } };
+$('gMus').onclick = () => { sndSet.q = sndSet.q ? 0 : 1; sndUI(); }; $('gLite').onclick = () => { sndSet.lite = sndSet.lite ? 0 : 1; sndSet.liteSet = 1; sndUI(); }; $('gSnd').onclick = () => { sndSet.m = sndSet.m ? 0 : 1; sndUI(); }; sndUI();
 $('gIntro').onclick = () => { if (S) playIntro(() => {}); }; $('helpB').onclick = e => { e.stopPropagation(); openGuide(); };
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => Snd.wake(), { capture: true });
 let hot = 0;
@@ -2575,9 +2575,9 @@ const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const WATER = [[34, 96, 156], [44, 118, 180], [58, 140, 202], [82, 164, 220], [120, 192, 234], [222, 244, 252]];
 
 // ---------- loop ----------
-let frame = createFrame(VW, VH), out = g.createImageData(VW, VH), bg32 = new Uint32Array(VW * VH);
+let frame = createFrame(VW, VH), out = g.createImageData(VW, VH);
 // a wider view (zoomed out) where the whole of a map should be seen at once: the arenas
-function setView(z) { const w = Math.round(960 * z), h = Math.round(540 * z); if (w === VW) return; VW = w; VH = h; cv.width = VW; cv.height = VH; pplCv.width = Math.round(VW * TALL_K); pplCv.height = Math.round(VH * TALL_K); K = ov.width / VW; frame = createFrame(VW, VH); out = g.createImageData(VW, VH); bg32 = new Uint32Array(VW * VH); }
+function setView(z) { const w = Math.round(960 * z), h = Math.round(540 * z); if (w === VW) return; VW = w; VH = h; cv.width = VW; cv.height = VH; pplCv.width = Math.round(VW * TALL_K); pplCv.height = Math.round(VH * TALL_K); K = ov.width / VW; frame = createFrame(VW, VH); out = g.createImageData(VW, VH); }
 let last = performance.now(), T = 0;
 function step(dt) {
   if (hero.cast > (hero.pc0 || 0) + .01) hero.pt = 0; hero.pc0 = hero.cast; hero.pt = (hero.pt || 0) + dt; wfxStep(dt);
@@ -2790,8 +2790,7 @@ function render() {
   else if (W.sect) tint = tint.map((v, i) => Math.min(1.08, v * [1.05, 1.02, .97][i])); // Hằng Hà in warm, bright light
   if (kiep) { const k = Math.min(1, kiep.t / 2) * .45; tint = tint.map(v => v * (1 - k)); night = Math.max(night, k * 2); }
   if (asc && asc.big) { const k = Math.min(1, asc.t / 1.2, (asc.dur - asc.t) / 1) * .5; tint = tint.map(v => v * (1 - k)); night = Math.max(night, k * 1.6); }
-  if (tint.some(v => Math.abs(v - 1) > .004)) for (let i = 0, n = VW * VH * 4; i < n; i += 4) { d8[i] *= tint[0]; d8[i + 1] *= tint[1]; d8[i + 2] *= tint[2]; }
-  bg32.set(new Uint32Array(d8.buffer));
+  const tintOn = tint.some(v => Math.abs(v - 1) > .004), bgv = new Uint32Array(d8.buffer); /* the tint is applied inside composite */
   clearFrame(frame);
   for (const F of [].concat(W.T.fall || [])) { if (F.mine) continue; const fo = F.options, fx0 = fo.x, fy0 = fo.y; if (inView(fx0, fy0)) { fo.x = fx0 - cx; fo.y = fy0 - cy; F.draw(frame); fo.x = fx0; fo.y = fy0; } }
   const p = painterFor(frame); p.place(-cx, -cy, false, 0); p.fade = 1; p.lightK = 1;
@@ -2829,7 +2828,7 @@ function render() {
   for (const s of shots) if (s.fx && s.delay <= 0) { const o = s.fx.options, ox = o.x, oy = o.y; o.x = ox - cx; o.y = oy - cy; s.fx.draw(frame); o.x = ox; o.y = oy; }
   const q = painterFor(frame); q.place(-cx, -cy, false, 0); q.fade = 1; q.lightK = 1;
   for (const n of nums) if (typeof n.v === 'number') q.text(String(n.v), n.x, n.y - n.t * 18, hex(n.v > 100 ? '#ffe26b' : '#ffffff'), { font: 'big', align: 'center', outline: hex('#1b1320'), a: Math.min(1, 2.4 - n.t * 2) });
-  composite(frame, out.data, bg32); g.putImageData(out, 0, 0); tallFlush(pplCv, out.data, VW);
+  composite(frame, out.data, bgv, 1, tintOn ? tint : null); g.putImageData(out, 0, 0); tallFlush(pplCv, out.data, VW);
 
   // names, bars, the talk hint, the minimap
   og.clearRect(0, 0, ov.width, ov.height); og.textAlign = 'center'; og.lineWidth = 3; og.strokeStyle = '#120c08'; og.font = '600 14px "Be Vietnam Pro",system-ui';
@@ -2866,7 +2865,13 @@ if (window.BUILD && /^https?:/.test(location.protocol)) { const upd = document.g
   upd.onclick = () => { save(); Cloud.push(); setTimeout(() => location.reload(), 600); }; setInterval(check, 5 * 60e3); document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); }); setTimeout(check, 20e3); }
 window.dbg = { WFX, wepName: () => wepName(hero.weapon), walkable: (x, y) => walkable(x, y), qTarget: () => qTarget(), needTv: (r, s) => needTv(r, s), ff: sec => { for (let t = 0; t < sec; t += .05) { T += .05; hero.t += .05; step(.05); } }, cost: (r, s) => cost(r, s), kiep: () => kiep, autoOn: () => autoOn, W_, P_, WV, BLADE: () => BLADE, fid: () => fieldId, pvp: () => pvp, nearAct, near: r => near(r), shots: () => shots.length, atk: () => [hero.atk, hero.cast, hero.pose], rankUp, openShop, duelAsk, fieldW: () => FIELDW, enterField, leaveField, joinSect, openWepShop, openMed, drinkPot, FIELD, asc: () => asc, view: () => [VW, VH], buildLook, teleport, say, goTo, setAuto, auto: () => autoOn, hero, cam, setSeason, W: () => W, enterCave, leaveCave, FIELDS, interact, prof: () => PROF, travel, openWorld, sectWorld: () => sectWorld(season), today: () => today(), S: () => S, Q: () => Q(), npcAct, kill, openCult, doBreak, startKiep, HERBS, NPC, toggleMed, demoOff: () => { demo = false; hero.tx = hero.path = null; } };
 let PROF = 0;
-function tick(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt; hero.t += dt; const t0 = performance.now(); step(dt); render(); PROF = PROF * .95 + (performance.now() - t0) * .05; requestAnimationFrame(tick); }
+let rAcc = 0, slowT = 0;
+function tick(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt; hero.t += dt; step(dt); rAcc += dt;
+  /* light graphics: draw at most 30 frames a second, steadier on a weak laptop (Ahn 27/12: lag in crowded places) */
+  if (!sndSet.lite || rAcc >= 1 / 31) { rAcc = 0; const t0 = performance.now(); render(); PROF = PROF * .95 + (performance.now() - t0) * .05; }
+  /* a frame that takes longer than 60 a second allows, for 6 s straight: switch to light graphics once, unless the player chose */
+  if (!sndSet.lite && !sndSet.liteSet && S && !menuOn) { slowT = PROF > 17 ? slowT + dt : 0; if (slowT > 6) { sndSet.lite = 1; sndUI(); toast('Máy đang chậm: đã chuyển Đồ họa nhẹ (30 hình/giây). Đổi lại trong Hướng dẫn (H).'); } }
+  requestAnimationFrame(tick); }
 
 // ---------- panels: avatars, frames, items, gallery ----------
 const AV = [['hero', 'Vô Danh'], ['scholar', 'Thư sinh'], ['disciple', 'Hiệp khách'], ['elder', 'Lão giả'], ['hunter', 'Thợ săn'], ['maiden', 'Tiểu thư'], ['nun', 'Đạo cô'], ['mother', 'Phụ nhân']];
@@ -2895,7 +2900,7 @@ show('Vô Danh · đi', t => P_('hero', 'walk', ((t * 7) | 0) % 4), 34, 60); sho
 for (const [k, n] of [['mother', 'Mẹ'], ['father', 'Cha'], ['elder', 'Lão tiều phu'], ['disciple', 'Đệ tử'], ['scholar', 'Thư sinh'], ['maiden', 'Tiểu thư'], ['nun', 'Đạo cô'], ['hunter', 'Thợ săn']]) show(n, t => P_(k, 'walk', ((t * 7) | 0) % 4), 34, 60);
 show('Sói gió', t => W_('grey', ((t * 8) | 0) % 4), 72, 48); show('Hàn sương lang', t => W_('frost', ((t * 8) | 0) % 4), 72, 48); show('Huyết lang', t => W_('blood', 4 + (((t * 1.5) | 0) % 2)), 72, 48);
 for (const k of ['boar', 'bear', 'snake', 'scorpion', 'spider', 'bat', 'mosquito', 'bull']) show(BEAST[k].name, t => W_(k, ((t * (BEAST[k].fly ? 12 : 8)) | 0) % 4), BEAST[k].w + 2, BEAST[k].h + 2);
-(function gl(now) { const t = now / 1000; for (const [x, fn, w, h] of cells) { x.clearRect(0, 0, w, h); const s = fn(t); x.drawImage(s, (w - s.width) >> 1, h - s.height - 1); } requestAnimationFrame(gl); })(0);
+(function gl(now) { const t = now / 1000; if (gal.closest('details') && !gal.closest('details').open) return requestAnimationFrame(gl); /* the dev gallery idles while folded */ for (const [x, fn, w, h] of cells) { x.clearRect(0, 0, w, h); const s = fn(t); x.drawImage(s, (w - s.width) >> 1, h - s.height - 1); } requestAnimationFrame(gl); })(0);
 
 // start: build this season's world after the page has painted
 g.fillStyle = '#120c08'; g.fillRect(0, 0, VW, VH); g.fillStyle = '#e8d8b0'; g.font = '16px "Be Vietnam Pro",system-ui'; g.textAlign = 'center'; g.fillText('Đang dựng thế giới…', VW / 2, VH / 2);
