@@ -36,6 +36,12 @@ console.assert(MIN1.reduce((a, b) => a + b) === 74 && killTv(1, 0, 1) === Math.r
 
 const ITEM = {
   // against the tribulation (Ahn, 25/12): up to two treasures and one pill are set before Độ Kiếp; treasures stay, Dẫn Lôi Trâm and the pills are used up
+  // Ngũ Hành Châu (Ahn 26/12): each a skill on keys 2–6, paid in linh lực; all five owned: Vạn Tượng Đồng Quy, they circle behind the hero
+  chau_moc: ['Mộc Linh Châu', 'img:chau_moc', 'Vạn Mộc Hộ Thể (phím 2): khí huyết tối đa +20% trong 30 giây. Tốn 30% linh lực gốc. Rơi lần đầu hạ Khôi Lỗi Sư.'],
+  chau_thuy: ['Thủy Nguyên Châu', 'img:chau_thuy', 'Hàn Triều Phản Chấn (phím 3): linh lực tối đa +20% trong 30 giây. Tốn 10% linh lực gốc. Rơi lần đầu hạ Oán Hồn Nữ.'],
+  chau_hoa: ['Hỏa Diễm Châu', 'img:chau_hoa', 'Xích Diễm Luân Hồi (phím 4): 20% đòn đánh thành chí mạng gấp đôi trong 30 giây. Tốn 25% linh lực gốc. Rơi lần đầu hạ Dạ Xoa.'],
+  chau_kim: ['Kim Cang Châu', 'img:chau_kim', 'Canh Kim Kiếm Khí (phím 5): chém kiếm khí làm chậm đối thủ; đối thủ càng cao cấp càng nhiều nhát, tối đa 3 lần làm chậm chồng nhau. Tốn 15% linh lực gốc. Rơi lần đầu hạ Tam Diện Quỷ Tướng.'],
+  chau_tho: ['Thổ Hồn Châu', 'img:chau_tho', 'Huyền Thổ Trấn Nhạc (phím 6): phòng vệ +20% (đòn nhận vào chia 1,2) trong 30 giây. Tốn 30% linh lực gốc. Rơi lần đầu hạ Hình Thiên.'],
   tiloi1: ['Tị Lôi Châu (Hạ phẩm)', 'img:tiloi', 'Pháp bảo chống kiếp: giảm 20% sát thương lôi suốt lúc độ kiếp. Dùng mãi không mất.'],
   tiloi2: ['Tị Lôi Châu (Trung phẩm)', 'img:tiloi', 'Pháp bảo chống kiếp: giảm 32% sát thương lôi suốt lúc độ kiếp. Dùng mãi không mất.'],
   tiloi3: ['Tị Lôi Châu (Thượng phẩm)', 'img:tiloi', 'Pháp bảo chống kiếp: giảm 45% sát thương lôi suốt lúc độ kiếp. Dùng mãi không mất.'],

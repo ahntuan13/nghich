@@ -1042,7 +1042,7 @@ const GROW = 25; // seconds a stage takes in the draft
 const BIRDS = [[930, 506], [990, 512], [1012, 452], [690, 236], [200, 700], [640, 800]].map(([x, y]) => ({ x, y, hx: x, hy: y, fly: 0, t: Math.random() * 5, vx: 0, vy: 0, f: 1, alt: 0 }));
 const keys = {}; let demo = true, demoI = 0;
 const DEMO = [[566, 332], [690, 452], [905, 446], [960, 520], [1330, 400], [1444, 540], [905, 446], [566, 332]];
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || !S) return; const k = e.key.toLowerCase(); if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) { keys[k] = 1; demo = false; setAuto(false); hero.tx = hero.path = null; clickAct = null; clickMon = null; stopMed(); e.preventDefault(); } if (k === 'v') flyToggle(); if (k === 'f') interact(); if (k === 't') drinkPot(); if (k === '1') castSkill(); if (k === 'r') drinkMp(); if (k === 'p') openPhu(); if (k === 'g') setAuto(!autoOn); if (k === 'x') { S.af = S.af === false; toast(S.af ? 'Tự đánh: BẬT. Ở bãi quái thì tự tìm quái mà đánh.' : 'Tự đánh: TẮT. Chỉ đánh khi bấm Space.'); save(); } if (k === ' ') { basic(); e.preventDefault(); } if (k === 'q') toggleMed(); if (k === 'b') openCult(); if (k === 'm') { document.getElementById('worldMap').hidden ? openWorld() : closeWorld(); } if (k === 'i') togglePanel('bagPanel'); if (k === 'k') togglePanel('codexPanel'); if (k === 'h') openGuide(); if (k === 'escape') { closeModals(); closeWorld(); } }, true);
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || !S) return; const k = e.key.toLowerCase(); if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) { keys[k] = 1; demo = false; setAuto(false); hero.tx = hero.path = null; clickAct = null; clickMon = null; stopMed(); e.preventDefault(); } if (k === 'v') flyToggle(); if (k === 'f') interact(); if (k === 't') drinkPot(); if (k === '1') castSkill(); { const oi = '23456'.indexOf(k); if (oi >= 0) castOrb(oi); } if (k === 'r') drinkMp(); if (k === 'p') openPhu(); if (k === 'g') setAuto(!autoOn); if (k === 'x') { S.af = S.af === false; toast(S.af ? 'Tự đánh: BẬT. Ở bãi quái thì tự tìm quái mà đánh.' : 'Tự đánh: TẮT. Chỉ đánh khi bấm Space.'); save(); } if (k === ' ') { basic(); e.preventDefault(); } if (k === 'q') toggleMed(); if (k === 'b') openCult(); if (k === 'm') { document.getElementById('worldMap').hidden ? openWorld() : closeWorld(); } if (k === 'i') togglePanel('bagPanel'); if (k === 'k') togglePanel('codexPanel'); if (k === 'h') openGuide(); if (k === 'escape') { closeModals(); closeWorld(); } }, true);
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = 0; });
 let clickAct = null, clickMon = null;
 cv.addEventListener('click', e => { if (!S) return; stopMed(); const r = cv.getBoundingClientRect(), wx = cam.x + (e.clientX - r.left) / r.width * VW, wy = cam.y + (e.clientY - r.top) / r.height * VH; demo = false; setAuto(false); clickAct = null; clickMon = null;
@@ -1110,7 +1110,7 @@ document.getElementById('flyBtn').onclick = flyToggle;
 const live = [], shots = []; let nums = [];
 const add = (m, o, delay = 0) => setTimeout(() => live.push(createFx(m, o)), delay * 1000);
 let skMul = 1, src = 'Đánh thường', fight = null; // src names what the next hits come from, for the battle summary
-const hurt = (w, d, delay = 0, fx) => { const mul = skMul, sc = src; setTimeout(() => { if (w.dead) return; if (w.boss && (w.boss.tier === 3 || w.boss.cb != null) && !w.provoked && w !== clickMon) return; /* hunt and colour bosses are only fought when picked on purpose: splash and auto never wake them */ const nm = heOut(w); d = Math.round(d * dmgMul() * mul * nm); if (nm > 1 && !(w.khT > T)) { w.khT = T + 4; floats.push({ x: w.x, y: w.y - 64, s: 'Tương khắc +20%', c: NH[S.hes.find(e => nhRel(e, w.he) === nm)][1], t: 0 }); } if (w.pvp) return pvpHit(w, d); if (fight) fight.dmg[sc] = (fight.dmg[sc] || 0) + d; if (!w.provoked) { w.provoked = 1; if (w.boss && w.boss.cb != null) w.aggro = 1; } w.hit = .16; w.kx = 6; Snd.play('hit'); sheet(mul === 1 ? 'impacts-hit-spark' : 'impacts-magic-hit', w.x + (Math.random() - .5) * 8, w.y - 22); w.hp -= d / w.max; w.aggro = 1; nums.push({ x: w.x, y: w.y - 42, v: d, t: 0 }); fx && fx(); if (w.hp <= 0) kill(w); }, delay * 1000); };
+const hurt = (w, d, delay = 0, fx) => { const mul = skMul, sc = src; setTimeout(() => { if (w.dead) return; if (w.boss && (w.boss.tier === 3 || w.boss.cb != null) && !w.provoked && w !== clickMon) return; /* hunt and colour bosses are only fought when picked on purpose: splash and auto never wake them */ const nm = heOut(w); d = Math.round(d * dmgMul() * mul * nm); if (orbOn('hoa') && Math.random() < .2) { d *= 2; floats.push({ x: w.x, y: w.y - 74, s: 'Chí mạng!', c: NH.hoa[1], t: 0 }); } if (nm > 1 && !(w.khT > T)) { w.khT = T + 4; floats.push({ x: w.x, y: w.y - 64, s: 'Tương khắc +20%', c: NH[S.hes.find(e => nhRel(e, w.he) === nm)][1], t: 0 }); } if (w.pvp) return pvpHit(w, d); if (fight) fight.dmg[sc] = (fight.dmg[sc] || 0) + d; if (!w.provoked) { w.provoked = 1; if (w.boss && w.boss.cb != null) w.aggro = 1; } w.hit = .16; w.kx = 6; Snd.play('hit'); sheet(mul === 1 ? 'impacts-hit-spark' : 'impacts-magic-hit', w.x + (Math.random() - .5) * 8, w.y - 22); w.hp -= d / w.max; w.aggro = 1; nums.push({ x: w.x, y: w.y - 42, v: d, t: 0 }); fx && fx(); if (w.hp <= 0) kill(w); }, delay * 1000); };
 const GOLD = ['#3a2408', '#7a5214', '#c08a22', '#f0c040', '#ffe890', '#fff8d8', '#ffffff'];
 const face = w => { const dx = w.x - hero.x, dy = w.y - hero.y; hero.f = dx >= 0 ? 1 : -1; hero.view = Math.abs(dx) >= Math.abs(dy) * .8 ? 'side' : dy < 0 ? 'back' : 'front'; };
 // an effect drawn pointing right, turned toward (dx, dy); mirrored when it points left so it stays upright
@@ -1147,6 +1147,13 @@ mkSlot('basic', 'Space', 'Đánh thường', () => basic(), 'basic');
 const skBtn = mkSlot('basic', '1', 'Tuyệt kỹ ngũ hành: tốn linh lực, không chờ hồi chiêu', () => castSkill());
 const potBtn = mkSlot('basic', 'T', 'Uống thuốc hồi máu', () => drinkPot());
 const mpBtn = mkSlot('basic', 'R', 'Uống thuốc hồi linh lực', () => drinkMp());
+// Ngũ Hành Châu (Ahn 26/12): [key, item, element, skill, share of the base linh lực pool it costs, seconds it lasts (0: at once)]
+const ORB = [['2', 'chau_moc', 'moc', 'Vạn Mộc Hộ Thể', .30, 30], ['3', 'chau_thuy', 'thuy', 'Hàn Triều Phản Chấn', .10, 30], ['4', 'chau_hoa', 'hoa', 'Xích Diễm Luân Hồi', .25, 30],
+  ['5', 'chau_kim', 'kim', 'Canh Kim Kiếm Khí', .15, 0], ['6', 'chau_tho', 'tho', 'Huyền Thổ Trấn Nhạc', .30, 30]];
+const orbBtns = []; // Ngũ Hành Châu skills, shown once their orb is owned
+ORB.forEach(([key, it, e, name], i) => { const b = mkSlot('basic', key, `${name} (${ITEM[it][0]})`, () => castOrb(i)); b.hidden = true; orbBtns.push(b);
+  const c0 = b.querySelector('canvas'), im = IT_IM[it], put = () => { const q = c0.getContext('2d'); q.clearRect(0, 0, c0.width, c0.height); q.imageSmoothingEnabled = true; q.drawImage(im, 0, 0, c0.width, c0.height); };
+  if (im.complete && im.naturalWidth) put(); else im.addEventListener('load', put); });
 const phuBtn = mkSlot('basic', 'P', 'Phù truyền tống: về thôn, thành, sơn môn', () => openPhu()); { const c0 = phuBtn.querySelector('canvas'); if (c0) { const q = c0.getContext('2d'); q.clearRect(0, 0, c0.width, c0.height); q.drawImage(itemIcon('phu_thon'), 0, 0); } } { const c0 = potBtn.querySelector('canvas'); if (c0) { const q = c0.getContext('2d'); q.clearRect(0, 0, c0.width, c0.height); q.drawImage(itemIcon('hoixuan'), 0, 0); } }
 document.querySelectorAll('canvas[data-ic]').forEach(c => c.getContext('2d').drawImage(uiIcon(c.dataset.ic), 0, 0));
 
@@ -1176,9 +1183,10 @@ const kindNh = k => KIND_NH[k] || NH_K[[...k].reduce((a, c) => a + c.charCodeAt(
 console.assert(nhRel('kim', 'moc') === 1.2 && nhRel('kim', 'thuy') === .8 && nhRel('tho', 'thuy') === 1.2 && nhRel('thuy', 'moc') === .8 && nhRel('kim', 'kim') === 1 && nhRel('kim', 'hoa') === 1 && NH_K.every(e => KHAC[KHAC[KHAC[KHAC[KHAC[e]]]]] === e), 'ngũ hành');
 const loiMul = () => 1 + ((S && S.loi) || 0) * .005; // every tribulation bolt taken: +0.5% for good
 const dmgMul = () => (1 + tierIdx() * .25) * wepMul(hero.weapon) * loiMul();
-const hpMax = () => Math.round((100 + tierIdx() * 35) * loiMul());
+const hpMax = () => Math.round((100 + tierIdx() * 35) * loiMul() * (orbOn('moc') ? 1.2 : 1));
 // Linh lực (Ahn, 26/12): the mana a skill spends; it grows with the realm, and comes back slowly by itself, fast in meditation, at once from a Hồi Linh bottle
-const mpMax = () => Math.round((40 + tierIdx() * 18) * loiMul());
+const mpBase = () => Math.round((40 + tierIdx() * 18) * loiMul()), mpMax = () => Math.round(mpBase() * (orbOn('thuy') ? 1.2 : 1));
+const orbOn = e => !!(hero.buf && hero.buf[e] > T); // a Ngũ Hành Châu skill still running
 const save = () => S && (S.hp = hero.hp, S.weapon = hero.weapon, S.place = inSect ? 'hangnhac' : 'village', S.x = inCave ? 0 : fieldId ? fBack(fieldId)[0] : Math.round(hero.x), S.y = inCave ? 0 : fieldId ? fBack(fieldId)[1] : Math.round(hero.y), writeSave(S));
 // Linh Chi grows at the edge of the south-west woods; picked ones come back after 45 seconds
 // linh chi: a patch in the herb glade, and single ones scattered round the village, by houses, fields and wood edges
@@ -1205,13 +1213,13 @@ function kill(w) {
   Snd.play('kill'); sheet('impacts-death-poof', w.x, w.y - 8); w.dead = 25; w.hp = 0; w.aggro = 0;
   const P = lvPow(w.lv), tv = killTv(S.r, S.s, w.lv) * (w.boss ? 10 : 1), st = w.boss || Math.random() < .5 ? 2 * (Math.round(P) + ((Math.random() * (P * .6 + 1)) | 0)) : 0, bc = Math.round(1 + P + Math.random() * P) * (w.boss ? 20 : 1);
   addTv(tv); S.stone += st; S.bac = (S.bac || 0) + bc; if (fight) { fight.kills++; fight.tv += tv; fight.st += st + (w.boss && !w.boss.cb ? Math.round(P * 20) : 0); } floats.push({ x: w.x, y: w.y - 50, s: `+${tv} tu vi` + (st ? `  ◆${st}` : '') + `  ⬤${bc}`, c: '#9ad0ff', t: 0 });
-  for (const [it, ch] of (w.boss ? w.boss.drops : DROPS[w.k] || [])) if (Math.random() < ch) { gain(it, 1); if (fight) fight.drops[it] = (fight.drops[it] || 0) + 1; }
+  for (const [it, ch] of (w.boss ? w.boss.drops : DROPS[w.k] || [])) if (Math.random() < ch && !(it.startsWith('chau_') && S.items[it] > 0)) { /* a Ngũ Hành Châu drops once */ gain(it, 1); if (fight) fight.drops[it] = (fight.drops[it] || 0) + 1; }
   if (w.duel) duelWin(w); else if (w.boss && w.boss.cb != null) cbWin(w, P); else if (w.boss) { const rs = w.boss.tier === 3 ? 900 : BOSS_RESPAWN; w.dead = rs; toast(`Hạ ${w.n}! Nó sẽ hiện lại sau ${rs / 60} phút.`); S.stone += Math.round(P * 20); if (fight) { fight.boss = w.n; setTimeout(() => showFight('Hạ ' + w.n), 1500); } }
   const q = Q(); if (q && q.goal.kill === w.k && qActive()) { S.qc++; updQuest(); }
   if (member() && (W.sect ? S.sect === 'hangnhac' : FIELD[W.field] && (FIELD[W.field].from === 'hangnhac' ? S.sect === 'hangnhac' : FIELD[FIELD[W.field].from] && FIELD[FIELD[W.field].from].sect === S.sect))) { addCong(4); qEvent('yeu'); }
   live.push(createFx(X.smallExplosion, { x: w.x, y: w.y, size: .6 })); save();
 }
-function heroHit(d) { if (kiep && kiep.immune) return; Snd.play('hurt'); if (pass('tp_kimcang')) d = Math.round(d * .85); hero.hp -= d; if (fight) fight.took += d; hero.hitT = 4; stopMed(); floats.push({ x: hero.x, y: hero.y - 60, s: '-' + d, c: '#ff6a5a', t: 0 }); if (hero.hp <= 0) faint(); }
+function heroHit(d) { if (kiep && kiep.immune) return; Snd.play('hurt'); if (pass('tp_kimcang')) d = Math.round(d * .85); if (orbOn('tho')) d = Math.round(d / 1.2); hero.hp -= d; if (fight) fight.took += d; hero.hitT = 4; stopMed(); floats.push({ x: hero.x, y: hero.y - 60, s: '-' + d, c: '#ff6a5a', t: 0 }); if (hero.hp <= 0) faint(); }
 function faint() {
   if (pvp) { hero.hp = 0; return pvpLose('Bị yêu thú đánh gục giữa trận.'); }
   if (kiep) return kiepFail();
@@ -1230,7 +1238,7 @@ function beastAct(w, dt) {
   if (!w.aggro) return false;
   if (w.duel) duelAct(w, dt);
   if (w.ice > 0) return true;
-  if (d > 24) { const v = (w.boss && w.boss.fast ? 64 : 46) * (w.slow > 0 ? .5 : 1); w.x += (hero.x - w.x) / d * v * dt; w.y += (hero.y - w.y) / d * v * dt; w.f = hero.x > w.x ? 1 : -1; w.run = 1; }
+  if (d > 24) { const v = (w.boss && w.boss.fast ? 64 : 46) * (w.slow > 0 ? (w.slowN ? Math.pow(.7, w.slowN) : .5) : 1); /* Canh Kim stacks: 70%, 49%, 34% speed */ w.x += (hero.x - w.x) / d * v * dt; w.y += (hero.y - w.y) / d * v * dt; w.f = hero.x > w.x ? 1 : -1; w.run = 1; }
   else { w.run = 0; if (w.cd <= 0) { w.cd = 1.3; heroHit(Math.round((lvPow(w.lv) * 4 + 2) * (S.r === 0 ? .55 : 1) * (w.boss ? w.boss.bite || BOSS_TIER[w.boss.tier][2] : 1) * heIn(w))); w.kx = w.f * 4; } }
   return true;
 }
@@ -1263,6 +1271,36 @@ function giftHit(w, e) {
 // the element skill (key 1): no wait between casts, only the Linh lực it costs. It strikes the foe and all close round it with the weapon's element
 const SKN = { kim: 'Canh Kim Trảm', moc: 'Thanh Đằng Phọc', thuy: 'Huyền Băng Bạo', hoa: 'Xích Viêm Phần', tho: 'Hậu Thổ Chấn' };
 const skCost = () => Math.round(mpMax() * .2);
+const orbCost = o => Math.ceil(mpBase() * o[4] - 1e-6); // 130 x .3 is 39, not 39.0000001
+// Vạn Tượng Đồng Quy: all five orbs owned, they turn slowly in a ring behind the hero's shoulders, in the cycle of creation
+// (Mộc at the top, then Hỏa, Thổ, Kim, Thủy), a gold rune ring through them and a swirl of light at the heart (Ahn's picture)
+function vanTuong(pg, x, y) {
+  const cx = x, cy = y - 70, R = 40, a0 = T * .35; pg.save();
+  const gl = pg.createRadialGradient(cx, cy, 2, cx, cy, R + 16); gl.addColorStop(0, 'rgba(255,240,190,.55)'); gl.addColorStop(.5, 'rgba(255,220,150,.12)'); gl.addColorStop(1, 'rgba(255,220,150,0)');
+  pg.fillStyle = gl; pg.beginPath(); pg.arc(cx, cy, R + 16, 0, 6.283); pg.fill();
+  pg.strokeStyle = 'rgba(255,214,120,.7)'; pg.lineWidth = 1.5; pg.beginPath(); pg.arc(cx, cy, R, 0, 6.283); pg.stroke();
+  pg.strokeStyle = 'rgba(255,236,180,.35)'; pg.beginPath(); for (let i = 0; i <= 5; i++) { const a = a0 - 1.571 + (i * 2 % 5) * 1.2566; pg[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * R, cy + Math.sin(a) * R); } pg.stroke(); // the star of the cycle of overcoming
+  const sw = ['#8affa0', '#ff9a4a', '#d8a860', '#e8f0ff', '#7ad0ff'];
+  for (let i = 0; i < 5; i++) { pg.strokeStyle = sw[i] + 'aa'; pg.lineWidth = 2; pg.beginPath(); const a = a0 - 1.571 + i * 1.2566; pg.arc(cx, cy, 10 + i * 2, a, a + 1.6); pg.stroke(); } // the swirl where they meet
+  ['chau_moc', 'chau_hoa', 'chau_tho', 'chau_kim', 'chau_thuy'].forEach((k, i) => { const im = IT_IM[k], a = a0 - 1.571 + i * 1.2566, ox = cx + Math.cos(a) * R, oy = cy + Math.sin(a) * R + Math.sin(T * 2 + i) * 1.5;
+    if (im && im.complete && im.naturalWidth) pg.drawImage(im, Math.round(ox - 11), Math.round(oy - 11), 22, 22); });
+  pg.restore();
+}
+function castOrb(i) {
+  const o = ORB[i], [, it, e, name, , dur] = o;
+  if (!S || !(S.items[it] > 0)) { toast('Chưa có ' + ITEM[it][0] + '.'); return false; }
+  if (hero.fly) return false; const c = orbCost(o); if ((hero.mp || 0) < c) { toast(`Thiếu linh lực (cần ${c}). Uống Hồi Linh Đan (R) hoặc ngồi thiền (Q).`); return false; }
+  if (e === 'kim') { // sword qi at the target: one cut, two if it is above the hero's level, three if four or more above; each stacks a slow
+    const w = clickMon && !clickMon.dead && W.mon.includes(clickMon) ? clickMon : near(reachOf() + 60); if (!w) { toast('Không có quái trong tầm.'); return false; }
+    hero.mp -= c; stopMed(); face(w); hero.cast = .4; hero.pose = 'cast'; const n = Math.min(3, 1 + (w.lv > heroLv() ? 1 : 0) + (w.lv >= heroLv() + 4 ? 1 : 0));
+    for (let k = 0; k < n; k++) hurt(w, 10, k * 180, () => { w.slow = 3; w.slowN = Math.min(3, (w.slowN || 0) + 1); sheet('melee-blade-beam-slash', w.x, w.y - 16); });
+    floats.push({ x: hero.x, y: hero.y - 90, s: name + (n > 1 ? ' ×' + n : ''), c: NH.kim[1], t: 0 }); return true;
+  }
+  const hp0 = hpMax(), mp0 = mpMax(); hero.mp -= c; hero.buf = hero.buf || {}; hero.buf[e] = T + dur;
+  if (e === 'moc') hero.hp += hpMax() - hp0; if (e === 'thuy') hero.mp += mpMax() - mp0; // the added share comes filled
+  sheet({ moc: 'holy-holy-heal', thuy: 'ice-frost-nova', hoa: 'fire-fire-pillar', tho: 'nature-earth-spike' }[e], hero.x, hero.y + 2);
+  floats.push({ x: hero.x, y: hero.y - 90, s: name, c: NH[e][1], t: 0 }); Snd.play('sword'); return true;
+}
 function castSkill(auto) {
   if (!S || hero.fly || hero.cast > 0) return false; const e = heMain && heMain();
   if (S.r < 1 || !e) { if (!auto) toast('Vào môn phái, có linh căn mới dùng được tuyệt kỹ.'); return false; }
@@ -1724,6 +1762,7 @@ function play(dt) {
   if (clickAct && hero.tx === null && !(hero.path && hero.path.length)) { const a = nearAct(); if (a && Math.hypot(a.x - clickAct[0], a.y - clickAct[1]) < 110) a.go(); clickAct = null; }
   if (!hero.fly && !hero.med && !kiep && hero.cast <= 0) { const moving = hero.tx !== null || (hero.path && hero.path.length) || Object.values(keys).some(Boolean); if ((autoOn || !moving) && S.af !== false) autoFight(dt); if (!autoOn && !moving && S.af !== false) hunt(dt); else huntT = 0; }
   if (autoOn && hero.hp < hpMax() * .25 && !(S.items.hoixuan > 0) && !(S.items.daihoan > 0)) { setAuto(false); toast('Tự làm nhiệm vụ tắt: máu dưới 25% mà hết thuốc. Về thôn hồi sức (P dùng phù).'); }
+  if (hero.hp > hpMax()) hero.hp = hpMax(); if (hero.mp > mpMax()) hero.mp = mpMax(); // an orb's added share fades when it ends
   if (autoOn) unstick(dt);
   if (autoOn) autoQuest(dt);
   if (pvp) pvpStep(dt);
@@ -1912,6 +1951,8 @@ function overlayPlay(cx, cy) {
   phuBtn.querySelector('.cd').textContent = S ? ((S.items.phu_thon || 0) + (S.items.phu_thanh || 0) + (S.items.phu_phai || 0)) || '' : '';
   potBtn.querySelector('.cd').textContent = S ? HPPOT.reduce((a, [k]) => a + (S.items[k] || 0), 0) || '' : '';
   mpBtn.querySelector('.cd').textContent = S ? MPPOT.reduce((a, [k]) => a + (S.items[k] || 0), 0) || '' : '';
+  orbBtns.forEach((b, i) => { const o = ORB[i], has = S && S.items[o[1]] > 0; b.hidden = !has; if (!has) return; const left = hero.buf && hero.buf[o[2]] > T ? Math.ceil(hero.buf[o[2]] - T) : 0;
+    b.querySelector('.cd').textContent = left ? left + 's' : ''; b.classList.toggle('lock', (hero.mp || 0) < orbCost(o)); });
   skBtn.classList.toggle('lock', !S || S.r < 1 || !(S.hes && S.hes[0]) || (hero.mp || 0) < skCost());
 }
 // ---------- bag ----------
@@ -2512,7 +2553,7 @@ function step(dt) {
   for (const w of W.mon) {
     if (w.pvp) { const o = Cloud.others.get(w.pvp); if (o) { w.x = o.x; w.y = o.y; } continue; } // the other duelist: where their own game says they are
     if (w.dead) { if ((w.dead -= dt) <= 0) { w.dead = 0; w.hp = 1; w.x = w.hx; w.y = w.hy; w.aggro = 0; } continue; }
-    w.t += dt; w.hit -= dt; w.kx *= .85; w.ice -= dt; w.slow = (w.slow || 0) - dt; w.burn -= dt; w.cd -= dt; if (w.hp < 1 && !w.aggro) w.hp = Math.min(1, w.hp + dt * .05);
+    w.t += dt; w.hit -= dt; w.kx *= .85; w.ice -= dt; w.slow = (w.slow || 0) - dt; if (w.slow <= 0) w.slowN = 0; w.burn -= dt; w.cd -= dt; if (w.hp < 1 && !w.aggro) w.hp = Math.min(1, w.hp + dt * .05);
     if (w.bleed > 0) { w.bleed -= dt; if ((w.bt = (w.bt || 0) + dt) > .5) { w.bt = 0; hurt(w, 3); } }
     if (w.daze > 0) { w.daze -= dt; w.run = 0; continue; } // its soul knocked loose, the body stands stunned
     if (S && beastAct(w, dt)) continue;
@@ -2563,17 +2604,18 @@ function render() {
   }
   const shadow = (x, y, w) => { g.fillStyle = 'rgba(10,16,8,.32)'; g.beginPath(); g.ellipse(Math.round(x - cx), Math.round(y - cy), w, w * .3, 0, 0, 7); g.fill(); };
   const draw = (c, x, y, f) => g.drawImage(f < 0 ? flipped(c) : c, Math.round(x - c.width / 2 - cx), Math.round(y - c.height - cy));
+  const drawP = (who, pose, fr, v, x, y, f) => { const t = LOOK[who] && tallSprite(LOOK[who], pose, fr, v); if (t) tallQ(g, t, Math.round(x - cx), Math.round(y - cy), f, VW, VH); else draw(P_(who, pose, fr, v), x, y, f); }; // everyone tall on the people layer
   const inView = (x, y) => x > cx - 60 && x < cx + VW + 60 && y > cy - 20 && y < cy + VH + 70;
   for (const h of vil() ? HERBS : W.field ? W.T.herbs : []) if (inView(h.x, h.y)) D.push([h.y, () => g.drawImage(HN[h.t > 0 ? 0 : 1], Math.round(h.x - 9 - cx), Math.round(h.y - 14 - cy))]);
   if (W.sect) sectDraw(D, inView, cx, cy);
   if (vil()) for (const f of FIELDS) if (inView(f.x, f.y)) D.push([f.y - 50, () => g.drawImage(FS(f.stage), Math.round(f.x - 40 - cx), Math.round(f.y - 52 - cy))]);
   if (vil()) for (const b of BIRDS) if (b.fly < 2 && inView(b.x, b.y)) D.push([b.fly ? b.y + 200 : b.y, () => draw(bc[b.fly ? 2 + (((T * 14) | 0) % 2) : ((b.t * 2) | 0) % 3 === 0 ? 1 : 0], b.x, b.y - b.alt, b.f)]);
-  for (const n of W.npc) if (inView(n.x, n.y)) D.push([n.y, () => { shadow(n.x, n.y, 6); const wk = LOOK[n.who] && LOOK[n.who].wep, nf = n.crowd ? n.f : n.mv ? n.f : n.x > hero.x ? -1 : 1, nv = n.crowd ? 'side' : n.mv ? n.view : n.pose ? n.view || 'front' : 'front', nfr = n.mv ? ((T * 6) | 0) % 4 : 0; draw(n.crowd ? P_(n.who, W.cheer ? 'cheer' : 'stand', ((T * (W.cheer ? 5 : 1.6) + n.x * .37) | 0) % 2, 'side') : n.mv ? P_(n.who, 'walk', ((T * 6) | 0) % 4, n.view) : n.pose ? P_(n.who, n.pose, 0, n.view || 'front') : P_(n.who, 'stand', ((T * 1.6 + n.x) | 0) % 2), n.x, n.y + 2, nf); if (wk && !isPhu(wk) && !n.pose) holdAt(wk, n.x, n.y, nf, nv, n.mv ? 'walk' : 'stand', nfr, cx, cy); if (n.hoe) { const f = n.mv ? n.f : 1, a = -.9 + Math.abs(Math.sin(T * 3.2 + n.x)) * 1.5; g.save(); g.translate(Math.round(n.x + f * 9 - cx), Math.round(n.y - 22 - cy)); g.scale(f, 1); g.rotate(a); g.drawImage(HOE, -2, -18); g.restore(); } }]); // a servant swinging a hoe as he works the field
+  for (const n of W.npc) if (inView(n.x, n.y)) D.push([n.y, () => { shadow(n.x, n.y, 6); const wk = LOOK[n.who] && LOOK[n.who].wep, nf = n.crowd ? n.f : n.mv ? n.f : n.x > hero.x ? -1 : 1, nv = n.crowd ? 'side' : n.mv ? n.view : n.pose ? n.view || 'front' : 'front', nfr = n.mv ? ((T * 6) | 0) % 4 : 0; drawP(n.who, ...(n.crowd ? [W.cheer ? 'cheer' : 'stand', ((T * (W.cheer ? 5 : 1.6) + n.x * .37) | 0) % 2, 'side'] : n.mv ? ['walk', ((T * 6) | 0) % 4, n.view] : n.pose ? [n.pose, 0, n.view || 'front'] : ['stand', ((T * 1.6 + n.x) | 0) % 2, 'front']), n.x, n.y + 2, nf); if (wk && !isPhu(wk) && !n.pose) holdAt(wk, n.x, n.y, nf, nv, n.mv ? 'walk' : 'stand', nfr, cx, cy); if (n.hoe) { const f = n.mv ? n.f : 1, a = -.9 + Math.abs(Math.sin(T * 3.2 + n.x)) * 1.5; g.save(); g.translate(Math.round(n.x + f * 9 - cx), Math.round(n.y - 22 - cy)); g.scale(f, 1); g.rotate(a); g.drawImage(HOE, -2, -18); g.restore(); } }]); // a servant swinging a hoe as he works the field
   for (const o of W.amb || []) {
     if (o.prop && inView(o.px, o.py)) { const pr = ambProp(o.prop); D.push([o.py, () => { g.drawImage(pr, Math.round(o.px - pr.width / 2 - cx), Math.round(o.py - pr.height - cy)); if (o.prop === 'forge') { g.fillStyle = `rgba(255,140,40,${.25 + .15 * Math.sin(T * 7)})`; g.beginPath(); g.ellipse(Math.round(o.px - 9 - cx), Math.round(o.py - 16 - cy), 12, 6, 0, 0, 7); g.fill(); } }]); }
     if (o.beast && inView(o.bx, o.by)) D.push([o.by, () => { const hit = o.act === 'fight' && ((o.t + .35) % 1.3) < .16, s = W_(o.beast, 4 + (((o.t * 1.5) | 0) % 2)); shadow(o.bx, o.by, 18); draw(hit ? tinted(s, '#ffffff', 1) : s, o.bx + (hit ? 4 * Math.sign(o.bx - o.x) : 0), o.by + 2, o.bx < o.x ? 1 : -1); }]);
     if (o.act === 'fly') { const ax = o.x, ay = o.y; if (ax < cx - 60 || ax > cx + VW + 60 || ay < cy - 40 || ay > cy + VH + 120) continue;
-      D.push([1e6, () => { const y = ay - 70 + Math.sin(o.t * 3) * 3; g.fillStyle = 'rgba(10,16,8,.16)'; g.beginPath(); g.ellipse(Math.round(ax - cx), Math.round(ay - cy), 8, 2.4, 0, 0, 7); g.fill(); draw(BIG, ax, y + 6, o.f); draw(P_(o.who, 'fly', ((o.t * 4) | 0) % 6), ax, y + 2, o.f); }]); continue; }
+      D.push([1e6, () => { const y = ay - 70 + Math.sin(o.t * 3) * 3; g.fillStyle = 'rgba(10,16,8,.16)'; g.beginPath(); g.ellipse(Math.round(ax - cx), Math.round(ay - cy), 8, 2.4, 0, 0, 7); g.fill(); draw(BIG, ax, y + 6, o.f); drawP(o.who, 'fly', ((o.t * 4) | 0) % 6, 'front', ax, y + 2, o.f); }]); continue; }
     if (!inView(o.x, o.y)) continue;
     if (o.act === 'animal') { const im = animalSprite(o.kind, o.mv ? ((o.t * 7) | 0) % 2 : o.graze && ((o.t * (o.kind.startsWith('ga') || o.kind.startsWith('vit') ? 3 : .7)) | 0) % 2 ? 2 : 0); D.push([o.y, () => { shadow(o.x, o.y, im.width / 4); draw(im, o.x, o.y + 1, o.f); }]); continue; }
     D.push([o.y, () => { shadow(o.x, o.y, 6);
@@ -2585,9 +2627,9 @@ function render() {
       else if (o.act === 'bow') { pose = 'sit'; fr = 0; v = 'back'; }
       else if (o.act === 'train' || o.act === 'fight') { const c = (o.t + (o.ph || 0)) % 1.3; pose = c < .44 ? 'strike' : 'stand'; fr = pose === 'strike' ? Math.min(3, c / .11 | 0) : 0; if (o.beast) f = o.bx < o.x ? -1 : 1; v = 'side'; }
       if (o.act === 'hammer') { g.fillStyle = '#2e2e32'; g.fillRect(Math.round(o.x + f * 14 - 6 - cx), Math.round(o.y - 9 - cy), 12, 5); g.fillRect(Math.round(o.x + f * 14 - 3 - cx), Math.round(o.y - 4 - cy), 6, 5); g.fillStyle = '#6a6e74'; g.fillRect(Math.round(o.x + f * 14 - 6 - cx), Math.round(o.y - 9 - cy), 12, 1); } // the anvil before the smith
-      draw(P_(o.who, pose, fr, v), o.x, o.y + 2 + (o.act === 'bow' ? Math.max(0, Math.sin(o.t * 1.4)) * 2 : 0), f);
+      drawP(o.who, pose, fr, v, o.x, o.y + 2 + (o.act === 'bow' ? Math.max(0, Math.sin(o.t * 1.4)) * 2 : 0), f);
       if (pose === 'train') tool(o, f, fr === 0, cx, cy);
-      if (pose === 'strike') { const [hx, hy, a] = STRIKE_HAND[fr]; inHand('kiemthuong', o.x + f * hx, o.y + 2 + hy, f, a, cx, cy); } else if (o.act === 'train' || o.act === 'fight') holdAt('kiemthuong', o.x, o.y, f, 'side', 'stand', 0, cx, cy);
+      if (pose === 'strike') { const [hx, hy, a] = (tallSprite(LOOK[o.who], 'strike', fr, 'side') ? TALL_STRIKE_HAND : STRIKE_HAND)[fr]; inHand('kiemthuong', o.x + f * hx, o.y + 2 + hy, f, a, cx, cy); } else if (o.act === 'train' || o.act === 'fight') holdAt('kiemthuong', o.x, o.y, f, 'side', 'stand', 0, cx, cy);
     }]);
   }
   for (const w of W.mon) if (!w.dead && !w.pvp && inView(w.x, w.y)) D.push([w.y, () => {
@@ -2606,7 +2648,7 @@ function render() {
     if (o.bad || !inView(o.x, o.y)) continue;
     D.push([o.y, () => { try { const fly = d.p === 'fly', pose = fly ? 'fly' : d.p === 'sit' ? 'sit' : o.mv ? 'walk' : 'stand', fr = pose === 'walk' ? ((T * 10) | 0) % 4 : pose === 'fly' ? ((T * 4) | 0) % 6 : pose === 'stand' ? ((T * 1.6) | 0) % 2 : 0;
       const v = fly || pose === 'sit' ? 'front' : ['front', 'back', 'side'].includes(d.v) ? d.v : 'front', y = o.y - (fly ? 14 : 0);
-      shadow(o.x, o.y, fly ? 5 : 6); if (fly) draw(BIG, o.x, y + 6, d.f); draw(P_(w, pose, fr, v), o.x, y + 2, d.f < 0 ? -1 : 1); } catch (e) { o.bad = 1; } }]);
+      shadow(o.x, o.y, fly ? 5 : 6); if (fly) draw(BIG, o.x, y + 6, d.f); drawP(w, pose, fr, v, o.x, y + 2, d.f < 0 ? -1 : 1); } catch (e) { o.bad = 1; } }]);
   }
   D.push([hero.y, () => {
     const y = hero.y - hero.alt + (hero.fly ? Math.round(Math.sin(T * 3) * 1.5) : 0);
@@ -2622,7 +2664,7 @@ function render() {
     const hv = pose === 'fly' || pose === 'sit' ? 'front' : pose === 'strike' ? 'side' : hero.view, held = hero.weapon && !isPhu(hero.weapon) && !hero.fly && !hero.med && pose !== 'sit' && pose !== 'strike' && pose !== 'cast';
     if (held && hv === 'back') holdAt(hero.weapon, hero.x, y, hero.f, hv, pose, fr, cx, cy); // seen from behind, the blade is half behind the body
     const tl = tallSprite(LOOK[hero.look], pose, fr, hv); // the tall figure goes on the finer people layer (tallFlush), not into the scene
-    if (tl) tallQ(g, tl, Math.round(hero.x - cx), Math.round(y + 2 - cy), hero.f, VW, VH); else draw(P_(hero.look, pose, fr, hv), hero.x, y + 2, hero.f);
+    if (tl) tallQ(g, tl, Math.round(hero.x - cx), Math.round(y + 2 - cy), hero.f, VW, VH, S && ORB.every(o => S.items[o[1]] > 0) && !hero.fly ? vanTuong : null); else draw(P_(hero.look, pose, fr, hv), hero.x, y + 2, hero.f);
     if (held && hv !== 'back') holdAt(hero.weapon, hero.x, y, hero.f, hv, pose, fr, cx, cy);
     if (isPhu(hero.weapon) && !hero.fly && !hero.med && (pose === 'strike' || pose === 'cast' || hero.atk > 0)) { const wv = WV(hero.weapon); g.save(); g.translate(Math.round(hero.x + hero.f * 15 - cx), Math.round(y - 30 - cy)); g.rotate(hero.f * (.35 + Math.sin(T * 9) * .08)); g.drawImage(wv, -wv.width / 2 | 0, -wv.height / 2 | 0); g.restore(); }
     if (pose === 'strike' && !isPhu(hero.weapon)) { // the blade follows the arm, and a pale crescent trails the cut
@@ -2729,12 +2771,13 @@ function render() {
   // names, bars, the talk hint, the minimap
   og.clearRect(0, 0, ov.width, ov.height); og.textAlign = 'center'; og.lineWidth = 3; og.strokeStyle = '#120c08'; og.font = '600 14px "Be Vietnam Pro",system-ui';
   const label = (t, x, y, c) => { og.fillStyle = c; og.strokeText(t, (x - cx) * K, (y - cy) * K); og.fillText(t, (x - cx) * K, (y - cy) * K); };
+  const lh = TALL.ready() ? 8 : 0; // the tall figures stand a little higher: names go up with them
   for (const [x, y, n, h] of W.T.names || []) if (inView(x, y) && inView(x, y - h)) label(n, x, y - h, '#ffe6a8'); // every building says what it is
-  for (const n of W.npc) if (inView(n.x, n.y) && (!(n.crowd || n.quiet) || Math.hypot(n.x - hero.x, n.y - hero.y) < 60)) label(n.n, n.x, n.y - 62, n.q ? '#f2d070' : '#efe3c6');
-  for (const o of W.amb || []) if (o.n && inView(o.x, o.y)) label(o.n, o.x, o.y - 62, '#bfe0c8');
-  for (const o of Cloud.others.values()) if (!o.bad && inView(o.x, o.y)) { const d = o.d, y = o.y - (d.p === 'fly' ? 14 : 0); label(String(d.n || 'Đạo hữu').slice(0, 16), o.x, y - 72, '#bfe6ff');
-    if (RLM[d.r]) { og.font = '600 11px "Be Vietnam Pro",system-ui'; try { label(rname(d.r, d.s | 0), o.x, y - 62, '#9fc8e8'); } catch (e) { } og.font = '600 14px "Be Vietnam Pro",system-ui'; } }
-  const lh = TALL.ready() ? 8 : 0; label(document.getElementById('nm').textContent, hero.x, hero.y - hero.alt - 72 - lh, '#ffffff');
+  for (const n of W.npc) if (inView(n.x, n.y) && (!(n.crowd || n.quiet) || Math.hypot(n.x - hero.x, n.y - hero.y) < 60)) label(n.n, n.x, n.y - 62 - lh, n.q ? '#f2d070' : '#efe3c6');
+  for (const o of W.amb || []) if (o.n && inView(o.x, o.y)) label(o.n, o.x, o.y - 62 - lh, '#bfe0c8');
+  for (const o of Cloud.others.values()) if (!o.bad && inView(o.x, o.y)) { const d = o.d, y = o.y - (d.p === 'fly' ? 14 : 0); label(String(d.n || 'Đạo hữu').slice(0, 16), o.x, y - 72 - lh, '#bfe6ff');
+    if (RLM[d.r]) { og.font = '600 11px "Be Vietnam Pro",system-ui'; try { label(rname(d.r, d.s | 0), o.x, y - 62 - lh, '#9fc8e8'); } catch (e) { } og.font = '600 14px "Be Vietnam Pro",system-ui'; } }
+  label(document.getElementById('nm').textContent, hero.x, hero.y - hero.alt - 72 - lh, '#ffffff');
   if (S) { og.font = '600 11px "Be Vietnam Pro",system-ui'; label(rname(S.r, S.s), hero.x, hero.y - hero.alt - 62 - lh, '#f2d070'); og.font = '600 14px "Be Vietnam Pro",system-ui'; }
   overlayPlay(cx, cy);
   for (const w of W.mon) if (!w.dead && !w.pvp && inView(w.x, w.y)) { const B = BEAST[w.k], bs = w.boss ? w.boss.sc : 1, ly = w.y - (B ? B.label * bs + (B.fly || 0) : 50 * bs); label((w.he ? `[${NH[w.he][0]}] ` : '') + (w.boss ? `Boss ${w.boss.tag || BOSS_TIER[w.boss.tier][0]} · ` : '') + w.n, w.x, ly - 11, w.boss ? w.boss.col || '#ff7a5a' : '#f6d27a'); og.font = '600 12px "Be Vietnam Pro",system-ui'; label('Yêu thú cấp ' + w.lv, w.x, ly, '#ff7a6a'); og.font = '600 14px "Be Vietnam Pro",system-ui'; og.fillStyle = '#120c08'; og.fillRect((w.x - 16 - cx) * K - 2, (ly + 3 - cy) * K, 32 * K + 4, 7); og.fillStyle = '#5ac04a'; og.fillRect((w.x - 16 - cx) * K, (ly + 3 - cy) * K + 2, 32 * K * w.hp, 3); }

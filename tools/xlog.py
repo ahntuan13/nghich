@@ -53,6 +53,12 @@ rows = [
  ('Tự động', 'Không tự đánh boss màu; tự gỡ khi kẹt 25 giây', 'Đã sửa', '26/12/2026', 'Chạy giả lập từ đầu không còn kẹt, tới Trúc Cơ khoảng 69 phút'),
  ('Mã nguồn', 'Đưa mã nguồn chia file lên GitHub (src/) và công cụ vẽ hình (tools/)', 'Đã cập nhật', '26/12/2026', 'Trang chơi vẫn là index.html gộp một file'),
  ('Tài liệu', 'File Phan_bo_quai.xlsx: quái, boss theo bãi và cảnh giới', 'Đã gửi', '26/12/2026', 'Ghi vào ô vàng rồi gửi lại'),
+ ('Ngũ Hành Châu', '5 viên châu thay cho Thiên Nghịch Châu (đã gỡ từ đợt xóa 25/12, chỉ còn một dòng ghi chú cũ, đã xóa)', 'Đã cập nhật', '26/12/2026', 'Mỗi viên rơi một lần từ một boss SĂN: Thủy – Oán Hồn Nữ, Mộc – Khôi Lỗi Sư, Thổ – Hình Thiên, Hỏa – Dạ Xoa, Kim – Tam Diện Quỷ Tướng. Phím 2–6, nút hiện khi có châu'),
+ ('Ngũ Hành Châu', 'Mộc: khí huyết tối đa +20% / Thủy: linh lực tối đa +20% / Hỏa: 20% đòn chí mạng x2 / Thổ: phòng vệ +20% – mỗi cái 30 giây', 'Đã cập nhật', '26/12/2026', 'Tốn linh lực gốc: Mộc 30%, Thủy 10%, Hỏa 25%, Thổ 30%. Phần máu, linh lực thêm vào được nạp đầy ngay'),
+ ('Ngũ Hành Châu', 'Kim: Canh Kim Kiếm Khí làm chậm, 1–3 nhát theo cấp đối thủ', 'Đã cập nhật', '26/12/2026', 'Đối thủ cao hơn mình 1 nhát thêm, cao hơn 4 cấp 3 nhát; mỗi nhát chậm chồng: 70%, 49%, 34% tốc độ trong 3 giây. Tốn 15% linh lực gốc'),
+ ('Ngũ Hành Châu', 'Vạn Tượng Đồng Quy: đủ 5 viên thì châu xoay vòng sau lưng', 'Đã cập nhật', '26/12/2026', 'Theo vòng tương sinh, có vòng phù vàng, ngôi sao tương khắc và xoáy sáng ở giữa như hình 1'),
+ ('Nhân vật', 'NPC và người chơi khác chuyển sang dáng cao', 'Đã cập nhật', '26/12/2026', 'Đổi màu theo áo từng người; có nón lá, râu, đầu trọc. Chưa có cuốc, gậy, tạp dề vẽ riêng cho dáng cao'),
+ ('Kiểm tra', 'Đánh thử chém, ra chiêu trong game; đo tốc độ', 'Đã kiểm tra', '26/12/2026', 'Lớp người tốn khoảng 6 ms mỗi khung ở thôn (khoảng 25 người), 2–3 ms ở bãi quái'),
 ]
 W = [16, 52, 14, 12, 80]
 def cell(r, c, v, s): return f'<c r="{"ABCDE"[c]}{r}" s="{s}" t="inlineStr"><is><t xml:space="preserve">{escape(v)}</t></is></c>'

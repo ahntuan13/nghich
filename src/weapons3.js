@@ -35,7 +35,6 @@ const WBIG = {};
       const c = u < .1 ? H(col.rib) : col.at(rr / r, u, i, rr > tip - 1.2); if (c) s.px(x, y, c);
     }
   }
-  // the six beads: fire, water, wood, metal, earth on the ring, chaos in the middle
   const D = {
     tulong(s) { // Tử Long kiếm, Hằng Hà's sword: a slim blade of blue steel, a dragon coiled round the guard, a blue tassel
       const V = R6('#061a3a', '#0c3266', '#14509a', '#1e72cc', '#3a9aff', '#a8dcff');

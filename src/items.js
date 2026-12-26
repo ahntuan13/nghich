@@ -45,14 +45,15 @@ const BOSSES = [
   // Ahn's black hell-hound: horns, a collar of gold bells, a tail of fire, loose among the graves
   ['b_cau', 'hacacau', 'Hắc A Cẩu', 9, 'modia', 0, 0, 1.5, [['yeudan1', 1], ['huyettinh', .6], ['robe_lukim', .05]], 1],
   ['b_mang', 'snake', 'Thanh Lân Mãng', 11, 'hangnhac', 2060, 1880, 2, [['xadam', 1], ['yeudan1', 1], ['robe_kimgiap', .04]], 2],
+  // hunt bosses (tier 3, 'săn'): five of them guard the Ngũ Hành Châu, each dropped once, the first time it falls (Ahn 26/12)
   // hunt bosses (tier 3, 'săn'): one or two a chapter, far above their ground, left alone until struck, back after 15 minutes;
   // the realm each is meant for: Ngưng Khí late · Trúc Cơ ×3 · Kết Đan ×2 · Nguyên Anh (the hardest content this build has)
-  ['b_oanhon', 'oanhon', 'Oán Hồn Nữ', 10, 'modia', 0, 0, 2, [['yeudan1', 1], ['huyettinh', 1], ['robe_tulan', .15]], 3],
-  ['b_khoiloi', 'khoiloi', 'Khôi Lỗi Sư', 12, 'hangnhen', 0, 0, 2, [['yeudan1', 1], ['tonhen', 1], ['robe_lukim', .15]], 3],
-  ['b_hinhthien', 'hinhthien', 'Hình Thiên', 13, 'dong', 0, 0, 2.2, [['yeudan1', 1], ['huyettinh', 1], ['robe_kimgiap', .12]], 3],
-  ['b_daxoa', 'daxoa', 'Dạ Xoa', 14, 'bucdoi', 0, 0, 2, [['yeudan3', .6], ['huyettinh', 1], ['robe_xichlong', .1]], 3],
+  ['b_oanhon', 'oanhon', 'Oán Hồn Nữ', 10, 'modia', 0, 0, 2, [['chau_thuy', 1], ['yeudan1', 1], ['huyettinh', 1], ['robe_tulan', .15]], 3],
+  ['b_khoiloi', 'khoiloi', 'Khôi Lỗi Sư', 12, 'hangnhen', 0, 0, 2, [['chau_moc', 1], ['yeudan1', 1], ['tonhen', 1], ['robe_lukim', .15]], 3],
+  ['b_hinhthien', 'hinhthien', 'Hình Thiên', 13, 'dong', 0, 0, 2.2, [['chau_tho', 1], ['yeudan1', 1], ['huyettinh', 1], ['robe_kimgiap', .12]], 3],
+  ['b_daxoa', 'daxoa', 'Dạ Xoa', 14, 'bucdoi', 0, 0, 2, [['chau_hoa', 1], ['yeudan3', .6], ['huyettinh', 1], ['robe_xichlong', .1]], 3],
   ['b_baohao', 'baohao', 'Bào Hào', 15, 'hoadong', 0, 0, 1.8, [['yeudan3', 1], ['huyettinh', 1], ['robe_xichlong', .12]], 3],
-  ['b_tamdien', 'tamdien', 'Tam Diện Quỷ Tướng', 16, 'song', 0, 0, 2.2, [['yeudan3', 1], ['robe_kimgiap', .15], ['robe_xichlong', .1]], 3],
+  ['b_tamdien', 'tamdien', 'Tam Diện Quỷ Tướng', 16, 'song', 0, 0, 2.2, [['chau_kim', 1], ['yeudan3', 1], ['robe_kimgiap', .15], ['robe_xichlong', .1]], 3],
   ['b_tuonglieu', 'tuonglieu', 'Tương Liễu', 18, 'ran', 0, 0, 1.4, [['yeudan4', .5], ['yeudan3', 1], ['robe_xichlong', .2]], 3],
 ];
 const BOSS_RESPAWN = 180;
@@ -105,7 +106,7 @@ function matIcon(shape, col) {
   return s.done();
 }
 // icons cut from Ahn's own pictures (img/items): the treasures and the pill against the tribulation
-const IT_IM = {}; for (const k of ['huyenvu', 'danloi', 'tiloi', 'bothien']) { const im = new Image(); im.src = (window.IT_IMG && IT_IMG[k]) || 'img/items/' + k + '.png'; IT_IM[k] = im; }
+const IT_IM = {}; for (const k of ['huyenvu', 'danloi', 'tiloi', 'bothien', 'chau_moc', 'chau_thuy', 'chau_hoa', 'chau_kim', 'chau_tho', 'chau_all']) { const im = new Image(); im.src = (window.IT_IMG && IT_IMG[k]) || 'img/items/' + k + '.png'; IT_IM[k] = im; }
 function itemIcon(k) {
   if (ICO[k]) return ICO[k];
   const ic = ITEM[k] ? ITEM[k][1] : 'stone';
