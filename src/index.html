@@ -1546,7 +1546,7 @@ const wayTo = gid => { const F = FIELD[gid]; if (!F) return null; if (GEN.includ
 function questHint() { const q = Q(); if (!q || !qActive() || qDone() || !q.goal.kill) return ''; const gid = groundOf(q.goal.kill); if (!gid || fieldId === gid) return ''; const F = FIELD[gid];
   if (vil() && q.goal.kill === 'grey' && W.mon.some(w => w.k === 'grey')) return '';
   const via = GEN.includes(gid) ? 'đi Sơn đạo ở sân Sơn Môn của phái, chọn bãi này' : F.from && GEN.includes(F.from) ? `vào ${FIELD[F.from].n} qua Sơn đạo, cổng ở cuối bãi` : F.from === 'hangnhac' ? 'cổng ở trong Hằng Hà Phái' : F.from ? `cổng ở trong ${FIELD[F.from].n}` : 'từ thôn';
-  return `${F.n} (cấp ${F.lv}): ${via}.${sondaoHere() || (fieldId && FIELD[fieldId].lv) ? '' : ' Ra trận truyền tống về phái trước.'}`; }
+  return `${F.n} (cấp ${F.lv}): ${routeTo(gid)}`; }
 const qEl = document.getElementById('qT'), qdEl = document.getElementById('qD');
 function updQuest() {
   if (!S) return; const q = Q();
@@ -1765,25 +1765,45 @@ function kiepSlotsRead(m) { const a = m.querySelector('#kp0'), b = m.querySelect
   return prot; }
 console.assert((() => { const S0 = S; S = { items: { tiloi2: 1, huyenvu1: 1 } }; const h = kiepSlotsHTML(); S = S0; return h.includes('Tị Lôi Châu (Trung phẩm)') && h.includes('Huyền Vũ Thuẫn (Hạ phẩm)'); })(), 'kiep slots');
 // where an item comes from, worked out from the drop tables and the shops, for the breakthrough panel and the bag (Ahn 27/12: vật phẩm này lấy từ đâu)
-function itemSrc(k) {
-  const gn = id => FIELD[id] ? FIELD[id].n : id === 'hangnhac' ? 'Hằng Hà Phái' : id;
-  if (k === 'trucco') return 'Lấy ở: Đan sư luyện (400 linh thạch) từ ba vị, mỗi vị một cây — ' + TRUC_HERB.map(([h, L]) => `${ITEM[h][0]} ${(S.items[h] || 0) > 0 ? '✓' : '✗'}: ${L.map(([g, bk]) => `${(BOSSES.find(b => b[0] === bk) || [, , bk])[2]} (${gn(g)})`).join(' hoặc ')}`).join('; ') + '. Mỗi boss rơi 40%, hiện lại sau 3 phút.';
-  const out = [], pct = v => v >= 1 ? 'chắc' : Math.round(v * 100) + '%';
-  if (SHOP.some(r => r[0] === k)) out.push('Cống Hiến Đường (bạc)');
-  if (MED.some(r => r[0] === k)) out.push('Thầy thuốc, Dược phòng: mua bằng bạc hoặc sắc');
-  const bs = BOSSES.filter(b => b[8].some(d => d[0] === k)).sort((a, b) => a[3] - b[3]).map(b => `${b[2]} (${gn(b[4])}, ${pct(b[8].find(d => d[0] === k)[1])})`);
-  if (bs.length) out.push('Boss: ' + bs.slice(0, 4).join(', ') + (bs.length > 4 ? '…' : ''));
-  const ms = Object.entries(DROPS).filter(([, L]) => L.some(d => d[0] === k)).map(([kind, L]) => { const r = CX_BEAST.find(r => r[0] === kind); return r ? `${r[1]} (${r[3]}, ${pct(L.find(d => d[0] === k)[1])})` : null; }).filter(Boolean);
-  if (ms.length) out.push('Quái: ' + ms.slice(0, 4).join(', ') + (ms.length > 4 ? '…' : ''));
-  return out.length ? 'Lấy ở: ' + out.join(' · ') + '.' : '';
+// how to get to a ground, step by step, from wherever the hero is (Ahn 27/12: chi tiết để user biết chạy qua đúng map)
+// the Đi tới button: the hero travels by itself (as G does) until it stands in that ground; a key or a click takes back control
+let routeGoal = null, routeT = 0; const routeGo = gid => { routeGoal = gid; setAuto(false); toast(`Đang đi tới ${FIELD[gid].n}. Bấm phím di chuyển để tự đi.`); };
+function routeStep() { if (!routeGoal || hero.med) return; if (fieldId === routeGoal) { toast(`Đã tới ${FIELD[routeGoal].n}.`); routeGoal = null; return; } if (Object.values(keys).some(Boolean)) { routeGoal = null; return; } if (!goGround([routeGoal])) routeGoal = null; }
+function routeTo(gid) {
+  const F = FIELD[gid]; if (!F) return ''; if (fieldId === gid) return 'Bạn đang ở bãi này.';
+  const home = SECTS[S.sect] ? SECTS[S.sect].n : 'phái', sd = `về ${home} (bấm M bay tới, hoặc ra trận Truyền tống), tới cổng Sơn đạo ở sân Sơn Môn, bấm F, chọn ${GEN.includes(gid) ? F.n : FIELD[F.from] && FIELD[F.from].n} rồi bấm Đi`;
+  if (GEN.includes(gid)) return (sondaoHere() ? `Bạn đang ở phái: tới cổng Sơn đạo ở sân Sơn Môn, bấm F, chọn ${F.n} rồi bấm Đi` : (fieldId && FIELD[fieldId].lv ? 'Ra khỏi bãi đang đứng (cửa ra), ' : '') + sd[0].toUpperCase() + sd.slice(1)) + '.';
+  if (F.from && GEN.includes(F.from)) return (fieldId === F.from ? 'Đi tới' : sd[0].toUpperCase() + sd.slice(1) + '; trong ' + FIELD[F.from].n + ' đi tới') + ` cửa ${F.n} ở cuối bãi, bấm F.` + (F.need ? ' Cần Trúc Cơ.' : '');
+  if (F.from === 'hangnhac') return `Lên Hằng Hà Phái (bấm M, hoặc bậc đá phía bắc thôn), cổng ${F.n} ở trong phái, bấm F.`;
+  if (F.from && FIELD[F.from]) return `Bấm M bay tới ${FIELD[F.from].n}, cổng ${F.n} ở trong phái, bấm F.`;
+  return `Từ thôn đi tới cổng ${F.n}, bấm F.`;
+}
+// a boss that takes turns by the hour: the hours it is there
+const bossHours = b => { const L = BOSSES.filter(x => x[4] === b[4]), R = L.filter((x, i) => i > 0 && !BOSS_FIXED.includes(x[0])), i = R.indexOf(b); if (i < 0) return ''; const n = Math.max(2, R.length); return ` · có mặt lúc ${[0, 1, 2, 3].map(j => i + j * n).join(', ')}… giờ`; };
+// where an item comes from, worked out from the drop tables and the shops; html adds the way there and a button that walks the hero to the ground (Ahn 27/12)
+function itemSrc(k, html) {
+  const pct = v => v >= 1 ? 'chắc rơi' : 'rơi ' + Math.round(v * 100) + '%', L = [];
+  const bossLine = (b, v) => ({ t: `${b[2]} (cấp ${b[3]}) ở ${FIELD[b[4]] ? FIELD[b[4]].n : 'Hằng Hà Phái'}${v != null ? ', ' + pct(v) : ''}${bossHours(b)}`, gid: FIELD[b[4]] ? b[4] : null });
+  if (k === 'trucco') { L.push({ t: 'Đan sư ở phái luyện, cần 400 linh thạch và ba vị dưới đây (mỗi vị 1 cây, mỗi boss rơi 40%, hiện lại sau 3 phút; chọn boss không khắc hệ mình):' });
+    for (const [h, B] of TRUC_HERB) { const has = (S.items[h] || 0) > 0; L.push({ t: `${has ? '✓' : '✗'} ${ITEM[h][0]}${has ? ' (đã có)' : ''}`, head: 1 }); if (!has) for (const [, bk, be] of B) { const b = BOSSES.find(x => x[0] === bk); if (b) L.push({ ...bossLine(b), t: '  · ' + bossLine(b).t + (NH[be] ? ` · hệ ${NH[be][0]}${KHAC[be] === heMain() ? ' (khắc hệ bạn, nên chọn con kia)' : ''}` : '') }); } } }
+  else {
+    if (SHOP.some(r => r[0] === k)) L.push({ t: 'Mua ở Cống Hiến Đường trong phái (bạc)' });
+    if (MED.some(r => r[0] === k)) L.push({ t: 'Thầy thuốc ở thôn hoặc Dược phòng trong phái: mua bằng bạc hoặc sắc từ thảo dược' });
+    for (const b of BOSSES.filter(b => b[8].some(d => d[0] === k)).sort((a, b) => a[3] - b[3]).slice(0, 4)) L.push(bossLine(b, b[8].find(d => d[0] === k)[1]));
+    for (const [kind, D] of Object.entries(DROPS).filter(([, D]) => D.some(d => d[0] === k)).slice(0, 4)) { const r = CX_BEAST.find(r => r[0] === kind), gid = groundOf(kind); if (r) L.push({ t: `${r[1]} ở ${gid ? FIELD[gid].n : r[3]}, ${pct(D.find(d => d[0] === k)[1])}`, gid }); }
+  }
+  if (!L.length) return '';
+  if (!html) return 'Lấy ở: ' + L.map(l => l.t.trim()).join(' · ') + '.';
+  return '<b>Lấy ở:</b><br>' + L.map(l => `${l.t.replace(/^  /, '&nbsp;&nbsp;')}${l.gid ? ` <button class="go" data-go="${l.gid}">Đi tới</button><br><span style="color:#cfc3a4">&nbsp;&nbsp;&nbsp;&nbsp;Đường đi: ${routeTo(l.gid)}</span>` : ''}`).join('<br>');
 }
 function openCult() {
   if (!S) return; const m = document.getElementById('cult'), nx = nextOf(S.r, S.s), c = cost(S.r, S.s), need = needTv(S.r, S.s);
   if (!nx) { m.innerHTML = `<h3>${rname(S.r, S.s)}</h3><p>Đã tới đỉnh của bản này.</p><div class="row2"><button id="cuX">Đóng</button></div>`; }
   else {
-    const rows = [[`Tu vi ${Math.floor(S.tv)}/${need}`, S.tv >= need, null], [c.stone2 ? `Linh thạch trung phẩm: có ${stone2HTML(S.stone2)}, cần ${stone2HTML(c.stone2)}<br><small>Linh Thạch Điện ở mỗi phái luyện ${REFINE} hạ phẩm thành 1 trung phẩm.</small>` : `Linh thạch: có ${stoneHTML(S.stone)}, cần ${stoneHTML(c.stone)}`, hasSt(c), null], ...Object.entries(c.items).map(([k, n]) => [`${ITEM[k][0]} ${S.items[k] || 0}/${n}<br><small>${ITEM[k][2]}</small>${itemSrc(k) ? `<br><small style="color:#ffd88a">${itemSrc(k)}</small>` : ''}`, (S.items[k] || 0) >= n, k])];
+    const rows = [[`Tu vi ${Math.floor(S.tv)}/${need}`, S.tv >= need, null], [c.stone2 ? `Linh thạch trung phẩm: có ${stone2HTML(S.stone2)}, cần ${stone2HTML(c.stone2)}<br><small>Linh Thạch Điện ở mỗi phái luyện ${REFINE} hạ phẩm thành 1 trung phẩm.</small>` : `Linh thạch: có ${stoneHTML(S.stone)}, cần ${stoneHTML(c.stone)}`, hasSt(c), null], ...Object.entries(c.items).map(([k, n]) => [`${ITEM[k][0]} ${S.items[k] || 0}/${n}<br><small>${ITEM[k][2]}</small>${itemSrc(k, 1) ? `<br><small style="color:#ffd88a">${itemSrc(k, 1)}</small>` : ''}`, (S.items[k] || 0) >= n, k])];
     const ok = rows.every(r => r[1]);
     m.innerHTML = `<h3>${rname(S.r, S.s)} → ${rname(...nx)}</h3><p style="margin:0;font-size:13px">${c.kiep ? `Lên cảnh giới mới phải qua thiên kiếp: ${c.kiep} đạo lôi. Đứng yên hứng sét, mỗi đạo chịu được làm thân thể mạnh thêm; vào kiếp với đầy máu và mang thuốc.` : 'Đủ cả ba thứ thì đột phá được.'}${S.open.meditate ? '' : ' Chưa biết tâm pháp nên chưa ngồi thiền được.'}</p><ul>${rows.map(([t, o, k]) => `<li>${k ? `<img src="${icoOf(k)}" width="28" height="28" style="image-rendering:pixelated" alt="">` : ''}<span class="${o ? 'ok' : 'no'}">${o ? '✓' : '✗'}</span><span>${t}</span></li>`).join('')}</ul>${c.kiep ? kiepSlotsHTML() : ''}<div class="row2"><button id="cuGo" ${ok ? '' : 'disabled'}>${c.kiep ? 'Độ kiếp' : 'Đột phá'}</button><button id="cuX">Đóng</button></div>`;
+    m.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { m.hidden = true; routeGo(b.dataset.go); });
     m.querySelector('#cuGo').onclick = () => { const prot = c.kiep ? kiepSlotsRead(m) : null; S.stone -= c.stone | 0; S.stone2 = (S.stone2 | 0) - (c.stone2 | 0); for (const [k, n] of Object.entries(c.items)) S.items[k] -= n; renderBag(); m.hidden = true; if (c.kiep) startKiep(c.kiep, c.items, prot); else doBreak(); };
   }
   m.querySelector('#cuX').onclick = () => m.hidden = true; m.hidden = false; stopMed();
@@ -1967,7 +1987,7 @@ function play(dt) {
   if (autoOn && hero.hp < hpMax() * .25 && !(S.items.hoixuan > 0) && !(S.items.daihoan > 0)) { setAuto(false); toast('Tự làm nhiệm vụ tắt: máu dưới 25% mà hết thuốc. Về thôn hồi sức (P dùng phù).'); }
   if (hero.hp > hpMax()) hero.hp = hpMax(); if (hero.mp > mpMax()) hero.mp = mpMax(); // an orb's added share fades when it ends
   if (autoOn) unstick(dt);
-  if (autoOn) autoQuest(dt);
+  if (autoOn) autoQuest(dt); else if (routeGoal && (routeT -= dt) <= 0) { routeT = .4; routeStep(); }
   if (pvp) pvpStep(dt);
   if (S && hero.med && (fieldId === 'hdcoc' || fieldId === 'tacoc')) { hero.csT = (hero.csT || 0) + dt; if (hero.csT > 4) { hero.csT = -1e9; qEvent('hauson'); } } else if (!hero.med) hero.csT = 0;
   hero.medT = hero.med ? (hero.medT || 0) + dt : 0;
@@ -3060,8 +3080,10 @@ function render() {
   } // end of the scene block
   // names, bars, the talk hint, the minimap
   og.clearRect(0, 0, ov.width, ov.height);
-  for (const [x0, y0] of W.T.smoke || []) if (inView(x0, y0)) for (let k = 0; k < 9; k++) { const u = (T * .22 + k / 9) % 1, x = x0 + Math.sin(u * 5 + k * 1.7 + T * .6) * 16 * u, y = y0 - u * 130; // a slow plume from the censers, drawn over the people so they show through it (Ahn 27/12: khói che luôn người)
-    og.fillStyle = `rgba(214,210,200,${(.26 * (1 - u) * Math.min(1, u * 6)).toFixed(3)})`; og.beginPath(); og.arc((x - cx) * K, (y - cy) * K, (5 + u * 20) * K, 0, 7); og.fill(); }
+  for (const [x0, y0] of W.T.smoke || []) if (inView(x0, y0)) { const ppl = [hero, ...W.npc, ...Cloud.others.values()].filter(p => Math.abs(p.x - x0) < 150 && Math.abs(p.y - y0) < 200);
+    for (let k = 0; k < 9; k++) { const u = (T * .22 + k / 9) % 1, x = x0 + Math.sin(u * 5 + k * 1.7 + T * .6) * 16 * u, y = y0 - u * 130, r = 5 + u * 20; // a slow plume from the censers; a puff over somebody thins to almost nothing, so no one is hidden in it (Ahn 27/12: khói che người)
+    const over = ppl.some(p => Math.abs(x - p.x) < 14 + r && y > p.y - 84 - r && y < p.y + 6 + r);
+    og.fillStyle = `rgba(214,210,200,${(.26 * (1 - u) * Math.min(1, u * 6) * (over ? .08 : 1)).toFixed(3)})`; og.beginPath(); og.arc((x - cx) * K, (y - cy) * K, r * K, 0, 7); og.fill(); } }
   og.textAlign = 'center'; og.lineWidth = 3; og.strokeStyle = '#120c08'; og.font = '600 14px "Be Vietnam Pro",system-ui';
   const label = (t, x, y, c) => { og.fillStyle = c; og.strokeText(t, (x - cx) * K, (y - cy) * K); og.fillText(t, (x - cx) * K, (y - cy) * K); };
   const lh = TALL.ready() ? 8 : 0; // the tall figures stand a little higher: names go up with them
