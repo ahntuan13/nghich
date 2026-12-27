@@ -91,6 +91,7 @@ input[type=range]{width:220px;accent-color:#d8b25a}
 .act small{position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);font:700 11px 'Be Vietnam Pro',system-ui;white-space:nowrap;color:#f6e6c0;text-shadow:0 1px 0 #000,0 0 3px #000}
 .act kbd{position:absolute;right:-4px;top:-4px;background:#d0a65a;color:#1a0e06;border-radius:3px;font:700 10px/14px 'Be Vietnam Pro',system-ui;padding:0 4px;box-shadow:0 1px 0 #000}
 .act[aria-pressed=true]{background:radial-gradient(circle at 40% 35%,#3a9a7a,#0e2a20)}
+#chatIn{position:absolute;left:10px;bottom:128px;width:330px;z-index:6;font:13px 'Be Vietnam Pro',system-ui;padding:5px 8px;border:1px solid #b08a3a;border-radius:4px;background:#120c08e6;color:#f4e8c8}
 #log{position:absolute;left:10px;bottom:10px;width:330px;font:12px/1.4 'Be Vietnam Pro',system-ui;color:#efe3c6;pointer-events:none;text-shadow:0 1px 0 #000}
 #log div{background:#1a110aa8;padding:2px 8px;margin-top:2px;border-left:2px solid #b8904a;transition:opacity 1.2s}
 .modal.wide{width:min(1120px,95%);max-height:90%}
@@ -303,6 +304,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
   <div id="miniBox"><canvas id="mini" width="200" height="200"></canvas><div id="miniCap"><b id="zoneN"></b><span id="xyT"></span><span id="clock"></span><span id="cbT"></span></div></div>
   <div id="zoneBan"></div>
   <div id="log" aria-live="polite"></div>
+  <input id="chatIn" maxlength="80" hidden placeholder="Nói với người cùng map (Enter gửi, Esc thôi)" autocomplete="off">
   <div id="menu" hidden><canvas id="mBg"></canvas><div id="mPlum"></div>
     <div id="mLogin" class="mbox scroll"><div class="sframe"></div><div class="ttl"><h1>NGHỊCH</h1><span class="seal">逆</span></div><p class="sub">Thuận là phàm · nghịch là tiên</p>
       <label>Đạo hữu <input id="mAcct" maxlength="16" autocomplete="username" placeholder="tên tài khoản"></label><button id="mIn">Nhập đạo</button>
@@ -411,6 +413,10 @@ let VW = 960, VH = 540; const cv = document.getElementById('scene'), g = cv.getC
 const ov = document.getElementById('over'), og = ov.getContext('2d'); let K = ov.width / VW; const pplCv = document.getElementById('ppl');
 const toastEl = document.getElementById('toast'); let toastT = 0;
 const logEl = document.getElementById('log');
+// chat with the players on the same map: Enter opens the box; the line rides on the presence record, so no new database path is needed (Ahn 27/12)
+let chatM = null; const OSHOTS = [], chatIn = document.getElementById('chatIn');
+const openChat = () => { chatIn.hidden = false; chatIn.value = ''; chatIn.focus(); };
+chatIn.onkeydown = e => { e.stopPropagation(); if (e.key === 'Escape') { chatIn.hidden = true; chatIn.blur(); } if (e.key !== 'Enter') return; const t = chatIn.value.replace(/\s+/g, ' ').trim().slice(0, 80); chatIn.hidden = true; chatIn.blur(); if (!t || !S) return; chatM = { i: (chatM ? chatM.i : 0) + 1, t, mt: Date.now() }; hero.bub = { t, T: T + 6 }; say(S.name, t); };
 // every message also goes to the log in the corner, the last five kept, older ones fading
 const talkEl = document.getElementById('talk'); let talkT = 0;
 document.documentElement.style.setProperty('--frame', `url(${frameArt('#1c2a44').toDataURL()})`); document.documentElement.style.setProperty('--frame2', `url(${frameArt('#1a140e').toDataURL()})`);
@@ -568,7 +574,7 @@ const FIELD = {
       { who: 'hd1', ...bowWalk(0), n: 'Đệ tử bái tượng', line: 'Mỗi sáng bái Linh Phù một lạy, tâm mới tĩnh.' }, { who: 'hd2', ...bowWalk(1), n: 'Nữ đệ tử bái tượng', line: 'Chữ trên Linh Phù sáng hơn mỗi khi có người đột phá.' },
       { who: 'hd2', x: 960, y: 1160, n: 'Đệ tử tiếp dẫn', join: 'huyendao', line: 'Ai có thư tiến cử thì đưa ta xem. Không có thư thì chỉ được làm khách.' },
       { who: 'hd1', x: 1280, y: 668, n: 'Đan sư Huyệt Phù', shop: 'dan', line: '' }, { who: 'hd2', x: 760, y: 1280, n: 'Chấp sự Linh Thạch Điện', shop: 'lt', line: '' },
-      { who: 'hd2', x: 520, y: 668, n: 'Chấp sự cống hiến', shop: 'cong', line: '' },
+      { who: 'hd2', x: 520, y: 668, n: 'Chấp sự cống hiến', shop: 'cong', line: '' }, { who: 'hd1', x: 604, y: 680, n: 'Sư huynh thu đồ', shop: 'sell', line: '' },
       { who: 'smith', x: 440, y: 950, n: 'Thợ rèn Huyệt Phù', shop: 'wep', line: 'Bùa vẽ bằng huyết mực, mua bằng bạc. Bùa đắt thì nổ to.' },
       { who: 'monk', x: 400, y: 296, n: 'Sư chùa Linh Thú', line: 'A Di Đà Phật. Thú cũng có linh tính, thí chủ đối đãi tử tế thì chúng trả ơn.' }] },
   // Âm Phiến Phái: the same three terraces as Huyệt Phù, in black tiles and corpse-green mist; its dead are kept in the graves to the east
@@ -581,7 +587,7 @@ const FIELD = {
       { who: 'ta1', ...bowWalk(0), n: 'Đệ tử bái phiên', line: 'Âm Phiên trấn phái, oan hồn trong đó cũng phải cúi đầu.' }, { who: 'ta2', ...bowWalk(1), n: 'Nữ đệ tử bái phiên', line: 'Đêm rằm, ấn trên phiên sáng tím cả sân.' },
       { who: 'ta1', x: 960, y: 1160, n: 'Đệ tử tiếp dẫn', join: 'thiam', line: 'Có thư tiến cử thì đưa đây. Người sống vào Âm Phiến phải chịu được mùi tử khí.' },
       { who: 'ta2', x: 1280, y: 668, n: 'Đan sư Âm Phiến', shop: 'dan', line: '' }, { who: 'ta1', x: 760, y: 1280, n: 'Chấp sự Linh Thạch Điện', shop: 'lt', line: '' },
-      { who: 'ta1', x: 520, y: 668, n: 'Chấp sự cống hiến', shop: 'cong', line: '' },
+      { who: 'ta1', x: 520, y: 668, n: 'Chấp sự cống hiến', shop: 'cong', line: '' }, { who: 'ta2', x: 604, y: 680, n: 'Sư huynh thu đồ', shop: 'sell', line: '' },
       { who: 'smith', x: 440, y: 950, n: 'Thợ rèn Âm Phiến', shop: 'wep', line: 'Phiên nhuộm trong nước xác thì âm khí bám mãi không đi. Trả bằng bạc.' },
       { who: 'monk', x: 400, y: 296, n: 'Sư chùa U Minh', line: 'A Di Đà Phật. Người sống luyện xác, chùa này tụng kinh cho người chết được yên.' }] },
   // each sect's beasts are kept off the sect's own ground, through a gate of their own
@@ -864,8 +870,9 @@ function makeField(id) {
   // the beasts: their dens are well inside, away from the way out (in the sect, inside the fenced valley)
   const spot = () => { for (let k = 0; k < 600; k++) { const x = (VALLEY ? VALLEY[0] + 40 + rnd() * (VALLEY[1] - VALLEY[0] - 80) : 120 + rnd() * (FW - 240)) | 0, y = (VALLEY ? VALLEY[2] + 40 + rnd() * (VALLEY[3] - VALLEY[2] - 80) : 120 + rnd() * (FH - 260)) | 0;
     if (freeF(x, y) && Math.hypot(x - EX[0], y - EX[1]) > 280) return [x, y]; } return VALLEY ? [1560, 940] : [700, 360]; };
-  const mon = []; for (const [k, n, nm] of F.mon) for (let j = 0; j < Math.round(n * KF); j++) { const [x, y] = spot(), w = MON(k, x, y, nm || undefined); w.lv = F.lv; w.max = beastHp(lvPow(F.lv)); mon.push(w); }
-  for (const b0 of BOSSES.filter(b => b[4] === id)) { const b = b0.slice(), [x, y] = spot(); b[5] = x; b[6] = y; mon.push(BOSS_MON(b)); }
+  const mon = []; for (const [k, n, nm] of F.mon) for (let j = 0; j < Math.round(n * KF * 1.15); j++) { const [x, y] = spot(), w = MON(k, x, y, nm || undefined); w.lv = F.lv; w.max = beastHp(lvPow(F.lv)); mon.push(w); }
+  { const L = BOSSES.filter(b => b[4] === id), R = L.filter((b, i) => i > 0 && !BOSS_FIXED.includes(b[0])); // the ground's king and the herb kings stay; the others take turns by the hour (Ahn 27/12)
+    for (const b0 of L) { const b = b0.slice(), [x, y] = spot(); b[5] = x; b[6] = y; const w = BOSS_MON(b), i = R.indexOf(b0); if (i >= 0) w.rot = [i, Math.max(2, R.length)]; mon.push(w); } }
   T.herbs = []; if (!city) for (let n = 0; n < 800 && T.herbs.length < (F.cave ? 5 : 9); n++) { const x = 60 + rnd() * (FW - 120) | 0, y = 60 + rnd() * (FH - 120) | 0; if (freeF(x, y) && !P.some(p => Math.abs(p[1] - x) < 18 && Math.abs(p[2] - y) < 14)) T.herbs.push({ x, y, t: 0, k: herbK(T.herbs.length + id.length, F.lv || 0) }); }
   const bins = new Map(); for (const p of P) { const k = (p[1] >> 8) + ',' + (p[2] >> 8); (bins.get(k) || bins.set(k, []).get(k)).push(p); }
   const mini = document.createElement('canvas'); mini.width = 240; mini.height = Math.round(240 * FH / FW); mini.getContext('2d').drawImage(cv, 0, 0, mini.width, mini.height);
@@ -1068,6 +1075,7 @@ function fieldNpcAct(n) {
   if (n.shop === 'dan') return { t: 'F  Luyện đan · ' + n.n, go: brew };
   if (n.shop === 'lt') return { t: 'F  Luyện linh thạch · ' + n.n, go: openRefine };
   if (n.shop === 'cong') return { t: 'F  Đổi đồ bằng bạc · ' + n.n, go: openShop };
+  if (n.shop === 'sell') return { t: 'F  Đổi đồ dư lấy linh thạch · ' + n.n, go: openSell };
   return { t: 'F  Nói chuyện · ' + n.n, go: () => say(n.n, n.line) };
 }
 // ---------- joining a sect: the village head writes a letter, the sect's greeter at the gate takes it ----------
@@ -1085,7 +1093,7 @@ const wepKind = k => (CX_WEP.find(r => r[0] === k) || [])[3] || '';
 const rkN = () => S && S.sect ? Math.min(S.rk || 0, 3) : 0, rkSpd = () => 1 + .06 * rkN(); // each sect rank: walk and sword flight 6% faster, flying swords 10% faster and quicker to loose (Ahn 26/12)
 const isGift = k => !!GIFT_N[k], hasBT = k => !!(S && S.bitich && S.bitich[k]), ownGift = k => !!(S && SECTS[S.sect] && SECTS[S.sect].wep === k);
 const wepName = k => isGift(k) ? GIFT_N[k][(S && S.hes && S.hes[0]) || 'kim'] : (CX_WEP.find(r => r[0] === k) || [, k])[1];
-function ownWep(k) { S.weps = S.weps || []; if (!S.weps.includes(k)) S.weps.push(k); equip(k, (CX_WEP.find(r => r[0] === k) || [])[8] || '#c8d2dc'); S.weapon = k; }
+function ownWep(k) { if (!wepOk(k)) return toast(`${wepName(k)} cần ${wepReqTxt(k)} mới dùng được.`); S.weps = S.weps || []; if (!S.weps.includes(k)) S.weps.push(k); equip(k, (CX_WEP.find(r => r[0] === k) || [])[8] || '#c8d2dc'); S.weapon = k; }
 function joinSect(k) {
   const v = SECTS[k]; S.sect = k; S.look.robe = SECT_UF[k]; setPlayerLook(S.look); setTimeout(() => toast(`Thay ${OUTFITS[SECT_UF[k]][0]}. Từ giờ lên cảnh giới sẽ mở thêm y phục (Túi đồ, I).`), 2600); S.hes = [sectNh(k)]; S.rk = 0; S.invite = null; showBanner('Nhập môn ' + v.n); sheet('ui-quest-complete', 0, 0, { follow: hero, oy: -40 }); gain('phu_phai', 3);
   const w1 = { hangnhac: 'kiemthuong', huyendao: 'phuthuong', thiam: 'phienthuong' }[k]; toast(`Vào ${v.n}, bậc ${rankOf()[1]}. Nhận ${wepName(w1)}, vũ khí thường. Săn quái ở bãi thấp lấy bạc mua vũ khí theo hệ ở thợ rèn của phái (300, 500, 700 bạc). ${wepName(v.wep)} phái ban khi lên Trúc Cơ.`); setPlayerLook(S.look); ownWep(w1); if (S.r >= 2) giveSectWep(); { const e = S.hes[0]; setTimeout(() => toast(`Linh căn hệ ${NH[e][0]}: đánh quái hệ ${NH[KHAC[e]][0]} mạnh thêm 20% (tương khắc), quái hệ ${NH[SINH[e]][0]} yếu đi 20% (mình sinh ra nó). Vũ khí của phái theo hệ ${NH[e][0]}.`), 4200); } /* plain iron on joining; the element weapons are bought with bạc; the sect's own weapon waits for Trúc Cơ */ updQuest(); save(); Cloud.push();
@@ -1100,6 +1108,7 @@ const NPC = [{ who: 'mother', x: 612, y: 334, n: 'Mẹ', q: 1 }, { who: 'father'
 const hero = { hp: 100, med: 0, atk: 0, hitT: 0, weapon: null, wglow: '#c8d2dc', view: 'front', x: 850, y: 700, f: 1, t: 0, cast: 0, pose: 'stand', fly: 0, alt: 0, trail: [], learned: false, tx: null, ty: null, look: 'hero', path: null, goal: null, replan: 0 };
 const LV = Object.fromEntries(CX_BEAST.map(b => [b[0], b[2]]));
 const MON = (k, x, y, n) => ({ k, he: kindNh(k), x, y, n: n || BEAST[k].name, lv: LV[k] || 1, max: Math.round(80 * Math.pow(2.1, (LV[k] || 1) - 1)), dead: 0, cd: 0, hp: 1, hit: 0, kx: 0, ice: 0, burn: 0, t: Math.random() * 3, hx: x, hy: y, f: -1, mv: 0 });
+const BOSS_FIXED = ['b_gau', 'b_suong', 'b_xa', 'b_cau', 'b_chu', 'b_ho', 'b_hoathu']; // the Trúc Cơ herb kings and Hỏa Thú (Kết Kim Thảo) are always there
 const BOSS_MON = b => { const [key, art, n, lv, , x, y, sc, drops, tier] = b, w = MON(art, x, y, n); w.lv = lv; w.max = bossHp(lvPow(lv), tier); w.boss = { key, sc, drops, tier }; return w; };
 const SURF = [
   // no beast grounds by the village any more; only a few wolves on the river bank west of it, for the first hunt (Ahn 27/12)
@@ -1112,7 +1121,7 @@ const GROW = 25; // seconds a stage takes in the draft
 const BIRDS = [[930, 506], [990, 512], [1012, 452], [690, 236], [200, 700], [640, 800]].map(([x, y]) => ({ x, y, hx: x, hy: y, fly: 0, t: Math.random() * 5, vx: 0, vy: 0, f: 1, alt: 0 }));
 const keys = {}; let demo = true, demoI = 0;
 const DEMO = [[566, 332], [690, 452], [905, 446], [960, 520], [1330, 400], [1444, 540], [905, 446], [566, 332]];
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || !S) return; const k = e.key.toLowerCase(); if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) { keys[k] = 1; demo = false; setAuto(false); hero.tx = hero.path = null; clickAct = null; clickMon = null; stopMed(); e.preventDefault(); } if (k === 'v') flyToggle(); if (k === 'f') interact(); if (k === 't') drinkPot(); if (k === '1') castSkill(); if (k === '2') castOrb(); if (k === 'r') drinkMp(); if (k === 'p') openPhu(); if (k === 'g') setAuto(!autoOn); if (k === 'x') { S.af = S.af === false; toast(S.af ? 'Tự đánh: BẬT. Ở bãi quái thì tự tìm quái mà đánh.' : 'Tự đánh: TẮT. Chỉ đánh khi bấm Space.'); save(); } if (k === ' ') { basic(); e.preventDefault(); } if (k === 'q') toggleMed(); if (k === 'b') openCult(); if (k === 'm') { document.getElementById('worldMap').hidden ? openWorld() : closeWorld(); } if (k === 'i') togglePanel('bagPanel'); if (k === 'k') togglePanel('codexPanel'); if (k === 'h') openGuide(); if (k === 'escape') { closeModals(); closeWorld(); } }, true);
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || !S) return; const k = e.key.toLowerCase(); if (k === 'enter' && !menuOn && !document.querySelector('.modal:not([hidden])')) { e.preventDefault(); return openChat(); } if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) { keys[k] = 1; demo = false; setAuto(false); hero.tx = hero.path = null; clickAct = null; clickMon = null; stopMed(); e.preventDefault(); } if (k === 'v') flyToggle(); if (k === 'f') interact(); if (k === 't') drinkPot(); if (k === '1') castSkill(); if (k === '2') castOrb(); if (k === 'r') drinkMp(); if (k === 'p') openPhu(); if (k === 'g') setAuto(!autoOn); if (k === 'x') { S.af = S.af === false; toast(S.af ? 'Tự đánh: BẬT. Ở bãi quái thì tự tìm quái mà đánh.' : 'Tự đánh: TẮT. Chỉ đánh khi bấm Space.'); save(); } if (k === ' ') { basic(); e.preventDefault(); } if (k === 'q') toggleMed(); if (k === 'b') openCult(); if (k === 'm') { document.getElementById('worldMap').hidden ? openWorld() : closeWorld(); } if (k === 'i') togglePanel('bagPanel'); if (k === 'k') togglePanel('codexPanel'); if (k === 'h') openGuide(); if (k === 'escape') { closeModals(); closeWorld(); } }, true);
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = 0; });
 let clickAct = null, clickMon = null;
 cv.addEventListener('click', e => { if (!S) return; stopMed(); const r = cv.getBoundingClientRect(), wx = cam.x + (e.clientX - r.left) / r.width * VW, wy = cam.y + (e.clientY - r.top) / r.height * VH; demo = false; setAuto(false); clickAct = null; clickMon = null;
@@ -1183,7 +1192,7 @@ document.getElementById('flyBtn').onclick = flyToggle;
 const live = [], shots = []; let nums = [];
 const add = (m, o, delay = 0) => setTimeout(() => live.push(createFx(m, o)), delay * 1000);
 let skMul = 1, src = 'Đánh thường', fight = null; // src names what the next hits come from, for the battle summary
-const hurt = (w, d, delay = 0, fx) => { const mul = skMul, sc = src; setTimeout(() => { if (w.dead) return; if (w.boss && (w.boss.tier === 3 || w.boss.cb != null) && !w.provoked && w !== clickMon) return; /* hunt and colour bosses are only fought when picked on purpose: splash and auto never wake them */ const nm = heOut(w); d = Math.round(d * dmgMul() * mul * nm); if (sc === ORB_SK && orbOn('hoa') && Math.random() < .2) { d *= 2; floats.push({ x: w.x, y: w.y - 74, s: 'Chí mạng!', c: NH.hoa[1], t: 0 }); } if (nm > 1 && !(w.khT > T)) { w.khT = T + 4; floats.push({ x: w.x, y: w.y - 64, s: 'Tương khắc +20%', c: NH[S.hes.find(e => nhRel(e, w.he) === nm)][1], t: 0 }); } if (w.pvp) return pvpHit(w, d); if (fight) fight.dmg[sc] = (fight.dmg[sc] || 0) + d; if (!w.provoked) { w.provoked = 1; if (w.boss && w.boss.cb != null) w.aggro = 1; } w.hit = .16; w.kx = 6; Snd.play('hit'); sheet(mul === 1 ? 'impacts-hit-spark' : 'impacts-magic-hit', w.x + (Math.random() - .5) * 8, w.y - 22); w.hp -= d / w.max; w.aggro = 1; nums.push({ x: w.x, y: w.y - 42, v: d, t: 0 }); fx && fx(); if (w.hp <= 0) kill(w); }, delay * 1000); };
+const hurt = (w, d, delay = 0, fx) => { const mul = skMul, sc = src; setTimeout(() => { if (w.dead) return; w.lastHit = T; if (w.boss && (w.boss.tier === 3 || w.boss.cb != null) && !w.provoked && w !== clickMon) return; /* hunt and colour bosses are only fought when picked on purpose: splash and auto never wake them */ const nm = heOut(w); d = Math.round(d * dmgMul() * mul * nm); if (sc === ORB_SK && orbOn('hoa') && Math.random() < .2) { d *= 2; floats.push({ x: w.x, y: w.y - 74, s: 'Chí mạng!', c: NH.hoa[1], t: 0 }); } if (nm > 1 && !(w.khT > T)) { w.khT = T + 4; floats.push({ x: w.x, y: w.y - 64, s: 'Tương khắc +20%', c: NH[S.hes.find(e => nhRel(e, w.he) === nm)][1], t: 0 }); } if (w.pvp) return pvpHit(w, d); if (fight) fight.dmg[sc] = (fight.dmg[sc] || 0) + d; if (!w.provoked) { w.provoked = 1; if (w.boss && w.boss.cb != null) w.aggro = 1; } w.hit = .16; w.kx = 6; Snd.play('hit'); sheet(mul === 1 ? 'impacts-hit-spark' : 'impacts-magic-hit', w.x + (Math.random() - .5) * 8, w.y - 22); w.hp -= d / w.max; w.aggro = 1; nums.push({ x: w.x, y: w.y - 42, v: d, t: 0 }); fx && fx(); if (w.hp <= 0) kill(w); }, delay * 1000); };
 const GOLD = ['#3a2408', '#7a5214', '#c08a22', '#f0c040', '#ffe890', '#fff8d8', '#ffffff'];
 const face = w => { const dx = w.x - hero.x, dy = w.y - hero.y; hero.f = dx >= 0 ? 1 : -1; hero.view = Math.abs(dx) >= Math.abs(dy) * .8 ? 'side' : dy < 0 ? 'back' : 'front'; };
 // an effect drawn pointing right, turned toward (dx, dy); mirrored when it points left so it stays upright
@@ -1236,6 +1245,10 @@ const tierIdx = () => !S ? 0 : S.r === 0 ? 0 : S.r === 1 ? 1 + S.s : 11 + (S.r -
 // what the weapon in hand adds: shop swords by their price, the rest by grade
 const SECT_SHOP = { hangnhac: [['thanhcuong', 300, 1.3], ['xichdong', 500, 1.6], ['huyenthiet', 700, 1.9]], huyendao: [['thapluc', 300, 1.3], ['thaplam', 500, 1.6], ['thaptim', 700, 1.9]], thiam: [['phienluc', 300, 1.3], ['phienlam', 500, 1.6], ['phientim', 700, 1.9]] }; // green, blue, purple by damage
 const SHOP_WEP = Object.values(SECT_SHOP).flat();
+// the smith's three weapons are held from Ngưng Khí tầng 2 / 4 / 7, the tầng of 2 / 3 / 4 volleys (Ahn 27/12)
+const wepReq = k => { for (const L of Object.values(SECT_SHOP)) { const i = L.findIndex(r => r[0] === k); if (i >= 0) return [1, [1, 3, 6][i]]; } return null; };
+const wepOk = k => { const q = wepReq(k); return !q || S.r > q[0] || (S.r === q[0] && S.s >= q[1]); };
+const wepReqTxt = k => { const q = wepReq(k); return q ? `Ngưng Khí tầng ${q[1] + 1}` : ''; };
 const GRADE_MUL = { 'Phàm phẩm': 1, 'Linh phẩm': 1.6, 'Bảo phẩm': 1.8, 'Địa phẩm': 2.2, 'Thiên phẩm': 2.6, 'Tiên phẩm': 3 };
 const wepMul = k => isGift(k) && !ownGift(k) ? .8 * wepMul0(k) : wepMul0(k), wepMul0 = k => { if (!k) return 1; const sw = SHOP_WEP.find(r => r[0] === k); if (sw) return sw[2]; const r = typeof CX_WEP !== 'undefined' && CX_WEP.find(r => r[0] === k); return r ? GRADE_MUL[r[2]] || (r[2].startsWith('Thần') ? 3.4 : 1.5) : 1; };
 // ngũ hành: each sect gives a character one element, drawn at random per character; beating another sect's arena adds that sect's.
@@ -1273,7 +1286,7 @@ const ROAD_END = [
   { x: V2_HH[0], y: V2_HH[1], n: 'Sơn đạo lên Hằng Hà Phái', go: () => { const w = WORLD.find(w => w[0] === 'hangnhac'), ok = S.r > w[4][0] || (S.r === w[4][0] && S.s >= w[4][1]); ok ? teleport('hangnhac') : toast('Sơn đạo dốc đứng, phàm nhân không lên nổi. Đạt Ngưng Khí rồi hãy lên núi.'); } },
 ];
 const HN = [herbNode(false), herbNode(true)];
-const gain = (k, n = 1, quiet) => { if (ROBE_DROP[k] != null) { S.robes = [...new Set([...(S.robes || []), ROBE_DROP[k]])]; showBanner('Y phục mới: ' + OUTFITS[ROBE_DROP[k]][0]); toast('Nhận ' + OUTFITS[ROBE_DROP[k]][0] + '. Mặc trong Hành Trang (I).'); save(); return; } // a robe from a boss goes to the wardrobe, not the bag
+const gain = (k, n = 1, quiet) => { if (ROBE_DROP[k] != null && (S.robes || []).includes(ROBE_DROP[k])) { S.spare = S.spare || {}; S.spare[k] = (S.spare[k] || 0) + n; toast(`Thêm một ${OUTFITS[ROBE_DROP[k]][0]} (đã có): đem đổi linh thạch ở Sư huynh thu đồ.`); save(); return; } if (ROBE_DROP[k] != null) { S.robes = [...new Set([...(S.robes || []), ROBE_DROP[k]])]; showBanner('Y phục mới: ' + OUTFITS[ROBE_DROP[k]][0]); toast('Nhận ' + OUTFITS[ROBE_DROP[k]][0] + '. Mặc trong Hành Trang (I).'); save(); return; } // a robe from a boss goes to the wardrobe, not the bag
   S.items[k] = (S.items[k] || 0) + n; floats.push({ x: hero.x, y: hero.y - 70, s: `+${n} ${ITEM[k][0]}`, c: '#9ae87a', t: 0 }); learnBooks(); renderBag(); updQuest(); };
 // a manual (tâm pháp, thân pháp) in the bag is learned as soon as the realm allows
 function learnBooks() {
@@ -1353,8 +1366,8 @@ function beastAct(w, dt) {
   if (w.duel) duelAct(w, dt);
   if (w.ice > 0) { w.sk = null; return true; } // frozen mid-move: the move is lost
   if (beastSkill(w, dt, d)) return true;
-  if (d > 24) { const v = (w.boss && w.boss.fast ? 64 : 46) * (w.slow > 0 ? (w.slowN ? Math.pow(.7, w.slowN) : .5) : 1); /* Canh Kim stacks: 70%, 49%, 34% speed */ w.x += (hero.x - w.x) / d * v * dt; w.y += (hero.y - w.y) / d * v * dt; w.f = hero.x > w.x ? 1 : -1; w.run = 1; }
-  else { w.run = 0; if (w.cd <= 0) { w.cd = 1.3; heroHit(Math.round((lvPow(w.lv) * 4 + 2) * (S.r === 0 ? .55 : 1) * (w.boss ? w.boss.bite || BOSS_TIER[w.boss.tier][2] : 1) * heIn(w)), w.he); w.kx = w.f * 4; } }
+  if (d > 18) { const v = (w.boss && w.boss.fast ? 64 : 46) * (w.slow > 0 ? (w.slowN ? Math.pow(.7, w.slowN) : .5) : 1); /* Canh Kim stacks: 70%, 49%, 34% speed */ w.x += (hero.x - w.x) / d * v * dt; w.y += (hero.y - w.y) / d * v * dt; w.f = hero.x > w.x ? 1 : -1; w.run = 1; }
+  else { w.run = 0; if (w.cd <= 0) { w.cd = 1.3; heroHit(Math.round((lvPow(w.lv) * 4 + 2) * (S.r === 0 ? .55 : 1) * (w.boss ? w.boss.bite || BOSS_TIER[w.boss.tier][2] : 1) * heIn(w)), w.he); w.kx = w.f * 12; sheet('melee-x-slash', hero.x, hero.y - 24, { s: w.boss ? .6 : .4 }); /* it lunges into the hero and the claw mark shows on them (Ahn 27/12: quái ra đòn trực tiếp vào nv) */ } }
   return true;
 }
 // safe ground: the village core and the sect's own grounds (x, y, rx, ry); beasts stay out of it
@@ -1371,10 +1384,10 @@ function basic() {
   if (!S || hero.atk > 0 || hero.fly) return; hero.atk = .45 / (1 + .1 * rkN()); hero.ring = .6; stopMed(); src = 'Đánh thường';
   if (reachOf() < 100) { // a mortal's fists
     const arm = S.r >= 1 && hero.weapon, w = near(arm ? 52 : 44); hero.atk = arm ? .4 : .5; hero.cast = .25; hero.pose = 'strike'; Snd.play('hit'); // with a weapon in hand the blow lands harder and a little farther
-    if (w) { face(w); const [ux, uy] = dirTo(w); add(X.swordSlash, { x: hero.x + ux * 10, y: hero.y - 16 + uy * 6, radius: arm ? 14 : 10, palette: ['#2a2a2a', '#5a5a5a', '#8a8a8a', '#b8b8b8', '#e0e0e0', '#ffffff', '#ffffff'], ...aim(ux, uy) }); hurt(w, arm ? 20 : 12); }
+    if (w) { face(w); hero.atkN = (hero.atkN || 0) + 1; hero.atkTo = [Math.round(w.x), Math.round(w.y - 16)]; const [ux, uy] = dirTo(w); add(X.swordSlash, { x: hero.x + ux * 10, y: hero.y - 16 + uy * 6, radius: arm ? 14 : 10, palette: ['#2a2a2a', '#5a5a5a', '#8a8a8a', '#b8b8b8', '#e0e0e0', '#ffffff', '#ffffff'], ...aim(ux, uy) }); hurt(w, arm ? 20 : 12); }
     return; }
   // from Ngưng Khí the weapon leaves the hand, flies at the foe and strikes
-  const w = near(reachOf()); hero.atk = .2 / (1 + .1 * rkN()); if (!w) return; face(w); hero.cast = .3; hero.pose = 'cast'; Snd.play('sword');
+  const w = near(reachOf()); hero.atk = .2 / (1 + .1 * rkN()); if (!w) return; face(w); hero.cast = .3; hero.pose = 'cast'; Snd.play('sword'); hero.atkN = (hero.atkN || 0) + 1; hero.atkTo = [Math.round(w.x), Math.round(w.y - 16)];
   const [ux, uy] = dirTo(w), n = flyN(); for (let i = 0; i < n; i++) shots.push({ kind: 'fly', wep: hero.weapon, w, x: hero.x + ux * 10, y: hero.y - 30 - hero.alt, side: [0, 140, -140, 260][i], sp: 380 * (1 + .1 * rkN()), delay: i * .06, fx: null, t: 0, a: Math.atan2(uy, ux), sk: isGift(hero.weapon) && hasBT(hero.weapon) && i === 0 ? heMain() : null });
 }
 // the skill of the sect's weapon, on the first sword of each volley (Ahn's sheet, column Q)
@@ -1439,7 +1452,7 @@ function castSkill(auto) {
   if (S.r < 1 || !e) { if (!auto) toast('Vào môn phái, có linh căn mới dùng được tuyệt kỹ.'); return false; }
   const c = skCost(); if ((hero.mp || 0) < c) { if (!auto) toast(`Thiếu linh lực (cần ${c}). Uống Hồi Linh Đan (R) hoặc ngồi thiền (Q).`); return false; }
   const w = clickMon && !clickMon.dead && W.mon.includes(clickMon) ? clickMon : near(reachOf()); if (!w) { if (!auto) toast('Không có quái trong tầm.'); return false; }
-  hero.mp -= c; stopMed(); face(w); hero.cast = .4; hero.pose = 'cast'; hero.ring = .8; Snd.play('sword'); src = SKN[e];
+  hero.mp -= c; stopMed(); face(w); hero.cast = .4; hero.pose = 'cast'; hero.ring = .8; Snd.play('sword'); src = SKN[e]; hero.atkN = (hero.atkN || 0) + 1; hero.atkTo = [Math.round(w.x), Math.round(w.y - 16)];
   sheet('arcane-magic-circle', w.x, w.y + 2); floats.push({ x: hero.x, y: hero.y - 90, s: SKN[e], c: NH[e][1], t: 0 });
   for (const o of W.mon.filter(o => !o.dead && !o.duel && Math.hypot(o.x - w.x, o.y - w.y) < 70)) { hurt(o, isGift(hero.weapon) ? 22 : 14); if (isGift(hero.weapon) && hasBT(hero.weapon)) giftHit(o, e); }
   return true;
@@ -1491,6 +1504,7 @@ const CHAT = { 'Mẹ': 'Đi đâu cũng nhớ về ăn cơm.', 'Cha': 'Gỗ này
 function npcAct(n) {
   if (W.sect && n.n === 'Đệ tử tiếp dẫn') return greetAct('hangnhac', n);
   if (n.n === 'Binh Khí Các') return { t: 'F  Mua kiếm · Binh Khí Các', go: openWepShop };
+  if (n.shop === 'sell') return { t: 'F  Đổi đồ dư lấy linh thạch · ' + n.n, go: openSell };
   const q = Q();
   if (q && q.id === 'tong' && q.from === n.n) { if (S.r < 1) return { t: `F  Nói chuyện · ${n.n}`, go: () => toast(`${n.n}: "Phàm nhân chưa vào được tiên môn. Phá cảnh Ngưng Khí rồi hẵng tới."`) }; return { t: S.qtake ? 'F  Chọn môn phái' : `F  Nhận việc · ${n.n}`, go: () => { S.qtake = true; updQuest(); openSectPick(); } }; }
   if (q && q.from === n.n && !S.qtake) return { t: `F  Nhận việc · ${n.n}`, go: () => { S.qtake = true; S.qc = 0; toast(`${n.n}: "${q.text}"`); updQuest(); save(); } };
@@ -1668,7 +1682,9 @@ function cultStep(q) {
   // with the slow bar, seclusion is the way up; the beasts are for linh thạch, so hunt only once the bar is full and the stones fall short
   // Ngưng Khí climbs by hunting (Ahn: chủ yếu nhiệm vụ, đánh quái); the realms above still by seclusion
   if (S.tv < needTv(S.r, S.s) && (q.goal.full || S.r !== 1)) { if (W.cave || (fieldId && FIELD[fieldId].lv)) return walkOut(); if (!hero.med) toggleMed(); return; }
-  const fit = q.goal.full ? [] : fitGrounds().filter(id => fieldOpen(FIELD[id]));
+  let fit = q.goal.full ? [] : fitGrounds().filter(id => fieldOpen(FIELD[id]));
+  { const bad = id => (FIELD[id].mon || []).every(m => KHAC[kindNh(m[0])] === heMain()), lv0 = fit.length && FIELD[fit[0]].lv; // its beasts overcome the hero's element: the next ground down too, as the herb kings are picked
+    if (fit.length && fit.every(bad)) { const lo = Object.keys(FIELD).filter(id => FIELD[id].lv === lv0 - 1 && fieldOpen(FIELD[id]) && !bad(id)); if (lo.length) fit = lo; } }
   if (goGround(fit)) return;
   if (!S.open.meditate) { setAuto(false); return toast('Chưa biết tâm pháp nên chưa ngồi thiền được.'); }
   if (!hero.med) { toast(fit.length ? `Bãi hợp sức (${goodGrounds().join(', ')}) không ở map này: ngồi thiền tại chỗ.` : 'Ngồi thiền tới khi đầy tu vi.'); toggleMed(); }
@@ -1748,11 +1764,24 @@ function kiepSlotsRead(m) { const a = m.querySelector('#kp0'), b = m.querySelect
   const prot = { cut: 0, shield: 0, rod: 0, pill: p && p.value === 'bothien' }; for (const k of t) { const [kind, v] = KIEP_T[k]; prot[kind] = kind === 'cut' ? Math.max(prot.cut, v) : kind === 'shield' ? prot.shield + v : prot.rod + 1; }
   return prot; }
 console.assert((() => { const S0 = S; S = { items: { tiloi2: 1, huyenvu1: 1 } }; const h = kiepSlotsHTML(); S = S0; return h.includes('Tị Lôi Châu (Trung phẩm)') && h.includes('Huyền Vũ Thuẫn (Hạ phẩm)'); })(), 'kiep slots');
+// where an item comes from, worked out from the drop tables and the shops, for the breakthrough panel and the bag (Ahn 27/12: vật phẩm này lấy từ đâu)
+function itemSrc(k) {
+  const gn = id => FIELD[id] ? FIELD[id].n : id === 'hangnhac' ? 'Hằng Hà Phái' : id;
+  if (k === 'trucco') return 'Lấy ở: Đan sư luyện (400 linh thạch) từ ba vị, mỗi vị một cây — ' + TRUC_HERB.map(([h, L]) => `${ITEM[h][0]} ${(S.items[h] || 0) > 0 ? '✓' : '✗'}: ${L.map(([g, bk]) => `${(BOSSES.find(b => b[0] === bk) || [, , bk])[2]} (${gn(g)})`).join(' hoặc ')}`).join('; ') + '. Mỗi boss rơi 40%, hiện lại sau 3 phút.';
+  const out = [], pct = v => v >= 1 ? 'chắc' : Math.round(v * 100) + '%';
+  if (SHOP.some(r => r[0] === k)) out.push('Cống Hiến Đường (bạc)');
+  if (MED.some(r => r[0] === k)) out.push('Thầy thuốc, Dược phòng: mua bằng bạc hoặc sắc');
+  const bs = BOSSES.filter(b => b[8].some(d => d[0] === k)).sort((a, b) => a[3] - b[3]).map(b => `${b[2]} (${gn(b[4])}, ${pct(b[8].find(d => d[0] === k)[1])})`);
+  if (bs.length) out.push('Boss: ' + bs.slice(0, 4).join(', ') + (bs.length > 4 ? '…' : ''));
+  const ms = Object.entries(DROPS).filter(([, L]) => L.some(d => d[0] === k)).map(([kind, L]) => { const r = CX_BEAST.find(r => r[0] === kind); return r ? `${r[1]} (${r[3]}, ${pct(L.find(d => d[0] === k)[1])})` : null; }).filter(Boolean);
+  if (ms.length) out.push('Quái: ' + ms.slice(0, 4).join(', ') + (ms.length > 4 ? '…' : ''));
+  return out.length ? 'Lấy ở: ' + out.join(' · ') + '.' : '';
+}
 function openCult() {
   if (!S) return; const m = document.getElementById('cult'), nx = nextOf(S.r, S.s), c = cost(S.r, S.s), need = needTv(S.r, S.s);
   if (!nx) { m.innerHTML = `<h3>${rname(S.r, S.s)}</h3><p>Đã tới đỉnh của bản này.</p><div class="row2"><button id="cuX">Đóng</button></div>`; }
   else {
-    const rows = [[`Tu vi ${Math.floor(S.tv)}/${need}`, S.tv >= need, null], [c.stone2 ? `Linh thạch trung phẩm: có ${stone2HTML(S.stone2)}, cần ${stone2HTML(c.stone2)}<br><small>Linh Thạch Điện ở mỗi phái luyện ${REFINE} hạ phẩm thành 1 trung phẩm.</small>` : `Linh thạch: có ${stoneHTML(S.stone)}, cần ${stoneHTML(c.stone)}`, hasSt(c), null], ...Object.entries(c.items).map(([k, n]) => [`${ITEM[k][0]} ${S.items[k] || 0}/${n}<br><small>${ITEM[k][2]}</small>`, (S.items[k] || 0) >= n, k])];
+    const rows = [[`Tu vi ${Math.floor(S.tv)}/${need}`, S.tv >= need, null], [c.stone2 ? `Linh thạch trung phẩm: có ${stone2HTML(S.stone2)}, cần ${stone2HTML(c.stone2)}<br><small>Linh Thạch Điện ở mỗi phái luyện ${REFINE} hạ phẩm thành 1 trung phẩm.</small>` : `Linh thạch: có ${stoneHTML(S.stone)}, cần ${stoneHTML(c.stone)}`, hasSt(c), null], ...Object.entries(c.items).map(([k, n]) => [`${ITEM[k][0]} ${S.items[k] || 0}/${n}<br><small>${ITEM[k][2]}</small>${itemSrc(k) ? `<br><small style="color:#ffd88a">${itemSrc(k)}</small>` : ''}`, (S.items[k] || 0) >= n, k])];
     const ok = rows.every(r => r[1]);
     m.innerHTML = `<h3>${rname(S.r, S.s)} → ${rname(...nx)}</h3><p style="margin:0;font-size:13px">${c.kiep ? `Lên cảnh giới mới phải qua thiên kiếp: ${c.kiep} đạo lôi. Đứng yên hứng sét, mỗi đạo chịu được làm thân thể mạnh thêm; vào kiếp với đầy máu và mang thuốc.` : 'Đủ cả ba thứ thì đột phá được.'}${S.open.meditate ? '' : ' Chưa biết tâm pháp nên chưa ngồi thiền được.'}</p><ul>${rows.map(([t, o, k]) => `<li>${k ? `<img src="${icoOf(k)}" width="28" height="28" style="image-rendering:pixelated" alt="">` : ''}<span class="${o ? 'ok' : 'no'}">${o ? '✓' : '✗'}</span><span>${t}</span></li>`).join('')}</ul>${c.kiep ? kiepSlotsHTML() : ''}<div class="row2"><button id="cuGo" ${ok ? '' : 'disabled'}>${c.kiep ? 'Độ kiếp' : 'Đột phá'}</button><button id="cuX">Đóng</button></div>`;
     m.querySelector('#cuGo').onclick = () => { const prot = c.kiep ? kiepSlotsRead(m) : null; S.stone -= c.stone | 0; S.stone2 = (S.stone2 | 0) - (c.stone2 | 0); for (const [k, n] of Object.entries(c.items)) S.items[k] -= n; renderBag(); m.hidden = true; if (c.kiep) startKiep(c.kiep, c.items, prot); else doBreak(); };
@@ -1927,7 +1956,7 @@ const rgbOf = h => hexv(h).join(',');
 const NH_WEP = new Set(['thanhcuong', 'xichdong', 'huyenthiet', 'thapluc', 'thaplam', 'thaptim', 'phienluc', 'phienlam', 'phientim', 'tulong', 'phuto', 'amthi']);
 // ---------- the loop's share ----------
 function play(dt) {
-  potT -= dt; mpT -= dt; if (S && hero.hp > 0 && hero.hp < hpMax() * .3 && !hero.med) drinkPot(true);
+  potT -= dt; mpT -= dt; if (S && hero.hp > 0 && hero.hp < hpMax() * .4 && !hero.med) drinkPot(true); if (S && hero.hp > 0 && (hero.mp ?? mpMax()) < mpMax() * .4 && !hero.med) drinkMp(true); // both at 40%, from what the bag holds (Ahn 27/12)
   if (S) { const mm = mpMax(); hero.mp = Math.min(mm, (hero.mp ?? mm) + mm * (hero.med ? .06 : .01) * dt); } hero.atk -= dt; hero.ring = (hero.ring || 0) - dt; pillar -= dt; tpT -= dt; shake -= dt;
   if (asc && (asc.t += dt) >= asc.dur) { if (asc.big) ascPanel(asc); asc = null; }
   // plain strikes go by themselves at a beast in reach; manuals' moves only on their keys
@@ -1953,7 +1982,7 @@ function play(dt) {
   ambStep(dt);
   if ((hudT -= dt) <= 0) { hudT = .2; hud(); cbTick(); mood(.2); }
   if ((saveT -= dt) <= 0) { saveT = 5; save(); }
-  Cloud.pres(S && !menuOn ? mapKey() : null, S && { x: Math.round(hero.x), y: Math.round(hero.y), f: hero.f < 0 ? -1 : 1, v: hero.view, p: hero.fly ? 'fly' : hero.med || asc ? 'sit' : hero.pose === 'walk' ? 'walk' : 'stand', n: S.name, r: S.r, s: S.s, l: S.look, sk: S.sect || 0, rk: S.rk || 0, he: window.heMain() || 0 });
+  Cloud.pres(S && !menuOn ? mapKey() : null, S && { x: Math.round(hero.x), y: Math.round(hero.y), f: hero.f < 0 ? -1 : 1, v: hero.view, p: hero.fly ? 'fly' : hero.med || asc ? 'sit' : hero.pose === 'walk' ? 'walk' : 'stand', n: S.name, r: S.r, s: S.s, l: S.look, sk: S.sect || 0, rk: S.rk || 0, he: window.heMain() || 0, a: hero.atkN || 0, at: hero.atkTo || 0, m: chatM || 0 }); // a, at: each strike and where it went, so others see the fight; m: the last chat line
   for (const f of floats) f.t += dt; for (let i = floats.length; i--;) if (floats[i].t > 1.4) floats.splice(i, 1);
 }
 const $ = id => document.getElementById(id), tagsEl = $('tags'), zoneBan = $('zoneBan'); let lastZone = '', lastQ = -1, lastRobes = -1, lastRank = '';
@@ -2183,7 +2212,7 @@ function renderBag() {
     n++; add(itemIcon('lt0'), S.stone | 0, ITEM.lt0[0], ITEM.lt0[2]); if (S.stone2) { n++; add(itemIcon('lt1'), S.stone2 | 0, ITEM.lt1[0], ITEM.lt1[2]); }
     for (const [k, c] of Object.entries(S.items)) if (c > 0 && ITEM[k]) { n++;
       const kiepIt = KIEP_ITEMS.includes(k);
-      add(itemIcon(k), c, ITEM[k][0], ITEM[k][2] + (kiepIt ? ' <i>Bấm để lắp vào ô Pháp Bảo / Hộ Thân.</i>' : ''), kiepIt ? () => { const set = (S.kiepSet || []).filter(q => q !== k); S.kiepSet = [k, ...set].slice(0, 2); save(); renderBag(); toast('Lắp ' + ITEM[k][0] + '.'); } : null); }
+      add(itemIcon(k), c, ITEM[k][0], ITEM[k][2] + (itemSrc(k) ? ` <i>${itemSrc(k)}</i>` : '') + (kiepIt ? ' <i>Bấm để lắp vào ô Pháp Bảo / Hộ Thân.</i>' : ''), kiepIt ? () => { const set = (S.kiepSet || []).filter(q => q !== k); S.kiepSet = [k, ...set].slice(0, 2); save(); renderBag(); toast('Lắp ' + ITEM[k][0] + '.'); } : null); }
   } else {
     for (const k of S.weps || []) { n++; add(weapon(k), 1, wepName(k), `Sát thương x${wepMul(k).toFixed(2).replace(/\.?0+$/, '')}.${k === hero.weapon ? ' Đang cầm.' : ' Bấm để cầm.'}`, () => { ownWep(k); save(); renderBag(); toast('Cầm ' + wepName(k) + '.'); }); }
     OUTFITS.forEach(([name, , req, line], i) => { if (!outfitOpen(i, S.r, S.s)) return; n++; LOOK.pv = buildLook({ ...S.look, robe: i });
@@ -2321,7 +2350,7 @@ function startGame(save0) {
   lastRobes = -1; if (!outfitOpen(S.look.robe || 0, S.r, S.s)) S.look.robe = 0; setPlayerLook(S.look); hero.look = 'player'; demo = false; hero.tx = hero.path = null;
   // saves from before the manuals: whoever is already past Phàm Nhân gets the Kim manual they would have earned
   learnBooks();
-  hero.weapon = S.weapon && CX_WEP.some(r => r[0] === S.weapon) ? S.weapon : null; hero.hp = Math.min(hpMax(), S.hp || hpMax());
+  hero.weapon = S.weapon && CX_WEP.some(r => r[0] === S.weapon) ? S.weapon : null; if (hero.weapon && !wepOk(hero.weapon)) { const w1 = { hangnhac: 'kiemthuong', huyendao: 'phuthuong', thiam: 'phienthuong' }[S.sect]; hero.weapon = S.weapon = w1 && (S.weps || []).includes(w1) ? w1 : null; } hero.hp = Math.min(hpMax(), S.hp || hpMax());
   if (S.phong == null) S.phong = phongCan(); if (S.fly == null) S.fly = S.r >= 2 ? 1 : 0; hero.learned = !!S.fly; // saves from before the teachers keep what they had
   for (const h of HERBS) { if (!walkable(h.x, h.y)) for (let k = 1; k < 30; k++) { const a = k * 2.4, x = Math.round(h.x + Math.cos(a) * k * 3), y = Math.round(h.y + Math.sin(a) * k * 3); if (walkable(x, y)) { h.x = x; h.y = y; break; } } }
   if (S.place === 'hangnhac' && S.r >= 1) { inSect = true; W = sectWorld(season); }
@@ -2347,7 +2376,7 @@ const SECT_NPC = [
   { who: 'quansu', x: 450, y: 1816, n: 'Quản sự tạp vụ' },
   { who: 'chapsu', x: 840, y: 1444, n: 'Chấp sự nhiệm vụ' },
   { who: 'elder', x: 1000, y: 600, n: 'Trưởng lão truyền công' },
-  { who: 'chapsu', x: 1680, y: 1144, n: 'Chấp sự cống hiến' },
+  { who: 'chapsu', x: 1680, y: 1144, n: 'Chấp sự cống hiến' }, { who: 'disciple', x: 1592, y: 1160, n: 'Sư huynh thu đồ', shop: 'sell' }, // spare weapons and robes for linh thạch (Ahn 27/12)
   { who: 'scholar', x: 640, y: 836, n: 'Đan sư' },
   { who: 'dttim', x: 1560, y: 836, n: 'Trưởng lão Tàng Kinh' },
   { who: 'dtdo', x: 1100, y: 1290, n: 'Đại đệ tử Hằng Hà', teach: 'phong', sk: 'hangnhac' }, // teaches the flying volleys (Ahn 27/12)
@@ -2488,7 +2517,7 @@ function openRefine() {
   m.querySelector('#cuX').onclick = () => m.hidden = true; m.hidden = false; stopMed();
 }
 // only everyday things for silver; the higher treasures, the lệnh bài and the books are won from bosses (Ahn 27/12: mấy món này phải săn boss)
-const SHOP = [['tukhi', 20, 0], ['linhchi', 8, 0], ['danloi', 90, 0], ['bothien', 60, 0]]; // Tị Lôi Châu, Huyền Vũ Thuẫn are treasures: hunted from bosses only (Ahn 27/12)
+const SHOP = [['hoixuan', 20, 0], ['daihoan', 80, 0], ['hoilinh1', 18, 0], ['hoilinh2', 70, 0], ['tukhi', 20, 0], ['linhchi', 8, 0], ['danloi', 90, 0], ['bothien', 60, 0]]; // Tị Lôi Châu, Huyền Vũ Thuẫn are treasures: hunted from bosses only (Ahn 27/12)
 function openShop() {
   const m = document.getElementById('cult'), here = W.sect ? 'hangnhac' : FIELD[W.field] && FIELD[W.field].sect; if (!member() || here !== S.sect) { toast('Chấp sự: "Người phái khác thì không đổi được ở đây."'); return; }
   const nx = rankNext(), canUp = rankOk(nx);
@@ -2498,13 +2527,25 @@ function openShop() {
   m.querySelector('#cuX').onclick = () => m.hidden = true; m.hidden = false; stopMed();
 }
 // the sect smith: plain swords for linh thạch, and a rack to switch between the swords you own
+// the sect's Sư huynh takes spare weapons (not the one in hand, not a sect's own) and spare boss robes for hạ phẩm (Ahn 27/12)
+const SELL_ROBE = { robe_hac: 40, robe_tulan: 40, robe_bach: 80, robe_lukim: 80, robe_xich: 80, robe_kimgiap: 80, robe_tu: 150, robe_xichlong: 150 };
+const sellWepPrice = k => { const sw = SHOP_WEP.find(r => r[0] === k); return sw ? sw[1] / 10 : /thuong$/.test(k) ? 5 : 0; };
+function openSell() {
+  const m = document.getElementById('cult'), weps = (S.weps || []).filter(k => k !== hero.weapon && sellWepPrice(k) > 0), robes = Object.entries(S.spare || {}).filter(([k, n]) => n > 0 && SELL_ROBE[k]);
+  const row = (img, name, sub, price, attr) => `<li>${img}<span style="flex:1">${name}<br><small>${sub}</small></span><button ${attr}>Đổi ${stoneHTML(price)}</button></li>`;
+  m.innerHTML = `<h3>Sư huynh thu đồ</h3><p style="margin:0;font-size:13px">Vũ khí không cầm và y phục boss rơi trùng thì đổi lấy linh thạch hạ phẩm. Vũ khí đang cầm và vũ khí phái không đổi.</p><ul>${weps.map(k => row(`<canvas data-w="${k}" width="34" height="34" style="image-rendering:pixelated"></canvas>`, wepName(k), 'Vũ khí', sellWepPrice(k), `data-sw="${k}"`)).join('')}${robes.map(([k, n]) => row('', OUTFITS[ROBE_DROP[k]][0], `Y phục dư · có ${n}`, SELL_ROBE[k], `data-sr="${k}"`)).join('')}${weps.length || robes.length ? '' : '<li><span>Không có đồ dư.</span></li>'}</ul><div class="row2"><button id="cuX">Đóng</button></div>`;
+  m.querySelectorAll('canvas[data-w]').forEach(c => c.getContext('2d').drawImage(weapon(c.dataset.w), 0, 0));
+  m.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => { const k = b.dataset.sw; S.weps = S.weps.filter(x => x !== k); S.stone += sellWepPrice(k); toast(`Đổi ${wepName(k)} lấy ${sellWepPrice(k)} linh thạch.`); renderBag(); save(); openSell(); });
+  m.querySelectorAll('[data-sr]').forEach(b => b.onclick = () => { const k = b.dataset.sr; S.spare[k]--; S.stone += SELL_ROBE[k]; toast(`Đổi ${OUTFITS[ROBE_DROP[k]][0]} lấy ${SELL_ROBE[k]} linh thạch.`); save(); openSell(); });
+  m.querySelector('#cuX').onclick = () => m.hidden = true; m.hidden = false; stopMed();
+}
 function openWepShop(sk) {
   sk = typeof sk === 'string' ? sk : W.sect || (W.field && FIELD[W.field].sect) || S.sect;
   if (S.sect !== sk) return toast(`Thợ rèn: "Binh khí của ${SECTS[sk].n} chỉ bán cho đệ tử bổn môn."`);
   const m = document.getElementById('cult'), own = S.weps || [];
   const rows = [...own.filter(k => !SHOP_WEP.some(r => r[0] === k)).map(k => [k, 0, wepMul(k)]), ...SECT_SHOP[sk]];
-  m.innerHTML = `<h3>Binh khí ${SECTS[sk].n}</h3><p style="margin:0;font-size:13px">Có ${bacHTML(S.bac)}. Bạc rơi từ mọi yêu thú. Vũ khí đắt hơn thì mọi đòn và chiêu đều mạnh hơn: 300, 500, 700 bạc. Vũ khí riêng của phái chỉ ban cho đệ tử từ Trúc Cơ.</p><ul>${rows.map(([k, c, mul]) => { const has = own.includes(k), on = hero.weapon === k;
-    return `<li><canvas data-w="${k}" width="34" height="34" style="image-rendering:pixelated"></canvas><span style="flex:1">${wepName(k)}<br><small>sát thương x${mul.toFixed(2).replace(/\.?0+$/, '')} · ${has ? 'đã có' : 'giá ' + c + ' bạc'}</small></span><button data-k="${k}" ${on || (!has && (S.bac || 0) < c) ? 'disabled' : ''}>${on ? 'Đang dùng' : has ? 'Dùng' : 'Mua'}</button></li>`; }).join('')}</ul><div class="row2"><button id="cuX">Đóng</button></div>`;
+  m.innerHTML = `<h3>Binh khí ${SECTS[sk].n}</h3><p style="margin:0;font-size:13px">Có ${bacHTML(S.bac)}. Bạc rơi từ mọi yêu thú. Vũ khí đắt hơn thì mọi đòn và chiêu đều mạnh hơn: 300, 500, 700 bạc, dùng từ Ngưng Khí tầng 2, 4, 7. Vũ khí mua chỉ tăng sát thương; phóng phi kiếm, linh phù, đầu lâu thì học ở Đại đệ tử. Vũ khí dư đem đổi linh thạch ở Sư huynh thu đồ.</p><ul>${rows.map(([k, c, mul]) => { const has = own.includes(k), on = hero.weapon === k;
+    return `<li><canvas data-w="${k}" width="34" height="34" style="image-rendering:pixelated"></canvas><span style="flex:1">${wepName(k)}<br><small>sát thương x${mul.toFixed(2).replace(/\.?0+$/, '')} · ${has ? 'đã có' : 'giá ' + c + ' bạc'}${wepReq(k) ? ' · dùng từ ' + wepReqTxt(k) : ''}</small></span><button data-k="${k}" ${on || !wepOk(k) || (!has && (S.bac || 0) < c) ? 'disabled' : ''}>${on ? 'Đang dùng' : !wepOk(k) ? 'Chưa đủ tầng' : has ? 'Dùng' : 'Mua'}</button></li>`; }).join('')}</ul><div class="row2"><button id="cuX">Đóng</button></div>`;
   m.querySelectorAll('canvas[data-w]').forEach(c => c.getContext('2d').drawImage(weapon(c.dataset.w), 0, 0));
   m.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k, sw = SHOP_WEP.find(r => r[0] === k); if (!own.includes(k)) { if (!sw || (S.bac || 0) < sw[1]) return; S.bac -= sw[1]; toast(`Mua ${wepName(k)}.`); } ownWep(k); save(); openWepShop(sk); });
   m.querySelector('#cuX').onclick = () => m.hidden = true; m.hidden = false; stopMed();
@@ -2516,8 +2557,8 @@ function openInfo() { if (!S) return; closeModals(); HT.tab = 'equip'; HT.grid =
 const MED = [['hoilinh1', 18, { linhchi: 1, thanhdiep: 1 }], ['hoilinh2', 70, { linhchi: 2, huyetsam: 1 }], ['hoilinh3', 260, { huyetsam: 2, tuyetnam: 2 }], ['hoilinh4', 900, { tuyetnam: 4, yeudan3: 1 }], ['hoihuyet3', 300, { huyetsam: 3, tuyetnam: 1 }], ['hoihuyet4', 1000, { tuyetnam: 4, yeudan3: 2 }], ['tukhi', 60, { linhchi: 5 }], ['bothien', 50, { linhchi: 3, huyetsam: 1 }], ['danloi', 120, { yeudan1: 2, linhchi: 2 }], ['hoixuan', 20, { linhchi: 2, thanhdiep: 1 }], ['daihoan', 80, { huyetsam: 2, thanhdiep: 2, linhchi: 1 }]];
 function openMed() {
   const m = document.getElementById('cult'), it = S.items, has = r => Object.entries(r).every(([k, n]) => (it[k] || 0) >= n);
-  m.innerHTML = `<h3>Thuốc và phù</h3><p style="margin:0;font-size:13px">Linh thạch: ${stoneHTML(S.stone)}. Mua sẵn, hoặc mang thảo dược tới sắc. Quanh thôn hái được Linh Chi (đốm cam), Thanh Diệp thảo (đốm xanh), Huyết sâm (đốm đỏ, hiếm). Bấm T để uống; máu dưới 30% thì tự uống.</p><ul>${PHU.map(([k, c], i) => `<li><img src="${icoOf(k)}" width="28" height="28" style="image-rendering:pixelated" alt=""><span style="flex:1">${ITEM[k][0]} · đang có ${it[k] || 0}<br><small>${ITEM[k][2]}</small></span><button data-p="${i}" ${S.stone < c ? 'disabled' : ''}>Mua ${stoneHTML(c)}</button></li>`).join('')}${MED.map(([k, c, r], i) => `<li><img src="${icoOf(k)}" width="28" height="28" style="image-rendering:pixelated" alt=""><span style="flex:1">${ITEM[k][0]} · đang có ${it[k] || 0}<br><small>${ITEM[k][2]}<br>Sắc từ: ${Object.entries(r).map(([q, n]) => `${ITEM[q][0]} ${it[q] || 0}/${n}`).join(', ')}</small></span><button data-b="${i}" ${S.stone < c ? 'disabled' : ''}>Mua ${stoneHTML(c)}</button><button data-c="${i}" ${has(r) ? '' : 'disabled'}>Sắc</button></li>`).join('')}</ul><div class="row2"><button id="cuX">Đóng</button></div>`;
-  m.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { const [k, c] = MED[+b.dataset.b]; if (S.stone < c) return; S.stone -= c; gain(k, 1); save(); openMed(); });
+  m.innerHTML = `<h3>Thuốc và phù</h3><p style="margin:0;font-size:13px">Bạc: ${bacHTML(S.bac || 0)} (thuốc mua bằng bạc) · linh thạch: ${stoneHTML(S.stone)} (phù). Mua sẵn, hoặc mang thảo dược tới sắc. Quanh thôn hái được Linh Chi (đốm cam), Thanh Diệp thảo (đốm xanh), Huyết sâm (đốm đỏ, hiếm). Bấm T uống máu, R uống linh lực; máu hoặc linh lực dưới 40% thì tự uống nếu trong túi có thuốc.</p><ul>${PHU.map(([k, c], i) => `<li><img src="${icoOf(k)}" width="28" height="28" style="image-rendering:pixelated" alt=""><span style="flex:1">${ITEM[k][0]} · đang có ${it[k] || 0}<br><small>${ITEM[k][2]}</small></span><button data-p="${i}" ${S.stone < c ? 'disabled' : ''}>Mua ${stoneHTML(c)}</button></li>`).join('')}${MED.map(([k, c, r], i) => `<li><img src="${icoOf(k)}" width="28" height="28" style="image-rendering:pixelated" alt=""><span style="flex:1">${ITEM[k][0]} · đang có ${it[k] || 0}<br><small>${ITEM[k][2]}<br>Sắc từ: ${Object.entries(r).map(([q, n]) => `${ITEM[q][0]} ${it[q] || 0}/${n}`).join(', ')}</small></span><button data-b="${i}" ${(S.bac || 0) < c ? 'disabled' : ''}>Mua ${bacHTML(c)}</button><button data-c="${i}" ${has(r) ? '' : 'disabled'}>Sắc</button></li>`).join('')}</ul><div class="row2"><button id="cuX">Đóng</button></div>`;
+  m.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { const [k, c] = MED[+b.dataset.b]; if ((S.bac || 0) < c) return; S.bac -= c; gain(k, 1); save(); openMed(); }); // thuốc mua bằng bạc (Ahn 27/12)
   m.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const [k, c] = PHU[+b.dataset.p]; if (S.stone < c) return; S.stone -= c; gain(k, 1); save(); openMed(); });
   m.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const [k, , r] = MED[+b.dataset.c]; if (!has(r)) return; for (const [q, n] of Object.entries(r)) it[q] -= n; gain(k, 1); toast(`Sắc xong một ${ITEM[k][0]}.`); save(); openMed(); });
   m.querySelector('#cuX').onclick = () => m.hidden = true; m.hidden = false; stopMed();
@@ -2753,8 +2794,9 @@ function step(dt) {
   // beasts pad about their den
   for (const w of W.mon) {
     if (w.pvp) { const o = Cloud.others.get(w.pvp); if (o) { w.x = o.x; w.y = o.y; } continue; } // the other duelist: where their own game says they are
+    if (w.rot) { const on = new Date().getHours() % w.rot[1] === w.rot[0]; if (!on && !w.aggro && !w.rotOff && (!w.dead || w.dead < .5)) { w.dead = 1e9; w.rotOff = 1; } else if (on && w.rotOff) { w.rotOff = 0; w.dead = .01; } } // off its hour it is away
     if (w.dead) { if ((w.dead -= dt) <= 0) { w.dead = 0; w.hp = 1; w.x = w.hx; w.y = w.hy; w.aggro = 0; } continue; }
-    w.t += dt; w.hit -= dt; w.kx *= .85; w.ice -= dt; w.slow = (w.slow || 0) - dt; if (w.slow <= 0) w.slowN = 0; w.burn -= dt; w.cd -= dt; if (w.hp < 1 && !w.aggro) w.hp = Math.min(1, w.hp + dt * .05);
+    w.t += dt; w.hit -= dt; w.kx *= .85; w.ice -= dt; w.slow = (w.slow || 0) - dt; if (w.slow <= 0) w.slowN = 0; w.burn -= dt; w.cd -= dt; if (w.hp < 1 && !w.aggro && T - (w.lastHit || -1e9) > (w.boss ? 90 : 8)) w.hp = Math.min(1, w.hp + dt * .05); // a boss heals only after a minute and a half left alone (Ahn 27/12)
     if (w.bleed > 0) { w.bleed -= dt; if ((w.bt = (w.bt || 0) + dt) > .5) { w.bt = 0; hurt(w, 3); } }
     if (w.daze > 0) { w.daze -= dt; w.run = 0; continue; } // its soul knocked loose, the body stands stunned
     if (S && beastAct(w, dt)) continue; w.sk = null;
@@ -2837,7 +2879,7 @@ function render() {
   const behind = (x, y, s) => PPL.some(o => o.y < y - 2 && o.y > y - s.height + 14 && Math.abs(o.x - x) < s.width * .42); /* a tree goes see-through over anyone behind it (Ahn: cây không che người) */
   for (let j = (cy >> 8) - 1; j <= ((cy + VH) >> 8) + 1; j++) for (let i = (cx >> 8) - 1; i <= ((cx + VW) >> 8) + 1; i++) {
     const L = W.bins.get(i + ',' + j); if (!L) continue;
-    for (const [s, x, y] of L) { if (x + s.width / 2 < cx || x - s.width / 2 > cx + VW || y < cy || y - s.height > cy + VH) continue; const fade = s.tree && behind(x, y, s); D.push([y, s.wave ? () => waveDraw(s, Math.round(x - s.width / 2 - cx), Math.round(y - s.height - cy), x) : () => { if (fade) g.globalAlpha = .42; g.drawImage(s, Math.round(x - s.width / 2 - cx), Math.round(y - s.height - cy)); g.globalAlpha = 1; }]); }
+    for (const [s, x, y] of L) { if (x + s.width / 2 < cx || x - s.width / 2 > cx + VW || y < cy || y - s.height > cy + VH) continue; const fade = s.tree && behind(x, y, s); D.push([s.height < 34 && !s.tree ? y - 1e6 : y, s.wave ? () => waveDraw(s, Math.round(x - s.width / 2 - cx), Math.round(y - s.height - cy), x) : () => { if (fade) g.globalAlpha = .42; g.drawImage(s, Math.round(x - s.width / 2 - cx), Math.round(y - s.height - cy)); g.globalAlpha = 1; }]); }
   }
   const shadow = (x, y, w) => { g.fillStyle = 'rgba(10,16,8,.32)'; g.beginPath(); g.ellipse(Math.round(x - cx), Math.round(y - cy), w, w * .3, 0, 0, 7); g.fill(); };
   const draw = (c, x, y, f) => g.drawImage(f < 0 ? flipped(c) : c, Math.round(x - c.width / 2 - cx), Math.round(y - c.height - cy));
@@ -2886,11 +2928,15 @@ function render() {
   for (const [uid, o] of Cloud.others) { // other players online on this map, eased toward where they last said they were
     const d = o.d, w = 'pl_' + uid; if (d !== o.seen) { o.seen = d; const lk = JSON.stringify([d.l, d.sk, d.rk]); if (lk !== o.lk) { o.lk = lk; try { LOOK[w] = lookOf(d.l, d.sk, d.rk); o.bad = 0; } catch (e) { o.bad = 1; } for (const k in pc) if (k.startsWith(w)) delete pc[k]; } }
     const dx = d.x - o.x, dy = d.y - o.y, e = 1 - Math.exp(-12 * (T - (o.t ?? T))); o.t = T; o.mv = Math.hypot(dx, dy) > 1; o.x += dx * e; o.y += dy * e;
+    if (d.a !== o.a) { const first = o.a === undefined; o.a = d.a; if (!first && Array.isArray(d.at) && Number.isFinite(d.at[0]) && Number.isFinite(d.at[1])) { o.atkT = T + .3; o.atF = d.at[0] > o.x ? 1 : -1; OSHOTS.push({ x: o.x, y: o.y - 30, tx: d.at[0], ty: d.at[1], t0: T, c: (NH[d.he] || NH.kim)[1] }); } } // their strike flies to what they hit (only to be seen: the damage is theirs)
+    if (d.m && typeof d.m.t === 'string' && d.m.i !== o.mi) { const first = o.mi === undefined; o.mi = d.m.i; if (!first || Date.now() - (+d.m.mt || 0) < 15000) { const t = d.m.t.slice(0, 80); o.bub = { t, T: T + 6 }; say(String(d.n || 'Đạo hữu').slice(0, 16), t); } }
     if (o.bad || !inView(o.x, o.y)) continue;
-    D.push([o.y, () => { try { const fly = d.p === 'fly', pose = fly ? 'fly' : d.p === 'sit' ? 'sit' : o.mv ? 'walk' : 'stand', fr = pose === 'walk' ? ((T * 10) | 0) % 4 : pose === 'fly' ? ((T * 4) | 0) % 6 : pose === 'stand' ? ((T * 1.6) | 0) % 2 : 0;
-      const v = fly || pose === 'sit' ? 'front' : ['front', 'back', 'side'].includes(d.v) ? d.v : 'front', y = o.y - (fly ? 14 : 0);
-      shadow(o.x, o.y, fly ? 5 : 6); if (fly) draw(BIG, o.x, y + 6, d.f); drawP(w, pose, fr, v, o.x, y + 2, d.f < 0 ? -1 : 1); } catch (e) { o.bad = 1; } }]);
+    D.push([o.y, () => { try { const fly = d.p === 'fly', hit = T < (o.atkT || 0) && !fly, pose = hit ? 'cast' : fly ? 'fly' : d.p === 'sit' ? 'sit' : o.mv ? 'walk' : 'stand', fr = pose === 'walk' ? ((T * 10) | 0) % 4 : pose === 'fly' ? ((T * 4) | 0) % 6 : pose === 'stand' ? ((T * 1.6) | 0) % 2 : 0;
+      const v = hit ? 'side' : fly || pose === 'sit' ? 'front' : ['front', 'back', 'side'].includes(d.v) ? d.v : 'front', y = o.y - (fly ? 14 : 0);
+      shadow(o.x, o.y, fly ? 5 : 6); if (fly) draw(BIG, o.x, y + 6, d.f); drawP(w, pose, hit ? Math.min(3, (3 - (o.atkT - T) / .1) | 0) : fr, v, o.x, y + 2, hit ? o.atF : d.f < 0 ? -1 : 1); } catch (e) { o.bad = 1; } }]);
   }
+  for (let i = OSHOTS.length; i--;) { const q = OSHOTS[i], p = (T - q.t0) / .22; if (p >= 1 || p < 0) { if (p >= 1) sheet('impacts-hit-spark', q.tx, q.ty); OSHOTS.splice(i, 1); continue; }
+    const X = q.x + (q.tx - q.x) * p, Y = q.y + (q.ty - q.y) * p; D.push([Y + 30, () => { g.strokeStyle = q.c; g.globalAlpha = .55; g.lineWidth = 2; g.beginPath(); g.moveTo(Math.round(X - (q.tx - q.x) * .18 - cx), Math.round(Y - (q.ty - q.y) * .18 - cy)); g.lineTo(Math.round(X - cx), Math.round(Y - cy)); g.stroke(); g.globalAlpha = 1; g.fillStyle = '#fff'; g.fillRect(Math.round(X - cx) - 1, Math.round(Y - cy) - 1, 3, 3); }]); }
   D.push([hero.y, () => {
     const y = hero.y - hero.alt + (hero.fly ? Math.round(Math.sin(T * 3) * 1.5) : 0);
     shadow(hero.x, hero.y, hero.fly ? 5 : 6);
@@ -2919,8 +2965,6 @@ function render() {
   if (pvp && pvp.W === W) { g.save(); g.strokeStyle = `rgba(240,90,60,${.55 + .2 * Math.sin(T * 4)})`; g.lineWidth = 3; g.setLineDash([10, 6]); g.beginPath(); g.ellipse(pvp.cx - cx, pvp.cy - cy, PVP_RING, PVP_RING * .6, 0, 0, 7); g.stroke(); g.restore(); }
   for (const F of [].concat(W.T.fall || [])) if (F.mine && F.options.v2 && inView(F.options.x, F.options.y - F.options.height / 2)) D.push([F.options.y - 2, () => fallSoft(F.options, cx, cy)]); // in the depth order: what stands in front of the pool (the old cherry) covers it
   D.sort((a, b) => a[0] - b[0]).forEach(d => d[1]());
-  for (const [x0, y0] of W.T.smoke || []) if (inView(x0, y0)) for (let k = 0; k < 9; k++) { const u = (T * .22 + k / 9) % 1, x = x0 + Math.sin(u * 5 + k * 1.7 + T * .6) * 16 * u, y = y0 - u * 130; // a slow plume, widening and fading as it climbs
-    g.fillStyle = `rgba(214,210,200,${(.32 * (1 - u) * Math.min(1, u * 6)).toFixed(3)})`; g.beginPath(); g.arc(Math.round(x - cx), Math.round(y - cy), 5 + u * 20, 0, 7); g.fill(); }
   for (const [x, y, ph] of W.T.glint || []) { if (!inView(x, y)) continue; const a = Math.sin(T * 2.3 + ph); if (a < .55) continue; const al = (a - .55) / .45, X = Math.round(x - cx), Y = Math.round(y - cy); // light catching the water
     g.fillStyle = `rgba(255,255,255,${al.toFixed(2)})`; g.fillRect(X, Y, 1, 1); if (al > .5) { g.fillStyle = `rgba(220,245,255,${(al * .6).toFixed(2)})`; g.fillRect(X - 1, Y, 3, 1); g.fillRect(X, Y - 1, 1, 3); } }
   if (W.T.glows) { g.globalCompositeOperation = 'lighter'; for (const [x, y, c, rr] of W.T.glows) if (inView(x, y + 40)) glowAt(x - cx, y - cy, rr * (1 + .18 * Math.sin(T * 2.6)), c, .55 + .15 * Math.sin(T * 3.1)); g.globalCompositeOperation = 'source-over'; }
@@ -3015,12 +3059,17 @@ function render() {
 
   } // end of the scene block
   // names, bars, the talk hint, the minimap
-  og.clearRect(0, 0, ov.width, ov.height); og.textAlign = 'center'; og.lineWidth = 3; og.strokeStyle = '#120c08'; og.font = '600 14px "Be Vietnam Pro",system-ui';
+  og.clearRect(0, 0, ov.width, ov.height);
+  for (const [x0, y0] of W.T.smoke || []) if (inView(x0, y0)) for (let k = 0; k < 9; k++) { const u = (T * .22 + k / 9) % 1, x = x0 + Math.sin(u * 5 + k * 1.7 + T * .6) * 16 * u, y = y0 - u * 130; // a slow plume from the censers, drawn over the people so they show through it (Ahn 27/12: khói che luôn người)
+    og.fillStyle = `rgba(214,210,200,${(.26 * (1 - u) * Math.min(1, u * 6)).toFixed(3)})`; og.beginPath(); og.arc((x - cx) * K, (y - cy) * K, (5 + u * 20) * K, 0, 7); og.fill(); }
+  og.textAlign = 'center'; og.lineWidth = 3; og.strokeStyle = '#120c08'; og.font = '600 14px "Be Vietnam Pro",system-ui';
   const label = (t, x, y, c) => { og.fillStyle = c; og.strokeText(t, (x - cx) * K, (y - cy) * K); og.fillText(t, (x - cx) * K, (y - cy) * K); };
   const lh = TALL.ready() ? 8 : 0; // the tall figures stand a little higher: names go up with them
   for (const [x, y, n, h] of W.T.names || []) if (inView(x, y) && inView(x, y - h)) label(n, x, y - h, '#ffe6a8'); // every building says what it is
   for (const n of W.npc) if (inView(n.x, n.y) && (!(n.crowd || n.quiet) || Math.hypot(n.x - hero.x, n.y - hero.y) < 60)) label(n.n, n.x, n.y - 62 - lh, n.q ? '#f2d070' : '#efe3c6');
   for (const o of W.amb || []) if (o.n && inView(o.x, o.y)) label(o.n, o.x, o.y - 62 - lh, '#bfe0c8');
+  { const bub = (t, x, y) => { og.font = '500 13px "Be Vietnam Pro",system-ui'; const w2 = og.measureText(t).width + 14, X = (x - cx) * K, Y = (y - cy) * K; og.fillStyle = 'rgba(18,12,8,.82)'; og.fillRect(X - w2 / 2, Y - 18, w2, 22); og.fillStyle = '#f4e8c8'; og.fillText(t, X, Y - 2); og.font = '600 14px "Be Vietnam Pro",system-ui'; }; // chat lines above heads for six seconds
+    if (hero.bub && T < hero.bub.T) bub(hero.bub.t, hero.x, hero.y - 100 - lh); for (const o of Cloud.others.values()) if (!o.bad && o.bub && T < o.bub.T && inView(o.x, o.y)) bub(o.bub.t, o.x, o.y - 100 - lh); }
   for (const o of Cloud.others.values()) if (!o.bad && inView(o.x, o.y)) { const d = o.d, y = o.y - (d.p === 'fly' ? 14 : 0); label(String(d.n || 'Đạo hữu').slice(0, 16), o.x, y - 72 - lh, '#bfe6ff');
     if (RLM[d.r]) { og.font = '600 11px "Be Vietnam Pro",system-ui'; try { label(rname(d.r, d.s | 0), o.x, y - 62 - lh, '#9fc8e8'); } catch (e) { } og.font = '600 14px "Be Vietnam Pro",system-ui'; } }
   label(document.getElementById('nm').textContent, hero.x, hero.y - hero.alt - 72 - lh, '#ffffff');
@@ -3051,7 +3100,7 @@ const buildT = v => { const m = /^(\d\d)\/(\d\d)\/(\d{4}) (\d\d):(\d\d)$/.exec(v
 console.assert(buildT('27/12/2026 11:12') > buildT('26/12/2026 23:59') && !buildT('25/12 12:18'), 'build stamps');
 if (window.BUILD && /^https?:/.test(location.protocol)) { let newB = ''; const upd = document.getElementById('updB'), check = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (buildT(v) > buildT(window.BUILD)) { newB = v; upd.hidden = false; } }).catch(() => {});
   upd.onclick = () => { upd.hidden = true; save(); Cloud.push(); setTimeout(() => location.replace(location.pathname + '?v=' + encodeURIComponent(newB) + location.hash), 600); }; setInterval(check, 5 * 60e3); document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); }); setTimeout(check, 20e3); }
-window.dbg = { WFX, duel: k => { duelKind = k; }, brew: () => brew(), refine: () => openRefine(), wepName: () => wepName(hero.weapon), walkable: (x, y) => walkable(x, y), qTarget: () => qTarget(), needTv: (r, s) => needTv(r, s), ff: sec => { for (let t = 0; t < sec; t += .05) { T += .05; hero.t += .05; step(.05); } }, cost: (r, s) => cost(r, s), kiep: () => kiep, autoOn: () => autoOn, W_, P_, WV, BLADE: () => BLADE, fid: () => fieldId, pvp: () => pvp, nearAct, near: r => near(r), shots: () => shots.length, atk: () => [hero.atk, hero.cast, hero.pose], rankUp, openShop, duelAsk, fieldW: () => FIELDW, enterField, leaveField, joinSect, openWepShop, openMed, drinkPot, FIELD, asc: () => asc, view: () => [VW, VH], buildLook, teleport, say, goTo, setAuto, auto: () => autoOn, hero, cam, setSeason, W: () => W, enterCave, leaveCave, FIELDS, interact, prof: () => PROF, travel, openWorld, sectWorld: () => sectWorld(season), today: () => today(), S: () => S, Q: () => Q(), npcAct, kill, openCult, doBreak, startKiep, HERBS, NPC, toggleMed, demoOff: () => { demo = false; hero.tx = hero.path = null; } };
+window.dbg = { WFX, enter: id => enterField(id), duel: k => { duelKind = k; }, brew: () => brew(), refine: () => openRefine(), wepName: () => wepName(hero.weapon), walkable: (x, y) => walkable(x, y), qTarget: () => qTarget(), needTv: (r, s) => needTv(r, s), ff: sec => { for (let t = 0; t < sec; t += .05) { T += .05; hero.t += .05; step(.05); } }, cost: (r, s) => cost(r, s), kiep: () => kiep, autoOn: () => autoOn, W_, P_, WV, BLADE: () => BLADE, fid: () => fieldId, pvp: () => pvp, nearAct, near: r => near(r), shots: () => shots.length, atk: () => [hero.atk, hero.cast, hero.pose], rankUp, openShop, duelAsk, fieldW: () => FIELDW, enterField, leaveField, joinSect, openWepShop, openMed, drinkPot, FIELD, asc: () => asc, view: () => [VW, VH], buildLook, teleport, say, goTo, setAuto, auto: () => autoOn, hero, cam, setSeason, W: () => W, enterCave, leaveCave, FIELDS, interact, prof: () => PROF, travel, openWorld, sectWorld: () => sectWorld(season), today: () => today(), S: () => S, Q: () => Q(), npcAct, kill, openCult, doBreak, startKiep, HERBS, NPC, toggleMed, demoOff: () => { demo = false; hero.tx = hero.path = null; } };
 let PROF = 0;
 let rAcc = 0, slowT = 0;
 function tick(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt; hero.t += dt; step(dt); rAcc += dt;

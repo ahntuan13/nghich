@@ -58,7 +58,7 @@ const ITEM = {
   vay: ['Vảy thủy mãng', 'scale', 'Rơi từ rắn.'],
   thanhdiep: ['Thanh Diệp thảo', 'm:leaf:#4ab05a', 'Lá thuốc mọc ven rừng quanh thôn, yêu thú cũng hay rơi. Sắc Hồi Xuân Đan (máu) và Tiểu Hồi Linh Đan (linh lực).'],
   huyetsam: ['Huyết sâm', 'm:root:#c8484a', 'Rễ sâm đỏ, hiếm, mọc ở bìa rừng; gấu, rắn, nhện, hổ đôi khi rơi. Sắc Đại Hoàn Đan (máu) và Trung Hồi Linh Đan (linh lực).'],
-  hoixuan: ['Hồi Xuân Đan', 'm:vial:#d84040', 'Bình nhỏ: hồi 35% máu. Bấm T, hoặc tự uống khi máu dưới 30%.'],
+  hoixuan: ['Hồi Xuân Đan', 'm:vial:#d84040', 'Bình nhỏ: hồi 35% máu. Bấm T, hoặc tự uống khi máu dưới 40%. Mua bằng bạc ở Thầy thuốc, Cống Hiến Đường.'],
   hoihuyet3: ['Huyết Linh Đan', 'm:vial:#a01830', 'Bình lớn: hồi 1500 máu, cho người đã Kết Đan trở lên.'],
   hoihuyet4: ['Cửu Chuyển Huyết Đan', 'm:vial:#ff3a5a', 'Bình cực phẩm: hồi 5000 máu.'],
   hoilinh1: ['Tiểu Hồi Linh Đan', 'm:vial:#4ab0f0', 'Bình nhỏ: hồi 40 linh lực. Bấm R.'],
