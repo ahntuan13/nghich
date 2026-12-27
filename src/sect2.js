@@ -77,13 +77,17 @@ function bookIcon2(he, t) {
   return s.done();
 }
 // a spirit stone: a faceted teardrop with a bright core, one colour per grade
-const STONE_COL = [['#4a4e58', '#9aa0aa', '#d8dce4', '#ffffff'], ['#1a4a1a', '#3aa040', '#8ae880', '#e0ffd8'], ['#0e3a6a', '#2a7ad0', '#6ad0f8', '#d8f6ff'], ['#3a0a4a', '#8a2ad0', '#d08af8', '#fbe0ff'], ['#5a2a0a', '#c87a1a', '#f8c040', '#fff6c8']]; // white, green, blue, purple, gold
+/* linh thạch by grade (Ahn 27/12: bỏ màu; trung phẩm to hơn, vuông hơn; phẩm cao đổi dáng):
+   hạ phẩm a small rough white pebble, trung phẩm a bigger square-cut jade block, thượng phẩm a tall hexagonal violet prism, cực phẩm a gold faceted crystal with rays */
+const STONE_COL = [['#4a4e58', '#9aa0aa', '#d8dce4', '#ffffff'], ['#0e4a3a', '#2a9a7a', '#6ae0c0', '#e0fff4'], ['#2a1260', '#5a3ac0', '#a088f0', '#f0e8ff'], ['#5a2a0a', '#c87a1a', '#f8c040', '#fff6c8']];
+const STONE_SHAPE = [[[6, 8], [10, 5], [14, 7], [15, 12], [11, 16], [6, 15], [5, 11]], [[4, 5], [16, 5], [17, 7], [17, 15], [15, 17], [5, 17], [3, 15], [3, 7]], [[10, 1], [16, 5], [16, 15], [10, 19], [4, 15], [4, 5]], [[10, 1], [15, 4], [18, 10], [15, 16], [10, 19], [5, 16], [2, 10], [5, 4]]];
 function stoneIcon(t, n = 20) {
-  const s = Spr(n, n), C = STONE_COL[t].map(hexv), cx = n / 2, top = 2, bot = n - 2;
-  for (let y = top; y <= bot; y++) for (let x = 0; x < n; x++) {
-    const v = (y - top) / (bot - top), hw = v < .55 ? Math.sin(v / .55 * Math.PI / 2) * n * .34 : Math.cos((v - .55) / .45 * Math.PI / 2) * n * .34 + .6; const d = (x + .5 - cx) / Math.max(.5, hw); if (Math.abs(d) > 1) continue;
-    const fac = ((d + 1) * 2 | 0) + (v > .55 ? 1 : 0); let c = C[[2, 1, 2, 1, 0][fac % 5]]; if (d < -.4 && v < .5) c = C[2]; if (Math.abs(d) < .32 && Math.abs(v - .52) < .22) c = C[3]; s.px(x, y, c);
-  }
+  const s = Spr(n, n), C = STONE_COL[t].map(hexv);
+  s.poly(STONE_SHAPE[t], (nx, ny) => { const f = (nx < -.33 ? 0 : nx < .33 ? 1 : 2) + (ny < -.1 ? 0 : 3); return C[[3, 2, 1, 2, 1, 0][f]]; });
+  if (t === 1) { s.line(5, 7, 15, 7, C[3]); s.line(5, 8, 5, 15, C[3]); } /* bevelled top and left edge of the block */
+  if (t === 2) { s.line(10, 2, 10, 18, C[2]); s.line(5, 6, 9, 3, C[3]); }
+  if (t === 3) { s.line(10, 2, 10, 18, C[3]); s.line(3, 10, 17, 10, C[2]); for (const [x, y] of [[1, 1], [18, 1], [1, 18], [18, 18], [0, 10], [19, 10]]) s.px(x, y, hexv('#fff6c8')); }
+  s.px(t ? 7 : 9, t ? 7 : 9, hexv('#ffffff'));
   return s.done();
 }
 // a gem for the small stages: a cut stone of one colour, light on the upper left
@@ -104,10 +108,10 @@ function orbIcon(col) {
   // hook the new pictures into the item icons
   const i0 = itemIcon, PILL = { pill_g: ['#0e4a1a', '#2a9a3a', '#7ae070', '#e0ffd0'], pill_b: ['#0a1e5a', '#2a5ad0', '#7ab0f8', '#e0f0ff'], pill_r: ['#5a0a0a', '#c02a1e', '#ff7a4a', '#ffe0c0'], core: ['#3a0a3a', '#9a2a8a', '#e87ad8', '#ffe0fa'] };
   const GEM = { yeudan1: ['#0a4a4a', '#1a9a9a', '#5ae0d8', '#d8fffa'], yeudan3: ['#2a0a4a', '#5a2a9a', '#a87ae8', '#f0e0ff'], yeudan4: ['#5a4a0a', '#b09a1a', '#f0e04a', '#fffbd0'] };
-  itemIcon = k => { if (GEM[k]) return gemIcon(GEM[k]); if (/^lt[0-4]$/.test(k)) return stoneIcon(+k[2]); const ic = ITEM[k] && ITEM[k][1];
+  itemIcon = k => { if (GEM[k]) return gemIcon(GEM[k]); if (/^lt[0-3]$/.test(k)) return stoneIcon(+k[2]); const ic = ITEM[k] && ITEM[k][1];
     if (ic && ic.startsWith('bk:')) { const [, he, t] = ic.split(':'); return bookIcon2(he, +t); } if (ic && PILL[ic]) return orbIcon(PILL[ic]); return i0(k); };
-  // spirit stones in five colours, for the encyclopedia: ten of one colour make one of the next
-  const LT = [['Linh thạch trắng', 'Rơi từ yêu thú thường. Đột phá Ngưng Khí tiêu bằng loại này.'], ['Linh thạch xanh lá', 'Mười viên trắng đổi một viên. Boss xanh lá rơi ra.'], ['Linh thạch xanh dương', 'Mười viên xanh lá đổi một viên. Boss xanh dương rơi ra.'], ['Linh thạch tím', 'Mười viên xanh dương đổi một viên. Boss tím rơi ra.'], ['Linh thạch vàng', 'Mười viên tím đổi một viên. Boss vàng, hiếm nhất, rơi ra.']];
+  // spirit stones by grade: one chapter each (I hạ phẩm, II trung phẩm; thượng and cực phẩm wait for the later chapters)
+  const LT = [['Linh thạch hạ phẩm', 'Tiền tu luyện chương I: yêu thú, boss và nhiệm vụ ở Phàm Nhân, Ngưng Khí, Trúc Cơ trả bằng loại này. Đột phá tới Kết Đan tầng 1 tiêu bằng hạ phẩm.'], ['Linh thạch trung phẩm', 'Tiền tu luyện chương II: các tầng Kết Đan tiêu bằng trung phẩm. Yêu thú và boss từ cấp 15 (cấp Kết Đan) rơi ra, hoặc nhờ Đan sư luyện 11 hạ phẩm thành 1 trung phẩm.'], ['Linh thạch thượng phẩm', 'Cho chương III trở đi, chưa có trong bản này.'], ['Linh thạch cực phẩm', 'Cho các chương cuối, chưa có trong bản này.']];
   LT.forEach(([n, d], i) => { ITEM['lt' + i] = [n, 'stone', d]; });
-  for (const k of ['lt0', 'lt4', 'yeudan1', 'dankhi', 'tp_kimcang']) console.assert(itemIcon(k).width === 20, 'icon', k);
+  for (const k of ['lt0', 'lt3', 'yeudan1', 'dankhi', 'tp_kimcang']) console.assert(itemIcon(k).width === 20, 'icon', k);
 }
