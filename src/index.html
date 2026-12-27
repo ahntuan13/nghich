@@ -400,6 +400,9 @@ const { createFrame, clearFrame, createFx, composite, painterFor, hex } = X;
   const herbs = list => { const m = {}; for (const [it, ch] of list) { const t = TO[it], k = t ? t[0] : it, c = t ? ch * t[1] : ch; m[k] = Math.min(1, (m[k] || 0) + c); } return Object.entries(m); };
   for (const k in DROPS) if (k !== 'grey') DROPS[k] = herbs(DROPS[k]);
   for (const b of BOSSES) if (b[0] !== 'b_soi') b[8] = herbs(b[8]);
+  /* Động Hỏa Thú is chapter I: Yêu đan cấp 2 only now and then, cấp 1 often (Ahn 27/12) */
+  DROPS.hoama = [['tuyetnam', .15], ['yeudan3', .04], ['yeudan1', .35]];
+  for (const b of BOSSES) if (b[0] === 'b_hoathu' || b[0] === 'b_baohao') b[8] = b[8].map(([it, ch]) => [it, it === 'yeudan3' ? .3 : ch]).concat([['yeudan1', 1]]);
   console.assert(Object.values(DROPS).every(l => l.every(([it]) => ITEM[it])) && !DROPS.bear.some(([it]) => it === 'dagau'), 'drops are herbs'); }
 let VW = 960, VH = 540; const cv = document.getElementById('scene'), g = cv.getContext('2d', { willReadFrequently: true });
 const ov = document.getElementById('over'), og = ov.getContext('2d'); let K = ov.width / VW; const pplCv = document.getElementById('ppl');
@@ -940,10 +943,10 @@ function duelAct(w, dt) { const D = w.duel; if ((D.t -= dt) > 0) return; D.t = w
 function duelWin(w) { const { sk, kind } = w.duel, v = SECTS[sk], own = sk === S.sect; w.dead = 1e9;
   if (!own) { const e = sectNh(sk); if (S.hes && !S.hes.includes(e)) { S.hes.push(e); setTimeout(() => { showBanner('Thêm hệ ' + NH[e][0]); toast(`Thắng ${v.n}, ngộ thêm hệ ${NH[e][0]}. Đánh quái sẽ tự dùng hệ khắc nó.`); }, 3200); } }
   W.cheer = 0; for (const n of W.npc.slice(0, 5)) floats.push({ x: n.x, y: n.y - 74, s: 'Thua rồi!', c: '#ffb0a0', t: 0 });
-  S.vd = S.vd || {}; S.vdT = S.vdT || {}; const key = sk + kind, first = !S.vd[key], st = (kind === 'cm' ? 600 : 300) / (first ? 1 : 3) | 0; S.vd[key] = 1; S.vdT[key] = Date.now(); S.stone += st;
+  S.vd = S.vd || {}; S.vdT = S.vdT || {}; const key = sk + kind, first = !S.vd[key], st = (kind === 'cm' ? 60 : 300) / (first ? 1 : 3) | 0; S.vd[key] = 1; S.vdT[key] = Date.now(); if (kind === 'cm') S.stone2 = (S.stone2 | 0) + st; else S.stone += st; /* the sect master pays trung phẩm (Ahn 27/12) */
   if (first && kind === 'pho') { ownWep(v.wep); showBanner('Đoạt ' + wepName(v.wep)); toast(`Thắng ${w.n}: đoạt ${wepName(v.wep)}${own ? '' : ' (vũ khí phái khác, mạnh 80%)'} và ${st} linh thạch. Muốn có chiêu của nó phải đoạt bí tịch từ Chưởng môn.`); }
-  else if (first) { S.bitich = S.bitich || {}; S.bitich[v.wep] = 1; showBanner('Đoạt bí tịch ' + wepName(v.wep)); toast(`Thắng ${w.n}: đoạt bí tịch ${wepName(v.wep)}${own ? '' : ' (80%)'} và ${st} linh thạch. Cầm ${wepName(v.wep)} là dùng được chiêu: ${GIFT_SK[heMain()] || ''}`); }
-  else toast(`Thắng ${w.n} lần nữa: ${st} linh thạch.`);
+  else if (first) { S.bitich = S.bitich || {}; S.bitich[v.wep] = 1; showBanner('Đoạt bí tịch ' + wepName(v.wep)); toast(`Thắng ${w.n}: đoạt bí tịch ${wepName(v.wep)}${own ? '' : ' (80%)'} và ${st} linh thạch trung phẩm. Cầm ${wepName(v.wep)} là dùng được chiêu: ${GIFT_SK[heMain()] || ''}`); }
+  else toast(`Thắng ${w.n} lần nữa: ${st} linh thạch${kind === 'cm' ? ' trung phẩm' : ''}.`);
   qEvent(kind === 'cm' ? 'duelcm' : 'duelpho');
   if (fight) { fight.boss = w.n; setTimeout(() => showFight('Thắng ' + w.n), 1500); } save(); Cloud.push(); }
 // the arena (Ahn 26/12): vice master from chân truyền (Trúc Cơ) for the sect's weapon, master from trưởng lão (Kết Đan) for its manual; any of the three sects
@@ -998,7 +1001,7 @@ function cbHud(cb) { const el = document.getElementById('cbT'); if (!el) return;
   el.style.color = C[1]; el.textContent = `Boss ${C[0]} · ${FIELD[cb.g].n}${b ? ' · phía ' + cbWhere(b, W) : ''} · còn ${Math.ceil(cb.left / 60e3)}'` + ` · ${cb.traits.map(i => CB_TRAIT[i][0]).join(', ')}`; }
 function cbWin(w, P) {
   const c = w.boss.cb, [lo, hi] = CB_DROP[c], n = lo + ((Math.random() * (hi - lo + 1)) | 0), st = n * Math.pow(10, c + 1);
-  S.stone += st; S.cbk = w.slot; w.dead = 1e9; if (fight) fight.st += st;
+  if (st >= 1000) S.stone2 = (S.stone2 | 0) + Math.round(st / 10); else S.stone += st; /* the purple and gold ones pay trung phẩm (Ahn 27/12) */ S.cbk = w.slot; w.dead = 1e9; if (fight) fight.st += st;
   const extra = '';
   showBanner(`Hạ boss ${CB_COL[c][0]}`); toast(`Hạ ${w.n}: ${n} linh thạch ${CB_COL[c][0]}.${extra} Boss sau xuất hiện sau ${Math.ceil(((w.slot + 1) * CB_H - Date.now()) / 60e3)} phút.`); cbHud(null);
   if (fight) setTimeout(() => showFight('Hạ ' + w.n), 1500);
@@ -1101,6 +1104,7 @@ const moneyHTML = () => stoneHTML(S.stone) + (S.stone2 ? ' ' + stone2HTML(S.ston
 const hasSt = c => S.stone >= (c.stone | 0) && (S.stone2 | 0) >= (c.stone2 | 0), costHTML = c => c.stone2 ? stone2HTML(c.stone2) + ' trung phẩm' : stoneHTML(c.stone);
 const bacHTML = n => `<b style="color:#e8e8f0">⬤</b> ${(n || 0).toLocaleString('vi')} bạc`;
 const fieldCh = () => (fieldId && FIELD[fieldId] && FIELD[fieldId].ch) | 0; // the chapter a beast ground belongs to; every ground so far is chapter I
+const payT2 = w => fieldCh() >= 2 || !!(w.boss && w.boss.key === 'b_hoathu');
 const REFINE = 11; /* 11 hạ phẩm make 1 trung phẩm: one lost in the refining, so chapter II stones still come from chapter II beasts */
 const atPortal = () => W.T.portal && Math.hypot(hero.x - W.T.portal[0], hero.y - W.T.portal[1]) < 44;
 function nearAct() {
@@ -1246,11 +1250,11 @@ function orbDrop(ch) { const lack = ORB_K.filter(e => !orbOn(e)); if (!lack.leng
 function kill(w) {
   Snd.play('kill'); sheet('impacts-death-poof', w.x, w.y - 8); w.dead = 25; w.hp = 0; w.aggro = 0;
   const P = lvPow(w.lv), tv = killTv(S.r, S.s, w.lv) * (w.boss ? 10 : 1), st = w.boss || Math.random() < .5 ? Math.round(2 * (Math.round(P) + ((Math.random() * (P * .6 + 1)) | 0)) * (!w.boss && w.lv >= 4 && w.lv <= 6 ? 1.3 : 1)) : 0, bc = Math.round(1 + P + Math.random() * P) * (w.boss ? 20 : 1);
-  const t2 = fieldCh() >= 2; /* only chapter II grounds pay trung phẩm, a tenth as many; chapter I pays hạ phẩm alone (Ahn 27/12) */ const st2 = t2 ? Math.floor(st / 10) + (Math.random() < st % 10 / 10 ? 1 : 0) : 0; addTv(tv); if (t2) S.stone2 = (S.stone2 | 0) + st2; else S.stone += st; S.bac = (S.bac || 0) + bc; if (fight) { fight.kills++; fight.tv += tv; fight.st += st + (w.boss && !w.boss.cb ? Math.round(P * 20) : 0); } floats.push({ x: w.x, y: w.y - 50, s: `+${tv} tu vi` + (t2 ? (st2 ? `  ◈${st2}` : '') : st ? `  ◆${st}` : '') + `  ⬤${bc}`, c: '#9ad0ff', t: 0 });
+  const t2 = payT2(w); /* chapter II grounds and Hỏa Thú pay trung phẩm, a tenth as many; the rest of chapter I pays hạ phẩm (Ahn 27/12) */ const st2 = t2 ? Math.floor(st / 10) + (Math.random() < st % 10 / 10 ? 1 : 0) : 0; addTv(tv); if (t2) S.stone2 = (S.stone2 | 0) + st2; else S.stone += st; S.bac = (S.bac || 0) + bc; if (fight) { fight.kills++; fight.tv += tv; fight.st += st + (w.boss && !w.boss.cb ? Math.round(P * 20) : 0); } floats.push({ x: w.x, y: w.y - 50, s: `+${tv} tu vi` + (t2 ? (st2 ? `  ◈${st2}` : '') : st ? `  ◆${st}` : '') + `  ⬤${bc}`, c: '#9ad0ff', t: 0 });
   const DL = w.boss ? w.boss.drops : DROPS[w.k] || []; for (const [it, ch] of DL) if (Math.random() < ch) { gain(it, 1); if (fight) fight.drops[it] = (fight.drops[it] || 0) + 1; }
   if (fieldCh() >= 2 && !w.duel && !(w.boss && w.boss.cb != null) && !DL.some(([it]) => it === 'yeudan3') && (w.boss || Math.random() < .12)) { gain('yeudan3', 1); if (fight) fight.drops.yeudan3 = (fight.drops.yeudan3 || 0) + 1; } /* chapter II beasts: Yêu đan cấp 2, every boss one */
   if (w.boss && (w.boss.tier === 3 || (w.duel && w.duel.kind === 'cm'))) orbDrop(w.boss.tier === 3 ? ORB_DROP.hunt : ORB_DROP.cm);
-  if (w.duel) duelWin(w); else if (w.boss && w.boss.cb != null) cbWin(w, P); else if (w.boss) { const rs = w.boss.tier === 3 ? 900 : BOSS_RESPAWN; w.dead = rs; toast(`Hạ ${w.n}! Nó sẽ hiện lại sau ${rs / 60} phút.`); if (fieldCh() >= 2) S.stone2 = (S.stone2 | 0) + Math.round(P * 2); else S.stone += Math.round(P * 20); if (fight) { fight.boss = w.n; setTimeout(() => showFight('Hạ ' + w.n), 1500); } }
+  if (w.duel) duelWin(w); else if (w.boss && w.boss.cb != null) cbWin(w, P); else if (w.boss) { const rs = w.boss.tier === 3 ? 900 : BOSS_RESPAWN; w.dead = rs; toast(`Hạ ${w.n}! Nó sẽ hiện lại sau ${rs / 60} phút.`); if (payT2(w)) S.stone2 = (S.stone2 | 0) + Math.round(P * 2); else S.stone += Math.round(P * 20); if (fight) { fight.boss = w.n; setTimeout(() => showFight('Hạ ' + w.n), 1500); } }
   const q = Q(); if (q && q.goal.kill === w.k && qActive()) { S.qc++; updQuest(); }
   if (member() && (W.sect ? S.sect === 'hangnhac' : FIELD[W.field] && (FIELD[W.field].from === 'hangnhac' ? S.sect === 'hangnhac' : FIELD[FIELD[W.field].from] && FIELD[FIELD[W.field].from].sect === S.sect))) qEvent('yeu');
   live.push(createFx(X.smallExplosion, { x: w.x, y: w.y, size: .6 })); save();
