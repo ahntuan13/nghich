@@ -40,11 +40,12 @@ const V2_SMITHY = [1010, 620], V2_PENS = [[372, 648, 'trau'], [1330, 330, 'ga'],
 const V2_SHRINE = [124, 270], V2_PIT = [110, 176], V2_PORTAL = [1444, 534], V2_GATE = [768, 872];
 const V2_LETTER = [1010, 120]; // where the letter lies, on the bank by the waterfall's pool
 // gates at the road ends: where each beast ground's door stands, and where you come back out
-const V2_DOORS = { soi: [[34, 388], [74, 388]], ran: [[30, 614], [70, 614]], heo: [[320, 880], [336, 846]], song: [[1584, 668], [1548, 668]], dong: [[1058, 884], [1056, 848]],
-  hdt: [[1588, 394], [1550, 394]], gau: [[236, 100], [240, 134]], bucdoi: [[700, 102], [700, 136]], hangnhen: [V2_PIT, [150, 176]], thanh: [V2_GATE, [768, 836]] };
+// the village's roads lead only to the three sects and the town (Ahn 27/12); the beast grounds are reached from each sect's Sơn đạo
+const V2_DOORS = { tat: [[34, 388], [74, 388]], hdt: [[1588, 394], [1550, 394]], thanh: [V2_GATE, [768, 836]] };
 const V2_HH = [1200, 100]; // the mountain path to Hằng Hà
 // the way each road goes, written faintly on the road itself: [x, y, arrow, where] (a FIELD id, or 'hh' for Hằng Hà)
-const V2_SIGNS = [[132, 386, '←', 'soi'], [118, 604, '←', 'ran'], [350, 836, '↓', 'heo'], [1486, 664, '→', 'song'], [1056, 842, '↓', 'dong'], [1482, 396, '→', 'hdt'], [250, 156, '↑', 'gau'], [700, 156, '↑', 'bucdoi'], [1166, 142, '↑', 'hh'], [770, 790, '↓', 'thanh'], [184, 158, '←', 'hangnhen']];
+const V2_WOLVES = [[160, 700], [240, 680], [140, 830], [220, 820]]; // wolves on the river bank west of the village, for the first hunt
+const V2_SIGNS = [[132, 386, '←', 'tat'], [1482, 396, '→', 'hdt'], [1166, 142, '↑', 'hh'], [770, 790, '↓', 'thanh']];
 const V2_HOME = [566, 330];
 const V2_FIELDS = [[690, 330], [164, 700], [560, 560]];
 const V2_PLOTS = [[700, 424, 0], [164, 640, 2], [1190, 244, 2]]; // the herb fields the game grows and harvests (bottom centre of each)

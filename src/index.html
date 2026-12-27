@@ -122,6 +122,7 @@ details.dev{margin-top:14px}
 #wmR{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#wmR line{stroke:#f0e0b0;stroke-width:1.2;stroke-dasharray:4 3;opacity:.75}
 .wml{position:absolute;transform:translate(-50%,-118%);background:#1a140ee8;border:2px solid #8a6038;outline:1px solid #000;color:#f6e6c0;font:700 14px 'Noto Serif',Georgia,serif;padding:2px 9px 3px;text-align:center;cursor:pointer;white-space:nowrap;line-height:1.25}
 .wml small{display:block;font:11px 'Be Vietnam Pro',system-ui;color:#c8b896}.wml em{display:block;font:600 11px 'Be Vietnam Pro',system-ui;font-style:normal}.wml.open{border-color:#5ac07a}.wml.here{border-color:#f0d27a}
+.wml.wmg{font:600 11px 'Be Vietnam Pro',system-ui;padding:1px 6px;border-width:1px;border-color:#a04030;background:#2a1010e0;transform:translate(-50%,-50%)}.wml.wmg small{font-size:10px}
 .wml i{position:absolute;left:50%;top:-20px;transform:translateX(-50%);font:700 11px 'Be Vietnam Pro',system-ui;font-style:normal;background:#f0d27a;color:#2a1a0a;padding:0 6px}
 .wml .ok{color:#8ae07a}.wml .lock{color:#ff8a7a}.wml .soon{color:#e0c870}
 .wmTitle{display:none;position:absolute;left:14px;top:10px;font:700 24px 'Noto Serif',Georgia,serif;color:#f6e0a0;text-shadow:0 2px 0 #000}
@@ -402,6 +403,8 @@ const { createFrame, clearFrame, createFx, composite, painterFor, hex } = X;
   for (const b of BOSSES) if (b[0] !== 'b_soi') b[8] = herbs(b[8]);
   /* chapter I: Yêu đan cấp 2 only now and then, cấp 1 often, in Động Hỏa Thú and from every boss (Ahn 27/12) */
   DROPS.hoama = [['tuyetnam', .15], ['yeudan3', .04], ['yeudan1', .35]];
+  /* treasures for the tribulations and the cultivation book: field kings now and then the lower grade, hunt bosses the middle and the high (Ahn 27/12) */
+  for (const b of BOSSES) { const lv = b[3], t = b[9]; if (t === 3 && lv <= 14) b[8].push(['tiloi2', .1], ['huyenvu2', .1], ['tp_tunguyen', .08]); else if (t === 3) b[8].push(['tiloi3', .08], ['huyenvu3', .08]); else if (lv >= 2 && lv <= 11) b[8].push(['tiloi1', .06], ['huyenvu1', .06]); }
   for (const b of BOSSES) if (b[8].some(([it]) => it === 'yeudan3')) b[8] = b[8].map(([it, ch]) => [it, it === 'yeudan3' ? .3 : ch]).concat([['yeudan1', 1]]); // and every hunt boss of chapter I the same (Ahn 27/12)
   console.assert(Object.values(DROPS).every(l => l.every(([it]) => ITEM[it])) && !DROPS.bear.some(([it]) => it === 'dagau'), 'drops are herbs'); }
 let VW = 960, VH = 540; const cv = document.getElementById('scene'), g = cv.getContext('2d', { willReadFrequently: true });
@@ -454,6 +457,7 @@ function make(s) {
     T.leaves = Array.from({ length: 26 }, (_, k) => ({ s: hash(k, 1) * T.stream.len, off: (hash(1, k) - .5) * 1.2, sp: 16 + hash(k, 7) * 14, kind: k % 3, ph: hash(k, 3) * 6 })); }
   // where water lies on each row, so the ripples are only worked out there
   { const rows = new Int16Array(V2H * 2).fill(-1); for (let y = 0; y < V2H; y++) { let a = -1, b = -1; for (let x = 0; x < V2W; x++) if (V.wd[y * V2W + x] || (gr.block[(y >> 2) * BW + (x >> 2)] === 2)) { if (a < 0) a = x; b = x; } rows[y * 2] = a; rows[y * 2 + 1] = b; } T.wrows = rows; }
+  if (!SURF.wolves) { SURF.wolves = 1; SURF.push(...V2_WOLVES.map(([x, y]) => MON('grey', x, y))); }
   return { ...gr, bins, T, mini, w: V2W, h: V2H, wd: V.wd, village: true, labels: V.labels, mon: SURF, npc: NPC };
 }
 const walkable = (x, y) => x > 8 && y > 8 && x < W.w - 8 && y < W.h - 8 && !W.block[(y >> 2) * (W.w >> 2) + (x >> 2)];
@@ -759,6 +763,7 @@ function makeField(id) {
       T.seclude = { x: 1660, y: 1010, n: 'Cửa Âm Cốc', mul: 1.5 }; T.lamps.push([1660, 950, '#5affb0', 40]); { const pd = medPad('#5affb0'); g2.drawImage(pd, 1660 - pd.width / 2, 1010 - pd.height / 2); } }
     // Diễn Võ Trường (Diễn Âm Trường): the hall of merit to the west, the alchemy hall to the east, the drill ground between
     hallAt(520, 640, 100, false, 'Cống Hiến Đường'); hallAt(1280, 640, 100, false, 'Đan Phòng'); hallAt(760, 1250, 100, false, 'Linh Thạch Điện'); // on the gate terrace, left of the way up (Ahn 27/12)
+    putB(gateArt(), SONDAO.hdt[0], SONDAO.hdt[1] + 6, 0); T.names.push([SONDAO.hdt[0], SONDAO.hdt[1], 'Sơn đạo · bãi quái', 74]);
     if (!TA) { for (const x of [760, 800, 1000, 1040]) putB(dummy(), x, 640, 6, 4); for (const x of [700, 1100]) putB(prop('rack', s), x, 696, 24, 5); }
     else for (let i = 0; i < 6; i++) { const x = 660 + i * 96; if (Math.abs(x - 900) < 60) continue; const c = document.createElement('canvas'); c.width = 8; c.height = 34; const x2 = c.getContext('2d'); x2.fillStyle = '#3a2a1e'; x2.fillRect(1, 2, 6, 32); x2.fillStyle = '#5a4430'; x2.fillRect(1, 2, 2, 32); putB(c, x, 660, 6, 4); }
     T.names.push([900, 600, TA ? 'Diễn Âm Trường' : 'Diễn Võ Trường', 0]); lantern(640, 706); lantern(1160, 706);
@@ -962,6 +967,19 @@ function duelAsk(k, n) { const m = document.getElementById('cult'), v = SECTS[k]
   m.hidden = false; }
 let fieldId = null; // which beast ground (or the Huyệt Phù sect) the hero is in, null elsewhere
 for (const id in V2_DOORS) if (FIELD[id]) { FIELD[id].door = V2_DOORS[id][0]; FIELD[id].back = V2_DOORS[id][1]; } // the new village's gates (Ahn, 25/12)
+// the beast grounds of chapter I that every sect reaches through its Sơn đạo (Ahn 27/12: thôn chỉ đi tới 3 phái và thành, bãi quái ở gần phái)
+const GEN = ['soi', 'heo', 'song', 'gau', 'ran', 'hangnhen', 'dong', 'bucdoi']; for (const id of GEN) { delete FIELD[id].door; delete FIELD[id].back; }
+const SONDAO = { hdt: [130, 1060], tat: [130, 1060] }; // on the west terrace of Huyệt Phù and Âm Phiến, below the gate of their own beasts
+const sondaoHere = () => inCave ? null : fieldId ? SONDAO[fieldId] || null : inSect && W.T.spots ? W.T.spots.sondao : null;
+let fieldBack = null; // the sect a beast ground was entered from: walking out leads back to its Sơn đạo
+const sectOfHome = () => ({ hangnhac: 'hangnhac', huyendao: 'hdt', thiam: 'tat' })[S && S.sect] || null;
+function goSondao(id) { const sd = sondaoHere(); fieldBack = sd ? (inSect && !fieldId ? 'hangnhac' : fieldId) : sectOfHome(); enterField(id); }
+function openSondao() {
+  const m = document.getElementById('cult'), L = GEN.map(id => [id, FIELD[id]]).sort((a, b) => a[1].lv - b[1].lv);
+  m.innerHTML = `<h3>Sơn đạo · bãi quái</h3><p style="margin:0;font-size:13px">Đường xuống các bãi quái chương I. Ra khỏi bãi là về lại Sơn đạo này. Bạn cấp ${heroLv()}.</p><ul>${L.map(([id, F]) => `<li><span style="flex:1">${F.n} · yêu thú cấp ${F.lv}<br><small>${F.lv <= heroLv() ? 'Hợp sức' : F.lv <= heroLv() + 2 ? 'Hơi quá sức, mang thuốc' : 'Quá sức'}</small></span><button data-g="${id}" ${fieldOpen(F) ? '' : 'disabled'}>Đi</button></li>`).join('')}</ul><div class="row2"><button id="cuX">Đóng</button></div>`;
+  m.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { m.hidden = true; goSondao(b.dataset.g); });
+  m.querySelector('#cuX').onclick = () => m.hidden = true; m.hidden = false; stopMed();
+}
 for (const id in FIELD) { const P = FIELD[FIELD[id].from], k = P ? fK(P) : 1; if (k > 1) for (const f of ['door', 'back']) if (FIELD[id][f]) FIELD[id][f] = FIELD[id][f].map(v => Math.round(v * k)); } // a ground inside a widened ground: its gate moves with it
 const fieldOpen = F => !F.req || S.r > F.req[0] || (S.r === F.req[0] && S.s >= F.req[1]);
 function enterField(id) { const F = FIELD[id]; if (!fieldOpen(F)) return toast(`Đường lên ${F.n} dốc hiểm, phải tới ${rname(...F.req)} mới đi nổi.`); if (!FIELDW[id]) FIELDW[id] = F.arena ? makeArena(id) : makeField(id); fieldId = id; W = FIELDW[id]; const EX = fExit(F); if (F.arena) W.mon = [duelMon(F.arena, duelKind)]; if ((F.lv || F.arena) && (!fight || fight.f !== id)) fight = { f: id, n: F.n, t0: performance.now(), dmg: {}, took: 0, kills: 0, tv: 0, st: 0, drops: {} };
@@ -1007,7 +1025,11 @@ function cbWin(w, P) {
   if (fight) setTimeout(() => showFight('Hạ ' + w.n), 1500);
 }
 { const n = [0, 0, 0, 0]; for (let k = 0; k < 5000; k++) n[cbColour(k)]++; console.assert(n[0] > n[1] && n[1] > n[2] && n[2] > n[3] && n[3] > 30 && n[3] < 200, 'boss colours', n.join()); }
-function leaveField() { const F = FIELD[fieldId]; if (fight && fight.f === fieldId) showFight('Rời ' + F.n, true); fieldId = null; hero.tx = hero.path = null;
+function leaveField() { const fid0 = fieldId, F = FIELD[fieldId]; if (fight && fight.f === fieldId) showFight('Rời ' + F.n, true); fieldId = null; hero.tx = hero.path = null;
+  if (GEN.includes(fid0)) { const b = fieldBack || sectOfHome(); fieldBack = null; // back up the Sơn đạo it was entered from
+    if (b === 'hangnhac') { inSect = true; W = sectWorld(season); const [x, y] = W.T.spots.sondao; hero.x = x; hero.y = y + 40; toast('Về Hằng Hà Phái.'); return; }
+    if (b) { fieldId = b; W = FIELDW[b] || (FIELDW[b] = makeField(b)); hero.x = SONDAO[b][0]; hero.y = SONDAO[b][1] + 40; toast('Về ' + FIELD[b].n + '.'); return; }
+    inSect = false; W = surf; hero.x = V2_GATE[0]; hero.y = V2_GATE[1] - 40; toast('Về thôn.'); return; }
   if (F.from === 'hangnhac') { W = sectWorld(season); toast('Về Hằng Hà Phái.'); }
   else if (F.from) { fieldId = F.from; W = FIELDW[F.from] || (FIELDW[F.from] = makeField(F.from)); toast('Về ' + FIELD[F.from].n + '.'); }
   else { W = surf; toast('Về thôn.'); }
@@ -1015,11 +1037,14 @@ function leaveField() { const F = FIELD[fieldId]; if (fight && fight.f === field
 // a sub-map's gate inside its parent map (the sect's beasts live behind these)
 function subDoor(src) { for (const id in FIELD) { const F = FIELD[id]; if (F.from === src && F.door && Math.hypot(hero.x - F.door[0], hero.y - F.door[1]) < 46) return { x: F.door[0], y: F.door[1] - 74, t: 'F  Vào ' + F.n + (F.lv ? ` · cấp ${F.lv}` : ''), go: () => enterField(id) }; } return null; }
 const heroLv = () => !S ? 1 : heroLvOf(S.r, S.s);
+const backName = () => { const b = fieldBack || sectOfHome(); return b === 'hangnhac' ? 'Hằng Hà Phái' : b ? FIELD[b].n : 'thôn'; };
 // the ground that fits: the highest level not above the hero's
 const fitGrounds = () => { const L = heroLv(), top = Math.max(0, ...Object.values(FIELD).filter(F => F.lv && F.lv <= L).map(F => F.lv)); return Object.keys(FIELD).filter(id => FIELD[id].lv === top); };
 const goodGrounds = () => fitGrounds().map(id => `${FIELD[id].n} (cấp ${FIELD[id].lv})`);
 const adviseGrounds = () => toast(`Bạn cấp ${heroLv()}. Bãi hợp sức: ${goodGrounds().join(', ') || 'chưa có'}. Đánh ở đó lấy tu vi, linh thạch và làm nhiệm vụ.`);
-const fBack = id => { const F = FIELD[id]; return F.from && F.from !== 'hangnhac' ? FIELD[F.from].back : F.back; };
+const fBack = id => { const F = FIELD[id];
+  if (GEN.includes(id) || (F.from && GEN.includes(F.from))) { if (inSect) return [1560, 2510]; const b = fieldBack || sectOfHome(); return b && b !== 'hangnhac' && FIELD[b].back ? FIELD[b].back : [V2_GATE[0], V2_GATE[1] - 40]; } // a ground off a Sơn đạo: saved by its sect's side
+  return F.from && F.from !== 'hangnhac' ? FIELD[F.from].back : F.back; };
 function fieldNpcAct(n) {
   if (n.join) return greetAct(n.join, n);
   { const q = Q(); // a sect task given or handed in on Huyệt Phù's or Âm Phiến's ground
@@ -1064,8 +1089,8 @@ const LV = Object.fromEntries(CX_BEAST.map(b => [b[0], b[2]]));
 const MON = (k, x, y, n) => ({ k, he: kindNh(k), x, y, n: n || BEAST[k].name, lv: LV[k] || 1, max: Math.round(80 * Math.pow(2.1, (LV[k] || 1) - 1)), dead: 0, cd: 0, hp: 1, hit: 0, kx: 0, ice: 0, burn: 0, t: Math.random() * 3, hx: x, hy: y, f: -1, mv: 0 });
 const BOSS_MON = b => { const [key, art, n, lv, , x, y, sc, drops, tier] = b, w = MON(art, x, y, n); w.lv = lv; w.max = bossHp(lvPow(lv), tier); w.boss = { key, sc, drops, tier }; return w; };
 const SURF = [
-  // no beasts in the village: they live on their own grounds at the road ends (FIELD)
-  ...BOSSES.filter(b => b[4] === 'village').map(BOSS_MON),
+  // no beast grounds by the village any more; only a few wolves on the river bank west of it, for the first hunt (Ahn 27/12)
+  ...BOSSES.filter(b => b[4] === 'village').map(BOSS_MON), // the wolves join when the village is first built (make), once the beast tables are ready
 ];
 // herb fields south of the village: they grow while it is not winter, F harvests a ripe one
 const FIELDS = V2_FIELDS.map(([x, y], i) => ({ x, y, stage: i === 0 ? 2 : i, t: 0 }));
@@ -1114,7 +1139,8 @@ function nearAct() {
   { const a = ambNear(); if (a) return a.n === 'Thầy thuốc' ? { x: a.x, y: a.y - 64, t: 'F  Mua thuốc · Thầy thuốc', go: openMed } : { x: a.x, y: a.y - 64, t: 'F  Nói chuyện · ' + a.n, go: () => say(a.n, a.line) }; }
   if (W.sect && W.T.danlo && Math.hypot(hero.x - W.T.danlo[0], hero.y - W.T.danlo[1]) < 46) return { x: W.T.danlo[0], y: W.T.danlo[1] - 50, t: 'F  Dược phòng · sắc và mua đan', go: openMed }; // each sect's furnace is its pharmacy
   if (W.sect) return sectAct();
-  if (W.field) { const F0 = FIELD[W.field]; if (Math.hypot(hero.x - W.T.exit[0], hero.y - W.T.exit[1]) < 50) return { x: W.T.exit[0], y: W.T.exit[1] - 50, t: 'F  Về ' + (F0.from === 'hangnhac' ? 'Hằng Hà Phái' : F0.from ? FIELD[F0.from].n : 'thôn'), go: leaveField };
+  if (W.field) { const F0 = FIELD[W.field]; if (Math.hypot(hero.x - W.T.exit[0], hero.y - W.T.exit[1]) < 50) return { x: W.T.exit[0], y: W.T.exit[1] - 50, t: 'F  Về ' + (F0.from === 'hangnhac' ? 'Hằng Hà Phái' : F0.from ? FIELD[F0.from].n : GEN.includes(W.field) ? backName() : 'thôn'), go: leaveField };
+    { const sd = SONDAO[W.field]; if (sd && Math.hypot(hero.x - sd[0], hero.y - sd[1]) < 46) return { x: sd[0], y: sd[1] - 74, t: 'F  Sơn đạo · chọn bãi quái', go: openSondao }; }
     const dr = subDoor(W.field); if (dr) return dr;
     { const hb = W.T.herbs.find(h => h.t <= 0 && Math.hypot(h.x - hero.x, h.y - hero.y) < 30); if (hb) return { x: hb.x, y: hb.y - 30, t: 'F  Hái ' + ITEM[hb.k][0], go: () => { hb.t = 90; gain(hb.k, 1); } }; }
     const n = W.npc.find(n => Math.hypot(n.x - hero.x, n.y - hero.y) < 40); if (!n) return null; const a = fieldNpcAct(n); return { x: n.x, y: n.y - 84, t: a.t, go: a.go }; }
@@ -1267,6 +1293,41 @@ function faint() {
   toast(inSect ? 'Bạn ngất đi, tỉnh lại ở sơn môn. Mất 10% linh thạch.' : 'Bạn ngất đi, tỉnh lại ở nhà. Mất 10% linh thạch.'); S.stone = Math.floor(S.stone * .9); hero.hp = hpMax();
   if (inCave) leaveCave(); if (fight) showFight('Ngất đi', true); if (fieldId) { fieldId = null; W = inSect ? sectWorld(season) : surf; } hero.fly = 0; hero.carry = null; if (inSect) { hero.x = HN_IN[0]; hero.y = HN_IN[1] - 30; } else { hero.x = 590; hero.y = 752; } hero.tx = hero.path = null; for (const w of W.mon) w.aggro = 0; save();
 }
+// beasts' own moves, each kind one, always shown before they land so they can be dodged (Ahn 27/12: tự tạo chiêu cho boss và quái, chiêu boss mạnh hơn)
+// lunge: a short leap along a red mark; charge: a long run along it; spit: a ball of venom or fire; slam: the ground breaks round the beast.
+// A boss does its kind's move harder and wider, and in between marks the ground under the hero for a heavy blow
+const SK_OF = k => /grey|frost|blood|haclang|nganmao|bat|hacbuc|songduc|tamkhuyen|hohoa|xichhoa|luchoa/.test(k) ? 'lunge' : /boar|bull|thomoc|ngu/.test(k) ? 'charge' : /snake|spider|nhen|uminh|hoama|hoatinh|hoanguyen|mosquito|lucxa|thuyquy|toad|loidieu/.test(k) ? 'spit' : 'slam';
+const SK_NAME = { lunge: 'Vồ', charge: 'Húc', spit: 'Phun', slam: 'Đập đất', mark: 'Đại chiêu' };
+const ESHOTS = []; // what beasts spit: { x, y, vx, vy, t, dmg, he, col, W }
+const skBite = w => (lvPow(w.lv) * 4 + 2) * (S.r === 0 ? .55 : 1) * heIn(w) * (w.boss ? (w.boss.bite || BOSS_TIER[w.boss.tier][2]) * 1.4 : 1);
+function beastSkill(w, dt, d) {
+  const K = w.sk; if (K) { K.t -= dt;
+    if (K.ph === 'wind' && K.t <= 0) { K.ph = 'go';
+      if (K.kind === 'lunge' || K.kind === 'charge') K.t = K.kind === 'charge' ? .42 : .22;
+      else if (K.kind === 'spit') { const n = w.boss ? 3 : 1; for (let i = 0; i < n; i++) { const a = Math.atan2(hero.y - 18 - (w.y - 14), hero.x - w.x) + (i - (n - 1) / 2) * .28; ESHOTS.push({ x: w.x, y: w.y - 14, vx: Math.cos(a) * 190, vy: Math.sin(a) * 190, t: 1.6, dmg: skBite(w) * 1.4, he: w.he, col: /hoa/.test(w.k) ? '#ff7a30' : '#9ae84a', W }); } w.sk = null; w.skT = w.boss ? 3.2 + Math.random() : 5 + Math.random() * 2; }
+      else { const [x, y, R] = K.at; sheet(K.kind === 'mark' ? (w.he === 'hoa' ? 'fire-fire-pillar' : 'lightning-lightning-strike') : 'nature-earth-spike', x, y - 6, { s: R / 46 }); if (Math.hypot(hero.x - x, (hero.y - y) / .6) < R) heroHit(Math.round(skBite(w) * (K.kind === 'mark' ? 2.2 : 1.6)), w.he); w.sk = null; w.skT = w.boss ? 3.2 + Math.random() : 5 + Math.random() * 2; } return true; }
+    if (K.ph === 'go') { const sp = K.dist / (K.kind === 'charge' ? .42 : .22), nx = w.x + K.dx * sp * dt, ny = w.y + K.dy * sp * dt; if (walkable(nx, ny)) { w.x = nx; w.y = ny; } w.run = 1;
+      if (!K.hit && Math.hypot(hero.x - w.x, hero.y - w.y) < (w.boss ? 30 : 22)) { K.hit = 1; heroHit(Math.round(skBite(w) * (K.kind === 'charge' ? 1.8 : 1.5)), w.he); }
+      if (K.t <= 0) { w.sk = null; w.skT = w.boss ? 3.2 + Math.random() : 5 + Math.random() * 2; } return true; }
+    w.run = 0; return true; } // winding up: it stands and gathers itself
+  if (w.duel || hero.fly) return false; if (w.skT == null) w.skT = 1.5 + Math.random() * 3; if ((w.skT -= dt) > 0 || d > (w.boss ? 220 : 160) || d < 14) return false;
+  const kind = w.boss && w.boss.tier >= 1 && (w.skN = (w.skN || 0) + 1) % 2 === 0 ? 'mark' : SK_OF(w.k), big = w.boss ? 1.4 : 1;
+  w.f = hero.x > w.x ? 1 : -1;
+  if (kind === 'lunge' || kind === 'charge') { const L = Math.max(1, d), dist = (kind === 'charge' ? 130 : 80) * big; w.sk = { kind, ph: 'wind', t: kind === 'charge' ? .7 : .5, dx: (hero.x - w.x) / L, dy: (hero.y - w.y) / L, dist }; }
+  else if (kind === 'spit') w.sk = { kind, ph: 'wind', t: .45 };
+  else { const R = kind === 'mark' ? 56 : (w.boss ? 70 : 44), at = kind === 'mark' ? [hero.x, hero.y, R] : [w.x, w.y, R]; sheet('telegraphs-aoe-circle-warn', at[0], at[1], { s: R / 46 }); w.sk = { kind, ph: 'wind', t: kind === 'mark' ? .9 : .8, at }; }
+  if (w.boss) floats.push({ x: w.x, y: w.y - 70 * (w.boss.sc || 1), s: SK_NAME[kind] + '!', c: '#ff9a7a', t: 0 });
+  autoDodge(w); return true;
+}
+// on auto (G, or tự đánh with no walk of the player's own) the hero steps out of a move's way most of the time, as a player would
+function autoDodge(w) { if (!(autoOn || (S.af !== false && !hero.goal)) || Object.values(keys).some(Boolean) || Math.random() > .7) return;
+  const K = w.sk; let px, py;
+  if (K.at) { const [x, y, R] = K.at, a = Math.atan2(hero.y - y, hero.x - x) || Math.random() * 6.28, r = R + 26; if (Math.hypot(hero.x - x, (hero.y - y) / .6) >= R) return; px = x + Math.cos(a) * r; py = y + Math.sin(a) * r * .6; }
+  else { const dx = K.dx != null ? K.dx : hero.x - w.x, dy = K.dy != null ? K.dy : hero.y - w.y, L = Math.hypot(dx, dy) || 1, sd = Math.random() < .5 ? 1 : -1; px = hero.x - dy / L * 46 * sd; py = hero.y + dx / L * 46 * sd; }
+  if (!walkable(px, py)) return; const pth = findPath(W.block, W.w, W.h, hero.x, hero.y, px, py); if (pth && pth.length <= 3) { hero.tx = null; hero.path = pth; hero.goal = null; } }
+function eshotsStep(dt) { for (let i = ESHOTS.length; i--;) { const e = ESHOTS[i]; e.t -= dt; e.x += e.vx * dt; e.y += e.vy * dt;
+    if (e.W !== W || e.t <= 0 || !walkable(e.x, e.y + 14)) { ESHOTS.splice(i, 1); continue; }
+    if (!hero.fly && Math.hypot(hero.x - e.x, hero.y - 18 - e.y) < 14) { heroHit(Math.round(e.dmg), e.he); sheet('impacts-magic-hit', e.x, e.y); ESHOTS.splice(i, 1); } } }
 // beasts that notice the hero chase and bite; they give up far from their den
 function beastAct(w, dt) {
   const d = Math.hypot(hero.x - w.x, hero.y - w.y), home = Math.hypot(w.x - w.hx, w.y - w.hy);
@@ -1277,7 +1338,8 @@ function beastAct(w, dt) {
   if (w.duel && !w.aggro && !safe) w.aggro = 1;
   if (!w.aggro) return false;
   if (w.duel) duelAct(w, dt);
-  if (w.ice > 0) return true;
+  if (w.ice > 0) { w.sk = null; return true; } // frozen mid-move: the move is lost
+  if (beastSkill(w, dt, d)) return true;
   if (d > 24) { const v = (w.boss && w.boss.fast ? 64 : 46) * (w.slow > 0 ? (w.slowN ? Math.pow(.7, w.slowN) : .5) : 1); /* Canh Kim stacks: 70%, 49%, 34% speed */ w.x += (hero.x - w.x) / d * v * dt; w.y += (hero.y - w.y) / d * v * dt; w.f = hero.x > w.x ? 1 : -1; w.run = 1; }
   else { w.run = 0; if (w.cd <= 0) { w.cd = 1.3; heroHit(Math.round((lvPow(w.lv) * 4 + 2) * (S.r === 0 ? .55 : 1) * (w.boss ? w.boss.bite || BOSS_TIER[w.boss.tier][2] : 1) * heIn(w)), w.he); w.kx = w.f * 4; } }
   return true;
@@ -1438,11 +1500,22 @@ const qTarget = () => {
   const fang = q.goal.collect && (S.items.nanhsoi || 0) < (q.goal.collect.nanhsoi || 0) && (S.items.linhchi || 0) >= (q.goal.collect.linhchi || 0), where = fang ? 'grey' : q.where;
   if (q.goal.ev === 'buy') return npc(q.to);
   if (where === 'herb' && vil()) { let b = null, d = 1e9; for (const h of HERBS) if (h.t <= 0) { const dd = Math.hypot(h.x - hero.x, h.y - hero.y); if (dd < d) { d = dd; b = h; } } return b && [b.x, b.y]; }
-  if (where === 'grey' && vil()) return FIELD.soi.door; // the wolves are on their own ground past the bridge
+  if (where === 'grey' && vil()) { const w = W.mon.filter(w => !w.dead && w.k === 'grey').sort((a, b) => Math.hypot(a.x - hero.x, a.y - hero.y) - Math.hypot(b.x - hero.x, b.y - hero.y))[0]; return w ? [w.x, w.y] : V2_WOLVES[0]; } // a few wolves roam the river bank west of the village (wait by their den if all are down)
+  { const gid = q.goal.kill && qActive() && !qDone() && groundOf(q.goal.kill); if (gid && fieldId !== gid) return wayTo(gid); } // a hunt on another ground: the way there
+  if (where === 'grey' && !vil() && fieldId !== 'soi' && qActive() && !qDone()) return wayTo('soi'); // fangs and hides for a sect task: down the Sơn đạo to the wolves
   if (where === 'grey' && fieldId === 'soi') { let b = null, d = 1e9; for (const w of W.mon) if (!w.dead && w.k === 'grey') { const dd = Math.hypot(w.x - hero.x, w.y - hero.y); if (dd < d) { d = dd; b = w; } } return b && [b.x, b.y]; }
   if (q.where === 'letter') return vil() ? W.T.letter : W.field ? W.T.exit : null;
   return null;
 };
+// which beast ground a kind of beast lives on, and the next step towards it from where the hero stands
+const groundOf = k => Object.keys(FIELD).find(id => FIELD[id].lv && FIELD[id].mon && FIELD[id].mon.some(m => m[0] === k)) || null;
+const wayTo = gid => { const F = FIELD[gid]; if (!F) return null; if (GEN.includes(gid) || F.from && GEN.includes(F.from)) { if (F.from && fieldId === F.from) return F.door; const sd = sondaoHere(); if (sd) return sd; return fieldId && FIELD[fieldId].lv ? W.T.exit : W.T.portal || null; }
+  return doorHere(F) ? F.door : fieldId && FIELD[fieldId].lv ? W.T.exit : W.T.portal || null; };
+// where a quest's beasts are, said in words, when they are on another map (Ahn 27/12: báo user biết bãi nằm ở đâu)
+function questHint() { const q = Q(); if (!q || !qActive() || qDone() || !q.goal.kill) return ''; const gid = groundOf(q.goal.kill); if (!gid || fieldId === gid) return ''; const F = FIELD[gid];
+  if (vil() && q.goal.kill === 'grey' && W.mon.some(w => w.k === 'grey')) return '';
+  const via = GEN.includes(gid) ? 'đi Sơn đạo ở sân Sơn Môn của phái, chọn bãi này' : F.from && GEN.includes(F.from) ? `vào ${FIELD[F.from].n} qua Sơn đạo, cổng ở cuối bãi` : F.from === 'hangnhac' ? 'cổng ở trong Hằng Hà Phái' : F.from ? `cổng ở trong ${FIELD[F.from].n}` : 'từ thôn';
+  return `${F.n} (cấp ${F.lv}): ${via}.${sondaoHere() || (fieldId && FIELD[fieldId].lv) ? '' : ' Ra trận truyền tống về phái trước.'}`; }
 const qEl = document.getElementById('qT'), qdEl = document.getElementById('qD');
 function updQuest() {
   if (!S) return; const q = Q();
@@ -1453,7 +1526,7 @@ function updQuest() {
   if (qActive()) { const gl = q.goal; if (gl.collect) line += ' (' + Object.entries(gl.collect).map(([k, n]) => `${ITEM[k][0]} ${Math.min(S.items[k] || 0, n)}/${n}`).join(', ') + ')'; if (gl.kill) line += ` (${Math.min(S.qc, gl.n)}/${gl.n})`; if (qDone() && q.to) line = `Xong. Về gặp ${q.to}.`; }
   qdEl.textContent = line;
 }
-document.getElementById('questBox').onclick = () => { const t = qTarget(); if (t) { stopMed(); demo = false; goTo(t[0], t[1] + 18); } else toast('Việc này làm ngay tại chỗ.'); };
+document.getElementById('questBox').onclick = () => { const t = qTarget(), h = questHint(); if (h) toast(h); if (t) { stopMed(); demo = false; goTo(t[0], t[1] + 18); } else if (!h) toast('Việc này làm ngay tại chỗ.'); };
 // doing the quest by itself: walk to whoever or whatever the quest points at, then do what F would do there
 let autoOn = false, autoT = 0, autoSig = '', autoActT = 0;
 const autoBtn = document.getElementById('autoB'), hazeEl = document.getElementById('haze');
@@ -1565,8 +1638,10 @@ function goGround(fit) {
   if (fit.includes(fieldId)) return hunt(0, true), true; // beasts come back after a while if all are down
   const id = fit.find(id => doorHere(FIELD[id]));
   if (id) { const [dx, dy] = FIELD[id].door; if (Math.hypot(dx - hero.x, dy - hero.y) > 40) goTo(dx, dy + 10) || setAuto(false); else enterField(id); return true; }
+  const gen = fit.find(id => GEN.includes(id)), sd = sondaoHere();
+  if (gen && sd && !(fieldId && FIELD[fieldId].lv)) { if (Math.hypot(sd[0] - hero.x, sd[1] - hero.y) > 40) goTo(sd[0], sd[1] + 10) || setAuto(false); else goSondao(gen); return true; } // down the Sơn đạo
   if (W.cave || (fieldId && FIELD[fieldId].lv)) return walkOut(), true; // another ground: walk out first
-  const F = fit.length && FIELD[fit[0]], dest = F && (!F.from ? 'village' : { hdt: 'huyendao', tat: 'thiam' }[F.from] || F.from);
+  const F = fit.length && FIELD[fit[0]], dest = F && (GEN.includes(fit[0]) ? S.sect : !F.from ? 'village' : { hdt: 'huyendao', tat: 'thiam' }[F.from] || F.from);
   if (dest && W.T.portal) { if (!atPortal()) goTo(W.T.portal[0], W.T.portal[1] + 10) || setAuto(false); else travel(dest); return true; } // the ground's gate is on another map
   return false;
 }
@@ -1600,6 +1675,8 @@ function autoQuest(dt) {
     else { const b = W.mon.find(w => w.boss && w.boss.key === bk); if (b && !b.dead) { clickMon = b; if (Math.hypot(b.x - hero.x, b.y - hero.y) > 60) goTo(b.x, b.y); return; }
       const w = near(3000); if (w && Math.hypot(w.x - hero.x, w.y - hero.y) > 60) goTo(w.x, w.y); return; } } // its king is down: hunt the pack till it comes back
   if (q.where === 'ketkim' && qActive() && !qDone() && fieldId !== 'dong' && fieldId !== 'hoadong' && goGround(['dong'])) return;
+  { const gid = qActive() && !qDone() ? (q.goal.kill ? groundOf(q.goal.kill) : q.where === 'grey' ? 'soi' : null) : null, F = gid && FIELD[gid], go = F && (GEN.includes(gid) ? gid : GEN.includes(F.from) ? F.from : null);
+    if (go && fieldId !== gid && !(vil() && gid === 'soi') && goGround(fieldId === F.from ? [gid] : [go])) return; } // a hunt below a Sơn đạo: travel to the sect, walk to the Sơn đạo and pick the ground, without the menus
   let t = qTarget();
   if (!t && qActive() && !qDone() && (q.goal.full || q.goal.realm)) return cultStep(q);
   if (!t && q.goal.kill && qActive() && !qDone() && goGround(Object.keys(FIELD).filter(id => (FIELD[id].mon || []).some(m => m[0] === q.goal.kill) && fieldOpen(FIELD[id])))) return; // a hunt with no one to report to: the beasts' own ground
@@ -2254,7 +2331,7 @@ const SECT_NPC = [
   { who: 'dtden', x: 800, y: 1250, n: 'Đệ tử áo đen' },
   { who: 'disciple', x: 1400, y: 1250, n: 'Đệ tử áo trắng' },
   { who: 'disciple', x: 1960, y: 360, n: 'Đệ tử nội môn' },
-  { who: 'chuongmon', x: 1100, y: 590, n: 'Hi Chân Nhân' },
+  { who: 'chuongmon', x: 1170, y: 770, n: 'Hi Chân Nhân' }, // beside the statue's foot, not hidden behind it (Ahn 27/12)
   { who: 'monk', x: 320, y: 556, n: 'Sư chùa Hằng Sơn', line: 'A Di Đà Phật. Kiếm tu cũng cần tĩnh tâm, thí chủ rảnh thì lên đây ngồi.' },
   { who: 'tapdich', x: 470, y: 1892, n: 'Tạp dịch cày ruộng', hoe: 1, path: [[462, 1894], [524, 1894], [524, 1878], [462, 1878]] },
   { who: 'tapdich2', x: 640, y: 1880, n: 'Tạp dịch cày ruộng', hoe: 1, path: [[640, 1880], [700, 1880], [700, 1896], [640, 1896]] },
@@ -2291,7 +2368,9 @@ const rankList = () => RANKS.all;
 const rankOf = () => rankList()[Math.min(S.rk || 0, rankList().length - 1)], rankNext = () => rankList()[Math.min(S.rk || 0, rankList().length - 1) + 1];
 const member = () => !!(S && S.sect), hnMember = () => S && S.sect === 'hangnhac';
 function rankUp() { const nx = rankNext(); if (!rankOk(nx)) return false;
-  S.rk = Math.min(S.rk || 0, rankList().length - 1) + 1; showBanner('Lên bậc ' + nx[1]); sheet('ui-level-up', 0, 0, { follow: hero, oy: -40 }); setPlayerLook(S.look); drawAva(); save(); Cloud.push(); return true; }
+  S.rk = Math.min(S.rk || 0, rankList().length - 1) + 1; showBanner('Lên bậc ' + nx[1]);
+  if (hnMember() && S.rk >= 1 && !(S.items.hnlenh > 0)) { gain('hnlenh', 1); setTimeout(() => toast('Lên nội môn: Hằng Hà ban Hằng Hà lệnh, thiền ở hậu sơn nhanh thêm 30%.'), 2400); } /* the inner-disciple token comes with the rank, not from the shop */
+  sheet('ui-level-up', 0, 0, { follow: hero, oy: -40 }); setPlayerLook(S.look); drawAva(); save(); Cloud.push(); return true; }
 const rankNeed = nx => `${rname(...nx[0])}${nx[2] ? ` và thắng ${nx[2]} trận võ đài phái khác (đã thắng ${winsN()})` : ''}`;
 function today() { const d = new Date().toDateString(); if (S.day !== d) { S.day = d; S.daily = { vf: 0, vat: 0, cui: 0 }; } return S.daily; }
 function addCong(n) { S.bac = (S.bac || 0) + n; floats.push({ x: hero.x, y: hero.y - 84, s: `+${n} bạc`, c: '#e8e8f0', t: 0 }); } // cống hiến is gone (Ahn 26/12): what used to pay it pays bạc
@@ -2303,7 +2382,10 @@ function sectWorld(sn) {
   for (const id in FIELD) if (FIELD[id].from === 'hangnhac' && FIELD[id].door && !FIELD[id].cavern) { const [x, y] = FIELD[id].door; clearUnder({ ...gr, w: HNW }, bins, x, y - 10, 60, 46); const k = (x >> 8) + ',' + ((y + 6) >> 8); (bins.get(k) || bins.set(k, []).get(k)).push([gateArt(), x, y + 6]); }
   { const pg = BLD.pagoda(sn, 'hangnhac'), x = 226, y = 1420; /* on its own crag west of the academies, across a bridge (Ahn: tháp để riêng 1 khu, bắc qua cây cầu) */ clearUnder({ ...gr, w: HNW }, bins, x, y - 20, 70, 60); const k = (x >> 8) + ',' + (y >> 8); (bins.get(k) || bins.set(k, []).get(k)).push([pg, x, y]); // the seven-storey sword pagoda
     for (let yy = y - 34; yy <= y; yy += 4) for (let xx = x - pg.fw / 2 + 8; xx <= x + pg.fw / 2 - 8; xx += 4) gr.block[(yy >> 2) * (HNW >> 2) + (xx >> 2)] = 1; for (const [a, b] of pg.win) T.windows && T.windows.push([x + a, y + b]); }
+  { const [x, y] = T.spots.sondao; clearUnder({ ...gr, w: HNW }, bins, x, y - 10, 60, 46); const k = (x >> 8) + ',' + ((y + 6) >> 8); (bins.get(k) || bins.set(k, []).get(k)).push([gateArt(), x, y + 6]); }
   T.portal = [1300, 2470]; T.portalTh = 'hangnhac'; clearUnder({ ...gr, w: HNW }, bins, 1300, 2470, 90, 62); { const pa = portalArt(sn, 'hangnhac'); decal(gr, pa, 1300, 2470); T.portalFire = pa.fire; } T.lamps.push([1300, 2470, GATE_TH.hangnhac.glow, 40]); // outside the gate, to the right of the road
+  { const [fx, fy] = T.fallAt; /* the back-mountain waterfall pours off a rock face, not out of the grass (Ahn 27/12: thác chảy từ đâu) */ const R = [['rockTallD', -26, -6, 2.4], ['rockTallG', 24, -4, 2.2], ['rockD', 0, -30, 3.2], ['rockTallD', -12, -40, 2.6], ['rockTallG', 14, -44, 2.4]];
+    for (const [k, dx, dy, sc] of R) { const c = bigOf(pcEnv(k), sc), x = fx + dx, y = fy + dy - 4; const kk = (x >> 8) + ',' + (y >> 8); (bins.get(kk) || bins.set(kk, []).get(kk)).push([c, x, y]); for (let yy = y - 10; yy <= y; yy += 4) for (let xx = x - c.width / 3; xx <= x + c.width / 3; xx += 4) gr.block[(yy >> 2) * (HNW >> 2) + (xx >> 2)] = 1; } }
   T.altar = [1950, 430]; clearUnder({ ...gr, w: HNW }, bins, 1950, 450, 84, 66); decal(gr, altarArt(sn), 1950, 430);
   const mini = document.createElement('canvas'); mini.width = 240; mini.height = Math.round(240 * HNH / HNW); mini.getContext('2d').drawImage(gr.cv, 0, 0, mini.width, mini.height);
   T.glint = glintsOn(HNW, HNH, (x, y) => gr.block[(y >> 2) * (HNW >> 2) + (x >> 2)] === 2);
@@ -2342,7 +2424,7 @@ function sectWork(T2, d) {
   if (tr) return { x: tr.x, y: tr.y - 60, t: hero.carry ? 'Đang mang đồ, nộp trước đã' : 'F  Đốn củi (3 bó)', go: hero.carry ? () => {} : chore(() => { tr.cut = 90; hero.carry = 'wood'; hero.atk = .4; add(X.swordSlash, { x: tr.x, y: tr.y - 14, radius: 14, palette: ['#3a2a1a', '#5a4028', '#8a6a3a', '#c09a60', '#e0c890', '#fff0c0', '#ffffff'] }); toast('Được một bó củi. Mang về kho củi cạnh Tạp Vụ Phòng.'); }) };
   if (d(T2.spots.woodshed, 44) && hero.carry === 'wood') return { x: T2.spots.woodshed[0], y: T2.spots.woodshed[1] - 46, t: 'F  Nộp củi', go: chore(deliverWood) };
   const sp = (k, r, t, go) => d(T2.spots[k], r) ? { x: T2.spots[k][0], y: T2.spots[k][1] - 70, t, go } : null;
-  return sp('nhiemvu', 60, 'F  Nhiệm Vụ Đường', openTasks) || sp('conghien', 56, 'F  Cống Hiến Đường', openShop) || sp('danphong', 52, 'F  Đan Phòng · luyện đan', brew) || sp('linhthach', 56, 'F  Linh Thạch Điện · luyện linh thạch', openRefine) || sp('tangkinh', 50, 'F  Tàng Kinh Các', () => toast('Tàng Kinh Các ba tầng. Tầng một cho đệ tử áo xám tới áo đen đọc tâm pháp nhập môn.')) || sp('daidien', 80, 'F  Đại Điện', () => toast('Đại Điện Hằng Hà. Tông chủ bế quan; chỉ ra mặt khi có kẻ đủ Trúc Cơ Viên Mãn tới khiêu chiến.')) || sp('tapvu', 56, 'F  Tạp Vụ Phòng', () => toast(`Hôm nay: ${today().vat}/10 vạc nước, ${today().cui}/10 bó củi.`)) || null;
+  return sp('nhiemvu', 60, 'F  Nhiệm Vụ Đường', openTasks) || sp('conghien', 56, 'F  Cống Hiến Đường', openShop) || sp('danphong', 52, 'F  Đan Phòng · luyện đan', brew) || sp('linhthach', 56, 'F  Linh Thạch Điện · luyện linh thạch', openRefine) || sp('sondao', 62, 'F  Sơn đạo · chọn bãi quái', openSondao) || sp('tangkinh', 50, 'F  Tàng Kinh Các', () => toast('Tàng Kinh Các ba tầng. Tầng một cho đệ tử áo xám tới áo đen đọc tâm pháp nhập môn.')) || sp('daidien', 80, 'F  Đại Điện', () => toast('Đại Điện Hằng Hà. Tông chủ bế quan; chỉ ra mặt khi có kẻ đủ Trúc Cơ Viên Mãn tới khiêu chiến.')) || sp('tapvu', 56, 'F  Tạp Vụ Phòng', () => toast(`Hôm nay: ${today().vat}/10 vạc nước, ${today().cui}/10 bó củi.`)) || null;
 }
 function fillVat(i) {
   const D2 = today(); if (D2.vat >= 10) return toast('Mười vạc đã đầy. Mai lại gánh.');
@@ -2361,13 +2443,8 @@ const DAN = [['tukhi', { linhchi: 5 }, 40], ['trucco', { hungqua: 1, xalinh: 1, 
 function showFight(why, leaving) {
   const f = fight; fight = null; if (!f || (!f.kills && !f.took)) return;
   const sec = Math.round((performance.now() - f.t0) / 1000), tot = Object.values(f.dmg).reduce((a, b) => a + b, 0), rows = Object.entries(f.dmg).sort((a, b) => b[1] - a[1]);
-  const m = document.getElementById('cult');
-  m.innerHTML = `<h3>Kết thúc chiến đấu · ${f.n}</h3><p style="margin:0 0 6px;font-size:13px">${why}. Thời gian ${Math.floor(sec / 60)} phút ${sec % 60} giây · hạ ${f.kills} yêu thú${f.boss ? ' (có ' + f.boss + ')' : ''}.</p>
-  <p style="margin:0 0 6px;font-size:13px">Gây ${tot.toLocaleString('vi')} sát thương · chịu ${f.took.toLocaleString('vi')} · +${f.tv.toLocaleString('vi')} tu vi · ${stoneHTML(f.st)}</p>
-  <div style="font-size:12px">${rows.map(([k, v]) => `<div style="display:flex;gap:6px;align-items:center;margin:2px 0"><span style="width:120px">${k}</span><span style="flex:1;height:8px;background:#0004;border-radius:4px"><i style="display:block;height:100%;width:${Math.round(v / tot * 100)}%;background:#e8c46a;border-radius:4px"></i></span><span style="width:70px;text-align:right">${v.toLocaleString('vi')}</span></div>`).join('')}</div>
-  ${Object.keys(f.drops).length ? `<p style="margin:6px 0 0;font-size:13px">Rơi: ${Object.entries(f.drops).map(([k, n]) => `${ITEM[k][0]} ×${n}`).join(', ')}</p>` : ''}
-  <div class="row2"><button data-close>Đóng</button></div>`;
-  m.hidden = false; m.querySelector('[data-close]').onclick = () => { m.hidden = true; };
+  /* no panel any more (Ahn 27/12: bỏ bảng thông báo): one line in the log instead */
+  { const d = document.createElement('div'); d.textContent = `${why}: hạ ${f.kills} yêu thú, +${f.tv.toLocaleString('vi')} tu vi${Object.keys(f.drops).length ? ', rơi ' + Object.entries(f.drops).map(([k, n]) => `${ITEM[k][0]} ×${n}`).join(', ') : ''}.`; logEl.append(d); while (logEl.children.length > 5) logEl.firstChild.remove(); }
   if (!leaving && fieldId) fight = { f: fieldId, n: f.n, t0: performance.now(), dmg: {}, took: 0, kills: 0, tv: 0, st: 0, drops: {} }; // keep counting the next round
 }
 function brew() {
@@ -2384,7 +2461,8 @@ function openRefine() {
   m.querySelectorAll('[data-lt]').forEach(b => b.onclick = () => { const n = Math.min(+b.dataset.lt, Math.floor(S.stone / REFINE)); if (n < 1) return; S.stone -= n * REFINE; S.stone2 = (S.stone2 | 0) + n; toast(`Luyện ${n * REFINE} hạ phẩm thành ${n} linh thạch trung phẩm.`); renderBag(); save(); openRefine(); });
   m.querySelector('#cuX').onclick = () => m.hidden = true; m.hidden = false; stopMed();
 }
-const SHOP = [['tukhi', 20, 0], ['linhchi', 8, 0], ['tiloi1', 60, 0], ['huyenvu1', 80, 0], ['tiloi2', 220, 0, [2, 0]], ['huyenvu2', 260, 0, [2, 0]], ['tiloi3', 600, 0, [3, 0]], ['huyenvu3', 700, 0, [3, 0]], ['hnlenh', 600, 1], ['tp_tunguyen', 500, 0, [2, 0]]];
+// only everyday things for silver; the higher treasures, the lệnh bài and the books are won from bosses (Ahn 27/12: mấy món này phải săn boss)
+const SHOP = [['tukhi', 20, 0], ['linhchi', 8, 0], ['tiloi1', 60, 0], ['huyenvu1', 80, 0], ['danloi', 90, 0], ['bothien', 60, 0]];
 function openShop() {
   const m = document.getElementById('cult'), here = W.sect ? 'hangnhac' : FIELD[W.field] && FIELD[W.field].sect; if (!member() || here !== S.sect) { toast('Chấp sự: "Người phái khác thì không đổi được ở đây."'); return; }
   const nx = rankNext(), canUp = rankOk(nx);
@@ -2520,8 +2598,15 @@ function openWorld() {
     b.innerHTML = `${here ? '<i>Bạn ở đây</i>' : ''}${n}<small>Vòng ${ring} · ${rname(...req)}</small><em class="${!ok ? 'lock' : go ? 'ok' : 'soon'}">${!ok ? 'Cảnh giới quá thấp' : go ? 'Hợp cảnh giới' : 'Chưa có ở bản này'}</em>`;
     b.onclick = () => wmCard(w, ok, here); L.append(b);
   }
+  for (const [id, x, y] of WORLD_GROUNDS) { const F = FIELD[id]; if (!F) continue; const b = document.createElement('button'); b.className = 'wml wmg'; b.style.left = (x / WM_W * 100) + '%'; b.style.top = (y / WM_H * 100) + '%';
+    b.innerHTML = `${F.n}<small>cấp ${F.lv}</small>`; b.onclick = () => wmGround(id); L.append(b); }
   document.getElementById('wmCard').hidden = true; box.hidden = false;
 }
+// a beast ground on the map: where its gate is, and a way home to reach it
+function wmGround(id) { const F = FIELD[id], c = document.getElementById('wmCard'), home = S.sect;
+  const via = GEN.includes(id) ? 'Đi từ Sơn đạo ở sân Sơn Môn: cả ba phái đều có, đánh xong ra lại đúng phái mình.' : F.from === 'hangnhac' ? 'Cổng ở trong Hằng Hà Phái.' : F.from && GEN.includes(F.from) ? `Cổng ở cuối ${FIELD[F.from].n}.` : F.from ? `Cổng ở trong ${FIELD[F.from].n}.` : '';
+  c.innerHTML = `<h4>${F.n}</h4><small>Bãi quái · yêu thú cấp ${F.lv}${F.lv > heroLv() ? ' · quá sức (bạn cấp ' + heroLv() + ')' : ''}</small><p>${via}</p><div class="row2"><button id="wmGo" ${home && atPortal() ? '' : 'disabled'}>${!home ? 'Vào phái trước đã' : atPortal() ? 'Truyền tống về ' + SECTS[home].n : 'Ra trận truyền tống để đi'}</button><button id="wmCx">Đóng</button></div>`;
+  c.hidden = false; const gb = c.querySelector('#wmGo'); if (gb) gb.onclick = () => { c.hidden = true; teleport(home); }; c.querySelector('#wmCx').onclick = () => c.hidden = true; }
 function wmCard(w, ok, here) {
   const [id, n, , , req, ring, go, text] = w, c = document.getElementById('wmCard'), fl = FLAG[id] ? `<img class="wmflag" alt="Cờ ${n}" src="${flagOf(id).toDataURL()}">` : '';
   c.innerHTML = `${fl}<h4>${n}</h4><small>Vòng ${ring} · cần ${rname(...req)}</small><p>${text}</p><div class="row2">${here ? '<button disabled>Đang ở đây</button>' : `<button id="wmGo" ${ok && go && atPortal() ? '' : 'disabled'}>${!ok ? 'Cảnh giới quá thấp' : !go ? 'Chưa có ở bản này' : atPortal() ? 'Truyền tống' : 'Ra trận truyền tống để đi'}</button>`}<button id="wmCx">Thôi</button></div>`;
@@ -2568,6 +2653,7 @@ const skc = {}; function skullOf(e) { if (skc[e]) return skc[e]; const c = docum
   q.fillStyle = '#f4eedc'; q.fillRect(4, 3, 8, 6); q.fillRect(3, 4, 10, 4); q.fillRect(5, 9, 6, 3); q.fillStyle = col; q.fillRect(4, 3, 8, 1); q.fillRect(3, 7, 10, 1);
   q.fillStyle = '#1a1210'; q.fillRect(5, 5, 2, 2); q.fillRect(9, 5, 2, 2); q.fillRect(7, 8, 2, 1); q.fillRect(6, 11, 1, 1); q.fillRect(9, 11, 1, 1); q.fillStyle = '#ffffff'; q.fillRect(5, 5, 1, 1); q.fillRect(9, 5, 1, 1);
   return skc[e] = c; }
+const isSwordW = k => window.isKiem ? isKiem(k) : false; // a blade that can fly; talismans and banners stay in the hand
 function inHand(k, x, y, f, a, cx, cy) { const wv = WV(k), grip = k.startsWith('phien') ? 18 : 6; g.save(); g.translate(Math.round(x - cx), Math.round(y - cy)); g.scale(f, 1); g.rotate(a + Math.PI / 2); g.drawImage(wv, -wv.width / 2 | 0, -(wv.height - grip)); g.restore(); }
 const STRIKE_HAND = [[-5.5, -44.5, -2.3], [12.5, -30.5, -.05], [8, -22, 1], [12.5, -30.5, -.45]];
 // at rest or walking: the hand at the side, the blade hanging point down (a banner held upright); y is the feet
@@ -2645,10 +2731,11 @@ function step(dt) {
     w.t += dt; w.hit -= dt; w.kx *= .85; w.ice -= dt; w.slow = (w.slow || 0) - dt; if (w.slow <= 0) w.slowN = 0; w.burn -= dt; w.cd -= dt; if (w.hp < 1 && !w.aggro) w.hp = Math.min(1, w.hp + dt * .05);
     if (w.bleed > 0) { w.bleed -= dt; if ((w.bt = (w.bt || 0) + dt) > .5) { w.bt = 0; hurt(w, 3); } }
     if (w.daze > 0) { w.daze -= dt; w.run = 0; continue; } // its soul knocked loose, the body stands stunned
-    if (S && beastAct(w, dt)) continue;
+    if (S && beastAct(w, dt)) continue; w.sk = null;
     if (w.ice <= 0 && (w.mv -= dt) <= 0) { w.mv = 2 + Math.random() * 3; const a = Math.random() * 6.28; w.gx = w.hx + Math.cos(a) * 40; w.gy = w.hy + Math.sin(a) * 25; }
     if (w.gx !== undefined && w.ice <= 0) { const dx = w.gx - w.x, dy = w.gy - w.y, d = Math.hypot(dx, dy); if (d > 2) { w.x += dx / d * 26 * dt; w.y += dy / d * 26 * dt; w.f = dx > 0 ? 1 : -1; w.run = 1; } else w.run = 0; }
   }
+  eshotsStep(dt);
   for (let i = shots.length; i--;) {
     const s = shots[i]; if ((s.delay -= dt) > 0) continue; s.t += dt; const w = s.w;
     const ty = w.y - 22 - (BEAST[w.k] && BEAST[w.k].fly || 0), dx = w.x - s.x, dy = ty - s.y, d = Math.hypot(dx, dy) || 1, sp = Math.max(0, 1 - s.t * 2) * s.side;
@@ -2668,10 +2755,45 @@ function step(dt) {
   for (const n of nums) n.t += dt; nums = nums.filter(n => n.t < 1.2);
 }
 
+// ---------- the Pixi trial (Ahn 27/12: thử Pixi cho thôn): ?pixi=1 draws the village with PixiJS on the graphics card ----------
+// Ground, props, people and beasts only, for comparing the frame rate with the canvas build (?fps=1); no water ripples, effects or lamps yet.
+const PX_URL = 'https://cdn.jsdelivr.net/npm/pixi.js@8.24.0/dist/pixi.min.js';
+let PX = null; const PX_WANT = /[?&]pixi=1\b/.test(location.search);
+const pxOn = () => !!(PX && PX.ready && W === surf && !fieldId && !inCave && !inSect);
+if (PX_WANT) { const sc = document.createElement('script'); sc.src = PX_URL; sc.onload = () => pixiInit().catch(e => { console.error(e); toast('Không mở được bản thử Pixi.'); }); sc.onerror = () => toast('Không tải được PixiJS (mạng?).'); document.head.append(sc); }
+async function pixiInit() {
+  const app = new PIXI.Application(); await app.init({ width: pplCv.width, height: pplCv.height, backgroundAlpha: 0, antialias: false, autoStart: false, preference: 'webgl' });
+  PIXI.TextureSource.defaultOptions.scaleMode = 'nearest';
+  const cvP = app.canvas; cvP.id = 'pixiCv'; cvP.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated;display:none'; pplCv.parentNode.insertBefore(cvP, pplCv);
+  const world = new PIXI.Container(); world.sortableChildren = true; app.stage.addChild(world); const cm = new PIXI.ColorMatrixFilter(); world.filters = [cm];
+  PX = { app, world, cm, cvP, W: null, tex: new WeakMap(), live: new Map(), ready: true }; toast('Bản thử Pixi đã bật: thôn vẽ bằng card đồ họa.');
+}
+const pxTex = c => { let t = PX.tex.get(c); if (!t) { t = PIXI.Texture.from(c); PX.tex.set(c, t); } return t; };
+function pixiFrame(cx, cy, tint) {
+  const { app, world, cm } = PX, k = pplCv.width / VW;
+  if (PX.W !== W) { PX.W = W; world.removeChildren(); PX.live.clear(); const gs = new PIXI.Sprite(pxTex(W.cv)); gs.zIndex = -1e9; world.addChild(gs);
+    for (const L of W.bins.values()) for (const [c, x, y] of L) { const sp = new PIXI.Sprite(pxTex(c)); sp.anchor.set(.5, 1); sp.position.set(Math.round(x), Math.round(y)); sp.zIndex = y; world.addChild(sp); } } // the props never move: made once
+  const seen = new Set(), put = (key, c, x, y, f, sc = 1, ax = .5, ay = 1) => { if (!c) return; let sp = PX.live.get(key); if (!sp) { sp = new PIXI.Sprite(); world.addChild(sp); PX.live.set(key, sp); } seen.add(key);
+    sp.texture = pxTex(c); sp.anchor.set(ax, ay); sp.position.set(Math.round(x), Math.round(y)); sp.scale.set((f < 0 ? -1 : 1) * sc, sc); sp.zIndex = y; };
+  const tallC = (who, pose, fr, v) => LOOK[who] && tallSprite(LOOK[who], pose, fr, v), foot = c => [TALL_FOOT[0] / c.width, TALL_FOOT[1] / c.height];
+  for (const n of [...W.npc, ...(W.amb || []).filter(o => o.who && !o.prop)]) { if (!inViewPx(n.x, n.y, cx, cy)) continue; const c = n.mv ? tallC(n.who, 'walk', ((T * 6) | 0) % 4, n.view || 'side') : tallC(n.who, 'stand', ((T * 1.6 + n.x) | 0) % 2, 'front'); if (c) { const [ax, ay] = foot(c); put(n, c, n.x, n.y + 2, n.mv ? n.f : n.x > hero.x ? -1 : 1, 1 / TALL_K, ax, ay); } }
+  { const pose = hero.fly ? 'stand' : hero.pose, fr = pose === 'walk' ? ((T * 10) | 0) % 4 : pose === 'strike' ? Math.min(3, (hero.pt || 0) / .06 | 0) : pose === 'cast' ? Math.min(3, (hero.pt || 0) / .11 | 0) : ((T * 1.6) | 0) % 2, v = pose === 'strike' || pose === 'cast' ? 'side' : hero.view, c = tallC(hero.look, pose, fr, v);
+    if (c) { const [ax, ay] = foot(c); put(hero, c, hero.x, hero.y - hero.alt + 2, hero.f, 1 / TALL_K, ax, ay); } }
+  for (const w of W.mon) if (!w.dead && !w.pvp && inViewPx(w.x, w.y, cx, cy)) { const xb = XB[w.k], mv = w.run && w.ice <= 0, f = mv ? ((w.t * 9) | 0) % (xb ? 3 : 4) : 4 + (((w.t * (xb ? 4 : 1.5)) | 0) % (xb ? 3 : 2)), sc = w.boss ? w.boss.sc : 1; put(w, sc > 1 ? bigOf(W_(w.k, f), sc) : W_(w.k, f), w.x + (w.kx || 0), w.y + 2 - (w.jz || 0), w.f); } /* same frames as the canvas build */
+  for (const [key, sp] of PX.live) if (!seen.has(key)) { world.removeChild(sp); sp.destroy(); PX.live.delete(key); }
+  world.scale.set(k); world.position.set(-cx * k, -cy * k);
+  cm.matrix = [tint[0], 0, 0, 0, 0, 0, tint[1], 0, 0, 0, 0, 0, tint[2], 0, 0, 0, 0, 0, 1, 0];
+  app.renderer.render(app.stage);
+}
+if (PX_WANT || /[?&]fps=1\b/.test(location.search)) { const el = document.createElement('div'); el.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:99;font:12px monospace;color:#fff;background:#0009;padding:2px 6px;pointer-events:none'; document.body.append(el); let n = 0, t0 = performance.now(); const tick = () => { n++; const t = performance.now(); if (t - t0 >= 1000) { el.textContent = (PX && PX.on ? 'Pixi ' : 'Canvas ') + Math.round(n * 1000 / (t - t0)) + ' fps'; n = 0; t0 = t; } requestAnimationFrame(tick); }; requestAnimationFrame(tick); } // a frame counter for comparing the two builds
+const inViewPx = (x, y, cx, cy) => x > cx - 80 && x < cx + VW + 80 && y > cy - 40 && y < cy + VH + 160;
+function pixiShow(on) { if (!PX) return; if (PX.on === on) return; PX.on = on; PX.cvP.style.display = on ? '' : 'none'; if (on) { g.fillStyle = '#000'; g.fillRect(0, 0, VW, VH); pplCv.getContext('2d').clearRect(0, 0, pplCv.width, pplCv.height); } }
 function render() {
-  TQ.length = 0;
+  TQ.length = 0; pixiShow(pxOn());
   setView(W.arena ? 1.75 : W.village ? 1.3 : 1);
   let [tint, night] = sky(hour); const sh = shake > 0 ? 3 : 0, cx = Math.round(cam.x + (Math.random() - .5) * sh * 2), cy = Math.round(cam.y + (Math.random() - .5) * sh * 2);
+  const inView = (x, y) => x > cx - 60 && x < cx + VW + 60 && y > cy - 20 && y < cy + VH + 70;
+  scene: { if (pxOn()) { pixiFrame(cx, cy, tint); break scene; } // the Pixi trial draws the village itself (?pixi=1)
   g.drawImage(W.cv, -cx, -cy);
   if (W.T.leaves && season !== 'winter') { const LC = { spring: ['#f8b8cc', '#ffd8e4', '#6ab04a'], summer: ['#5aa040', '#7ac058', '#e8a0b8'], autumn: ['#e07a28', '#c8501e', '#f0b040'] }[season] || ['#8a6a3a', '#a8804a', '#6a5030'];
     for (const l of W.T.leaves) { const { L, cum, w } = l.st || W.T.stream; let i = 1; while (i < cum.length - 1 && cum[i] < l.s) i++; const u = (l.s - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1), ax = L[i - 1][0] + (L[i][0] - L[i - 1][0]) * u, ay = L[i - 1][1] + (L[i][1] - L[i - 1][1]) * u, dl = Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]) || 1, nx = -(L[i][1] - L[i - 1][1]) / dl, ny = (L[i][0] - L[i - 1][0]) / dl;
@@ -2695,7 +2817,6 @@ function render() {
   const draw = (c, x, y, f) => g.drawImage(f < 0 ? flipped(c) : c, Math.round(x - c.width / 2 - cx), Math.round(y - c.height - cy));
   TALL.pz = W.T.portal ? [W.T.portal[0] - cx, W.T.portal[1] - cy] : null;
   const drawP = (who, pose, fr, v, x, y, f) => { const t = LOOK[who] && tallSprite(LOOK[who], pose, fr, v); if (t) tallQ(g, t, Math.round(x - cx), Math.round(y - cy), f, VW, VH); else draw(P_(who, pose, fr, v), x, y, f); }; // everyone tall on the people layer
-  const inView = (x, y) => x > cx - 60 && x < cx + VW + 60 && y > cy - 20 && y < cy + VH + 70;
   for (const h of vil() ? HERBS : W.field ? W.T.herbs : []) if (inView(h.x, h.y)) D.push([h.y, () => g.drawImage(HN[h.t > 0 ? 0 : 1], Math.round(h.x - 9 - cx), Math.round(h.y - 14 - cy))]);
   if (W.sect) sectDraw(D, inView, cx, cy);
   if (vil()) for (const f of FIELDS) if (inView(f.x, f.y)) D.push([f.y - 50, () => g.drawImage(FS(f.stage), Math.round(f.x - 40 - cx), Math.round(f.y - 52 - cy))]);
@@ -2723,6 +2844,9 @@ function render() {
       if (pose === 'strike') { const [hx, hy, a] = (tallSprite(LOOK[o.who], 'strike', fr, 'side') ? TALL_STRIKE_HAND : STRIKE_HAND)[fr]; inHand('kiemthuong', o.x + f * hx, o.y + 2 + hy, f, a, cx, cy); } else if (o.act === 'train' || o.act === 'fight') holdAt('kiemthuong', o.x, o.y, f, 'side', 'stand', 0, cx, cy);
     }]);
   }
+  for (const w of W.mon) if (!w.dead && w.sk && w.sk.ph === 'wind' && (w.sk.kind === 'lunge' || w.sk.kind === 'charge') && inView(w.x, w.y)) { const K = w.sk, x0 = w.x - cx, y0 = w.y - cy, a = .25 + .2 * Math.sin(T * 20); /* the red mark of a leap or a charge, on the ground */
+    g.save(); g.globalAlpha = a; g.strokeStyle = '#ff3a2a'; g.lineWidth = w.boss ? 18 : 12; g.lineCap = 'round'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + K.dx * K.dist, y0 + K.dy * K.dist); g.stroke(); g.restore(); }
+  for (const e of ESHOTS) if (inView(e.x, e.y)) { g.fillStyle = e.col; g.globalAlpha = .35; g.beginPath(); g.arc(e.x - cx, e.y - cy, 7, 0, 7); g.fill(); g.globalAlpha = 1; g.beginPath(); g.arc(e.x - cx, e.y - cy, 3.5, 0, 7); g.fill(); g.fillStyle = '#fff'; g.fillRect(Math.round(e.x - cx - 1), Math.round(e.y - cy - 1), 2, 2); }
   for (const w of W.mon) if (!w.dead && !w.pvp && inView(w.x, w.y)) D.push([w.y, () => {
     const B = BEAST[w.k], fly = B && B.fly ? B.fly + Math.round(Math.sin(w.t * 3) * 3) : 0;
     const sc = w.boss ? w.boss.sc : 1; if (w.boss) { g.fillStyle = w.boss.col ? `rgba(${rgbOf(w.boss.col)},${.3 + .1 * Math.sin(T * 4)})` : `rgba(220,40,30,${.22 + .08 * Math.sin(T * 4)})`; g.beginPath(); g.ellipse(w.x - cx, w.y - cy, 24 * sc, 7 * sc, 0, 0, 7); g.fill(); }
@@ -2753,13 +2877,17 @@ function render() {
     // a strike plays wind-up, cut, follow-through, recover; a cast gathers, pushes, raises, holds
     const pose = hero.fly ? 'fly' : asc ? 'sit' : hero.pose, pt = hero.pt || 0, fr = pose === 'walk' ? ((T * 10) | 0) % 4 : pose === 'fly' ? ((T * 4) | 0) % 6 : pose === 'strike' ? Math.min(3, pt / .06 | 0) : pose === 'cast' ? Math.min(3, pt / .11 | 0) : ((T * 1.6) | 0) % 2;
     const hv = pose === 'fly' || pose === 'sit' ? 'front' : pose === 'strike' ? 'side' : hero.view, held = hero.weapon && !isPhu(hero.weapon) && !hero.fly && !hero.med && pose !== 'sit' && pose !== 'strike' && pose !== 'cast';
-    if (held && hv === 'back') holdAt(hero.weapon, hero.x, y, hero.f, hv, pose, fr, cx, cy); // seen from behind, the blade is half behind the body
+    const flyS = hero.weapon && isSwordW(hero.weapon) && !hero.fly && !hero.med && pose !== 'sit'; /* a sword hangs in the air by the shoulder and follows (Ahn 27/12: kiếm bay theo người) */
+    if (flyS) { const atk = pose === 'strike' || pose === 'cast', tx = hero.x + (atk ? hero.f * 22 : -hero.f * 15), ty = y - (atk ? 30 : 44) + Math.sin(T * 2.2) * 2.5;
+      hero.fsx = hero.fsx == null || Math.abs(hero.fsx - tx) > 160 ? tx : hero.fsx + (tx - hero.fsx) * (atk ? .45 : .16); hero.fsy = hero.fsy == null || Math.abs(hero.fsy - ty) > 160 ? ty : hero.fsy + (ty - hero.fsy) * (atk ? .45 : .16);
+      inHand(hero.weapon, hero.fsx, hero.fsy, hero.f, atk ? -.2 : -Math.PI / 2 - hero.f * .18 + Math.sin(T * 1.7) * .06, cx, cy); } else hero.fsx = hero.fsy = null;
+    if (held && !flyS && hv === 'back') holdAt(hero.weapon, hero.x, y, hero.f, hv, pose, fr, cx, cy); // seen from behind, the blade is half behind the body
     const tl = tallSprite(LOOK[hero.look], pose, fr, hv); // the tall figure goes on the finer people layer (tallFlush), not into the scene
     if (tl) tallQ(g, tl, Math.round(hero.x - cx), Math.round(y + 2 - cy), hero.f, VW, VH, S && orbHave().length === 5 && !hero.fly ? vanTuong : null); else draw(P_(hero.look, pose, fr, hv), hero.x, y + 2, hero.f);
-    if (held && hv !== 'back') holdAt(hero.weapon, hero.x, y, hero.f, hv, pose, fr, cx, cy);
+    if (held && !flyS && hv !== 'back') holdAt(hero.weapon, hero.x, y, hero.f, hv, pose, fr, cx, cy);
     if (isPhu(hero.weapon) && !hero.fly && !hero.med && (pose === 'strike' || pose === 'cast' || hero.atk > 0)) { const wv = WV(hero.weapon); g.save(); g.translate(Math.round(hero.x + hero.f * 15 - cx), Math.round(y - 30 - cy)); g.rotate(hero.f * (.35 + Math.sin(T * 9) * .08)); g.drawImage(wv, -wv.width / 2 | 0, -wv.height / 2 | 0); g.restore(); }
     if (pose === 'strike' && !isPhu(hero.weapon)) { // the blade follows the arm, and a pale crescent trails the cut
-      if (hero.weapon) { const [hx, hy, a] = (tallSprite(LOOK[hero.look], 'strike', fr, 'side') ? TALL_STRIKE_HAND : STRIKE_HAND)[fr]; inHand(hero.weapon, hero.x + hero.f * hx, y + 2 + hy, hero.f, a, cx, cy); }
+      if (hero.weapon && !flyS) { const [hx, hy, a] = (tallSprite(LOOK[hero.look], 'strike', fr, 'side') ? TALL_STRIKE_HAND : STRIKE_HAND)[fr]; inHand(hero.weapon, hero.x + hero.f * hx, y + 2 + hy, hero.f, a, cx, cy); }
       if (fr === 1 || fr === 2) { g.save(); g.translate(Math.round(hero.x + hero.f * 6 - cx), Math.round(y - 28 - cy)); g.scale(hero.f, 1); g.strokeStyle = `rgba(240,248,255,${fr === 1 ? .85 : .4})`; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 20, -1.6, fr === 1 ? .3 : 1.1); g.stroke(); g.strokeStyle = `rgba(200,230,255,${fr === 1 ? .4 : .2})`; g.lineWidth = 6; g.beginPath(); g.arc(0, 0, 17, -1.3, fr === 1 ? .2 : .9); g.stroke(); g.restore(); } }
   }]);
   if (pvp && pvp.W === W) { g.save(); g.strokeStyle = `rgba(240,90,60,${.55 + .2 * Math.sin(T * 4)})`; g.lineWidth = 3; g.setLineDash([10, 6]); g.beginPath(); g.ellipse(pvp.cx - cx, pvp.cy - cy, PVP_RING, PVP_RING * .6, 0, 0, 7); g.stroke(); g.restore(); }
@@ -2771,9 +2899,9 @@ function render() {
     g.fillStyle = `rgba(255,255,255,${al.toFixed(2)})`; g.fillRect(X, Y, 1, 1); if (al > .5) { g.fillStyle = `rgba(220,245,255,${(al * .6).toFixed(2)})`; g.fillRect(X - 1, Y, 3, 1); g.fillRect(X, Y - 1, 1, 3); } }
   if (W.T.glows) { g.globalCompositeOperation = 'lighter'; for (const [x, y, c, rr] of W.T.glows) if (inView(x, y + 40)) glowAt(x - cx, y - cy, rr * (1 + .18 * Math.sin(T * 2.6)), c, .55 + .15 * Math.sin(T * 3.1)); g.globalCompositeOperation = 'source-over'; }
   naFx(cx, cy, night); sheetDraw(cx, cy); wfxDraw(cx, cy);
-  for (const s of shots) if (s.delay <= 0 && (s.kind === 'fly' || s.kind === 'blade')) { const L = 46, ex = Math.cos(s.a), ey = Math.sin(s.a), X = s.x - cx, Y = s.y - cy, gr = g.createLinearGradient(X - ex * L, Y - ey * L, X, Y); // a streak of light behind each flying sword
+  for (const s of shots) if (s.delay <= 0 && (s.kind === 'fly' || s.kind === 'blade')) { const L = 64, ex = Math.cos(s.a), ey = Math.sin(s.a), X = s.x - cx, Y = s.y - cy, gr = g.createLinearGradient(X - ex * L, Y - ey * L, X, Y); // a streak of light behind each flying sword
     gr.addColorStop(0, 'rgba(150,235,255,0)'); gr.addColorStop(1, 'rgba(210,250,255,.75)'); g.strokeStyle = gr; g.lineCap = 'round'; g.lineWidth = 5; g.beginPath(); g.moveTo(X - ex * L, Y - ey * L); g.lineTo(X, Y); g.stroke(); g.lineWidth = 1.5; g.strokeStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.moveTo(X - ex * L * .5, Y - ey * L * .5); g.lineTo(X, Y); g.stroke(); g.lineCap = 'butt'; }
-  for (const s of shots) if (s.delay <= 0 && s.kind === 'fly') { const sk = s.wep && (s.wep.startsWith('phien') || s.wep === 'amthi'), c = sk ? skullOf(heMain() || 'kim') : elShot(s.wep, heMain()); if (sk) { g.drawImage(c, Math.round(s.x - c.width / 2 - cx), Math.round(s.y - c.height / 2 - cy)); continue; } g.save(); g.translate(Math.round(s.x - cx), Math.round(s.y - cy)); g.rotate(s.a + Math.PI / 2); g.drawImage(c, -c.width / 2 | 0, -c.height / 2 | 0); g.restore(); }
+  for (const s of shots) if (s.delay <= 0 && s.kind === 'fly') { const sk = s.wep && (s.wep.startsWith('phien') || s.wep === 'amthi'), c = sk ? skullOf(heMain() || 'kim') : elShot(s.wep, heMain()); const SK = 1.7; /* flying swords, talismans and skulls drawn larger (Ahn 27/12: kiếm bắn ra quá nhỏ) */ if (sk) { g.drawImage(c, Math.round(s.x - c.width * SK / 2 - cx), Math.round(s.y - c.height * SK / 2 - cy), Math.round(c.width * SK), Math.round(c.height * SK)); continue; } g.save(); g.translate(Math.round(s.x - cx), Math.round(s.y - cy)); g.rotate(s.a + Math.PI / 2); g.scale(SK, SK); g.drawImage(c, -c.width / 2 | 0, -c.height / 2 | 0); g.restore(); }
   for (const s of shots) if (s.delay <= 0 && s.kind !== 'fire' && s.kind !== 'fly') { const c = s.kind === 'ice' ? ICE : BLADE; g.save(); g.translate(Math.round(s.x - cx), Math.round(s.y - cy)); g.rotate(s.a); g.drawImage(c, -c.width / 2 | 0, -c.height / 2 | 0); g.restore(); }
   for (const m of motes) {
     m.y += (season === 'winter' ? 14 : season === 'summer' ? -3 : 10) * m.v / 60; m.x += Math.sin(T + m.p) * .15 + (season === 'autumn' ? .1 : 0);
@@ -2810,6 +2938,7 @@ function render() {
         let c; if (season === 'winter') { const q = WN[((wy * .7 & 63) << 6) | (wx * .7 & 63)]; c = Math.abs(q - .5) < .025 ? [150, 182, 208] : q > .55 ? [226, 240, 250] : [196, 218, 236]; }
         else { c = WATER[clamp(Math.floor(e * 1.6 + (v - .5) * 3.4 + 1.3 + (BAYER[(wy & 3) * 4 + (wx & 3)] / 16 - .5) * .8), 0, 4)]; if (v > .72 && a > .7) c = (T * 3 + wx * .13 + wy * .07) % 1 < .5 ? [255, 255, 255] : WATER[5]; if (e > .82 + (b - .5) * .4) c = a > .58 ? [168, 208, 226] : WATER[3]; }
         d8[j] = c[0]; d8[j + 1] = c[1]; d8[j + 2] = c[2]; } } }
+  tallPost(d8, VW, 'lit');
   if (W.cave) { tint = [.72, .76, .92]; night = 1; }
   if (W.T.dark) { tint = [.9, .88, 1]; night = .72; } // the spider hole: dim, lit by torches and crystals
   if (!W.cave) [tint, night] = wxTint(tint, night);
@@ -2843,7 +2972,7 @@ function render() {
   playFx(p, cx, cy, night);
   if (!W.cave) wxDraw(p, hex, cx, cy, VW, VH, night, season);
   if (W.T.portal) { const [px, py] = W.T.portal; if (Math.abs(px - cx - VW / 2) < VW && Math.abs(py - cy - VH / 2) < VH) { const gc = hex(GATE_TH[W.T.portalTh || ''].glow); for (let k = 0; k < 12; k++) { const a = T * .9 + k * Math.PI / 6; p.glow(px + Math.cos(a) * 52, py + Math.sin(a) * 28, 3, gc, .55); } p.glow(px, py, 16 + Math.sin(T * 3) * 3, gc, .25); (W.T.portalFire || []).forEach(([dx, dy], i) => p.glow(px + dx, py + dy, 8 + Math.sin(T * 9 + i * 2) * 2, gc, .5 + .15 * Math.sin(T * 13 + i))); } }
-  if (hero.weapon && !hero.fly && !hero.med) { const x = hero.x - hero.f * 11, y = hero.y - hero.alt - 16 + Math.sin(T * 2) * 2; /* round the blade in the hand, not beside the body */ p.glow(x, y, 26, hex(hero.wglow), .5); for (let k = 0; k < 5; k++) { const a = (T * .8 + k * .2) % 1; p.dot(x + Math.sin(k * 9 + T) * 7, y + 20 - a * 44, hex(hero.wglow), 1 - a); } }
+  if (hero.weapon && !hero.fly && !hero.med) { const x = hero.fsx != null ? hero.fsx : hero.x - hero.f * 11, y = hero.fsy != null ? hero.fsy - 10 : hero.y - hero.alt - 16 + Math.sin(T * 2) * 2; /* round the blade in the hand, not beside the body */ p.glow(x, y, 26, hex(hero.wglow), .5); for (let k = 0; k < 5; k++) { const a = (T * .8 + k * .2) % 1; p.dot(x + Math.sin(k * 9 + T) * 7, y + 20 - a * 44, hex(hero.wglow), 1 - a); } }
   // the beasts' eyes glow, brighter in the dark
   for (const w of W.mon) if (!w.dead && !w.pvp && inView(w.x, w.y)) {
     const B = BEAST[w.k], fly = B && B.fly ? B.fly + Math.round(Math.sin(w.t * 3) * 3) : 0, sw = B ? B.w : 70, sh = B ? B.h : 46;
@@ -2858,6 +2987,7 @@ function render() {
   for (const n of nums) if (typeof n.v === 'number') q.text(String(n.v), n.x, n.y - n.t * 18, hex(n.v > 100 ? '#ffe26b' : '#ffffff'), { font: 'big', align: 'center', outline: hex('#1b1320'), a: Math.min(1, 2.4 - n.t * 2) });
   composite(frame, out.data, bgv, 1, tintOn ? tint : null); g.putImageData(out, 0, 0); tallFlush(pplCv, out.data, VW);
 
+  } // end of the scene block
   // names, bars, the talk hint, the minimap
   og.clearRect(0, 0, ov.width, ov.height); og.textAlign = 'center'; og.lineWidth = 3; og.strokeStyle = '#120c08'; og.font = '600 14px "Be Vietnam Pro",system-ui';
   const label = (t, x, y, c) => { og.fillStyle = c; og.strokeText(t, (x - cx) * K, (y - cy) * K); og.fillText(t, (x - cx) * K, (y - cy) * K); };

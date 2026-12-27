@@ -119,7 +119,9 @@ function tallQ(g, c, sx, sy, f, VW, VH, under) {
   const t0 = performance.now(); if (w > 0 && h > 0) TQ.push({ c, sx, sy, f, x0, y0, w, h, under, nofx: !!(TALL.pz && Math.abs(sx - TALL.pz[0]) < 70 && Math.abs(sy - TALL.pz[1]) < 46), pre: g.getImageData(x0, y0, w, h).data }); // on the teleport circle its glow is light, not something in front TALL.ms = (TALL.ms || 0) + performance.now() - t0;
 }
 // the scene under each tall figure as it stood once every sprite was drawn, before the river ripples and the light of the hour
-function tallPost(d8, VW) { for (const q of TQ) { const a = new Uint8ClampedArray(q.w * q.h * 4); for (let y = 0; y < q.h; y++) a.set(d8.subarray(((q.y0 + y) * VW + q.x0) * 4, ((q.y0 + y) * VW + q.x0 + q.w) * 4), y * q.w * 4); q.post = a; } }
+/* post: the scene as drawn (to see what was drawn over a figure after its turn); lit: the same after the water ripples, which change every frame and are
+   not in front of anyone, so the spell-light test compares against them (Ahn 27/12: mất người khi qua cầu) */
+function tallPost(d8, VW, key = 'post') { for (const q of TQ) { const a = new Uint8ClampedArray(q.w * q.h * 4); for (let y = 0; y < q.h; y++) a.set(d8.subarray(((q.y0 + y) * VW + q.x0) * 4, ((q.y0 + y) * VW + q.x0 + q.w) * 4), y * q.w * 4); q[key] = a; } }
 function tallFlush(pc, outd, VW) {
   const t0 = performance.now(); TALL.ms = (TALL.ms || 0); TALL.n = (TALL.n || 0) + 1; // cost of the people layer, read by the speed test
   const pg = pc.getContext('2d'); pg.imageSmoothingEnabled = false; pg.clearRect(0, 0, pc.width, pc.height);
@@ -127,8 +129,8 @@ function tallFlush(pc, outd, VW) {
     const { x0, y0, w, h, pre } = q; let rs = 0, gs = 0, bs = 0, rb = 1, gb = 1, bb = 1;
     const same = new Uint8Array(w * h);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const i = ((y0 + y) * VW + x0 + x) * 4, j = (y * w + x) * 4, base = q.post;
-      if (Math.abs(base[j] - pre[j]) + Math.abs(base[j + 1] - pre[j + 1]) + Math.abs(base[j + 2] - pre[j + 2]) < 6) { same[y * w + x] = 1; rs += outd[i]; gs += outd[i + 1]; bs += outd[i + 2]; rb += base[j]; gb += base[j + 1]; bb += base[j + 2]; }
+      const i = ((y0 + y) * VW + x0 + x) * 4, j = (y * w + x) * 4, base = q.post, lit = q.lit || base;
+      if (Math.abs(base[j] - pre[j]) + Math.abs(base[j + 1] - pre[j + 1]) + Math.abs(base[j + 2] - pre[j + 2]) < 6) { same[y * w + x] = 1; rs += outd[i]; gs += outd[i + 1]; bs += outd[i + 2]; rb += lit[j]; gb += lit[j + 1]; bb += lit[j + 2]; }
     }
     const lr = Math.min(1, rs / rb), lg = Math.min(1, gs / gb), lb = Math.min(1, bs / bb);
     // in front of the figure: what was drawn after its turn, and spell light that the compositor added beyond the general tint.
@@ -136,7 +138,7 @@ function tallFlush(pc, outd, VW) {
     const sc = TALL.scr || (TALL.scr = document.createElement('canvas')); if (sc.width !== 48) { sc.width = 48; sc.height = 72; TALL.sg = sc.getContext('2d'); TALL.sb = TALL.sg.createImageData(48, 72); }
     const od = TALL.sb.data; od.fill(0); let any = 0;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const i = ((y0 + y) * VW + x0 + x) * 4, j = (y * 48 + x) * 4, base = q.post, k = (y * w + x) * 4;
+      const i = ((y0 + y) * VW + x0 + x) * 4, j = (y * 48 + x) * 4, base = q.lit || q.post, k = (y * w + x) * 4;
       const fx = Math.abs(outd[i] - base[k] * lr) + Math.abs(outd[i + 1] - base[k + 1] * lg) + Math.abs(outd[i + 2] - base[k + 2] * lb) > 60;
       if (!same[y * w + x] || (fx && !q.nofx)) { od[j] = outd[i]; od[j + 1] = outd[i + 1]; od[j + 2] = outd[i + 2]; od[j + 3] = 255; any = 1; }
     }

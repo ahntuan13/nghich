@@ -7,7 +7,7 @@ const HE = { kim: ['Kim', '#e8d070'], moc: ['Mộc', '#6ac04a'], bang: ['Băng',
 // tâm pháp: help meditation; thân pháp: help the body
 const PASSIVES = [
   ['tp_dankhi', 'Dẫn Khí Quyết', 0, 'Tâm pháp nhập môn: biết ngồi thiền.', 'Thư Tử Vân, nhặt bên thác trong thôn.'],
-  ['tp_tunguyen', 'Tụ Nguyên Quyết', 1, 'Tâm pháp: ngồi thiền nhanh thêm 25%.', 'Cống Hiến Đường Hằng Hà, 500 điểm, cần Trúc Cơ.'],
+  ['tp_tunguyen', 'Tụ Nguyên Quyết', 1, 'Tâm pháp: ngồi thiền nhanh thêm 25%.', 'Boss săn cấp 10–14 rơi (8%).'],
   ['tp_thaihu', 'Thái Hư Tâm Pháp', 2, 'Tâm pháp: ngồi thiền nhanh thêm 50%.', 'Người bí ẩn ở Sở Quốc (chương 3).'],
   ['tp_honnguyen', 'Hỗn Nguyên Đạo Kinh', 3, 'Tâm pháp: ngồi thiền nhanh thêm 90%.', 'Tiên môn ở Thiên Vận tinh (chương 5).'],
   ['tp_kimcang', 'Kim Cang Thể', 1, 'Thân pháp: giảm 15% sát thương nhận vào.', 'Rơi từ Man Ngưu Vương (hiếm).'],

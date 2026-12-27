@@ -17,6 +17,8 @@ const WORLD = [
   ['chutuoc', 'Chu Tước Quốc', 234, 32, [5, 0], 3, null, 'Nước tu chân lớn nhất phương bắc, ba tông lớn và núi Chu Tước rực lửa. Mở ở chương 4.'],
   ['thienvan', 'Thiên Vận tinh', 438, 60, [6, 0], 4, null, 'Tinh cầu ngoài trời, nơi các tiên môn tranh nhau. Mở ở chương 5.'],
 ];
+// the beast grounds of chapter I, drawn in the hills between the sects (Ahn 27/12: trên map phải có hiện bãi quái): [field id, x, y]
+const WORLD_GROUNDS = [['rungcui', 262, 90], ['soi', 178, 128], ['heo', 238, 142], ['song', 300, 140], ['thucoc', 324, 118], ['gau', 152, 118], ['modia', 118, 188], ['ran', 172, 204], ['hangnhen', 262, 176], ['dong', 314, 164], ['bucdoi', 94, 150], ['hoadong', 336, 186]];
 const ROADS = [['thon', 'thanh'], ['thon', 'hangnhac'], ['thon', 'huyendao'], ['thon', 'thiam'], ['thiam', 'hoaphan'], ['huyendao', 'tumahai'], ['tumahai', 'loantinh'], ['huyendao', 'soquoc'], ['thiam', 'tuyetvuc'], ['hangnhac', 'chutuoc']];
 
 function worldMapArt() {
