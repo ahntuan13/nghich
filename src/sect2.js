@@ -111,7 +111,7 @@ function orbIcon(col) {
   itemIcon = k => { if (GEM[k]) return gemIcon(GEM[k]); if (/^lt[0-3]$/.test(k)) return stoneIcon(+k[2]); const ic = ITEM[k] && ITEM[k][1];
     if (ic && ic.startsWith('bk:')) { const [, he, t] = ic.split(':'); return bookIcon2(he, +t); } if (ic && PILL[ic]) return orbIcon(PILL[ic]); return i0(k); };
   // spirit stones by grade: one chapter each (I hạ phẩm, II trung phẩm; thượng and cực phẩm wait for the later chapters)
-  const LT = [['Linh thạch hạ phẩm', 'Tiền tu luyện chương I: yêu thú, boss và nhiệm vụ ở Phàm Nhân, Ngưng Khí, Trúc Cơ trả bằng loại này. Đột phá tới Kết Đan tầng 1 tiêu bằng hạ phẩm.'], ['Linh thạch trung phẩm', 'Tiền tu luyện chương II: các tầng Kết Đan tiêu bằng trung phẩm. Yêu thú và boss từ cấp 15 (cấp Kết Đan) rơi ra, hoặc nhờ Đan sư luyện 11 hạ phẩm thành 1 trung phẩm.'], ['Linh thạch thượng phẩm', 'Cho chương III trở đi, chưa có trong bản này.'], ['Linh thạch cực phẩm', 'Cho các chương cuối, chưa có trong bản này.']];
+  const LT = [['Linh thạch hạ phẩm', 'Tiền tu luyện chương I: yêu thú, boss, nhiệm vụ và võ đài ở chương I chỉ trả loại này. Đột phá tới Kết Đan tầng 1 tiêu bằng hạ phẩm; dư thì đem tới Linh Thạch Điện luyện lên trung phẩm.'], ['Linh thạch trung phẩm', 'Tiền tu luyện chương II: các tầng Kết Đan tiêu bằng trung phẩm. Chương I không rơi ra: mang hạ phẩm tới Linh Thạch Điện của phái luyện, 11 viên được 1. Bãi quái chương II sẽ rơi trung phẩm.'], ['Linh thạch thượng phẩm', 'Cho chương III trở đi, chưa có trong bản này.'], ['Linh thạch cực phẩm', 'Cho các chương cuối, chưa có trong bản này.']];
   LT.forEach(([n, d], i) => { ITEM['lt' + i] = [n, 'stone', d]; });
   for (const k of ['lt0', 'lt3', 'yeudan1', 'dankhi', 'tp_kimcang']) console.assert(itemIcon(k).width === 20, 'icon', k);
 }

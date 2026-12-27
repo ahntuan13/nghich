@@ -559,7 +559,7 @@ const FIELD = {
       { who: 'hd1', x: 1266, y: 998, n: 'Tạp dịch cày ruộng', hoe: 1, path: [[1266, 998], [1320, 998], [1320, 984], [1266, 984]], line: 'Ruộng linh mễ này nuôi cả phái.' },
       { who: 'hd1', ...bowWalk(0), n: 'Đệ tử bái tượng', line: 'Mỗi sáng bái Linh Phù một lạy, tâm mới tĩnh.' }, { who: 'hd2', ...bowWalk(1), n: 'Nữ đệ tử bái tượng', line: 'Chữ trên Linh Phù sáng hơn mỗi khi có người đột phá.' },
       { who: 'hd2', x: 960, y: 1160, n: 'Đệ tử tiếp dẫn', join: 'huyendao', line: 'Ai có thư tiến cử thì đưa ta xem. Không có thư thì chỉ được làm khách.' },
-      { who: 'hd1', x: 1280, y: 668, n: 'Đan sư Huyệt Phù', shop: 'dan', line: '' },
+      { who: 'hd1', x: 1280, y: 668, n: 'Đan sư Huyệt Phù', shop: 'dan', line: '' }, { who: 'hd2', x: 760, y: 1280, n: 'Chấp sự Linh Thạch Điện', shop: 'lt', line: '' },
       { who: 'hd2', x: 520, y: 668, n: 'Chấp sự cống hiến', shop: 'cong', line: '' },
       { who: 'smith', x: 440, y: 950, n: 'Thợ rèn Huyệt Phù', shop: 'wep', line: 'Bùa vẽ bằng huyết mực, mua bằng bạc. Bùa đắt thì nổ to.' },
       { who: 'monk', x: 400, y: 296, n: 'Sư chùa Linh Thú', line: 'A Di Đà Phật. Thú cũng có linh tính, thí chủ đối đãi tử tế thì chúng trả ơn.' }] },
@@ -571,7 +571,7 @@ const FIELD = {
       { who: 'ta1', x: 1266, y: 998, n: 'Tạp dịch cày ruộng', hoe: 1, path: [[1266, 998], [1320, 998], [1320, 984], [1266, 984]], line: 'Đất ở đây thấm âm khí, trồng gì cũng xanh tím.' },
       { who: 'ta1', ...bowWalk(0), n: 'Đệ tử bái phiên', line: 'Âm Phiên trấn phái, oan hồn trong đó cũng phải cúi đầu.' }, { who: 'ta2', ...bowWalk(1), n: 'Nữ đệ tử bái phiên', line: 'Đêm rằm, ấn trên phiên sáng tím cả sân.' },
       { who: 'ta1', x: 960, y: 1160, n: 'Đệ tử tiếp dẫn', join: 'thiam', line: 'Có thư tiến cử thì đưa đây. Người sống vào Âm Phiến phải chịu được mùi tử khí.' },
-      { who: 'ta2', x: 1280, y: 668, n: 'Đan sư Âm Phiến', shop: 'dan', line: '' },
+      { who: 'ta2', x: 1280, y: 668, n: 'Đan sư Âm Phiến', shop: 'dan', line: '' }, { who: 'ta1', x: 760, y: 1280, n: 'Chấp sự Linh Thạch Điện', shop: 'lt', line: '' },
       { who: 'ta1', x: 520, y: 668, n: 'Chấp sự cống hiến', shop: 'cong', line: '' },
       { who: 'smith', x: 440, y: 950, n: 'Thợ rèn Âm Phiến', shop: 'wep', line: 'Phiên nhuộm trong nước xác thì âm khí bám mãi không đi. Trả bằng bạc.' },
       { who: 'monk', x: 400, y: 296, n: 'Sư chùa U Minh', line: 'A Di Đà Phật. Người sống luyện xác, chùa này tụng kinh cho người chết được yên.' }] },
@@ -755,7 +755,7 @@ function makeField(id) {
     else { putB(bigOf(caveMouth(s), 2.2), 1660, 960, 110, 24); T.glows.push([1660, 920, '90,255,176', 46]); T.names.push([1660, 960, 'Âm Cốc', 120]);
       T.seclude = { x: 1660, y: 1010, n: 'Cửa Âm Cốc', mul: 1.5 }; T.lamps.push([1660, 950, '#5affb0', 40]); { const pd = medPad('#5affb0'); g2.drawImage(pd, 1660 - pd.width / 2, 1010 - pd.height / 2); } }
     // Diễn Võ Trường (Diễn Âm Trường): the hall of merit to the west, the alchemy hall to the east, the drill ground between
-    hallAt(520, 640, 100, false, 'Cống Hiến Đường'); hallAt(1280, 640, 100, false, 'Đan Phòng');
+    hallAt(520, 640, 100, false, 'Cống Hiến Đường'); hallAt(1280, 640, 100, false, 'Đan Phòng'); hallAt(760, 1250, 100, false, 'Linh Thạch Điện'); // on the gate terrace, left of the way up (Ahn 27/12)
     if (!TA) { for (const x of [760, 800, 1000, 1040]) putB(dummy(), x, 640, 6, 4); for (const x of [700, 1100]) putB(prop('rack', s), x, 696, 24, 5); }
     else for (let i = 0; i < 6; i++) { const x = 660 + i * 96; if (Math.abs(x - 900) < 60) continue; const c = document.createElement('canvas'); c.width = 8; c.height = 34; const x2 = c.getContext('2d'); x2.fillStyle = '#3a2a1e'; x2.fillRect(1, 2, 6, 32); x2.fillStyle = '#5a4430'; x2.fillRect(1, 2, 2, 32); putB(c, x, 660, 6, 4); }
     T.names.push([900, 600, TA ? 'Diễn Âm Trường' : 'Diễn Võ Trường', 0]); lantern(640, 706); lantern(1160, 706);
@@ -940,10 +940,10 @@ function duelAct(w, dt) { const D = w.duel; if ((D.t -= dt) > 0) return; D.t = w
 function duelWin(w) { const { sk, kind } = w.duel, v = SECTS[sk], own = sk === S.sect; w.dead = 1e9;
   if (!own) { const e = sectNh(sk); if (S.hes && !S.hes.includes(e)) { S.hes.push(e); setTimeout(() => { showBanner('Thêm hệ ' + NH[e][0]); toast(`Thắng ${v.n}, ngộ thêm hệ ${NH[e][0]}. Đánh quái sẽ tự dùng hệ khắc nó.`); }, 3200); } }
   W.cheer = 0; for (const n of W.npc.slice(0, 5)) floats.push({ x: n.x, y: n.y - 74, s: 'Thua rồi!', c: '#ffb0a0', t: 0 });
-  S.vd = S.vd || {}; S.vdT = S.vdT || {}; const key = sk + kind, first = !S.vd[key], st = (kind === 'cm' ? 60 : 300) / (first ? 1 : 3) | 0; S.vd[key] = 1; S.vdT[key] = Date.now(); if (kind === 'cm') S.stone2 = (S.stone2 | 0) + st; else S.stone += st; /* the sect master is a Kết Đan fight: trung phẩm */
+  S.vd = S.vd || {}; S.vdT = S.vdT || {}; const key = sk + kind, first = !S.vd[key], st = (kind === 'cm' ? 600 : 300) / (first ? 1 : 3) | 0; S.vd[key] = 1; S.vdT[key] = Date.now(); S.stone += st;
   if (first && kind === 'pho') { ownWep(v.wep); showBanner('Đoạt ' + wepName(v.wep)); toast(`Thắng ${w.n}: đoạt ${wepName(v.wep)}${own ? '' : ' (vũ khí phái khác, mạnh 80%)'} và ${st} linh thạch. Muốn có chiêu của nó phải đoạt bí tịch từ Chưởng môn.`); }
-  else if (first) { S.bitich = S.bitich || {}; S.bitich[v.wep] = 1; showBanner('Đoạt bí tịch ' + wepName(v.wep)); toast(`Thắng ${w.n}: đoạt bí tịch ${wepName(v.wep)}${own ? '' : ' (80%)'} và ${st} linh thạch trung phẩm. Cầm ${wepName(v.wep)} là dùng được chiêu: ${GIFT_SK[heMain()] || ''}`); }
-  else toast(`Thắng ${w.n} lần nữa: ${st} linh thạch${kind === 'cm' ? ' trung phẩm' : ''}.`);
+  else if (first) { S.bitich = S.bitich || {}; S.bitich[v.wep] = 1; showBanner('Đoạt bí tịch ' + wepName(v.wep)); toast(`Thắng ${w.n}: đoạt bí tịch ${wepName(v.wep)}${own ? '' : ' (80%)'} và ${st} linh thạch. Cầm ${wepName(v.wep)} là dùng được chiêu: ${GIFT_SK[heMain()] || ''}`); }
+  else toast(`Thắng ${w.n} lần nữa: ${st} linh thạch.`);
   qEvent(kind === 'cm' ? 'duelcm' : 'duelpho');
   if (fight) { fight.boss = w.n; setTimeout(() => showFight('Thắng ' + w.n), 1500); } save(); Cloud.push(); }
 // the arena (Ahn 26/12): vice master from chân truyền (Trúc Cơ) for the sect's weapon, master from trưởng lão (Kết Đan) for its manual; any of the three sects
@@ -998,7 +998,7 @@ function cbHud(cb) { const el = document.getElementById('cbT'); if (!el) return;
   el.style.color = C[1]; el.textContent = `Boss ${C[0]} · ${FIELD[cb.g].n}${b ? ' · phía ' + cbWhere(b, W) : ''} · còn ${Math.ceil(cb.left / 60e3)}'` + ` · ${cb.traits.map(i => CB_TRAIT[i][0]).join(', ')}`; }
 function cbWin(w, P) {
   const c = w.boss.cb, [lo, hi] = CB_DROP[c], n = lo + ((Math.random() * (hi - lo + 1)) | 0), st = n * Math.pow(10, c + 1);
-  if (st >= 1000) S.stone2 = (S.stone2 | 0) + Math.round(st / 10); else S.stone += st; /* the purple and gold ones pay trung phẩm */ S.cbk = w.slot; w.dead = 1e9; if (fight) fight.st += st;
+  S.stone += st; S.cbk = w.slot; w.dead = 1e9; if (fight) fight.st += st;
   const extra = '';
   showBanner(`Hạ boss ${CB_COL[c][0]}`); toast(`Hạ ${w.n}: ${n} linh thạch ${CB_COL[c][0]}.${extra} Boss sau xuất hiện sau ${Math.ceil(((w.slot + 1) * CB_H - Date.now()) / 60e3)} phút.`); cbHud(null);
   if (fight) setTimeout(() => showFight('Hạ ' + w.n), 1500);
@@ -1025,6 +1025,7 @@ function fieldNpcAct(n) {
   if (n.shop === 'wep') return { t: 'F  Mua binh khí · ' + n.n, go: openWepShop };
   if (n.shop === 'med') return { t: 'F  Mua thuốc · ' + n.n, go: openMed };
   if (n.shop === 'dan') return { t: 'F  Luyện đan · ' + n.n, go: brew };
+  if (n.shop === 'lt') return { t: 'F  Luyện linh thạch · ' + n.n, go: openRefine };
   if (n.shop === 'cong') return { t: 'F  Đổi đồ bằng bạc · ' + n.n, go: openShop };
   return { t: 'F  Nói chuyện · ' + n.n, go: () => say(n.n, n.line) };
 }
@@ -1099,6 +1100,7 @@ const stoneHTML = n => `<img class="lt" src="${icoOf('lt0')}" alt="" title="Linh
 const moneyHTML = () => stoneHTML(S.stone) + (S.stone2 ? ' ' + stone2HTML(S.stone2) : '');
 const hasSt = c => S.stone >= (c.stone | 0) && (S.stone2 | 0) >= (c.stone2 | 0), costHTML = c => c.stone2 ? stone2HTML(c.stone2) + ' trung phẩm' : stoneHTML(c.stone);
 const bacHTML = n => `<b style="color:#e8e8f0">⬤</b> ${(n || 0).toLocaleString('vi')} bạc`;
+const fieldCh = () => (fieldId && FIELD[fieldId] && FIELD[fieldId].ch) | 0; // the chapter a beast ground belongs to; every ground so far is chapter I
 const REFINE = 11; /* 11 hạ phẩm make 1 trung phẩm: one lost in the refining, so chapter II stones still come from chapter II beasts */
 const atPortal = () => W.T.portal && Math.hypot(hero.x - W.T.portal[0], hero.y - W.T.portal[1]) < 44;
 function nearAct() {
@@ -1244,11 +1246,11 @@ function orbDrop(ch) { const lack = ORB_K.filter(e => !orbOn(e)); if (!lack.leng
 function kill(w) {
   Snd.play('kill'); sheet('impacts-death-poof', w.x, w.y - 8); w.dead = 25; w.hp = 0; w.aggro = 0;
   const P = lvPow(w.lv), tv = killTv(S.r, S.s, w.lv) * (w.boss ? 10 : 1), st = w.boss || Math.random() < .5 ? Math.round(2 * (Math.round(P) + ((Math.random() * (P * .6 + 1)) | 0)) * (!w.boss && w.lv >= 4 && w.lv <= 6 ? 1.3 : 1)) : 0, bc = Math.round(1 + P + Math.random() * P) * (w.boss ? 20 : 1);
-  const t2 = w.lv >= 15; /* chapter II (Kết Đan, cấp 15+) beasts pay trung phẩm: a tenth as many, the remainder by chance */ const st2 = t2 ? Math.floor(st / 10) + (Math.random() < st % 10 / 10 ? 1 : 0) : 0; addTv(tv); if (t2) S.stone2 = (S.stone2 | 0) + st2; else S.stone += st; S.bac = (S.bac || 0) + bc; if (fight) { fight.kills++; fight.tv += tv; fight.st += st + (w.boss && !w.boss.cb ? Math.round(P * 20) : 0); } floats.push({ x: w.x, y: w.y - 50, s: `+${tv} tu vi` + (t2 ? (st2 ? `  ◈${st2}` : '') : st ? `  ◆${st}` : '') + `  ⬤${bc}`, c: '#9ad0ff', t: 0 });
+  const t2 = fieldCh() >= 2; /* only chapter II grounds pay trung phẩm, a tenth as many; chapter I pays hạ phẩm alone (Ahn 27/12) */ const st2 = t2 ? Math.floor(st / 10) + (Math.random() < st % 10 / 10 ? 1 : 0) : 0; addTv(tv); if (t2) S.stone2 = (S.stone2 | 0) + st2; else S.stone += st; S.bac = (S.bac || 0) + bc; if (fight) { fight.kills++; fight.tv += tv; fight.st += st + (w.boss && !w.boss.cb ? Math.round(P * 20) : 0); } floats.push({ x: w.x, y: w.y - 50, s: `+${tv} tu vi` + (t2 ? (st2 ? `  ◈${st2}` : '') : st ? `  ◆${st}` : '') + `  ⬤${bc}`, c: '#9ad0ff', t: 0 });
   const DL = w.boss ? w.boss.drops : DROPS[w.k] || []; for (const [it, ch] of DL) if (Math.random() < ch) { gain(it, 1); if (fight) fight.drops[it] = (fight.drops[it] || 0) + 1; }
-  if (w.lv >= 15 && !w.duel && !(w.boss && w.boss.cb != null) && !DL.some(([it]) => it === 'yeudan3') && (w.boss || Math.random() < .12)) { gain('yeudan3', 1); if (fight) fight.drops.yeudan3 = (fight.drops.yeudan3 || 0) + 1; } /* chapter II beasts: Yêu đan cấp 2, every boss one */
+  if (fieldCh() >= 2 && !w.duel && !(w.boss && w.boss.cb != null) && !DL.some(([it]) => it === 'yeudan3') && (w.boss || Math.random() < .12)) { gain('yeudan3', 1); if (fight) fight.drops.yeudan3 = (fight.drops.yeudan3 || 0) + 1; } /* chapter II beasts: Yêu đan cấp 2, every boss one */
   if (w.boss && (w.boss.tier === 3 || (w.duel && w.duel.kind === 'cm'))) orbDrop(w.boss.tier === 3 ? ORB_DROP.hunt : ORB_DROP.cm);
-  if (w.duel) duelWin(w); else if (w.boss && w.boss.cb != null) cbWin(w, P); else if (w.boss) { const rs = w.boss.tier === 3 ? 900 : BOSS_RESPAWN; w.dead = rs; toast(`Hạ ${w.n}! Nó sẽ hiện lại sau ${rs / 60} phút.`); if (w.lv >= 15) S.stone2 = (S.stone2 | 0) + Math.round(P * 2); else S.stone += Math.round(P * 20); if (fight) { fight.boss = w.n; setTimeout(() => showFight('Hạ ' + w.n), 1500); } }
+  if (w.duel) duelWin(w); else if (w.boss && w.boss.cb != null) cbWin(w, P); else if (w.boss) { const rs = w.boss.tier === 3 ? 900 : BOSS_RESPAWN; w.dead = rs; toast(`Hạ ${w.n}! Nó sẽ hiện lại sau ${rs / 60} phút.`); if (fieldCh() >= 2) S.stone2 = (S.stone2 | 0) + Math.round(P * 2); else S.stone += Math.round(P * 20); if (fight) { fight.boss = w.n; setTimeout(() => showFight('Hạ ' + w.n), 1500); } }
   const q = Q(); if (q && q.goal.kill === w.k && qActive()) { S.qc++; updQuest(); }
   if (member() && (W.sect ? S.sect === 'hangnhac' : FIELD[W.field] && (FIELD[W.field].from === 'hangnhac' ? S.sect === 'hangnhac' : FIELD[FIELD[W.field].from] && FIELD[FIELD[W.field].from].sect === S.sect))) qEvent('yeu');
   live.push(createFx(X.smallExplosion, { x: w.x, y: w.y, size: .6 })); save();
@@ -1648,7 +1650,7 @@ function openCult() {
   if (!S) return; const m = document.getElementById('cult'), nx = nextOf(S.r, S.s), c = cost(S.r, S.s), need = needTv(S.r, S.s);
   if (!nx) { m.innerHTML = `<h3>${rname(S.r, S.s)}</h3><p>Đã tới đỉnh của bản này.</p><div class="row2"><button id="cuX">Đóng</button></div>`; }
   else {
-    const rows = [[`Tu vi ${Math.floor(S.tv)}/${need}`, S.tv >= need, null], [c.stone2 ? `Linh thạch trung phẩm: có ${stone2HTML(S.stone2)}, cần ${stone2HTML(c.stone2)}<br><small>Đan sư luyện ${REFINE} hạ phẩm thành 1 trung phẩm.</small>` : `Linh thạch: có ${stoneHTML(S.stone)}, cần ${stoneHTML(c.stone)}`, hasSt(c), null], ...Object.entries(c.items).map(([k, n]) => [`${ITEM[k][0]} ${S.items[k] || 0}/${n}<br><small>${ITEM[k][2]}</small>`, (S.items[k] || 0) >= n, k])];
+    const rows = [[`Tu vi ${Math.floor(S.tv)}/${need}`, S.tv >= need, null], [c.stone2 ? `Linh thạch trung phẩm: có ${stone2HTML(S.stone2)}, cần ${stone2HTML(c.stone2)}<br><small>Linh Thạch Điện ở mỗi phái luyện ${REFINE} hạ phẩm thành 1 trung phẩm.</small>` : `Linh thạch: có ${stoneHTML(S.stone)}, cần ${stoneHTML(c.stone)}`, hasSt(c), null], ...Object.entries(c.items).map(([k, n]) => [`${ITEM[k][0]} ${S.items[k] || 0}/${n}<br><small>${ITEM[k][2]}</small>`, (S.items[k] || 0) >= n, k])];
     const ok = rows.every(r => r[1]);
     m.innerHTML = `<h3>${rname(S.r, S.s)} → ${rname(...nx)}</h3><p style="margin:0;font-size:13px">${c.kiep ? `Lên cảnh giới mới phải qua thiên kiếp: ${c.kiep} đạo lôi. Đứng yên hứng sét, mỗi đạo chịu được làm thân thể mạnh thêm; vào kiếp với đầy máu và mang thuốc.` : 'Đủ cả ba thứ thì đột phá được.'}${S.open.meditate ? '' : ' Chưa biết tâm pháp nên chưa ngồi thiền được.'}</p><ul>${rows.map(([t, o, k]) => `<li>${k ? `<img src="${icoOf(k)}" width="28" height="28" style="image-rendering:pixelated" alt="">` : ''}<span class="${o ? 'ok' : 'no'}">${o ? '✓' : '✗'}</span><span>${t}</span></li>`).join('')}</ul>${c.kiep ? kiepSlotsHTML() : ''}<div class="row2"><button id="cuGo" ${ok ? '' : 'disabled'}>${c.kiep ? 'Độ kiếp' : 'Đột phá'}</button><button id="cuX">Đóng</button></div>`;
     m.querySelector('#cuGo').onclick = () => { const prot = c.kiep ? kiepSlotsRead(m) : null; S.stone -= c.stone | 0; S.stone2 = (S.stone2 | 0) - (c.stone2 | 0); for (const [k, n] of Object.entries(c.items)) S.items[k] -= n; renderBag(); m.hidden = true; if (c.kiep) startKiep(c.kiep, c.items, prot); else doBreak(); };
@@ -2336,7 +2338,7 @@ function sectWork(T2, d) {
   if (tr) return { x: tr.x, y: tr.y - 60, t: hero.carry ? 'Đang mang đồ, nộp trước đã' : 'F  Đốn củi (3 bó)', go: hero.carry ? () => {} : chore(() => { tr.cut = 90; hero.carry = 'wood'; hero.atk = .4; add(X.swordSlash, { x: tr.x, y: tr.y - 14, radius: 14, palette: ['#3a2a1a', '#5a4028', '#8a6a3a', '#c09a60', '#e0c890', '#fff0c0', '#ffffff'] }); toast('Được một bó củi. Mang về kho củi cạnh Tạp Vụ Phòng.'); }) };
   if (d(T2.spots.woodshed, 44) && hero.carry === 'wood') return { x: T2.spots.woodshed[0], y: T2.spots.woodshed[1] - 46, t: 'F  Nộp củi', go: chore(deliverWood) };
   const sp = (k, r, t, go) => d(T2.spots[k], r) ? { x: T2.spots[k][0], y: T2.spots[k][1] - 70, t, go } : null;
-  return sp('nhiemvu', 60, 'F  Nhiệm Vụ Đường', openTasks) || sp('conghien', 56, 'F  Cống Hiến Đường', openShop) || sp('danphong', 52, 'F  Đan Phòng · luyện đan', brew) || sp('tangkinh', 50, 'F  Tàng Kinh Các', () => toast('Tàng Kinh Các ba tầng. Tầng một cho đệ tử áo xám tới áo đen đọc tâm pháp nhập môn.')) || sp('daidien', 80, 'F  Đại Điện', () => toast('Đại Điện Hằng Hà. Tông chủ bế quan; chỉ ra mặt khi có kẻ đủ Trúc Cơ Viên Mãn tới khiêu chiến.')) || sp('tapvu', 56, 'F  Tạp Vụ Phòng', () => toast(`Hôm nay: ${today().vat}/10 vạc nước, ${today().cui}/10 bó củi.`)) || null;
+  return sp('nhiemvu', 60, 'F  Nhiệm Vụ Đường', openTasks) || sp('conghien', 56, 'F  Cống Hiến Đường', openShop) || sp('danphong', 52, 'F  Đan Phòng · luyện đan', brew) || sp('linhthach', 56, 'F  Linh Thạch Điện · luyện linh thạch', openRefine) || sp('tangkinh', 50, 'F  Tàng Kinh Các', () => toast('Tàng Kinh Các ba tầng. Tầng một cho đệ tử áo xám tới áo đen đọc tâm pháp nhập môn.')) || sp('daidien', 80, 'F  Đại Điện', () => toast('Đại Điện Hằng Hà. Tông chủ bế quan; chỉ ra mặt khi có kẻ đủ Trúc Cơ Viên Mãn tới khiêu chiến.')) || sp('tapvu', 56, 'F  Tạp Vụ Phòng', () => toast(`Hôm nay: ${today().vat}/10 vạc nước, ${today().cui}/10 bó củi.`)) || null;
 }
 function fillVat(i) {
   const D2 = today(); if (D2.vat >= 10) return toast('Mười vạc đã đầy. Mai lại gánh.');
@@ -2366,10 +2368,16 @@ function showFight(why, leaving) {
 }
 function brew() {
   const m = document.getElementById('cult'), it = S.items, has = r => Object.entries(r).every(([k, n]) => (it[k] || 0) >= n);
-  m.innerHTML = `<h3>Đan sư</h3><p style="margin:0;font-size:13px">Linh thạch: ${moneyHTML()}. Mang thảo dược tới luyện, hoặc trả linh thạch. Tụ Khí Đan để qua Ngưng Khí tầng 5, Trúc Cơ Đan để lên Trúc Cơ. Đánh yêu thú rơi linh thạch.</p><ul>${DAN.map(([k, r, c, both], i) => `<li><img src="${icoOf(k)}" width="28" height="28" style="image-rendering:pixelated" alt=""><span style="flex:1">${ITEM[k][0]} · có ${it[k] || 0}<br><small>Luyện từ: ${Object.entries(r).map(([q, n]) => `${ITEM[q][0]} ${it[q] || 0}/${n}`).join(', ')}</small></span>${both ? `<button data-h="${i}" ${has(r) && S.stone >= c ? '' : 'disabled'}>Luyện · ${stoneHTML(c)}</button>` : `<button data-h="${i}" ${has(r) ? '' : 'disabled'}>Luyện</button><button data-s="${i}" ${S.stone >= c ? '' : 'disabled'}>Trả ${stoneHTML(c)}</button>`}</li>`).join('')}<li><img src="${icoOf('lt1')}" width="28" height="28" style="image-rendering:pixelated" alt=""><span style="flex:1">Linh thạch trung phẩm · có ${S.stone2 | 0}<br><small>Luyện từ ${REFINE} linh thạch hạ phẩm (có ${S.stone | 0}). Từ Kết Đan, đột phá tiêu bằng trung phẩm.</small></span><button data-lt="1" ${S.stone >= REFINE ? '' : 'disabled'}>Luyện 1</button><button data-lt="9999" ${S.stone >= REFINE ? '' : 'disabled'}>Luyện hết</button></li></ul><div class="row2"><button id="cuX">Đóng</button></div>`;
-  m.querySelectorAll('[data-lt]').forEach(b => b.onclick = () => { const n = Math.min(+b.dataset.lt, Math.floor(S.stone / REFINE)); if (n < 1) return; S.stone -= n * REFINE; S.stone2 = (S.stone2 | 0) + n; toast(`Đan sư luyện ${n * REFINE} hạ phẩm thành ${n} linh thạch trung phẩm.`); save(); brew(); });
+  m.innerHTML = `<h3>Đan sư</h3><p style="margin:0;font-size:13px">Linh thạch: ${moneyHTML()}. Mang thảo dược tới luyện, hoặc trả linh thạch. Tụ Khí Đan để qua Ngưng Khí tầng 5, Trúc Cơ Đan để lên Trúc Cơ. Đánh yêu thú rơi linh thạch.</p><ul>${DAN.map(([k, r, c, both], i) => `<li><img src="${icoOf(k)}" width="28" height="28" style="image-rendering:pixelated" alt=""><span style="flex:1">${ITEM[k][0]} · có ${it[k] || 0}<br><small>Luyện từ: ${Object.entries(r).map(([q, n]) => `${ITEM[q][0]} ${it[q] || 0}/${n}`).join(', ')}</small></span>${both ? `<button data-h="${i}" ${has(r) && S.stone >= c ? '' : 'disabled'}>Luyện · ${stoneHTML(c)}</button>` : `<button data-h="${i}" ${has(r) ? '' : 'disabled'}>Luyện</button><button data-s="${i}" ${S.stone >= c ? '' : 'disabled'}>Trả ${stoneHTML(c)}</button>`}</li>`).join('')}</ul><div class="row2"><button id="cuX">Đóng</button></div>`;
   m.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { const [k, r, c, both] = DAN[+b.dataset.h]; if (!has(r) || (both && S.stone < c)) return; if (both) S.stone -= c; for (const [q, n] of Object.entries(r)) it[q] -= n; gain(k, 1); toast(`Đan sư luyện xong một ${ITEM[k][0]}.`); save(); brew(); });
   m.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const [k, , c] = DAN[+b.dataset.s]; if (S.stone < c) return; S.stone -= c; gain(k, 1); toast(`Đan sư luyện xong một ${ITEM[k][0]}.`); save(); brew(); });
+  m.querySelector('#cuX').onclick = () => m.hidden = true; m.hidden = false; stopMed();
+}
+// Linh Thạch Điện, one in every sect: chapter I only drops hạ phẩm, so trung phẩm for chapter II is refined here (Ahn 27/12)
+function openRefine() {
+  const m = document.getElementById('cult'), can = Math.floor(S.stone / REFINE);
+  m.innerHTML = `<h3>Linh Thạch Điện</h3><p style="margin:0;font-size:13px">Chương I chỉ có linh thạch hạ phẩm. Từ Kết Đan (chương II) đột phá tiêu bằng trung phẩm: mang hạ phẩm tới đây luyện, ${REFINE} viên được 1 viên, viên thừa ra là hao hụt.</p><ul><li><img src="${icoOf('lt0')}" width="28" height="28" style="image-rendering:pixelated" alt=""><span style="flex:1">Linh thạch hạ phẩm · có ${S.stone | 0}</span></li><li><img src="${icoOf('lt1')}" width="34" height="34" style="image-rendering:pixelated" alt=""><span style="flex:1">Linh thạch trung phẩm · có ${S.stone2 | 0}<br><small>Luyện được ${can} viên.</small></span>${[1, 10].map(n => `<button data-lt="${n}" ${can >= n ? '' : 'disabled'}>Luyện ${n}</button>`).join('')}<button data-lt="9999" ${can ? '' : 'disabled'}>Luyện hết</button></li></ul><div class="row2"><button id="cuX">Đóng</button></div>`;
+  m.querySelectorAll('[data-lt]').forEach(b => b.onclick = () => { const n = Math.min(+b.dataset.lt, Math.floor(S.stone / REFINE)); if (n < 1) return; S.stone -= n * REFINE; S.stone2 = (S.stone2 | 0) + n; toast(`Luyện ${n * REFINE} hạ phẩm thành ${n} linh thạch trung phẩm.`); renderBag(); save(); openRefine(); });
   m.querySelector('#cuX').onclick = () => m.hidden = true; m.hidden = false; stopMed();
 }
 const SHOP = [['tukhi', 20, 0], ['linhchi', 8, 0], ['tiloi1', 60, 0], ['huyenvu1', 80, 0], ['tiloi2', 220, 0, [2, 0]], ['huyenvu2', 260, 0, [2, 0]], ['tiloi3', 600, 0, [3, 0]], ['huyenvu3', 700, 0, [3, 0]], ['hnlenh', 600, 1], ['tp_tunguyen', 500, 0, [2, 0]]];
@@ -2879,7 +2887,7 @@ function render() {
 // the online copy tells its build in version.txt: when a newer one is up, offer a reload (saving first)
 if (window.BUILD && /^https?:/.test(location.protocol)) { const upd = document.getElementById('updB'), check = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== window.BUILD) upd.hidden = false; }).catch(() => {});
   upd.onclick = () => { save(); Cloud.push(); setTimeout(() => location.reload(), 600); }; setInterval(check, 5 * 60e3); document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); }); setTimeout(check, 20e3); }
-window.dbg = { WFX, brew: () => brew(), wepName: () => wepName(hero.weapon), walkable: (x, y) => walkable(x, y), qTarget: () => qTarget(), needTv: (r, s) => needTv(r, s), ff: sec => { for (let t = 0; t < sec; t += .05) { T += .05; hero.t += .05; step(.05); } }, cost: (r, s) => cost(r, s), kiep: () => kiep, autoOn: () => autoOn, W_, P_, WV, BLADE: () => BLADE, fid: () => fieldId, pvp: () => pvp, nearAct, near: r => near(r), shots: () => shots.length, atk: () => [hero.atk, hero.cast, hero.pose], rankUp, openShop, duelAsk, fieldW: () => FIELDW, enterField, leaveField, joinSect, openWepShop, openMed, drinkPot, FIELD, asc: () => asc, view: () => [VW, VH], buildLook, teleport, say, goTo, setAuto, auto: () => autoOn, hero, cam, setSeason, W: () => W, enterCave, leaveCave, FIELDS, interact, prof: () => PROF, travel, openWorld, sectWorld: () => sectWorld(season), today: () => today(), S: () => S, Q: () => Q(), npcAct, kill, openCult, doBreak, startKiep, HERBS, NPC, toggleMed, demoOff: () => { demo = false; hero.tx = hero.path = null; } };
+window.dbg = { WFX, brew: () => brew(), refine: () => openRefine(), wepName: () => wepName(hero.weapon), walkable: (x, y) => walkable(x, y), qTarget: () => qTarget(), needTv: (r, s) => needTv(r, s), ff: sec => { for (let t = 0; t < sec; t += .05) { T += .05; hero.t += .05; step(.05); } }, cost: (r, s) => cost(r, s), kiep: () => kiep, autoOn: () => autoOn, W_, P_, WV, BLADE: () => BLADE, fid: () => fieldId, pvp: () => pvp, nearAct, near: r => near(r), shots: () => shots.length, atk: () => [hero.atk, hero.cast, hero.pose], rankUp, openShop, duelAsk, fieldW: () => FIELDW, enterField, leaveField, joinSect, openWepShop, openMed, drinkPot, FIELD, asc: () => asc, view: () => [VW, VH], buildLook, teleport, say, goTo, setAuto, auto: () => autoOn, hero, cam, setSeason, W: () => W, enterCave, leaveCave, FIELDS, interact, prof: () => PROF, travel, openWorld, sectWorld: () => sectWorld(season), today: () => today(), S: () => S, Q: () => Q(), npcAct, kill, openCult, doBreak, startKiep, HERBS, NPC, toggleMed, demoOff: () => { demo = false; hero.tx = hero.path = null; } };
 let PROF = 0;
 let rAcc = 0, slowT = 0;
 function tick(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt; hero.t += dt; step(dt); rAcc += dt;

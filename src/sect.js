@@ -338,6 +338,7 @@ function placeSect(season, gr) {
   for (const x of [1010, 1190]) put(flagPole(BLUE), x, 1036, [4, 3]);
   // Đan Phòng to the west, Tàng Kinh Các to the east, each a terrace of its own a step below the great hall's
   hallAt(640, 790, 120, false, BLUE, 'danphong'); put(jars(s), 740, 800, [40, 8]); put(danLo(), 536, 820, [30, 8]); T.danlo = [536, 820]; lamp(560, 880); lamp(720, 880);
+  hallAt(820, 2480, 104, false, BLUE, 'linhthach'); lamp(750, 2560); lamp(890, 2560); // Linh Thạch Điện on the gate terrace: hạ phẩm refined into trung phẩm (Ahn 27/12)
   put(pagoda(s), 1560, 790, [70, 16]); T.spots.tangkinh = [1560, 800]; lamp(1480, 880); lamp(1640, 880);
   // Đại Điện Chưởng Môn on the highest terrace of the row, the sect's statue before it
   hallAt(1100, 540, 260, true, BLUE, 'daidien');
@@ -357,7 +358,7 @@ function placeSect(season, gr) {
   T.herbs = [[1790, 600], [2100, 640], [1810, 260], [2120, 260], [120, 1640], [260, 1920], [700, 2360], [1500, 2360], [1900, 1700], [380, 1740], [460, 1300], [1750, 860], [450, 860], [1000, 2400], [170, 470], [1380, 180]];
   T.hauson = [1740, 80, 2160, 720];
   T.names = [[1100, 540, 'Đại Điện Chưởng Môn', 130], [1560, 790, 'Tàng Kinh Các', 150], [640, 790, 'Đan Phòng', 84], [880, 250, 'Động Phủ Trưởng Lão', 70], [1010, 250, 'Động Phủ Trưởng Lão', 70], [1150, 250, 'Nội Môn Đệ Tử Xá', 72],
-    [1680, 1100, 'Cống Hiến Đường', 84], [1100, 1060, 'Sân Diễn Võ', -20], [1600, 1846, 'Dược Viên', 40], [600, 1700, 'Khu Tạp Dịch', -10], [580, 1914, 'Ruộng Tạp Dịch', 58], [1950, 300, 'Hậu Sơn · Cấm Địa', 0], [1100, 2250, 'Sơn Môn', 0],
+    [1680, 1100, 'Cống Hiến Đường', 84], [1100, 1060, 'Sân Diễn Võ', -20], [1600, 1846, 'Dược Viên', 40], [600, 1700, 'Khu Tạp Dịch', -10], [580, 1914, 'Ruộng Tạp Dịch', 58], [1950, 300, 'Hậu Sơn · Cấm Địa', 0], [1100, 2250, 'Sơn Môn', 0], [820, 2480, 'Linh Thạch Điện', 84],
     [450, 1790, 'Tạp Vụ Phòng', 84], [840, 1400, 'Nhiệm Vụ Đường', 84], [1360, 1400, 'Binh Khí Các', 80], [820, 1760, 'Đệ Tử Xá', 70], [600, 1440, 'Đệ Tử Xá', 66], [1600, 1440, 'Đệ Tử Xá', 66], [1860, 1770, 'Nhà Dược Sư', 70],
     [165, 1700, 'Nhà Giữ Suối', 66], [250, 520, 'Chùa Hằng Sơn', 80], [1100, 722, 'Tượng Kiếm Hằng Hà', (T.statueH || 60) + 8], [1950, 430, 'Bế Quan Đài', -30], [2090, 150, 'Hằng Hà Cốc', 40],
     ...ACAD.map(([, x, y, n]) => [x, y, n, 84])];
