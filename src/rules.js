@@ -42,10 +42,10 @@ const ITEM = {
   chau_hoa: ['Hỏa Diễm Châu', 'img:chau_hoa', 'Khi dùng Ngũ Hành Quy Nhất (phím 2): 20% đòn nổ thành chí mạng gấp đôi. Rơi ngẫu nhiên khi hạ boss săn (khoảng 30%) hoặc thắng Chưởng môn trên võ đài (10%), viên nào là may rủi trong những viên còn thiếu. Thua đấu pháp sẽ mất một viên cho người thắng.'],
   chau_kim: ['Kim Cang Châu', 'img:chau_kim', 'Khi dùng Ngũ Hành Quy Nhất (phím 2): làm chậm mục tiêu; đối thủ cao hơn mình thì chồng 2 lớp, cao hơn 4 cấp trở lên 3 lớp. Rơi ngẫu nhiên khi hạ boss săn (khoảng 30%) hoặc thắng Chưởng môn trên võ đài (10%), viên nào là may rủi trong những viên còn thiếu. Thua đấu pháp sẽ mất một viên cho người thắng.'],
   chau_tho: ['Thổ Hồn Châu', 'img:chau_tho', 'Phòng vệ +20% (đòn nhận vào chia 1,2), cộng thẳng vào nhân vật khi có châu. Rơi ngẫu nhiên khi hạ boss săn (khoảng 30%) hoặc thắng Chưởng môn trên võ đài (10%), viên nào là may rủi trong những viên còn thiếu. Thua đấu pháp sẽ mất một viên cho người thắng.'],
-  tiloi1: ['Tị Lôi Châu (Hạ phẩm)', 'img:tiloi', 'Pháp bảo chống kiếp: giảm 20% sát thương lôi suốt lúc độ kiếp. Dùng mãi không mất. Mua ở Cống Hiến Đường; boss bãi đôi khi rơi.'],
+  tiloi1: ['Tị Lôi Châu (Hạ phẩm)', 'img:tiloi', 'Pháp bảo chống kiếp: giảm 20% sát thương lôi suốt lúc độ kiếp. Dùng mãi không mất. Bảo vật phải săn: boss bãi cấp 2–11 rơi (10%).'],
   tiloi2: ['Tị Lôi Châu (Trung phẩm)', 'img:tiloi', 'Pháp bảo chống kiếp: giảm 32% sát thương lôi suốt lúc độ kiếp. Dùng mãi không mất. Boss săn cấp 10–14 rơi (10%).'],
   tiloi3: ['Tị Lôi Châu (Thượng phẩm)', 'img:tiloi', 'Pháp bảo chống kiếp: giảm 45% sát thương lôi suốt lúc độ kiếp. Dùng mãi không mất. Boss săn cấp 15–18 rơi (8%).'],
-  huyenvu1: ['Huyền Vũ Thuẫn (Hạ phẩm)', 'img:huyenvu', 'Pháp bảo chống kiếp: tạo khiên bằng 60% khí huyết tối đa, vỡ khiên mới trừ vào máu thật. Dùng mãi không mất. Mua ở Cống Hiến Đường; boss bãi đôi khi rơi.'],
+  huyenvu1: ['Huyền Vũ Thuẫn (Hạ phẩm)', 'img:huyenvu', 'Pháp bảo chống kiếp: tạo khiên bằng 60% khí huyết tối đa, vỡ khiên mới trừ vào máu thật. Dùng mãi không mất. Bảo vật phải săn: boss bãi cấp 2–11 rơi (10%).'],
   huyenvu2: ['Huyền Vũ Thuẫn (Trung phẩm)', 'img:huyenvu', 'Pháp bảo chống kiếp: khiên bằng 90% khí huyết tối đa. Dùng mãi không mất. Boss săn cấp 10–14 rơi (10%).'],
   huyenvu3: ['Huyền Vũ Thuẫn (Thượng phẩm)', 'img:huyenvu', 'Pháp bảo chống kiếp: khiên bằng 120% khí huyết tối đa. Dùng mãi không mất. Boss săn cấp 15–18 rơi (8%).'],
   danloi: ['Dẫn Lôi Trâm', 'img:danloi', 'Vật tiêu hao, lắp vào ô pháp bảo: hút trọn một đạo sét (tự để dành cho đạo cuối cùng) rồi vỡ.'],
@@ -146,7 +146,7 @@ const SAVE_KEY = 'nghichmenh.c1';
 // SAVE_V 2 (25/12/2026): skills, treasures and all but the element weapons were removed, so every character starts again (Ahn's call)
 // SAVE_V 3 (27/12/2026): Ahn asked for every player to start over after the chapter I rework
 const SAVE_V = 3;
-const newSave = (name, gender, look) => ({ v: SAVE_V, name, gender, look, r: 0, s: 0, tv: 0, stone: 10, items: {}, q: 0, qc: 0, qtake: false, sect: null, open: {}, kills: {}, tut: 0, seen: Date.now(), hp: 100 });
+const newSave = (name, gender, look) => ({ v: SAVE_V, name, gender, look, r: 0, s: 0, tv: 0, stone: 10, items: {}, q: 0, qc: 0, qtake: false, sect: null, open: {}, kills: {}, tut: 0, seen: Date.now(), hp: 100, phong: 0, fly: 0 });
 // three characters per account on this device; the login screen picks the account, the select screen the slot
 const SLOTS = 3, slotKey = (acct, i) => `${SAVE_KEY}.${acct}.${i}`;
 let saveSlot = SAVE_KEY;

@@ -27,8 +27,8 @@ const STORY_Q = {
 };
 const GUIDE = [
   ['Mục tiêu', 'Làm theo bảng <b>Nhiệm vụ</b> ở góc trái, từ thôn tới tận Kết Đan. Bấm vào bảng, hoặc bấm <kbd>G</kbd>, nhân vật tự đi tới chỗ làm. Mũi tên vàng dưới chân cũng chỉ đường.'],
-  ['Đi lại', '<kbd>W A S D</kbd> hoặc phím mũi tên để đi, bấm chuột vào đất để tới đó. <kbd>F</kbd> nói chuyện, hái, nhặt, đọc bia. <kbd>V</kbd> ngự kiếm bay qua núi, sông (từ Trúc Cơ).'],
-  ['Đánh', '<kbd>Space</kbd> đánh thường: Ngưng Khí phóng 2 / 3 / 4 phi kiếm, linh phù hoặc đầu lâu nhỏ theo màu hệ (tầng 1–3 / 4–6 / 7–10). <kbd>X</kbd> bật tự đánh. <kbd>1</kbd> tuyệt kỹ ngũ hành, tốn linh lực. <kbd>2</kbd> Ngũ Hành Quy Nhất khi đã có Ngũ Hành Châu. Ra chiêu thì dưới chân có vòng sáng theo màu hệ.'],
+  ['Đi lại', '<kbd>W A S D</kbd> hoặc phím mũi tên để đi, bấm chuột vào đất để tới đó. <kbd>F</kbd> nói chuyện, hái, nhặt, đọc bia. <kbd>V</kbd> ngự kiếm bay qua núi, sông (lên Trúc Cơ, gặp Phó chưởng môn của phái học).'],
+  ['Đánh', '<kbd>Space</kbd> đánh thường: tầng 1 chém gần bằng vũ khí; từ tầng 2 / 4 / 7 gặp Đại đệ tử của phái học phóng 2 / 3 / 4 phi kiếm, linh phù hoặc đầu lâu nhỏ theo màu hệ. Vũ khí mua chỉ tăng sát thương. <kbd>X</kbd> bật tự đánh. <kbd>1</kbd> tuyệt kỹ ngũ hành, tốn linh lực. <kbd>2</kbd> Ngũ Hành Quy Nhất khi đã có Ngũ Hành Châu. Ra chiêu thì dưới chân có vòng sáng theo màu hệ.'],
   ['Ngũ hành', 'Đánh hệ mình khắc thì mạnh hơn 20% (vũ khí phái 30%), đánh hệ khắc mình thì yếu đi chừng ấy. Quái ghi hệ trong ngoặc trước tên.'],
   ['Linh lực', 'Thanh lam dưới thanh máu. Tự hồi chậm, ngồi thiền hồi nhanh. <kbd>R</kbd> uống Hồi Linh Đan, <kbd>T</kbd> uống thuốc máu.'],
   ['Tu luyện', 'Ngưng Khí chủ yếu lên bằng săn quái và nhiệm vụ; ngồi thiền (<kbd>Q</kbd>) được rất ít, chỉ ngồi được ở chỗ bế quan. <kbd>B</kbd> mở bảng Tu luyện: đủ tu vi, linh thạch và vật phẩm thì đột phá.'],

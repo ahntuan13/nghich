@@ -47,7 +47,7 @@ const HNZ = [
   [3, 760, 130, 1440, 310, 30, 0],        // Động Phủ Trưởng Lão / Nội Môn
   [8, 1436, 200, 1752, 244, 0, 0],        // rope bridge to the back mountain
   [7, 1740, 80, 2160, 720, 60, 1],        // Hậu Sơn & Cấm Địa
-  [6, 1880, 150, 2030, 250, 34, 1],       // pool under the waterfall
+  [6, 1872, 128, 2038, 262, 44, 1],       // pool under the waterfall, its top right at the fall's foot (Ahn 27/12: thác chảy vào ao)
 ];
 // earth paths that bend: [points, half width]; they lie on grass only, under halls, yards and stairs (Ahn: mềm mại, uốn cong, không ghép)
 const HN_CURVES = [

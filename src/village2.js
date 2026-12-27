@@ -44,7 +44,8 @@ const V2_LETTER = [1010, 120]; // where the letter lies, on the bank by the wate
 const V2_DOORS = { tat: [[34, 388], [74, 388]], hdt: [[1588, 394], [1550, 394]], thanh: [V2_GATE, [768, 836]] };
 const V2_HH = [1200, 100]; // the mountain path to Hằng Hà
 // the way each road goes, written faintly on the road itself: [x, y, arrow, where] (a FIELD id, or 'hh' for Hằng Hà)
-const V2_WOLVES = [[160, 700], [240, 680], [140, 830], [220, 820]]; // wolves on the river bank west of the village, for the first hunt
+const V2_MOUND = [205, 812, 96, 30, 18], V2_MSTEP = [268, 296]; // a raised mound on the south bank across the west bridge, stone steps up its north lip (Ahn 27/12: gò cao có bậc đá)
+const V2_WOLVES = [[150, 808], [200, 798], [250, 814], [190, 830]]; // wolves on the mound, for the first hunt
 const V2_SIGNS = [[132, 386, '←', 'tat'], [1482, 396, '→', 'hdt'], [1166, 142, '↑', 'hh'], [770, 790, '↓', 'thanh']];
 const V2_HOME = [566, 330];
 const V2_FIELDS = [[690, 330], [164, 700], [560, 560]];
@@ -121,6 +122,9 @@ function village2Build(season) {
       if (MS[i * 4]) { const r = SD(x, y);
         if (r < 1) { c = V2_WATER; k = 2; wd[i] = r * 255 | 0; }
         else if (r < 1.24) { const px = Math.floor(x / 5), py = Math.floor(y / 4), u = x % 5, v = y % 4, h = hash(px, py); c = (u === 0 || v === 3) ? WSTN[1] : WSTN[clamp(Math.round(3 + h * 1.6 - (u > 2 ? .6 : 0) - (v > 1 ? .5 : 0)), 2, 5)]; if (r > 1.18 && h > .5) c = G[1]; } }
+      if (!k) { const [mx, my, mrx, mry, mf] = V2_MOUND, u = (x - mx) / mrx, r = Math.hypot(u, (y - my) / mry), stepX = x >= V2_MSTEP[0] && x <= V2_MSTEP[1];
+        if (r < 1) { c = TOP[1 + band(grassV(x, y), 3, x, y)]; if (r > .9 && !(stepX && y < my)) { k = 3; if (y < my) c = ROCK[4 - (r > .96 ? 1 : 0)]; } } // the top, a stone curb round its lip
+        else if (Math.abs(u) < 1) { const ey = my + mry * Math.sqrt(1 - u * u); if (y >= ey && y < ey + mf) { c = rockAt(x, y, ey - 10); k = 3; } else if (y >= ey + mf && y < ey + mf + 5) c = mixv(c, [12, 10, 6], .35); } } // its rock face, and the shadow at its foot
       if (!k && MR[i * 4]) { let best = 99, cw = null, sg = 1; for (const cr of V2_ROADS) { if (x < cr.box[0] || y < cr.box[1] || x > cr.box[2] || y > cr.box[3]) continue; const [dd, s] = curveDist(cr, x, y), e = dd - cr.w; if (e < best) { best = e; cw = cr; sg = s; } }
         if (cw && best < noise(x / 9, y / 9) * 3) { const dd = best + cw.w; c = dirtTex(x, y, (1 + sg * dd / cw.w) / 2, cw.w - dd, G); } }
       if (!k) { const [cx, cy, rx, ry] = V2_SQUARE, r = Math.hypot((x - cx) / rx, (y - cy) / ry); if (r < 1 + noise(x / 12, y / 12) * .12) c = dirtTex(x, y, .5, (1 - r) * 30, G); }
@@ -144,6 +148,9 @@ function village2Build(season) {
   // stone stairs up the face where a road meets it
   for (const sx of [236, 700, 1200]) { const t0 = V2_CLIFF(sx) - 4; for (let y = t0; y < t0 + V2_FACE + 8; y += 5) { g.fillStyle = '#6e665a'; g.fillRect(sx - 15, y, 30, 5); g.fillStyle = '#a89e8c'; g.fillRect(sx - 15, y, 30, 2); g.fillStyle = '#3e3a32'; g.fillRect(sx - 15, y + 4, 30, 1); } g.fillStyle = '#4a3a28'; g.fillRect(sx - 17, t0, 2, V2_FACE + 12); g.fillRect(sx + 15, t0, 2, V2_FACE + 12);
     for (let y = t0 + V2_FACE - 10; y < t0 + V2_FACE + 8; y += 4) for (let x = sx - 15; x < sx + 15; x += 4) block[(y >> 2) * BW + (x >> 2)] = 0; }
+  { const [mx, my, mrx, mry] = V2_MOUND, [s0, s1] = V2_MSTEP, ny = Math.round(my - mry * Math.sqrt(1 - ((s0 + s1) / 2 - mx) ** 2 / mrx ** 2)); // the mound's steps, from the bank up over its lip
+    for (let y = ny - 12; y < ny + 8; y += 5) { g.fillStyle = '#6e665a'; g.fillRect(s0, y, s1 - s0, 5); g.fillStyle = '#a89e8c'; g.fillRect(s0, y, s1 - s0, 2); g.fillStyle = '#3e3a32'; g.fillRect(s0, y + 4, s1 - s0, 1); }
+    for (let y = ny - 12; y < ny + 10; y += 4) for (let x = s0; x < s1; x += 4) block[(y >> 2) * BW + (x >> 2)] = 0; }
   // bridges: an arched wooden deck with plank seams, a railing of posts and a top rail along each side
   const bridgeArt = (len, vert) => { const W0 = vert ? 52 : len, H0 = vert ? len : 52, c = document.createElement('canvas'); c.width = W0 + 8; c.height = H0 + 8; const q = c.getContext('2d'); q.translate(4, 4);
     const along = vert ? H0 : W0, across = vert ? W0 : H0, P = (a, b, w, h, col) => { q.fillStyle = col; vert ? q.fillRect(b, a, h, w) : q.fillRect(a, b, w, h); };
@@ -166,7 +173,7 @@ function village2Build(season) {
   const spr = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); return c; };
   const sc = (img, k) => spr(img.width * k | 0, img.height * k | 0, q => { q.imageSmoothingEnabled = false; q.drawImage(img, 0, 0, img.width * k | 0, img.height * k | 0); });
   const roadNear = (x, y, m) => V2_ROADS.some(cr => curveDist(cr, x, y)[0] < cr.w + m) || SD(x, y) < 1 + m / 30 || ricePt(x, y);
-  const taken = [...Object.values(V2_DOORS).map(([p]) => [p[0], p[1], 40]), [V2_LETTER[0], V2_LETTER[1], 20]];
+  const taken = [...Object.values(V2_DOORS).map(([p]) => [p[0], p[1], 40]), [V2_LETTER[0], V2_LETTER[1], 20], [V2_MOUND[0], V2_MOUND[1], 100]];
   const free = (x, y, r) => !roadNear(x, y, r * .6) && taken.every(([a, b, rr]) => Math.hypot(x - a, (y - b) * 1.4) > r + rr) && y > V2_CLIFF(x) + V2_FACE + 6 && !onLot(x, y, r * .3);
   const claim = (x, y, r) => taken.push([x, y, r]);
   const onLot = (x, y, m) => V2_LAYOUT.rects.some(r => x > r[0] - m && x < r[2] + m && y > r[1] - m && y < r[3] + m); // a house, yard, pen or plot stands there
@@ -236,6 +243,7 @@ function village2Build(season) {
   for (const [x, y] of CH) for (const [dx, dy] of [[0, 0], [18, 10], [-18, 12], [0, 24], [30, -10]]) if (free(x + dx, y + dy, 30) && canopyClear(x + dx, y + dy, treeOf('sakura', 1 + hash(x, y) * .16))) { atT(treeOf('sakura', 1 + hash(x, y) * .16), x + dx, y + dy, [12, 5]); claim(x + dx, y + dy, 38); break; }
   const edge = (x, y) => x < 90 || x > 1530 || y > 850 || (y < 160 && (x < 60 || x > 1560));
   for (let y = 70; y < V2H + 60; y += 26) for (let x = -20; x < V2W + 40; x += 30) { const jx = x + (hash(x, y) - .5) * 22, jy = y + (hash(y, x) - .5) * 16;
+    if (Math.abs(jx - V2_MOUND[0]) < V2_MOUND[2] + 30 && jy > V2_MOUND[1] - 40) continue; // no crowns over the wolves' mound
     if (!edge(jx, jy) || !free(jx, jy, 18) || !canopyClear(jx, jy, treeOf('oak', .9 + hash(jx, jy) * .16))) continue; const b = hash(jx, jy * 3) > .45 && ((jx < 110 && jy > 300 && jy < 560) || (jx > 1490 && jy > 300 && jy < 380) || (jx < 230 && jy > 800)); (b ? at : atT)(b ? bambooClump(season) : treeOf('oak', .9 + hash(jx, jy) * .16), jx, jy, [14, 5]); claim(jx, jy, 18); }
   for (let k = 0; k < 90; k++) { const x = hash(k, 3) * V2W, y = 130 + hash(3, k) * (V2H - 150); if (free(x, y, 8)) { at(k % 3 ? bush(season, 6 + (k % 3)) : prop('flowers', season), x, y); claim(x, y, 8); } }
   for (let k = 0; k < 70; k++) { const i = 8 + (k * 7) % (V2_STREAM.L.length - 20), [x, y] = V2_STREAM.L[i], sd = k % 2 ? 1 : -1, x2 = x + sd * (V2_STREAM.w + 6 + hash(k, 1) * 6), y2 = y + hash(1, k) * 8; if (free(x2, y2, 3) && !V2_LANDINGS.some(([a, b]) => Math.hypot(a - x2, b - y2) < 26)) at(k % 4 ? prop('reed', season) : prop('rock', season), x2, y2); }
