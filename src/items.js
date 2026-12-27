@@ -15,7 +15,7 @@ const PASSIVES = [
 ];
 // materials dropped by beasts and bosses: key, name, icon shape, colour, use
 const MATS = [
-  ['dasoi', 'Da sói', 'hide', '#8a8a92', 'Thuộc làm giáp nhẹ; bán cho thợ săn.'], ['ngugiac', 'Ngưu giác', 'horn', '#e8dcc0', 'Sừng yêu ngưu, luyện Kim Cang đan.'],
+  ['dasoi', 'Da sói', 'hide', '#8a8a92', 'Rơi từ sói gió. Đan sư Huyệt Phù và Trưởng lão Âm Phiến cần lúc mới nhập môn.'], ['ngugiac', 'Ngưu giác', 'horn', '#e8dcc0', 'Sừng yêu ngưu, luyện Kim Cang đan.'],
   ['xadam', 'Xà đảm', 'gall', '#3aa86a', 'Mật rắn xanh, luyện giải độc đan.'], ['bucdu', 'Bức dực', 'wing', '#5a3a4a', 'Cánh dơi máu, làm bùa ẩn thân.'],
   ['huyettinh', 'Huyết tinh', 'gem', '#e0303a', 'Tinh thể máu của yêu thú đầu đàn. Luyện vũ khí Huyết Văn.'], ['langnha', 'Lang vương nha', 'fang', '#f4ecd8', 'Nanh sói vương, cực bền. Rèn Hàn Ảnh kiếm.'],
   ['thietkhoang', 'Thiết khoáng', 'ore', '#8a96a6', 'Quặng sắt có linh khí, rèn vũ khí phàm phẩm.'], ['trumao', 'Trư mao cương', 'hide', '#3a3030', 'Lông cứng của heo yêu, làm bút phù.'],

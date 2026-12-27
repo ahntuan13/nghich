@@ -392,6 +392,14 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 <script type="module">
 import * as X from './pxfx.js';
 const { createFrame, clearFrame, createFx, composite, painterFor, hex } = X;
+/* beasts no longer drop leftover parts that nothing uses: each becomes a herb for the healer's pots (Hồi Xuân, Hồi Linh, Đại Hoàn).
+   Sói gió keeps its fangs and hides, which the first quests ask for; Yêu đan, Linh thảo, Kết Kim Thảo and the rest stay as they were (Ahn 27/12) */
+{ const TO = { nanhsoi: ['linhchi', .6], thit: ['linhchi', .6], nganmao: ['linhchi', .6], dasoi: ['thanhdiep', .6], trumao: ['thanhdiep', .6], xadam: ['thanhdiep', .6], bucdu: ['thanhdiep', .6], madu: ['thanhdiep', .6], langnha: ['thanhdiep', .6], ngugiac: ['thanhdiep', .6],
+    dagau: ['huyetsam', .3], vay: ['huyetsam', .3], tonhen: ['huyetsam', .3], daho: ['huyetsam', .3], huyettinh: ['tuyetnam', .5], thietkhoang: ['tuyetnam', .5] };
+  const herbs = list => { const m = {}; for (const [it, ch] of list) { const t = TO[it], k = t ? t[0] : it, c = t ? ch * t[1] : ch; m[k] = Math.min(1, (m[k] || 0) + c); } return Object.entries(m); };
+  for (const k in DROPS) if (k !== 'grey') DROPS[k] = herbs(DROPS[k]);
+  for (const b of BOSSES) if (b[0] !== 'b_soi') b[8] = herbs(b[8]);
+  console.assert(Object.values(DROPS).every(l => l.every(([it]) => ITEM[it])) && !DROPS.bear.some(([it]) => it === 'dagau'), 'drops are herbs'); }
 let VW = 960, VH = 540; const cv = document.getElementById('scene'), g = cv.getContext('2d', { willReadFrequently: true });
 const ov = document.getElementById('over'), og = ov.getContext('2d'); let K = ov.width / VW; const pplCv = document.getElementById('ppl');
 const toastEl = document.getElementById('toast'); let toastT = 0;
@@ -652,10 +660,10 @@ function makeField(id) {
   const paved = t => t === 2 || t === 4 || t === 5;
   const peaks = (x, y) => hdt && !zAt(x, y) && y < 170 + noise(x / 90, 3) * 70 + Math.abs(Math.sin(x / 160)) * 40; // mountains closing the north of the sect
   // beast grounds differ in shape: one wide clearing (default), clearings joined by trails (islands), a winding gorge (canyon), a lake in the middle (lake)
-  const LAY = F.layout, ISL = [[EX[0] / KF, FH / KF - 210, 190, 110], [360, 430, 230, 140], [1040, 380, 240, 150], [700, 640, 160, 96], [1180, 700, 150, 110]].map(r => r.map(v => Math.round(v * KF)));
+  const LAY = F.layout, ISL = [[EX[0] / KF, FH / KF - 210, 190, 110], [360, 430, 230, 140], [1040, 380, 240, 150], [700, 640, 160, 96], [1180, 700, 150, 110]].map(([a, b, rx, ry]) => [a, b, rx * 1.3, ry * 1.3].map(v => Math.round(v * KF))); // clearings a third bigger, trails wide enough to fight on (Ahn 27/12: chừa khoảng trống chạy)
   const segD = (x, y, [ax, ay], [bx, by]) => { const vx = bx - ax, vy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy))); return Math.hypot(x - ax - vx * t, y - ay - vy * t); };
-  const shapeOk = (x, y) => LAY === 'islands' ? ISL.some(([a, b, rx, ry]) => ((x - a) / rx) ** 2 + ((y - b) / ry) ** 2 < 1 - noise(x / 60, y / 60) * .25) || [[0, 3], [3, 1], [3, 2], [3, 4], [1, 2]].some(([i, j]) => segD(x, y, ISL[i], ISL[j]) < 34 + noise(x / 30, y / 30) * 10)
-    : LAY === 'canyon' ? Math.abs(x - cxAt(y)) < (110 + noise(x / 50, y / 50) * 40) * KF : ((x - gx0) / grx) ** 2 + ((y - gy0) / gry) ** 2 < 1 - noise(x / 70, y / 70) * gn;
+  const shapeOk = (x, y) => LAY === 'islands' ? ISL.some(([a, b, rx, ry]) => ((x - a) / rx) ** 2 + ((y - b) / ry) ** 2 < 1 - noise(x / 60, y / 60) * .25) || [[0, 3], [3, 1], [3, 2], [3, 4], [1, 2]].some(([i, j]) => segD(x, y, ISL[i], ISL[j]) < (70 + noise(x / 30, y / 30) * 14) * KF)
+    : LAY === 'canyon' ? Math.abs(x - cxAt(y)) < (190 + noise(x / 50, y / 50) * 40) * KF : ((x - gx0) / grx) ** 2 + ((y - gy0) / gry) ** 2 < 1 - noise(x / 70, y / 70) * gn;
   const glade = (x, y) => hdt ? zAt(x, y) > 0 : city ? x > 50 && x < FW - 50 && y > 128 && y < FH - 20 : !peaks(x, y) && (shapeOk(x, y) || (y > gy0 + gry * .4 && Math.abs(x - pathX(y)) < 50));
   const PONDS = hdt ? [TA ? [1400, 150, 66, 30] : [1660, 1010, 62, 30]] : (LAY === 'lake' ? [[700, 400, 240, 110]] : F.ponds ? [[470, 340, 92, 48], [930, 300, 110, 58], [840, 560, 78, 40], [360, 560, 66, 36], [1080, 520, 60, 34], [620, 200, 50, 28]] : []).map(r => r.map(v => Math.round(v * KF)));
   const LAVA = F.lava ? [[300, 72, 40, 16], [500, -70, 44, 18], [680, 70, 36, 15]].map(([y, dx, rx, ry]) => [Math.round(cxAt(y * KF) + dx * KF), Math.round(y * KF), Math.round(rx * KF), Math.round(ry * KF)]) : []; // off to one side of the gorge, so the way down stays open
@@ -818,7 +826,7 @@ function makeField(id) {
   if (hdt) { const BS = [5, 6, 7].map(r => bush(s, r)); for (let n = 0; n < 1400; n++) { const x = 20 + rnd() * (FW - 40) | 0, y = 30 + rnd() * (FH - 40) | 0; if (zAt(x, y) || WD[y * FW + x] <= WH + 4 || peaks(x, y) || zAt(x, y - 26) || zAt(x - 12, y - 20) || zAt(x + 12, y - 20) || zAt(x, y + 8)) continue; P.push([n % 6 ? BS[n % 3] : pcEnv(n % 12 ? 'rockG' : 'pebG'), x, y]); } }
   if (city) for (let n = 0, m = 0; n < 600 && m < 10; n++) { const x = 100 + rnd() * (FW - 200) | 0, y = 200 + rnd() * (FH - 300) | 0; if (!freeF(x, y) || !freeF(x, y - 30) || P.some(p => Math.abs(p[1] - x) < 60 && Math.abs(p[2] - y) < 40)) continue; putB(trf(['oak', 'pine', 'bonsai', 'willow'][n % 4], .75 + rnd() * .25, n % 2), x, y, 12); m++; }
   if (hdt) for (let n = 0, m = 0; n < 300 && m < 22; n++) { const x = 80 + rnd() * (FW - 160) | 0, y = 200 + rnd() * (FH - 300) | 0; if (!freeF(x, y) || inValley(x, y) || !freeF(x, y - 30) || byFlag(x, y) || T.names.some(([a, b]) => Math.hypot(a - x, b - y) < 100)) continue; putB(trf(n % 3 ? 'bonsai' : 'pine', .8 + rnd() * .3, n % 2), x, y, 12); m++; }
-  for (let n = 0, m = 0, R = Math.round(F.rocks * KF * KF); n < 900 * KF * KF && m < R; n++) { const x = 40 + rnd() * (FW - 80) | 0, y = 40 + rnd() * (FH - 80) | 0; if (!freeF(x, y)) continue; const rk = F.rockSet[m % F.rockSet.length], c = pcEnv(rk); putB(c, x, y, rk.startsWith('rock') ? c.width * .7 : 0); m++; }
+  for (let n = 0, m = 0, R = Math.round(F.rocks * KF * KF * .5); n < 900 * KF * KF && m < R; n++) { const x = 40 + rnd() * (FW - 80) | 0, y = 40 + rnd() * (FH - 80) | 0; if (!freeF(x, y)) continue; const rk = F.rockSet[m % F.rockSet.length], c = pcEnv(rk); putB(c, x, y, rk.startsWith('rock') ? c.width * .7 : 0); m++; }
   const BU = [6, 7, 8].map(r => bush(s, r)), plantOf = k => ['twigs', 'twigs2', 'pebbles', 'mush', 'mushR', 'mushB'].includes(k) ? pcEnv(k) : pcPlant(s, k);
   if (F.cave) { T.dark = 1; const web = webArt(), CR = F.lava ? [crystalArt('#e0408a'), crystalArt('#4ab0e0')] : [crystalArt('#8a5ad8'), crystalArt('#4ab0e0')]; for (const [x, y, rx] of LAVA) T.lamps.push([x, y, '#ff6a1a', rx * 1.4]);
     for (let n = 0, m = 0; n < 900 * KF * KF && m < 26 * KF * KF; n++) { const x = 40 + rnd() * (FW - 80) | 0, y = 40 + rnd() * (FH - 80) | 0; if (!freeF(x, y)) continue; m++; if (m % 3) { P.push([CR[m % 2], x, y]); if (m % 4 === 1) T.lamps.push([x, y - 10, m % 2 ? '#7ad0ff' : '#b080ff', 18]); } else P.push([bones(), x, y]); }
