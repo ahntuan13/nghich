@@ -44,17 +44,24 @@ function tallCut(sheet, map, sx, sy, w, h, L, sit) {
   }
   q.putImageData(out, 0, 0); return c;
 }
+// a beard that leaves the face its mouth: two thin moustaches, the lips between them, and a tuft that starts at the chin
+// and narrows to a point (a solid block from the nose down read as a cloth mask). Rows are [first column, width] from the chin.
+const BEARD_FRONT = { short: [[31, 5], [32, 3], [33, 1], [33, 1]], long: [[30, 7], [30, 7], [30, 7], [31, 5], [31, 5], [31, 5], [32, 3], [32, 3], [32, 3], [33, 1], [33, 1]] };
+const BEARD_SIDE = { short: [[38, 4], [39, 3], [40, 2], [40, 1]], long: [[38, 4], [38, 4], [38, 4], [39, 3], [39, 3], [39, 3], [39, 2], [40, 2], [40, 1], [40, 1], [40, 1]] };
+function tallBeard(q, H, long, side, hy) {
+  const rgb = c => `rgb(${c.map(Math.round)})`, dot = (x, y, w, c) => { q.fillStyle = c; q.fillRect(x, y + hy, w, 1); };
+  const dark = rgb(H[1]), mid = rgb(H[2]), lit = rgb(H[3]), lips = '#8a4a40', top = 32;
+  (side ? BEARD_SIDE : BEARD_FRONT)[long ? 'long' : 'short'].forEach(([x, w], i) => { dot(x, top + i, w, mid); if (w > 1) { dot(x, top + i, 1, dark); dot(x + w - 1, top + i, 1, dark); } if (w > 2 && i % 4 !== 3) dot(x + (w >> 1), top + i, 1, lit); });
+  if (side) { dot(39, 29, 3, mid); dot(38, 30, 1, mid); dot(38, 31, 1, dark); dot(41, 30, 1, lips); return; }
+  dot(30, 29, 3, mid); dot(34, 29, 3, mid); dot(29, 30, 1, mid); dot(37, 30, 1, mid); dot(32, 30, 3, lips);
+  if (long) { dot(29, 31, 1, dark); dot(37, 31, 1, dark); }
+}
 // what a look wears beyond robe and hair, laid over the recoloured frame: the farmers' nón lá, beards (the elders, the abbot).
 // v: 0 front, 1 back, 2 profile; sit: how far the head is lowered when sitting
 function tallDeco(c, L, v, sit, col) {
   if (!L.hat && !L.beard) return c;
   const q = c.getContext('2d'), cx = v === 2 ? 32.5 : 33.5, bob = col >= 2 && col <= 5 && v < 2 && col % 2 ? -1 : 0, hy = sit + bob;
-  if (L.beard && v !== 1) {
-    const H = HAIR[L.beardHair || L.hair] || HAIR.white, n = L.beard === 2 ? 9 : 3, col0 = H[2], col1 = H[3];
-    q.fillStyle = `rgb(${col0.map(Math.round)})`; q.beginPath();
-    if (v === 2) { q.moveTo(38, 28 + hy); q.lineTo(43, 28 + hy); q.lineTo(42, 33 + n + hy); q.lineTo(39, 32 + n + hy); } else { q.moveTo(28, 29 + hy); q.lineTo(39, 29 + hy); q.lineTo(36, 36 + n + hy); q.lineTo(31, 36 + n + hy); }
-    q.fill(); q.fillStyle = `rgb(${col1.map(Math.round)})`; q.fillRect(v === 2 ? 40 : 32, 30 + hy, 1, 3 + n);
-  }
+  if (L.beard && v !== 1) tallBeard(q, HAIR[L.beardHair || L.hair] || HAIR.white, L.beard === 2, v === 2, hy);
   if (L.hat === 'non') { // a conical hat of straw, its brim shading the brow
     const ST = ['#5a4422', '#8a6c34', '#b89850', '#dcc078'], by = 14 + hy, top = Math.max(0, by - 13);
     q.fillStyle = ST[2]; q.beginPath(); q.moveTo(cx, top); q.lineTo(cx + 20, by); q.lineTo(cx - 20, by); q.closePath(); q.fill();
