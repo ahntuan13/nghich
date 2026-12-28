@@ -1147,7 +1147,7 @@ addEventListener('keyup', e => { keys[e.key.toLowerCase()] = 0; });
 let clickAct = null, clickMon = null;
 cv.addEventListener('click', e => { if (!S) return; stopMed(); const r = cv.getBoundingClientRect(), wx = cam.x + (e.clientX - r.left) / r.width * VW, wy = cam.y + (e.clientY - r.top) / r.height * VH; demo = false; setAuto(false); clickAct = null; clickMon = null;
   const m = W.mon.find(w => { if (w.dead) return false; const B = BEAST[w.k], sc = w.boss ? w.boss.sc : 1, bw = (B ? B.w : 60) * sc / 2, bh = (B ? B.h : 50) * sc + (B && B.fly || 0); return Math.abs(wx - w.x) < bw && wy < w.y + 8 && wy > w.y - bh; });
-  if (m) { clickMon = m; if (Math.hypot(m.x - hero.x, m.y - hero.y) > reachOf()) goTo(m.x, m.y + 4); else hero.tx = hero.path = null; return; }
+  if (m) { pick(m); if (Math.hypot(m.x - hero.x, m.y - hero.y) > reachOf()) goTo(m.x, m.y + 4); else hero.tx = hero.path = null; return; }
   const n = W.npc.find(n => Math.abs(wx - n.x) < 16 && wy > n.y - 60 && wy < n.y + 8) || (W.amb || []).find(o => o.n && Math.abs(wx - o.x) < 16 && wy > o.y - 60 && wy < o.y + 8);
   if (n) { goTo(n.x, n.y + 18); clickAct = [n.x, n.y + 18]; return; }
   goTo(wx, wy); clickAct = [wx, wy];
@@ -1164,7 +1164,13 @@ function goTo(x, y) {
 // bumped into something on the way: look for the way again from here, a few times at most
 function blocked() { if (hero.goal && hero.replan < 3) { const [x, y] = hero.goal, n = hero.replan + 1; goTo(x, y); hero.replan = n; } else { hero.tx = hero.path = null; hero.goal = null; } }
 const cam = { x: 0, y: 0 };
-const near = (r = 300) => { let b = null, d = r; for (const w of W.mon) { if (w.dead || (w.boss && (w.boss.tier === 3 || w.boss.cb != null) && !w.provoked)) continue; /* hunt and colour bosses are struck on purpose only */ const dd = Math.hypot(w.x - hero.x, w.y - hero.y); if (dd < d) { d = dd; b = w; } } return b; };
+// picking a boss is the only way to fight it; picking a lesser beast lets the bosses be again
+const pick = w => { if (w.boss) w.picked = 1; else for (const o of W.mon) o.picked = 0; clickMon = w; };
+// one beast at a time (Ahn 28/12): auto-fight stays on its foe till that one is down or out of reach
+let foe = null;
+const focus = R => { const ok = w => w && !w.dead && W.mon.includes(w) && Math.hypot(w.x - hero.x, w.y - hero.y) <= R + 10;
+  if (ok(clickMon)) return foe = clickMon; if (ok(foe) && !(foe.skip > T) && !(foe.boss && !foe.duel && !foe.picked)) return foe; return foe = near(R); };
+const near = (r = 300) => { let b = null, d = r; for (const w of W.mon) { if (w.dead || (w.boss && !w.duel && !w.picked)) continue; /* bosses are struck on purpose only */ const dd = Math.hypot(w.x - hero.x, w.y - hero.y); if (dd < d) { d = dd; b = w; } } return b; };
 // what F would do here: leave or enter the cave, harvest a field, talk to someone
 // linh thạch by grade (Ahn 27/12: bỏ năm màu): S.stone counts hạ phẩm (chapter I), S.stone2 trung phẩm (chapter II, from Kết Đan)
 const stoneHTML = n => `<img class="lt" src="${icoOf('lt0')}" alt="" title="Linh thạch hạ phẩm">${n | 0}`, stone2HTML = n => `<img class="lt lt2" src="${icoOf('lt1')}" alt="" title="Linh thạch trung phẩm">${n | 0}`;
@@ -1213,7 +1219,7 @@ document.getElementById('flyBtn').onclick = flyToggle;
 const live = [], shots = []; let nums = [];
 const add = (m, o, delay = 0) => setTimeout(() => live.push(createFx(m, o)), delay * 1000);
 let skMul = 1, src = 'Đánh thường', fight = null; // src names what the next hits come from, for the battle summary
-const hurt = (w, d, delay = 0, fx) => { const mul = skMul, sc = src; setTimeout(() => { if (w.dead) return; w.lastHit = T; if (w.boss && (w.boss.tier === 3 || w.boss.cb != null) && !w.provoked && w !== clickMon) return; /* hunt and colour bosses are only fought when picked on purpose: splash and auto never wake them */ const nm = heOut(w); d = Math.round(d * dmgMul() * mul * nm); if (sc === ORB_SK && orbOn('hoa') && Math.random() < .2) { d *= 2; floats.push({ x: w.x, y: w.y - 74, s: 'Chí mạng!', c: NH.hoa[1], t: 0 }); } if (nm > 1 && !(w.khT > T)) { w.khT = T + 4; floats.push({ x: w.x, y: w.y - 64, s: 'Tương khắc +20%', c: NH[S.hes.find(e => nhRel(e, w.he) === nm)][1], t: 0 }); } if (w.pvp) return pvpHit(w, d); if (fight) fight.dmg[sc] = (fight.dmg[sc] || 0) + d; if (!w.provoked) { w.provoked = 1; if (w.boss && w.boss.cb != null) w.aggro = 1; } w.hit = .16; w.kx = 6; Snd.play('hit'); sheet(mul === 1 ? 'impacts-hit-spark' : 'impacts-magic-hit', w.x + (Math.random() - .5) * 8, w.y - 22); w.hp -= d / w.max; w.aggro = 1; nums.push({ x: w.x, y: w.y - 42, v: d, t: 0 }); fx && fx(); if (w.hp <= 0) kill(w); }, delay * 1000); };
+const hurt = (w, d, delay = 0, fx) => { const mul = skMul, sc = src; setTimeout(() => { if (w.dead) return; w.lastHit = T; if (w.boss && !w.duel && !w.picked) return; /* a boss is only fought when picked on purpose: splash and auto never touch it */ const nm = heOut(w); d = Math.round(d * dmgMul() * mul * nm); if (sc === ORB_SK && orbOn('hoa') && Math.random() < .2) { d *= 2; floats.push({ x: w.x, y: w.y - 74, s: 'Chí mạng!', c: NH.hoa[1], t: 0 }); } if (nm > 1 && !(w.khT > T)) { w.khT = T + 4; floats.push({ x: w.x, y: w.y - 64, s: 'Tương khắc +20%', c: NH[S.hes.find(e => nhRel(e, w.he) === nm)][1], t: 0 }); } if (w.pvp) return pvpHit(w, d); if (fight) fight.dmg[sc] = (fight.dmg[sc] || 0) + d; if (!w.provoked) { w.provoked = 1; if (w.boss && w.boss.cb != null) w.aggro = 1; } w.hit = .16; w.kx = 6; Snd.play('hit'); sheet(mul === 1 ? 'impacts-hit-spark' : 'impacts-magic-hit', w.x + (Math.random() - .5) * 8, w.y - 22); w.hp -= d / w.max; w.aggro = 1; nums.push({ x: w.x, y: w.y - 42, v: d, t: 0 }); fx && fx(); if (w.hp <= 0) kill(w); }, delay * 1000); };
 const GOLD = ['#3a2408', '#7a5214', '#c08a22', '#f0c040', '#ffe890', '#fff8d8', '#ffffff'];
 const face = w => { const dx = w.x - hero.x, dy = w.y - hero.y; hero.f = dx >= 0 ? 1 : -1; hero.view = Math.abs(dx) >= Math.abs(dy) * .8 ? 'side' : dy < 0 ? 'back' : 'front'; };
 // an effect drawn pointing right, turned toward (dx, dy); mirrored when it points left so it stays upright
@@ -1332,7 +1338,7 @@ function orbDrop(ch) { const lack = ORB_K.filter(e => !orbOn(e)); if (!lack.leng
   gain(it, 1); if (fight) fight.drops[it] = (fight.drops[it] || 0) + 1; hero.hp = Math.min(hpMax(), hero.hp); showBanner('Nhặt được ' + ITEM[it][0]);
   toast(orbHave().length === 1 ? `Nhặt được ${ITEM[it][0]}! Học được ${ORB_SK} (phím 2).` : orbHave().length === 5 ? `Nhặt được ${ITEM[it][0]}: đủ năm viên, Vạn Tượng Đồng Quy!` : `Nhặt được ${ITEM[it][0]} (${orbHave().length}/5).`); }
 function kill(w) {
-  Snd.play('kill'); sheet('impacts-death-poof', w.x, w.y - 8); w.dead = 25; w.hp = 0; w.aggro = 0;
+  Snd.play('kill'); sheet('impacts-death-poof', w.x, w.y - 8); w.dead = 25; w.hp = 0; w.aggro = 0; w.picked = 0;
   const P = lvPow(w.lv), tv = killTv(S.r, S.s, w.lv) * (w.boss ? 10 : 1), st = w.boss || Math.random() < .5 ? Math.round(2 * (Math.round(P) + ((Math.random() * (P * .6 + 1)) | 0)) * (!w.boss && w.lv >= 4 && w.lv <= 6 ? 1.3 : 1)) : 0, bc = Math.round(1 + P + Math.random() * P) * (w.boss ? 20 : 1);
   const t2 = payT2(w); /* chapter II grounds and Hỏa Thú pay trung phẩm, a tenth as many; the rest of chapter I pays hạ phẩm (Ahn 27/12) */ const st2 = t2 ? Math.floor(st / 10) + (Math.random() < st % 10 / 10 ? 1 : 0) : 0; addTv(tv); if (t2) S.stone2 = (S.stone2 | 0) + st2; else S.stone += st; S.bac = (S.bac || 0) + bc; if (fight) { fight.kills++; fight.tv += tv; fight.st += st + (w.boss && !w.boss.cb ? Math.round(P * 20) : 0); } floats.push({ x: w.x, y: w.y - 50, s: `+${tv} tu vi` + (t2 ? (st2 ? `  ◈${st2}` : '') : st ? `  ◆${st}` : '') + `  ⬤${bc}`, c: '#9ad0ff', t: 0 });
   const DL = w.boss ? w.boss.drops : DROPS[w.k] || []; for (const [it, ch] of DL) if (Math.random() < ch) { gain(it, 1); if (fight) fight.drops[it] = (fight.drops[it] || 0) + 1; }
@@ -1390,8 +1396,8 @@ function eshotsStep(dt) { for (let i = ESHOTS.length; i--;) { const e = ESHOTS[i
 function beastAct(w, dt) {
   const d = Math.hypot(hero.x - w.x, hero.y - w.y), home = Math.hypot(w.x - w.hx, w.y - w.hy);
   const safe = inSafe(hero.x, hero.y);
-  if (!w.aggro && d < 110 && !hero.fly && !inCaveSafe() && !safe && !(w.boss && (w.boss.cb != null || w.boss.tier === 3) && !w.provoked)) w.aggro = 1; // a colour boss minds its own business until struck
-  if (w.aggro && (home > 240 || hero.fly || d > 260 || safe)) { w.aggro = 0; if (w.boss && w.boss.tier === 3) w.provoked = 0; } // walk away from a hunt boss and it settles again
+  if (!w.aggro && d < 110 && !hero.fly && !inCaveSafe() && !safe && !(w.boss && (w.boss.cb != null || w.boss.tier === 3 || (W.field && !w.duel && !w.picked)) && !w.provoked)) w.aggro = 1; // a colour boss minds its own business until struck
+  if (w.aggro && (home > 240 || hero.fly || d > 260 || safe)) { w.aggro = 0; w.picked = 0; if (w.boss && (w.boss.tier === 3 || W.field)) w.provoked = 0; } // walk away from a hunt boss and it settles again
   if (w.duel && w.duel.wait) { w.run = 0; return true; }
   if (w.duel && !w.aggro && !safe) w.aggro = 1;
   if (!w.aggro) return false;
@@ -1415,17 +1421,17 @@ const flyN = () => S.r === 1 ? (Math.min(S.phong | 0, phongCan()) ? Math.min(S.p
 function basic() {
   if (!S || hero.atk > 0 || hero.fly) return; hero.atk = .45 / (1 + .1 * rkN()); hero.ring = .6; stopMed(); src = 'Đánh thường';
   if (reachOf() < 100) { // a mortal's fists
-    const arm = S.r >= 1 && hero.weapon, w = near(arm ? 52 : 44); hero.atk = arm ? .4 : .5; hero.cast = .25; hero.pose = 'strike'; Snd.play('hit'); // with a weapon in hand the blow lands harder and a little farther
+    const arm = S.r >= 1 && hero.weapon, w = focus(arm ? 52 : 44); hero.atk = arm ? .4 : .5; hero.cast = .25; hero.pose = 'strike'; Snd.play('hit'); // with a weapon in hand the blow lands harder and a little farther
     if (w) { face(w); hero.atkN = (hero.atkN || 0) + 1; hero.atkTo = [Math.round(w.x), Math.round(w.y - 16)]; const [ux, uy] = dirTo(w); add(X.swordSlash, { x: hero.x + ux * 10, y: hero.y - 16 + uy * 6, radius: arm ? 14 : 10, palette: ['#2a2a2a', '#5a5a5a', '#8a8a8a', '#b8b8b8', '#e0e0e0', '#ffffff', '#ffffff'], ...aim(ux, uy) }); hurt(w, arm ? 20 : 12); }
     return; }
   // from Ngưng Khí the weapon leaves the hand, flies at the foe and strikes
-  const w = near(reachOf()); hero.atk = .2 / (1 + .1 * rkN()); if (!w) return; face(w); hero.cast = .3; hero.pose = 'cast'; Snd.play('sword'); hero.atkN = (hero.atkN || 0) + 1; hero.atkTo = [Math.round(w.x), Math.round(w.y - 16)];
+  const w = focus(reachOf()); hero.atk = .2 / (1 + .1 * rkN()); if (!w) return; face(w); hero.cast = .3; hero.pose = 'cast'; Snd.play('sword'); hero.atkN = (hero.atkN || 0) + 1; hero.atkTo = [Math.round(w.x), Math.round(w.y - 16)];
   const [ux, uy] = dirTo(w), n = flyN(); for (let i = 0; i < n; i++) shots.push({ kind: 'fly', wep: hero.weapon, w, x: hero.x + ux * 10, y: hero.y - 30 - hero.alt, side: [0, 140, -140, 260][i], sp: 380 * (1 + .1 * rkN()), delay: i * .06, fx: null, t: 0, a: Math.atan2(uy, ux), sk: isGift(hero.weapon) && hasBT(hero.weapon) && i === 0 ? heMain() : null });
 }
 // the skill of the sect's weapon, on the first sword of each volley (Ahn's sheet, column Q)
-function giftHit(w, e) { const m0 = skMul; if (!ownGift(hero.weapon)) skMul = m0 * .8; try { giftHit0(w, e); } finally { skMul = m0; } } // another sect's manual works at 80%
-function giftHit0(w, e) {
-  const near = r => W.mon.filter(o => o !== w && !o.dead && !o.duel && Math.hypot(o.x - w.x, o.y - w.y) < r);
+function giftHit(w, e, solo) { const m0 = skMul; if (!ownGift(hero.weapon)) skMul = m0 * .8; try { giftHit0(w, e, solo); } finally { skMul = m0; } } // another sect's manual works at 80%
+function giftHit0(w, e, solo) {
+  const near = r => solo ? [] : W.mon.filter(o => o !== w && !o.dead && !o.duel && Math.hypot(o.x - w.x, o.y - w.y) < r);
   if (e === 'kim') { const cr = Math.random() < .35; hurt(w, cr ? 18 : 9); if (cr) { sheet('impacts-crit-hit', w.x, w.y - 18); floats.push({ x: w.x, y: w.y - 64, s: 'Bạo kích!', c: NH.kim[1], t: 0 }); } }
   else if (e === 'moc') { sheet('nature-vine-snare', w.x, w.y + 2); hurt(w, 8, 0, () => { w.ice = Math.max(w.ice, 1.5); hero.hp = Math.min(hpMax(), hero.hp + hpMax() * .04); }); }
   else if (e === 'thuy') { sheet('ice-frost-nova', w.x, w.y + 2); for (const o of [w, ...near(60)]) { const d = Math.hypot(o.x - hero.x, o.y - hero.y) || 1, nx = o.x + (o.x - hero.x) / d * 22, ny = o.y + (o.y - hero.y) / d * 22; if (walkable(nx | 0, ny | 0)) { o.x = nx; o.y = ny; } o.slow = 2.5; if (o !== w) hurt(o, 4); } hurt(w, 8); }
@@ -1454,7 +1460,7 @@ function castOrb(auto) {
   const has = orbHave(); if (!S || !has.length || hero.fly || hero.cast > 0) return false;
   if ((hero.orbT || 0) > T) { if (!auto) toast(`${ORB_SK} còn hồi ${Math.ceil(hero.orbT - T)} giây.`); return false; }
   const c = orbCost(); if ((hero.mp || 0) < c) { if (!auto) toast(`Thiếu linh lực (cần ${c}). Uống Hồi Linh Đan (R) hoặc ngồi thiền (Q).`); return false; }
-  const w = clickMon && !clickMon.dead && W.mon.includes(clickMon) ? clickMon : near(reachOf() + 80); if (!w) { if (!auto) toast('Không có quái trong tầm.'); return false; }
+  const w = auto ? focus(reachOf()) : clickMon && !clickMon.dead && W.mon.includes(clickMon) ? clickMon : near(reachOf() + 80); if (!w) { if (!auto) toast('Không có quái trong tầm.'); return false; }
   hero.mp -= c; hero.orbT = T + ORB_CD; stopMed(); face(w); hero.cast = .45; hero.pose = 'cast'; hero.ring = .8; Snd.play('sword');
   floats.push({ x: hero.x, y: hero.y - 90, s: ORB_SK, c: '#ffd870', t: 0 });
   const x0 = hero.x + hero.f * 10, y0 = hero.y - 36, kimN = Math.min(3, 1 + (w.lv > heroLv() ? 1 : 0) + (w.lv >= heroLv() + 4 ? 1 : 0));
@@ -1462,7 +1468,7 @@ function castOrb(auto) {
   wfx({ W, dur: fly + .25, upd(e) { if (hit || e.t < fly) return; hit = 1; const tx = w.x, ty = w.y - 20;
       live.push(createFx(X.sunburst, { x: tx, y: ty, size: .7 })); live.push(createFx(X.smallExplosion, { x: tx, y: ty + 6, size: .7 })); shake = Math.max(shake, .25);
       const s0 = src; src = ORB_SK; // the crit check in hurt() keys on this, read when hurt() is called
-      for (const o of W.mon.filter(o => !o.dead && !o.duel && Math.hypot(o.x - tx, o.y - ty) < 60)) hurt(o, o === w ? 10 + has.length * 3 : 8, 0, () => {
+      for (const o of W.mon.filter(o => !o.dead && (auto ? o === w : !o.duel && Math.hypot(o.x - tx, o.y - ty) < 60))) hurt(o, o === w ? 10 + has.length * 3 : 8, 0, () => {
         if (orbOn('kim')) { o.slow = 3; o.slowN = Math.min(3, (o.slowN || 0) + (o === w ? kimN : 1)); } });
       src = s0;
       if (orbOn('kim') && kimN > 1) floats.push({ x: tx, y: ty - 50, s: 'Chậm ×' + kimN, c: NH.kim[1], t: 0 }); },
@@ -1483,14 +1489,14 @@ function castSkill(auto) {
   if (!S || hero.fly || hero.cast > 0) return false; const e = heMain && heMain();
   if (S.r < 1 || !e) { if (!auto) toast('Vào môn phái, có linh căn mới dùng được tuyệt kỹ.'); return false; }
   const c = skCost(); if ((hero.mp || 0) < c) { if (!auto) toast(`Thiếu linh lực (cần ${c}). Uống Hồi Linh Đan (R) hoặc ngồi thiền (Q).`); return false; }
-  const w = clickMon && !clickMon.dead && W.mon.includes(clickMon) ? clickMon : near(reachOf()); if (!w) { if (!auto) toast('Không có quái trong tầm.'); return false; }
+  const w = auto ? focus(reachOf()) : clickMon && !clickMon.dead && W.mon.includes(clickMon) ? clickMon : near(reachOf()); if (!w) { if (!auto) toast('Không có quái trong tầm.'); return false; }
   hero.mp -= c; stopMed(); face(w); hero.cast = .4; hero.pose = 'cast'; hero.ring = .8; Snd.play('sword'); src = SKN[e]; hero.atkN = (hero.atkN || 0) + 1; hero.atkTo = [Math.round(w.x), Math.round(w.y - 16)];
   sheet('arcane-magic-circle', w.x, w.y + 2); live.push(skillFx(e, w.x, w.y, w.x < hero.x ? -1 : 1)); floats.push({ x: hero.x, y: hero.y - 90, s: SKN[e], c: NH[e][1], t: 0 });
-  for (const o of W.mon.filter(o => !o.dead && !o.duel && Math.hypot(o.x - w.x, o.y - w.y) < 70)) { hurt(o, isGift(hero.weapon) ? 22 : 14); if (isGift(hero.weapon) && hasBT(hero.weapon)) giftHit(o, e); }
+  for (const o of W.mon.filter(o => !o.dead && (auto ? o === w : !o.duel && Math.hypot(o.x - w.x, o.y - w.y) < 70))) { hurt(o, isGift(hero.weapon) ? 22 : 14); if (isGift(hero.weapon) && hasBT(hero.weapon)) giftHit(o, e, auto); }
   return true;
 }
 function autoFight(dt) {
-  const R = reachOf(), w = clickMon && !clickMon.dead && W.mon.includes(clickMon) ? clickMon : near(R); if (!w || Math.hypot(w.x - hero.x, w.y - hero.y) > R + 10) return;
+  const R = reachOf(), w = focus(R); if (!w || Math.hypot(w.x - hero.x, w.y - hero.y) > R + 10) return;
   if (w.boss && hero.cast <= 0 && castOrb(true)) return; // the orb streak on a boss whenever it is ready
   if (hero.cast <= 0 && (hero.mp || 0) >= skCost() * (w.boss ? 1 : 2.5) && castSkill(true)) return; // the skill when there is mana to spare, at once on a boss
   if (hero.atk <= 0) basic();
@@ -1603,7 +1609,7 @@ function unstick(dt) {
   if ((stuckT += dt) < 25) return; stuckT = 0;
   if (hp < stuckHp - .05) { stuckHp = hp; return; } // the beasts near lost health over these 25 s: a fight going somewhere
   hero.path = hero.tx = null; clickMon = null; autoT = 0;
-  for (const w of W.mon) if (!w.dead && Math.hypot(w.x - hero.x, w.y - hero.y) < 400) { w.skip = T + 60; if (w.boss && (w.boss.cb != null || w.boss.tier === 3)) w.aggro = w.provoked = 0; }
+  for (const w of W.mon) if (!w.dead && Math.hypot(w.x - hero.x, w.y - hero.y) < 400) { w.skip = T + 60; if (w.boss && (w.boss.cb != null || w.boss.tier === 3)) w.aggro = w.provoked = w.picked = 0; }
 }
 function setAuto(on) { if (autoOn === on) return; autoOn = on; autoT = 0; autoBtn.setAttribute('aria-pressed', on); if (on) toast('Tự làm nhiệm vụ: nhân vật tự tìm đường, nhận việc, làm việc, trả việc. Bấm G, bấm chuột hay phím đi để thôi.'); }
 autoBtn.onclick = () => setAuto(!autoOn);
@@ -1613,7 +1619,8 @@ function hunt(dt, now) {
   if (!(W.field || W.cave) || W.arena || hero.hp < hpMax() * .35) return false;
   if (!now && (huntT += dt) < .6) return false; huntT = 0;
   const L = heroLv(), R = reachOf(); let b = null, d = 1e9;
-  for (const w of W.mon) { if (w.dead || w.duel || (w.boss && (w.lv > L || ((w.boss.tier === 3 || w.boss.cb != null) && !w.provoked))) || w.skip > T) continue; const dd = Math.hypot(w.x - hero.x, w.y - hero.y); if (dd < d) { d = dd; b = w; } }
+  for (const w of W.mon) { if (w.dead || w.duel || (w.boss && !w.picked) || w.skip > T) continue; const dd = Math.hypot(w.x - hero.x, w.y - hero.y); if (dd < d) { d = dd; b = w; } }
+  if (foe && !foe.dead && W.mon.includes(foe) && !(foe.skip > T) && !(foe.boss && !foe.picked)) { const dd = Math.hypot(foe.x - hero.x, foe.y - hero.y); if (dd < 400) { d = dd; b = foe; } }
   if (b && d > R) { const k = (d - R + 40) / d; goTo(hero.x + (b.x - hero.x) * k, hero.y + (b.y - hero.y) * k); } // stop once it is in reach
   { const e = b && d > R && hero.path && hero.path[hero.path.length - 1]; if (b && d > R && (!e || Math.hypot(e[0] - hero.x, e[1] - hero.y) < 6)) { b.skip = T + 15; hero.path = null; } } // across water or rock: try another beast for a while
   return !!b;
@@ -1741,7 +1748,7 @@ function autoQuest(dt) {
     if (!m) { setAuto(false); return toast(S.stone >= 400 ? 'Đủ ba vị linh thảo: về Đan Phòng nhờ Đan sư luyện Trúc Cơ Đan (400 linh thạch).' : 'Đủ ba vị linh thảo, còn thiếu linh thạch cho Trúc Cơ Đan (400).'); }
     const [gid, bk] = trucBoss(m);
     if (fieldId !== gid) { if (goGround([gid])) return; }
-    else { const b = W.mon.find(w => w.boss && w.boss.key === bk); if (b && !b.dead) { clickMon = b; if (Math.hypot(b.x - hero.x, b.y - hero.y) > 60) goTo(b.x, b.y); return; }
+    else { const b = W.mon.find(w => w.boss && w.boss.key === bk); if (b && !b.dead) { pick(b); if (Math.hypot(b.x - hero.x, b.y - hero.y) > 60) goTo(b.x, b.y); return; }
       const w = near(3000); if (w && Math.hypot(w.x - hero.x, w.y - hero.y) > 60) goTo(w.x, w.y); return; } } // its king is down: hunt the pack till it comes back
   if (q.where === 'ketkim' && qActive() && !qDone() && fieldId !== 'dong' && fieldId !== 'hoadong' && goGround(['dong'])) return;
   { const gid = qActive() && !qDone() ? (q.goal.kill ? groundOf(q.goal.kill) : q.where === 'grey' ? 'soi' : null) : null, F = gid && FIELD[gid], go = F && (GEN.includes(gid) ? gid : GEN.includes(F.from) ? F.from : null);
@@ -1752,8 +1759,9 @@ function autoQuest(dt) {
   if (!t && (W.cave || W.field)) t = [W.T.exit[0], W.T.exit[1] + 2]; // the one to report to is outside
   if (!t && q.goal.kill) { const w = W.mon.find(w => w.k === q.goal.kill && w.dead); if (w && Math.hypot(w.hx - hero.x, w.hy - hero.y) > 60) goTo(w.hx, w.hy); return; } // wait at the den for them to come back
   if (!t) { setAuto(false); return toast('Việc này không tự làm được, làm tay nhé.'); }
-  const mon = W.mon.some(w => !w.dead && Math.hypot(w.x - t[0], w.y - t[1]) < 4);
-  if (mon) { if (Math.hypot(t[0] - hero.x, t[1] - hero.y) > 40) goTo(t[0], t[1]); return; } // the strike lands by itself once close
+  const mon = W.mon.find(w => !w.dead && Math.hypot(w.x - t[0], w.y - t[1]) < 4);
+  if (mon) { if (mon.boss) pick(mon); // the quest asks for this very boss
+    if (Math.hypot(t[0] - hero.x, t[1] - hero.y) > 40) goTo(t[0], t[1]); return; } // the strike lands by itself once close
   const off = W.npc.some(n => n.x === t[0] && n.y === t[1]) ? 18 : 0; // stand in front of a person, on top of a thing
   const gap = Math.hypot(t[0] - hero.x, t[1] + off - hero.y);
   if (gap <= 46 && gap > 4 && !nearAct()) return goTo(t[0], t[1] + off) || setAuto(false); // close, but not yet in talking range: the last steps
@@ -2826,7 +2834,8 @@ const skc = {}; function skullOf(e) { if (skc[e]) return skc[e]; const c = docum
   q.fillStyle = '#1a1210'; q.fillRect(5, 5, 2, 2); q.fillRect(9, 5, 2, 2); q.fillRect(7, 8, 2, 1); q.fillRect(6, 11, 1, 1); q.fillRect(9, 11, 1, 1); q.fillStyle = '#ffffff'; q.fillRect(5, 5, 1, 1); q.fillRect(9, 5, 1, 1);
   return skc[e] = c; }
 const isSwordW = k => window.isKiem ? isKiem(k) : false; // a blade that can fly; talismans and banners stay in the hand
-function inHand(k, x, y, f, a, cx, cy) { const H = heldWeapon(k), wv = H ? H.img : WV(k), grip = H ? H.grip : k.startsWith('phien') ? 18 : 6; g.save(); g.translate(Math.round(x - cx), Math.round(y - cy)); g.scale(f, 1); g.rotate(a + Math.PI / 2);
+const HELD_K = .7; // Ahn 28/12: in the hand they were too big for the figure
+function inHand(k, x, y, f, a, cx, cy) { const H = heldWeapon(k), wv = H ? H.img : WV(k), grip = H ? H.grip : k.startsWith('phien') ? 18 : 6; g.save(); g.translate(Math.round(x - cx), Math.round(y - cy)); g.scale(f * HELD_K, HELD_K); g.rotate(a + Math.PI / 2); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   if (H && H.grade > 1) heldLight(H, wv.height - grip);
   g.drawImage(wv, -wv.width / 2 | 0, -(wv.height - grip)); g.restore(); }
 // light about a weapon of some grade, and sparks climbing it; len is how far it reaches above the hand
@@ -2956,7 +2965,7 @@ function step(dt) {
       shots.splice(i, 1);
       if (s.kind === 'fire') { live.push(createFx(X.smallExplosion, { x: w.x, y: w.y + 2, size: .8 })); hurt(w, 120, 0, () => w.burn = 2.5); }
       if (s.kind === 'ice') { if (!live.some(f => f.meta === X.frostNova.meta && f.t < .5)) live.push(createFx(X.frostNova, { x: w.x, y: w.y + 2, reach: 70 })); hurt(w, 38, 0, () => w.ice = 3); }
-      if (s.kind === 'fly') { sheet('impacts-hit-spark', w.x, w.y - 16); if (s.sk) giftHit(w, s.sk); else hurt(w, 8); }
+      if (s.kind === 'fly') { sheet('impacts-hit-spark', w.x, w.y - 16); if (s.sk) giftHit(w, s.sk, true); else hurt(w, 8); }
       if (s.kind === 'sword') { const c = Math.cos(s.a), sn = Math.sin(s.a); live.push(createFx(X.doubleSlash, { x: w.x - c * 34, y: w.y + 2 - sn * 34, palette: GOLD, ...aim(c, sn) })); hurt(w, 45); }
     }
   }
@@ -3108,7 +3117,7 @@ function render() {
     if (aim) { const [hx, hy] = tallSprite(LOOK[hero.look], 'cast', fr, 'side') ? TALL_CAST_HAND[fr] : [8, -30]; inHand(hero.weapon, hero.x + hero.f * hx, y + 2 + hy, hero.f, hero.weapon.startsWith('phien') || hero.weapon === 'amthi' ? -1.15 : -.5, cx, cy); }
     if (pose === 'strike' && !isPhu(hero.weapon)) { // the blade follows the arm, and a pale crescent trails the cut
       if (hero.weapon) { const [hx, hy, a] = (tallSprite(LOOK[hero.look], 'strike', fr, 'side') ? TALL_STRIKE_HAND : STRIKE_HAND)[fr]; inHand(hero.weapon, hero.x + hero.f * hx, y + 2 + hy, hero.f, a, cx, cy); }
-      if (fr === 1 || fr === 2) { const H = hero.weapon && heldWeapon(hero.weapon), R = H ? 30 + H.grade * 3 : 20; g.save(); g.translate(Math.round(hero.x + hero.f * 6 - cx), Math.round(y - 30 - cy)); g.scale(hero.f, 1); g.globalAlpha = fr === 1 ? .9 : .45;
+      if (fr === 1 || fr === 2) { const H = hero.weapon && heldWeapon(hero.weapon), R = (H ? 30 + H.grade * 3 : 20) * HELD_K; g.save(); g.translate(Math.round(hero.x + hero.f * 6 - cx), Math.round(y - 30 - cy)); g.scale(hero.f, 1); g.globalAlpha = fr === 1 ? .9 : .45;
         const arc = (r, w, col, a0, a1) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, a0, a1); g.stroke(); };
         arc(R - 4, 8, H ? H.col[1] : '#c8e6ff', -1.5, fr === 1 ? .35 : 1.15); arc(R, 3, H ? H.col[2] : '#f0f8ff', -1.7, fr === 1 ? .4 : 1.2); arc(R + 1, 1, '#ffffff', -1.3, fr === 1 ? .3 : 1); g.restore(); } }
   }]);
