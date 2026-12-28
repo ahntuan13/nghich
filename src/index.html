@@ -394,6 +394,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 <script src="linhthu.js"></script><script src="farm.js"></script><script src="village2.js"></script>
 <script src="city2.js"></script>
 <script src="beasts4.js"></script>
+<script src="nguhanh.js"></script>
 <script src="scale.js"></script>
 <script src="path.js"></script>
 <script src="weather.js"></script>
@@ -857,9 +858,9 @@ function makeField(id) {
   if (hdt) for (let n = 0, m = 0; n < 300 && m < 22; n++) { const x = 80 + rnd() * (FW - 160) | 0, y = 200 + rnd() * (FH - 300) | 0; if (!freeF(x, y) || inValley(x, y) || !freeF(x, y - 30) || byFlag(x, y) || T.names.some(([a, b]) => Math.hypot(a - x, b - y) < 100)) continue; putB(trf(n % 3 ? 'bonsai' : 'pine', .8 + rnd() * .3, n % 2), x, y, 12); m++; }
   for (let n = 0, m = 0, R = Math.round(F.rocks * KF * KF * .5); n < 900 * KF * KF && m < R; n++) { const x = 40 + rnd() * (FW - 80) | 0, y = 40 + rnd() * (FH - 80) | 0; if (!freeF(x, y)) continue; const rk = F.rockSet[m % F.rockSet.length], c = pcEnv(rk); putB(c, x, y, rk.startsWith('rock') ? c.width * .7 : 0); m++; }
   const BU = [6, 7, 8].map(r => bush(s, r)), plantOf = k => ['twigs', 'twigs2', 'pebbles', 'mush', 'mushR', 'mushB'].includes(k) ? pcEnv(k) : pcPlant(s, k);
-  if (F.cave) { T.dark = 1; const web = webArt(), CR = F.lava ? [crystalArt('#e0408a'), crystalArt('#4ab0e0')] : [crystalArt('#8a5ad8'), crystalArt('#4ab0e0')]; for (const [x, y, rx] of LAVA) T.lamps.push([x, y, '#ff6a1a', rx * 1.4]);
+  if (F.cave) { T.dark = 1; const web = webArt(), CR = F.crystal ? [crystalArt(F.crystal), crystalArt('#c8f0ff')] : F.lava ? [crystalArt('#e0408a'), crystalArt('#4ab0e0')] : [crystalArt('#8a5ad8'), crystalArt('#4ab0e0')]; for (const [x, y, rx] of LAVA) T.lamps.push([x, y, '#ff6a1a', rx * 1.4]);
     for (let n = 0, m = 0; n < 900 * KF * KF && m < 26 * KF * KF; n++) { const x = 40 + rnd() * (FW - 80) | 0, y = 40 + rnd() * (FH - 80) | 0; if (!freeF(x, y)) continue; m++; if (m % 3) { P.push([CR[m % 2], x, y]); if (m % 4 === 1) T.lamps.push([x, y - 10, m % 2 ? '#7ad0ff' : '#b080ff', 18]); } else P.push([bones(), x, y]); }
-    for (let n = 0, m = 0; n < (F.lava ? 0 : 2000 * KF * KF) && m < 24 * KF * KF; n++) { const x = 40 + rnd() * (FW - 80) | 0, y = 40 + rnd() * (FH - 80) | 0; if (blk(x, y) !== 1 || !glade(x, y + 14)) continue; m++; P.push([hash(x, y) > .5 ? web : flipped(web), x, y + 12]); } // webs where the wall meets the floor
+    for (let n = 0, m = 0; n < (F.lava || F.noweb ? 0 : 2000 * KF * KF) && m < 24 * KF * KF; n++) { const x = 40 + rnd() * (FW - 80) | 0, y = 40 + rnd() * (FH - 80) | 0; if (blk(x, y) !== 1 || !glade(x, y + 14)) continue; m++; P.push([hash(x, y) > .5 ? web : flipped(web), x, y + 12]); } // webs where the wall meets the floor
     for (let n = 0, m = 0; n < 2000 && m < 12; n++) { const x = 40 + rnd() * (FW - 80) | 0, y = 40 + rnd() * (FH - 80) | 0; if (!freeF(x, y) || !blk(x, y - 26)) continue; m++; putB(torchArt(), x, y, 6); T.lamps.push([x, y - 26, '#ffa850', 34]); } }
   for (let n = 0; n < (F.cave || city ? 0 : 900 * KF * KF); n++) { const x = 30 + rnd() * (FW - 60) | 0, y = 30 + rnd() * (FH - 60) | 0; if (!freeF(x, y)) continue; const edge = !glade(x, y + 30) || !glade(x - 30, y) || !glade(x + 30, y);
     const wet = PONDS.length && inE(PONDS, x, y, 1.9) || F.river && Math.abs(y - riverY(x)) < 70;
@@ -877,9 +878,13 @@ function makeField(id) {
   // the beasts: their dens are well inside, away from the way out (in the sect, inside the fenced valley)
   const spot = () => { for (let k = 0; k < 600; k++) { const x = (VALLEY ? VALLEY[0] + 40 + rnd() * (VALLEY[1] - VALLEY[0] - 80) : 120 + rnd() * (FW - 240)) | 0, y = (VALLEY ? VALLEY[2] + 40 + rnd() * (VALLEY[3] - VALLEY[2] - 80) : 120 + rnd() * (FH - 260)) | 0;
     if (freeF(x, y) && Math.hypot(x - EX[0], y - EX[1]) > 280) return [x, y]; } return VALLEY ? [1560, 940] : [700, 360]; };
-  const mon = []; for (const [k, n, nm] of F.mon) for (let j = 0; j < Math.round(n * KF * 1.15); j++) { const [x, y] = spot(), w = MON(k, x, y, nm || undefined); w.lv = F.lv; w.max = beastHp(lvPow(F.lv)); mon.push(w); }
+  // a herd (nguhanh.js) has its heart in the open ground, the king there and the pack in two rings round it
+  const near = (x, y) => { for (let r = 0; r < 400; r += 8) for (let a = 0; a < 6.28; a += .4) { const px = x + Math.cos(a) * r | 0, py = y + Math.sin(a) * r * .7 | 0; if (freeF(px, py)) return [px, py]; } return spot(); };
+  const heart = F.herd && near(LAY === 'canyon' ? cxAt(FH * .45) : gx0, LAY === 'canyon' ? FH * .45 : gy0);
+  const mon = []; for (const [k, n, nm] of F.mon) for (let j = 0, N = Math.round(n * KF * 1.15); j < N; j++) { const a = j / N * 6.283, r = j % 2 ? 290 : 180, [x, y] = heart ? near(heart[0] + Math.cos(a) * r, heart[1] + Math.sin(a) * r * .7) : spot(), w = MON(k, x, y, nm || undefined); w.lv = F.lv; w.max = F.hp || beastHp(lvPow(F.lv)); mon.push(w); }
   { const L = BOSSES.filter(b => b[4] === id), R = L.filter((b, i) => i > 0 && !BOSS_FIXED.includes(b[0])); // the ground's king and the herb kings stay; the others take turns by the hour (Ahn 27/12)
-    for (const b0 of L) { const b = b0.slice(), [x, y] = spot(); b[5] = x; b[6] = y; const w = BOSS_MON(b), i = R.indexOf(b0); if (i >= 0) w.rot = [i, Math.max(2, R.length)]; mon.push(w); } }
+    for (const b0 of L) { const b = b0.slice(), [x, y] = heart || spot(); b[5] = x; b[6] = y; const w = BOSS_MON(b), i = R.indexOf(b0); if (i >= 0) w.rot = [i, Math.max(2, R.length)]; if (heart) { w.max = F.hp * NH_KING_HP; w.boss.title = 'Quái Vương'; } mon.push(w); } }
+  if (F.deco) for (let n = 0, m = 0; n < 1200 && m < 24; n++) { const x = 60 + rnd() * (FW - 120) | 0, y = 80 + rnd() * (FH - 140) | 0; if (!freeF(x, y) || Math.hypot(x - EX[0], y - EX[1]) < 120) continue; putB(nhDeco(F.deco, m % 3), x, y, 18); if (m % 2) T.lamps.push([x, y - 20, NH_GLOW[F.deco], 26]); m++; }
   T.herbs = []; if (!city) for (let n = 0; n < 800 && T.herbs.length < (F.cave ? 5 : 9); n++) { const x = 60 + rnd() * (FW - 120) | 0, y = 60 + rnd() * (FH - 120) | 0; if (freeF(x, y) && !P.some(p => Math.abs(p[1] - x) < 18 && Math.abs(p[2] - y) < 14)) T.herbs.push({ x, y, t: 0, k: herbK(T.herbs.length + id.length, F.lv || 0) }); }
   const bins = new Map(); for (const p of P) { const k = (p[1] >> 8) + ',' + (p[2] >> 8); (bins.get(k) || bins.set(k, []).get(k)).push(p); }
   const mini = document.createElement('canvas'); mini.width = 240; mini.height = Math.round(240 * FH / FW); mini.getContext('2d').drawImage(cv, 0, 0, mini.width, mini.height);
@@ -984,7 +989,8 @@ function duelAsk(k, n) { const m = document.getElementById('cult'), v = SECTS[k]
 let fieldId = null; // which beast ground (or the Huyệt Phù sect) the hero is in, null elsewhere
 for (const id in V2_DOORS) if (FIELD[id]) { FIELD[id].door = V2_DOORS[id][0]; FIELD[id].back = V2_DOORS[id][1]; } // the new village's gates (Ahn, 25/12)
 // the beast grounds of chapter I that every sect reaches through its Sơn đạo (Ahn 27/12: thôn chỉ đi tới 3 phái và thành, bãi quái ở gần phái)
-const GEN = ['soi', 'heo', 'song', 'gau', 'ran', 'hangnhen', 'dong', 'bucdoi']; for (const id of GEN) { delete FIELD[id].door; delete FIELD[id].back; }
+Object.assign(FIELD, NH_FIELDS); // the Ngũ Hành grounds (nguhanh.js), reached by Sơn đạo like the others
+const GEN = ['soi', 'heo', 'song', 'gau', 'ran', 'hangnhen', 'dong', 'bucdoi', ...Object.keys(NH_FIELDS)]; for (const id of GEN) { delete FIELD[id].door; delete FIELD[id].back; }
 const SONDAO = { hdt: [130, 1060], tat: [130, 1060] }; // on the west terrace of Huyệt Phù and Âm Phiến, below the gate of their own beasts
 const sondaoHere = () => inCave ? null : fieldId ? SONDAO[fieldId] || null : inSect && W.T.spots ? W.T.spots.sondao : null;
 let fieldBack = null; // the sect a beast ground was entered from: walking out leads back to its Sơn đạo
@@ -1281,6 +1287,7 @@ const heOut = w => !S || !S.hes || !w.he ? 1 : Math.max(...S.hes.map(e => { cons
 const heIn = w => !heMain() || !w.he ? 1 : KHAC[w.he] === heMain() ? 1.3 : KHAC[heMain()] === w.he ? .8 : 1;
 // beasts' elements: by what they are where it is plain, else a fixed draw from the kind's name
 const KIND_NH = { grey: 'kim', kiemlinh: 'kim', kimkiem: 'kim', thima: 'kim', frost: 'thuy', toad: 'thuy', toad_v: 'thuy', bat: 'thuy', thuyquy: 'thuy', thuonggiao: 'thuy', boar: 'tho', bear: 'tho', thachnhan: 'tho', thomoc: 'moc', snake: 'moc', lucxa: 'moc', nhenbach: 'moc', spider: 'moc', daotinh: 'moc', blood: 'hoa', hoama: 'hoa', hoatinh: 'hoa', xichhoa: 'hoa', hohoa: 'hoa', luchoa: 'hoa' };
+Object.assign(KIND_NH, NH_KIND);
 const kindNh = k => KIND_NH[k] || NH_K[[...k].reduce((a, c) => a + c.charCodeAt(0), 0) % 5];
 console.assert(nhRel('kim', 'moc') === 1.2 && nhRel('kim', 'thuy') === .8 && nhRel('tho', 'thuy') === 1.2 && nhRel('thuy', 'moc') === .8 && nhRel('kim', 'kim') === 1 && nhRel('kim', 'hoa') === 1 && NH_K.every(e => KHAC[KHAC[KHAC[KHAC[KHAC[e]]]]] === e), 'ngũ hành');
 const loiMul = () => 1 + ((S && S.loi) || 0) * .005; // every tribulation bolt taken: +0.5% for good
@@ -3164,7 +3171,7 @@ function render() {
   label(document.getElementById('nm').textContent, hero.x, hero.y - hero.alt - 72 - lh, '#ffffff');
   if (S) { og.font = '600 11px "Be Vietnam Pro",system-ui'; label(rname(S.r, S.s) + (member() ? ' · ' + rankOf()[1] : ''), hero.x, hero.y - hero.alt - 62 - lh, '#f2d070'); og.font = '600 14px "Be Vietnam Pro",system-ui'; }
   overlayPlay(cx, cy);
-  for (const w of W.mon) if (!w.dead && !w.pvp && inView(w.x, w.y)) { const B = BEAST[w.k], bs = w.boss ? w.boss.sc : 1, ly = w.y - (B ? B.label * bs + (B.fly || 0) : 50 * bs); label((w.he ? `[${NH[w.he][0]}] ` : '') + (w.boss ? `Boss ${w.boss.tag || BOSS_TIER[w.boss.tier][0]} · ` : '') + w.n, w.x, ly - 11, w.boss ? w.boss.col || '#ff7a5a' : '#f6d27a'); og.font = '600 12px "Be Vietnam Pro",system-ui'; label('Yêu thú cấp ' + w.lv, w.x, ly, '#ff7a6a'); og.font = '600 14px "Be Vietnam Pro",system-ui'; og.fillStyle = '#120c08'; og.fillRect((w.x - 16 - cx) * K - 2, (ly + 3 - cy) * K, 32 * K + 4, 7); og.fillStyle = '#5ac04a'; og.fillRect((w.x - 16 - cx) * K, (ly + 3 - cy) * K + 2, 32 * K * w.hp, 3); }
+  for (const w of W.mon) if (!w.dead && !w.pvp && inView(w.x, w.y)) { const B = BEAST[w.k], bs = w.boss ? w.boss.sc : 1, ly = w.y - (B ? B.label * bs + (B.fly || 0) : 50 * bs); label((w.he ? `[${NH[w.he][0]}] ` : '') + (w.boss ? `${w.boss.title || 'Boss ' + (w.boss.tag || BOSS_TIER[w.boss.tier][0])} · ` : '') + w.n, w.x, ly - 11, w.boss ? w.boss.col || '#ff7a5a' : '#f6d27a'); og.font = '600 12px "Be Vietnam Pro",system-ui'; label('Yêu thú cấp ' + w.lv, w.x, ly, '#ff7a6a'); og.font = '600 14px "Be Vietnam Pro",system-ui'; og.fillStyle = '#120c08'; og.fillRect((w.x - 16 - cx) * K - 2, (ly + 3 - cy) * K, 32 * K + 4, 7); og.fillStyle = '#5ac04a'; og.fillRect((w.x - 16 - cx) * K, (ly + 3 - cy) * K + 2, 32 * K * w.hp, 3); }
   const m = NPC[0];
   if (vil() && inView(m.x, m.y)) { og.fillStyle = '#f2c84a'; og.font = '900 24px "Be Vietnam Pro",system-ui'; og.strokeText('!', (m.x - cx) * K, (m.y - 70 - cy + Math.sin(T * 4) * 2) * K); og.fillText('!', (m.x - cx) * K, (m.y - 70 - cy + Math.sin(T * 4) * 2) * K); }
   const nn = nearAct();
@@ -3178,7 +3185,7 @@ function render() {
   mm.restore();
   { let b = null, bd = 300; for (const w of W.mon) if (w.boss && !w.dead) { const d = Math.hypot(w.x - hero.x, w.y - hero.y); if (d < bd && (w.aggro || d < 200)) { bd = d; b = w; } }
     if (pvp && pvp.W === W) { bossBar.hidden = false; bbN.textContent = `Đấu pháp · ${pvp.foeN}` + (pvp.live ? ` · còn ${Math.max(0, Math.ceil(PVP_TIME - pvp.t))} giây` : ` · bắt đầu sau ${Math.ceil(-pvp.t)}`); bbF.style.width = (pvp.mon.hp * 100).toFixed(1) + '%'; bbT.textContent = `${Math.round(pvp.mon.hp * 100)}%`; } else
-    bossBar.hidden = !b; if (b) { const hp = Math.max(0, Math.round(b.hp * b.max)); bbN.textContent = `Boss ${b.boss.tag || BOSS_TIER[b.boss.tier][0]} · ${b.n} · hệ ${b.he ? NH[b.he][0] : '—'} · cấp ${b.lv}`; bbF.style.width = (b.hp * 100).toFixed(1) + '%'; bbT.textContent = `${hp.toLocaleString('vi')} / ${b.max.toLocaleString('vi')}`; } }
+    bossBar.hidden = !b; if (b) { const hp = Math.max(0, Math.round(b.hp * b.max)); bbN.textContent = `${b.boss.title || 'Boss ' + (b.boss.tag || BOSS_TIER[b.boss.tier][0])} · ${b.n} · hệ ${b.he ? NH[b.he][0] : '—'} · cấp ${b.lv}`; bbF.style.width = (b.hp * 100).toFixed(1) + '%'; bbT.textContent = `${hp.toLocaleString('vi')} / ${b.max.toLocaleString('vi')}`; } }
   hazeEl.style.opacity = W.cave ? 0 : Math.max(0, 1 - night * 1.6) * (WX.kind === 'sun' ? 1 : .45);
   document.getElementById('clock').textContent = `${W.cave ? 'Trong hang' : SN[season] + ' · ' + WX_NAME[WX.kind]} · ${String(Math.floor(hour)).padStart(2, '0')}:${String(Math.floor(hour % 1 * 60)).padStart(2, '0')}`;
   if (!areaEl.hidden && Math.abs(T - amT) > .1) { amT = T; amDraw(); } // the open area map follows people and beasts
