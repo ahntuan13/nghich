@@ -1440,8 +1440,8 @@ function giftHit0(w, e, solo) {
 }
 // the element skill (key 1): no wait between casts, only the Linh lực it costs. It strikes the foe and all close round it with the weapon's element
 const SKN = { kim: 'Canh Kim Trảm', moc: 'Thanh Đằng Phọc', thuy: 'Huyền Băng Bạo', hoa: 'Xích Viêm Phần', tho: 'Hậu Thổ Chấn' };
-const skCost = () => Math.round(mpBase() * .2); // of the base pool: Thủy Nguyên Châu's extra 20% is extra casts
-const orbCost = () => Math.ceil(mpBase() * .3 - 1e-6); // 130 x .3 is 39, not 39.0000001
+const skCost = () => Math.round(mpBase() * .08); // Ahn 28/12: two or three casts emptied the pool, farming stalled // of the base pool: Thủy Nguyên Châu's extra 20% is extra casts
+const orbCost = () => Math.ceil(mpBase() * .15 - 1e-6); // round up, without 39.0000001 turning into 40
 // Vạn Tượng Đồng Quy: all five orbs owned, they turn slowly in a ring behind the hero's shoulders, in the cycle of creation
 // (Mộc at the top, then Hỏa, Thổ, Kim, Thủy), a gold rune ring through them and a swirl of light at the heart (Ahn's picture)
 function vanTuong(pg, x, y) {
@@ -1498,7 +1498,7 @@ function castSkill(auto) {
 function autoFight(dt) {
   const R = reachOf(), w = focus(R); if (!w || Math.hypot(w.x - hero.x, w.y - hero.y) > R + 10) return;
   if (w.boss && hero.cast <= 0 && castOrb(true)) return; // the orb streak on a boss whenever it is ready
-  if (hero.cast <= 0 && (hero.mp || 0) >= skCost() * (w.boss ? 1 : 2.5) && castSkill(true)) return; // the skill when there is mana to spare, at once on a boss
+  if (hero.cast <= 0 && (hero.mp || 0) >= skCost() * (w.boss ? 1 : 4) && castSkill(true)) return; // the skill when there is mana to spare, at once on a boss
   if (hero.atk <= 0) basic();
 }
 // ---------- little scenes in world space ----------
@@ -2017,7 +2017,7 @@ const NH_WEP = new Set(['thanhcuong', 'xichdong', 'huyenthiet', 'thapluc', 'thap
 // ---------- the loop's share ----------
 function play(dt) {
   potT -= dt; mpT -= dt; if (S && hero.hp > 0 && hero.hp < hpMax() * .4 && !hero.med) drinkPot(true); if (S && hero.hp > 0 && (hero.mp ?? mpMax()) < mpMax() * .4 && !hero.med) drinkMp(true); // both at 40%, from what the bag holds (Ahn 27/12)
-  if (S) { const mm = mpMax(); hero.mp = Math.min(mm, (hero.mp ?? mm) + mm * (hero.med ? .06 : .01) * dt); } hero.atk -= dt; hero.ring = (hero.ring || 0) - dt; pillar -= dt; tpT -= dt; shake -= dt;
+  if (S) { const mm = mpMax(); hero.mp = Math.min(mm, (hero.mp ?? mm) + mm * (hero.med ? .08 : .03) * dt); } hero.atk -= dt; hero.ring = (hero.ring || 0) - dt; pillar -= dt; tpT -= dt; shake -= dt;
   if (asc && (asc.t += dt) >= asc.dur) { if (asc.big) ascPanel(asc); asc = null; }
   // plain strikes go by themselves at a beast in reach; manuals' moves only on their keys
   if (clickMon && (clickMon.dead || !W.mon.includes(clickMon))) clickMon = null;
