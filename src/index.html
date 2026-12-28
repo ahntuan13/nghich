@@ -120,6 +120,8 @@ details.dev{margin-top:14px}
 #banner{position:absolute;left:0;right:0;top:34%;text-align:center;font:700 34px 'Noto Serif',Georgia,serif;color:#ffe890;text-shadow:0 0 12px #c08a22,0 2px 0 #000;opacity:0;transition:opacity .6s;pointer-events:none}
 #worldMap{position:absolute;inset:0;z-index:8;background:#0a1830}
 #wmC{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#areaMap{position:absolute;inset:0;z-index:8;background:#0b0907}#amC{position:absolute;inset:0;width:100%;height:100%}
+.amBar{position:absolute;right:12px;top:10px;display:flex;gap:8px}.amBar button{font:700 13px 'Be Vietnam Pro',system-ui;padding:6px 14px;background:#21160ef2;border:1px solid #c8a060;color:#f6dc8a;cursor:pointer}
 #wmR{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#wmR line{stroke:#f0e0b0;stroke-width:1.2;stroke-dasharray:4 3;opacity:.75}
 .wml{position:absolute;transform:translate(-50%,-118%);background:#1a140ee8;border:2px solid #8a6038;outline:1px solid #000;color:#f6e6c0;font:700 14px 'Noto Serif',Georgia,serif;padding:2px 9px 3px;text-align:center;cursor:pointer;white-space:nowrap;line-height:1.25}
 .wml small{display:block;font:11px 'Be Vietnam Pro',system-ui;color:#c8b896}.wml em{display:block;font:600 11px 'Be Vietnam Pro',system-ui;font-style:normal}.wml.open{border-color:#5ac07a}.wml.here{border-color:#f0d27a}
@@ -210,6 +212,8 @@ details.dev{margin-top:14px}
 .sk.lock{box-shadow:0 0 0 2px #4a3a28,0 0 0 4px #120c08,0 0 0 5px #2a2016}
 .sk.basic{width:56px;height:56px;box-shadow:0 0 0 2px #e0bc68,0 0 0 4px #120c08,0 0 0 6px #8a6e48,0 0 0 8px #0c0806,0 3px 8px 4px #0008}
 .sk .tip{bottom:58px}
+.sk canvas{width:32px;height:32px}.sk.basic canvas{width:36px;height:36px}
+.sk.count .cd{inset:auto;right:-6px;top:-5px;min-width:17px;height:17px;padding:0 3px;box-sizing:border-box;border-radius:9px;background:#120c08;border:1px solid #8a6e48;font-size:11px}.sk.count .cd:empty{display:none}
 .acts{right:16px;bottom:26px;display:flex;flex-flow:row-reverse wrap-reverse;width:174px;gap:22px 14px;align-content:flex-start}
 .act{width:46px;height:46px;border:0;background:radial-gradient(circle at 42% 36%,#3e2e22,#0e0a06 72%);box-shadow:0 0 0 2px #8a6e48,0 0 0 4px #120c08,0 0 0 5px #4a3826,0 3px 8px 3px #0009}
 .act canvas{width:26px;height:26px}
@@ -300,6 +304,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
   <div class="modal" id="sectPick" hidden></div>
   <div class="tut" id="tut" hidden></div>
   <div id="create" hidden></div>
+  <div id="areaMap" hidden><canvas id="amC" width="1663" height="945"></canvas><div class="amBar"><button id="amW">Bản đồ thế giới (M)</button><button id="amX">Đóng (Esc)</button></div></div>
   <div id="worldMap" hidden><canvas id="wmC" width="1663" height="945"></canvas><svg id="wmR" viewBox="0 0 480 270" preserveAspectRatio="none" aria-hidden="true"></svg><div id="wmL"></div><div class="wmTitle">Thế giới · Tiên Nghịch</div><button id="wmX">Đóng (M)</button><div class="wmFoot">Bấm vào một nơi để xem. Càng xa Triệu Quốc, cảnh giới càng cao.</div><div id="wmCard" hidden></div></div>
   <div id="miniBox"><canvas id="mini" width="200" height="200"></canvas><div id="miniCap"><b id="zoneN"></b><span id="xyT"></span><span id="clock"></span><span id="cbT"></span></div></div>
   <div id="zoneBan"></div>
@@ -323,7 +328,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
     <button class="act" id="medB" title="Ngồi thiền (Q)"><canvas data-ic="med" width="16" height="16"></canvas><kbd>Q</kbd><small>Thiền</small></button>
     <button class="act" id="flyBtn" title="Ngự kiếm (V)"><canvas data-ic="fly" width="16" height="16"></canvas><kbd>V</kbd><small>Ngự kiếm</small></button>
     <button class="act" id="cultB" title="Tu luyện (B)"><canvas data-ic="cult" width="16" height="16"></canvas><kbd>B</kbd><small>Tu luyện</small></button>
-    <button class="act" id="mapB" title="Bản đồ thế giới (M)"><canvas data-ic="map" width="16" height="16"></canvas><kbd>M</kbd><small>Bản đồ</small></button>
+    <button class="act" id="mapB" title="Bản đồ (M): khu vực, rồi thế giới"><canvas data-ic="map" width="16" height="16"></canvas><kbd>M</kbd><small>Bản đồ</small></button>
     <button class="act" id="bagB" title="Túi đồ (I)"><canvas data-ic="bag" width="16" height="16"></canvas><kbd>I</kbd><small>Túi đồ</small></button>
     <button class="act" id="codexB" title="Bách khoa (K)"><canvas data-ic="book" width="16" height="16"></canvas><kbd>K</kbd><small>Bách khoa</small></button>
     <button class="act" id="helpB" title="Hướng dẫn (H)"><canvas data-ic="help" width="16" height="16"></canvas><kbd>H</kbd><small>Hướng dẫn</small></button>
@@ -357,6 +362,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 </main>
 <script src="art.js"></script>
 <script src="art2.js"></script>
+<script src="skillicons.js"></script>
 <script src="chars.js"></script>
 <script src="create.js"></script>
 <script src="outfits.js"></script>
@@ -1122,7 +1128,7 @@ const GROW = 25; // seconds a stage takes in the draft
 const BIRDS = [[930, 506], [990, 512], [1012, 452], [690, 236], [200, 700], [640, 800]].map(([x, y]) => ({ x, y, hx: x, hy: y, fly: 0, t: Math.random() * 5, vx: 0, vy: 0, f: 1, alt: 0 }));
 const keys = {}; let demo = true, demoI = 0;
 const DEMO = [[566, 332], [690, 452], [905, 446], [960, 520], [1330, 400], [1444, 540], [905, 446], [566, 332]];
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || !S) return; const k = e.key.toLowerCase(); if (k === 'enter' && !menuOn && !document.querySelector('.modal:not([hidden])')) { e.preventDefault(); return openChat(); } if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) { keys[k] = 1; demo = false; setAuto(false); hero.tx = hero.path = null; clickAct = null; clickMon = null; stopMed(); e.preventDefault(); } if (k === 'v') flyToggle(); if (k === 'f') interact(); if (k === 't') drinkPot(); if (k === '1') castSkill(); if (k === '2') castOrb(); if (k === 'r') drinkMp(); if (k === 'p') openPhu(); if (k === 'g') setAuto(!autoOn); if (k === 'x') { S.af = S.af === false; toast(S.af ? 'Tự đánh: BẬT. Ở bãi quái thì tự tìm quái mà đánh.' : 'Tự đánh: TẮT. Chỉ đánh khi bấm Space.'); save(); } if (k === ' ') { basic(); e.preventDefault(); } if (k === 'q') toggleMed(); if (k === 'b') openCult(); if (k === 'm') { document.getElementById('worldMap').hidden ? openWorld() : closeWorld(); } if (k === 'i') togglePanel('bagPanel'); if (k === 'k') togglePanel('codexPanel'); if (k === 'h') openGuide(); if (k === 'escape') { closeModals(); closeWorld(); } }, true);
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || !S) return; const k = e.key.toLowerCase(); if (k === 'enter' && !menuOn && !document.querySelector('.modal:not([hidden])')) { e.preventDefault(); return openChat(); } if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) { keys[k] = 1; demo = false; setAuto(false); hero.tx = hero.path = null; clickAct = null; clickMon = null; stopMed(); e.preventDefault(); } if (k === 'v') flyToggle(); if (k === 'f') interact(); if (k === 't') drinkPot(); if (k === '1') castSkill(); if (k === '2') castOrb(); if (k === 'r') drinkMp(); if (k === 'p') openPhu(); if (k === 'g') setAuto(!autoOn); if (k === 'x') { S.af = S.af === false; toast(S.af ? 'Tự đánh: BẬT. Ở bãi quái thì tự tìm quái mà đánh.' : 'Tự đánh: TẮT. Chỉ đánh khi bấm Space.'); save(); } if (k === ' ') { basic(); e.preventDefault(); } if (k === 'q') toggleMed(); if (k === 'b') openCult(); if (k === 'm' && !e.repeat) cycleMap(); if (k === 'i') togglePanel('bagPanel'); if (k === 'k') togglePanel('codexPanel'); if (k === 'h') openGuide(); if (k === 'escape') { closeModals(); closeWorld(); } }, true);
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = 0; });
 let clickAct = null, clickMon = null;
 cv.addEventListener('click', e => { if (!S) return; stopMed(); const r = cv.getBoundingClientRect(), wx = cam.x + (e.clientX - r.left) / r.width * VW, wy = cam.y + (e.clientY - r.top) / r.height * VH; demo = false; setAuto(false); clickAct = null; clickMon = null;
@@ -1226,17 +1232,27 @@ function uiIcon(k) {
   return s.done();
 }
 const mkSlot = (ic, key, tip, fn, extra = '') => { const b = document.createElement('button'); b.className = 'sk ' + extra; b.innerHTML = `<kbd>${key}</kbd><span class="tip">${tip}</span><span class="cd"></span>`; const c = uiIcon(ic); b.prepend(c); b.onclick = e => { e.stopPropagation(); fn(); }; box.append(b); return b; };
-mkSlot('basic', 'Space', 'Đánh thường', () => basic(), 'basic');
+// the bar, left to right (Ahn 28/12): the skills in order (Space, 1, 2), then the bottles (health red, linh lực blue), the home talisman last
+const setIcon = (b, src) => { const c = b.querySelector('canvas'); c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0); };
+const spaceBtn = mkSlot('basic', 'Space', 'Đánh thường', () => basic(), 'basic');
 const skBtn = mkSlot('basic', '1', 'Tuyệt kỹ ngũ hành: tốn linh lực, không chờ hồi chiêu', () => castSkill());
-const potBtn = mkSlot('basic', 'T', 'Uống thuốc hồi máu', () => drinkPot());
-const mpBtn = mkSlot('basic', 'R', 'Uống thuốc hồi linh lực', () => drinkMp());
 // Ngũ Hành Châu (Ahn 26/12, second take): owning Mộc, Thủy, Thổ adds 20% to health, linh lực, defence for good;
 // any orb teaches Ngũ Hành Quy Nhất (key 2): a streak of light with the owned orbs riding it, bursting on the foe; Kim slows, Hỏa may crit
 const ORB_K = ['moc', 'thuy', 'hoa', 'kim', 'tho'], ORB_SK = 'Ngũ Hành Quy Nhất', ORB_CD = 6;
 const orbBtn = mkSlot('basic', '2', ORB_SK + ': vệt sáng chở các viên châu, nổ tại mục tiêu', () => castOrb()); orbBtn.hidden = true;
 { const c0 = orbBtn.querySelector('canvas'), im = IT_IM.chau_all, put = () => { const q = c0.getContext('2d'); q.clearRect(0, 0, c0.width, c0.height); q.imageSmoothingEnabled = true; q.drawImage(im, 0, 0, c0.width, c0.height); };
   if (im.complete && im.naturalWidth) put(); else im.addEventListener('load', put); }
-const phuBtn = mkSlot('basic', 'P', 'Phù truyền tống: về thôn, thành, sơn môn', () => openPhu()); { const c0 = phuBtn.querySelector('canvas'); if (c0) { const q = c0.getContext('2d'); q.clearRect(0, 0, c0.width, c0.height); q.drawImage(itemIcon('phu_thon'), 0, 0); } } { const c0 = potBtn.querySelector('canvas'); if (c0) { const q = c0.getContext('2d'); q.clearRect(0, 0, c0.width, c0.height); q.drawImage(itemIcon('hoixuan'), 0, 0); } }
+const potBtn = mkSlot('basic', 'T', 'Uống thuốc hồi máu', () => drinkPot(), 'count');
+const mpBtn = mkSlot('basic', 'R', 'Uống thuốc hồi linh lực', () => drinkMp(), 'count');
+const phuBtn = mkSlot('basic', 'P', 'Phù truyền tống: về thôn, thành, sơn môn', () => openPhu(), 'count');
+setIcon(potBtn, itemIcon('hoixuan')); setIcon(mpBtn, blueFlask(itemIcon('hoixuan'))); setIcon(phuBtn, itemIcon('phu_thon'));
+// Space wears the weapon in hand (a fist while striking bare), 1 wears the element's skill: repainted only when that changes
+let barWep = '', barEl = '';
+function barIcons() {
+  const armed = !!S && S.r >= 1 && !!hero.weapon, w = armed ? hero.weapon : !S || S.r < 1 ? 'fist' : 'sword', e = (S && S.r >= 1 && heMain()) || 'none';
+  if (w !== barWep) { barWep = w; setIcon(spaceBtn, armed ? weapon(hero.weapon) : w === 'fist' ? skillArt('fist') : uiIcon('basic')); }
+  if (e !== barEl) { barEl = e; setIcon(skBtn, skillArt(e)); skBtn.querySelector('.tip').textContent = e === 'none' ? 'Tuyệt kỹ ngũ hành: vào môn phái, có linh căn mới dùng được' : `${SKN[e]} (hệ ${NH[e][0]}): tốn linh lực, không chờ hồi chiêu`; }
+}
 document.querySelectorAll('canvas[data-ic]').forEach(c => c.getContext('2d').drawImage(uiIcon(c.dataset.ic), 0, 0));
 
 // ======================= chapter 1: the hero's own life =======================
@@ -2178,6 +2194,7 @@ function overlayPlay(cx, cy) {
   potBtn.querySelector('.cd').textContent = S ? HPPOT.reduce((a, [k]) => a + (S.items[k] || 0), 0) || '' : '';
   mpBtn.querySelector('.cd').textContent = S ? MPPOT.reduce((a, [k]) => a + (S.items[k] || 0), 0) || '' : '';
   { const n = S ? orbHave().length : 0, left = Math.ceil((hero.orbT || 0) - T); orbBtn.hidden = !n; if (n) { orbBtn.querySelector('.cd').textContent = left > 0 ? left + 's' : ''; orbBtn.classList.toggle('lock', left > 0 || (hero.mp || 0) < orbCost()); } }
+  barIcons();
   skBtn.classList.toggle('lock', !S || S.r < 1 || !(S.hes && S.hes[0]) || (hero.mp || 0) < skCost());
 }
 // ---------- bag ----------
@@ -2688,7 +2705,7 @@ function openWorld() {
   }
   for (const [id, x, y] of WORLD_GROUNDS) { const F = FIELD[id]; if (!F) continue; const b = document.createElement('button'); b.className = 'wml wmg'; b.style.left = (x / WM_W * 100) + '%'; b.style.top = (y / WM_H * 100) + '%';
     b.innerHTML = `${F.n}<small>cấp ${F.lv}</small>`; b.onclick = () => wmGround(id); L.append(b); }
-  document.getElementById('wmCard').hidden = true; box.hidden = false;
+  document.getElementById('wmCard').hidden = true; box.hidden = false; areaEl.hidden = true;
 }
 // a beast ground on the map: where its gate is, and a way home to reach it
 function wmGround(id) { const F = FIELD[id], c = document.getElementById('wmCard'), home = S.sect;
@@ -2700,13 +2717,62 @@ function wmCard(w, ok, here) {
   c.innerHTML = `${fl}<h4>${n}</h4><small>Vòng ${ring} · cần ${rname(...req)}</small><p>${text}</p><div class="row2">${here ? '<button disabled>Đang ở đây</button>' : `<button id="wmGo" ${ok && go && atPortal() ? '' : 'disabled'}>${!ok ? 'Cảnh giới quá thấp' : !go ? 'Chưa có ở bản này' : atPortal() ? 'Truyền tống' : 'Ra trận truyền tống để đi'}</button>`}<button id="wmCx">Thôi</button></div>`;
   c.hidden = false; const gb = c.querySelector('#wmGo'); if (gb) gb.onclick = () => { c.hidden = true; teleport(go); }; c.querySelector('#wmCx').onclick = () => c.hidden = true;
 }
-const closeWorld = () => { document.getElementById('worldMap').hidden = true; };
+const closeWorld = () => { document.getElementById('worldMap').hidden = true; areaEl.hidden = true; };
+// ---------- the map of the place the hero is in (Ahn 28/12): M once for this, M again for the world, M or Esc to close ----------
+const areaEl = document.getElementById('areaMap'), amC = document.getElementById('amC');
+let amBase = null, amT = 0; // the place drawn once, small: its ground and everything standing on it
+function amPaint() {
+  const k = Math.min(1631 / W.w, 843 / W.h), cv = document.createElement('canvas'); cv.width = Math.round(W.w * k); cv.height = Math.round(W.h * k);
+  const q = cv.getContext('2d'); q.drawImage(W.cv, 0, 0, W.cv.width * k, W.cv.height * k);
+  if (W.T.bridge) { const [b, x, y] = W.T.bridge; q.drawImage(b, x * k, y * k, b.width * k, b.height * k); }
+  const props = W.bins ? [...W.bins.values()].flat() : W.P || [];
+  for (const [c, x, y] of props.sort((a, b) => a[2] - b[2])) q.drawImage(c, (x - c.width / 2) * k, (y - c.height) * k, c.width * k, c.height * k);
+  return { W, k, cv };
+}
+function amDraw() {
+  if (!amBase || amBase.W !== W) amBase = amPaint();
+  const q = amC.getContext('2d'), { k, cv } = amBase, ox = Math.round((amC.width - cv.width) / 2), oy = Math.round(86 + (843 - cv.height) / 2), taken = [];
+  q.fillStyle = '#0b0907'; q.fillRect(0, 0, amC.width, amC.height); q.drawImage(cv, ox, oy);
+  q.strokeStyle = '#8a6e48'; q.lineWidth = 3; q.strokeRect(ox - 2, oy - 2, cv.width + 4, cv.height + 4);
+  const X = x => ox + x * k, Y = y => oy + y * k;
+  const dot = (x, y, r, c) => { q.fillStyle = c; q.strokeStyle = '#120c08'; q.lineWidth = 2; q.beginPath(); q.arc(X(x), Y(y), r, 0, 7); q.fill(); q.stroke(); };
+  // a name goes above its point, else below it or a line higher; one that fits nowhere is left out rather than written over another
+  const name = (t, x, y, color, size = 22, must) => {
+    q.font = `700 ${size}px "Be Vietnam Pro",system-ui`; const w = q.measureText(t).width + 8, px = Math.max(ox + w / 2, Math.min(ox + cv.width - w / 2, X(x)));
+    for (const dy of [-12, size + 10, -size - 20]) { const py = Math.max(oy + size, Y(y) + dy), box = [px - w / 2, py - size, w, size + 6];
+      if (!must && taken.some(b => box[0] < b[0] + b[2] && box[0] + box[2] > b[0] && box[1] < b[1] + b[3] && box[1] + box[3] > b[1])) continue;
+      taken.push(box); q.textAlign = 'center'; q.lineWidth = 5; q.lineJoin = 'round'; q.strokeStyle = '#120c08'; q.strokeText(t, px, py); q.fillStyle = color; q.fillText(t, px, py); return; }
+  };
+  for (const w of W.mon) if (!w.dead && !w.pvp) dot(w.x, w.y, w.boss ? 9 : 5, w.boss ? '#ff8a2a' : '#ff4a3a');
+  for (const n of W.npc || []) if (!n.crowd && !n.quiet) dot(n.x, n.y, 5, n.q ? '#ffd040' : '#e8e4d0');
+  for (const o of Cloud.others.values()) if (!o.bad) dot(o.x, o.y, 6, '#6ac8ff');
+  const folk = (W.amb || []).filter(o => o.n); for (const o of folk) dot(o.x, o.y, 5, '#a8e8c0'); // the smith, the healer, the stall keepers
+  // the hero first, so nothing is written over "you are here"
+  q.strokeStyle = '#ffffff'; q.lineWidth = 3; q.beginPath(); q.arc(X(hero.x), Y(hero.y), 15 + 3 * Math.sin(T * 5), 0, 7); q.stroke(); dot(hero.x, hero.y, 7, '#ffffff'); name('Bạn ở đây', hero.x, hero.y - 14 / k, '#ffffff', 24, 1);
+  // where one can go from here: gates to grounds, the Sơn đạo, the way out, the teleport circle
+  const ways = []; for (const id in FIELD) { const F = FIELD[id]; if (F.door && !F.cavern && doorHere(F)) ways.push([F.door[0], F.door[1], F.n + (F.lv ? ` · cấp ${F.lv}` : '')]); }
+  const sd = sondaoHere(); if (sd) ways.push([sd[0], sd[1], 'Sơn đạo · bãi quái']);
+  if (fieldId && W.T.exit) ways.push([W.T.exit[0], W.T.exit[1], 'Lối ra']);
+  if (W.T.portal) ways.push([W.T.portal[0], W.T.portal[1], 'Trận truyền tống']);
+  const seen = new Set();
+  for (const [x, y, t] of ways) { q.save(); q.translate(X(x), Y(y)); q.rotate(Math.PI / 4); q.fillStyle = '#7affd0'; q.strokeStyle = '#120c08'; q.lineWidth = 2; q.fillRect(-7, -7, 14, 14); q.strokeRect(-7, -7, 14, 14); q.restore(); if (!seen.has(t)) { seen.add(t); name(t, x, y, '#9affdc'); } }
+  for (const w of W.mon) if (!w.dead && !w.pvp && w.boss) name(w.n, w.x, w.y, '#ffa860');
+  for (const [x, y, t] of (W.T.names || []).map(([x, y, n]) => [x, y, n]).concat(W.labels || [])) if (!seen.has(t)) { seen.add(t); name(t, x, y, '#ffe6a8'); }
+  for (const o of folk) name(o.n, o.x, o.y, '#bfe0c8', 18);
+  for (const n of W.npc || []) if (!n.crowd && !n.quiet) name(n.n, n.x, n.y, n.q ? '#ffd040' : '#efe3c6', 18);
+  const beasts = new Set(); for (const w of W.mon) if (!w.dead && !w.pvp && !w.boss && !beasts.has(w.n)) { beasts.add(w.n); name(`${w.n} · cấp ${w.lv}`, w.x, w.y, '#ff9a8a', 18); }
+  q.textAlign = 'left'; q.font = '700 34px "Noto Serif",Georgia,serif'; q.fillStyle = '#f6e0a0'; q.fillText(document.querySelector('#miniCap b')?.textContent || W.name || 'Khu vực', 24, 52);
+  q.textAlign = 'right'; q.font = '600 20px "Be Vietnam Pro",system-ui'; q.fillStyle = '#c8b896'; q.fillText('M: bản đồ thế giới · Esc: đóng', amC.width - 24, amC.height - 12);
+}
+function openArea() { if (!S) return; stopMed(); closeModals(); closeWorld(); amBase = null; areaEl.hidden = false; amDraw(); }
+function cycleMap() { if (!document.getElementById('worldMap').hidden) closeWorld(); else if (!areaEl.hidden) openWorld(); else openArea(); }
+document.getElementById('amW').onclick = () => openWorld(); document.getElementById('amX').onclick = () => closeWorld();
 const togglePanel = id => { const m = document.getElementById(id), was = m.hidden; closeModals(); m.hidden = !was; if (!was) return; stopMed(); if (id === 'bagPanel') renderBag(); };
 { const acts = document.getElementById('acts'), mb = document.getElementById('menuB'), set = o => { acts.classList.toggle('open', o); mb.setAttribute('aria-expanded', o); try { localStorage.setItem('nghichmenh.menu', o ? 1 : 0); } catch (e) {} };
   let o = false; try { o = localStorage.getItem('nghichmenh.menu') === '1'; } catch (e) {} set(o); mb.onclick = e => { e.stopPropagation(); set(!acts.classList.contains('open')); }; }
 document.getElementById('bagB').onclick = () => togglePanel('bagPanel'); document.getElementById('codexB').onclick = () => togglePanel('codexPanel');
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.modal').hidden = true);
-document.getElementById('wmX').onclick = closeWorld; document.getElementById('mapB').onclick = () => document.getElementById('worldMap').hidden ? openWorld() : closeWorld();
+document.getElementById('wmX').onclick = closeWorld; document.getElementById('mapB').onclick = () => cycleMap();
 
 // preview controls
 const sBox = document.getElementById('seasons'), sBtn = {};
@@ -3115,6 +3181,7 @@ function render() {
     bossBar.hidden = !b; if (b) { const hp = Math.max(0, Math.round(b.hp * b.max)); bbN.textContent = `Boss ${b.boss.tag || BOSS_TIER[b.boss.tier][0]} · ${b.n} · hệ ${b.he ? NH[b.he][0] : '—'} · cấp ${b.lv}`; bbF.style.width = (b.hp * 100).toFixed(1) + '%'; bbT.textContent = `${hp.toLocaleString('vi')} / ${b.max.toLocaleString('vi')}`; } }
   hazeEl.style.opacity = W.cave ? 0 : Math.max(0, 1 - night * 1.6) * (WX.kind === 'sun' ? 1 : .45);
   document.getElementById('clock').textContent = `${W.cave ? 'Trong hang' : SN[season] + ' · ' + WX_NAME[WX.kind]} · ${String(Math.floor(hour)).padStart(2, '0')}:${String(Math.floor(hour % 1 * 60)).padStart(2, '0')}`;
+  if (!areaEl.hidden && Math.abs(T - amT) > .1) { amT = T; amDraw(); } // the open area map follows people and beasts
 }
 // the online copy tells its build in version.txt: when a newer one is up, offer a reload (saving first)
 /* only a build stamped later than this one counts (an unreadable or older stamp is ignored), and the reload asks for that build by name,
