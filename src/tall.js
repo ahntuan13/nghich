@@ -154,6 +154,7 @@ function tallSprite(L, pose, f, view) {
   if (L.tool && col < 6 && !m[k]) m[k] = tallTool(tallDeco(tallCut('tall', 'tall_map', col * TALL.FW, row * TALL.FH, TALL.FW, TALL.FH, L, 0), L, row % 3, 0, col), L.tool, row % 3, col, 0);
   if (m[k]) return m[k];
   const c = tallDeco(tallCut('tall', 'tall_map', col * TALL.FW, row * TALL.FH, TALL.FW, TALL.FH, L, col >= 14 ? 24 : 0), L, col >= 14 ? 0 : row % 3, col >= 14 ? 24 : 0, col);
+  if (L.gear && col < 14) tallGear(c, L.gear, col * TALL.FW, row * TALL.FH, col >= 6 ? 2 : row % 3);
   return m[k] = col >= 6 && col < 14 && !L.flat ? tallStance(c, L, col) : c; // a villager at work (flat) stays upright
 }
 // the detailed bust for the HUD, the slots and the talk box
