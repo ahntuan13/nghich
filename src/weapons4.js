@@ -14,7 +14,7 @@
     thaptim: ['phu', 4, ['#40108a', '#7a2ee0', '#e0b8ff']], phuto: ['phu', 4, ['#7a0c08', '#d02418', '#ffb060']],
   };
   const SIZE = { kiem: [26, 66], phien: [44, 92], phu: [30, 52] }, GRIP = { kiem: 10, phien: 26, phu: 7 };
-  const OWN = new Set(['kiemthuong', 'phienthuong', 'phuthuong']); // plain iron, cloth and paper: no element
+  const OWN = new Set(['kiemthuong', 'phienthuong', 'phuthuong', 'tulong']); // plain iron, cloth and paper have no element; Tử Long is always its own blue
   const HUE = { kim: '#e8d070', moc: '#5ac04a', thuy: '#4aa0f0', hoa: '#f05a2a', tho: '#b08a50' }; // the game's element colours (NH in index.html)
   const elem = () => (window.heMain && window.heMain()) || '';
   const tone = k => { const e = elem(), c = !OWN.has(k) ? HUE[e] : null; if (!c) return W4[k][2];
@@ -41,7 +41,6 @@
       const s = 7 + t * 1.2;
       P(g, [[13 - s, 43 - t], [13 - 4, 46], [13 + 4, 46], [13 + s, 43 - t], [13 + s - 1, 49], [13 + 4, 52], [13 - 4, 52], [13 - s + 1, 49]], M[1]);
       L(g, [[13 - s, 43 - t], [13 - 4, 47], [13 + 4, 47], [13 + s, 43 - t]], M[2], 1.2); L(g, [[13 - s + 1, 49], [13 - 4, 51.5], [13 + 4, 51.5], [13 + s - 1, 49]], M[0], 1.4);
-      if (k === 'tulong') { for (const d of [-1, 1]) { L(g, [[13 + d * 4, 49], [13 + d * 10, 47], [13 + d * 11, 41], [13 + d * 8, 39]], md, 2.6); O(g, 13 + d * 8, 39, 1.6, lt); } }
       O(g, 13, 48.5, 2.8, dk); O(g, 13, 48.5, 1.8, t > 1 ? lt : md);
       // grip, pommel, tassel
       g.fillStyle = '#3a1410'; g.fillRect(11, 52, 4, 9); for (let y = 53; y < 61; y += 2.4) L(g, [[11, y], [15, y + 1.4]], '#b8862c', .9);
@@ -82,11 +81,37 @@
     },
   };
 
+  // Tử Long, Hằng Hà's own sword (Ahn 28/12: khác hẳn): a deep blue blade with a dragon wound up its whole length
+  function tulong(g) {
+    const DK = '#06163a', MD = '#1256c8', LT = '#4ab4ff', PALE = '#c8f4ff';
+    const blade = [[17, 0], [21.5, 10], [20.5, 30], [22.5, 41], [22.5, 47], [11.5, 47], [11.5, 41], [13.5, 30], [12.5, 10]];
+    // the dragon goes round the blade: each turn passes once behind the steel (darker, hidden) and once in front of it
+    const turn = u => u * Math.PI * 4.4, at = u => [17 + Math.sin(turn(u)) * 7, 45 - u * 33 + Math.cos(turn(u)) * 1.2], N = 130;
+    const body = front => { for (const pass of [0, 1]) for (let i = 0; i <= N; i++) { const u = i / N; if ((Math.cos(turn(u)) >= 0) !== front) continue; const [x, y] = at(u), r = 1.9 - u * .5;
+      if (!pass) O(g, x, y, r + .8, DK); else { O(g, x, y, r, front ? '#2cc4dc' : '#146a8c'); if (front) { if (i % 5 === 0) O(g, x, y + .2, r * .55, '#0e7ea0'); if (i % 5 === 2) O(g, x, y - r * .45, .6, PALE); if (i % 13 === 0) L(g, [[x, y - r], [x + (x > 17 ? 1.8 : -1.8), y - r - 1.8]], '#f0c850', .9); } } } };
+    body(false);
+    P(g, blade, MD); P(g, [[17, 0], [21.5, 10], [20.5, 30], [22.5, 41], [22.5, 47], [17, 47]], DK);
+    L(g, [[17, 0], [12.5, 10], [13.5, 30], [11.5, 41]], PALE, 1.2); L(g, [[17, 4], [17, 44]], LT, 1.4);
+    body(true);
+    const [hx, hy] = at(1);
+    P(g, [[hx - 3.6, hy + 1], [hx - 2, hy - 5], [hx + 3.4, hy - 4], [hx + 4.6, hy], [hx + 1, hy + 2.6]], DK);
+    P(g, [[hx - 2.6, hy + .4], [hx - 1.4, hy - 4], [hx + 2.6, hy - 3.2], [hx + 3.6, hy - .2], [hx + .6, hy + 1.6]], '#35d6e8');
+    for (const d of [-1, 1]) L(g, [[hx + d * 1.4, hy - 3.4], [hx + d * 4.4, hy - 8]], '#f0c850', 1.3);
+    O(g, hx + 1.4, hy - 1.8, 1, '#ff5030'); L(g, [[hx + 3, hy], [hx + 7, hy + 2]], '#f0c850', .9);
+    // guard: two dragon claws round a blue pearl
+    P(g, [[5, 39], [12, 46], [22, 46], [29, 39], [27, 49], [21, 52], [13, 52], [7, 49]], '#d8a830'); L(g, [[5, 39], [12, 47], [22, 47], [29, 39]], '#fff0a0', 1.2); L(g, [[7, 49], [13, 51.5], [21, 51.5], [27, 49]], '#7a5210', 1.4);
+    for (const d of [-1, 1]) L(g, [[17 + d * 11, 47], [17 + d * 14, 43], [17 + d * 12, 37]], '#35d6e8', 2);
+    O(g, 17, 48.5, 3.4, DK); O(g, 17, 48.5, 2.4, LT); O(g, 16.2, 47.7, .9, '#ffffff');
+    g.fillStyle = '#0c2458'; g.fillRect(15, 52, 4, 9); for (let y = 53; y < 61; y += 2.4) L(g, [[15, y], [19, y + 1.4]], '#f0c850', .9);
+    O(g, 17, 63, 2.8, '#d8a830'); L(g, [[17, 65], [13, 62], [10, 58]], MD, 2); L(g, [[10, 58], [9, 64]], LT, 1.4);
+  }
+  const wide = k => k === 'tulong' ? [34, 66] : SIZE[W4[k][0]];
+
   const cache = {};
   function art(k, s) {
     const key = k + elem() + s; if (cache[key]) return cache[key];
-    const [kind, t] = W4[k], [w, h] = SIZE[kind];
-    return cache[key] = vecSprite(Math.round(w * s), Math.round(h * s), g => { g.scale(s, s); PAINT[kind](g, tone(k), t, k); });
+    const [kind, t] = W4[k], [w, h] = wide(k);
+    return cache[key] = vecSprite(Math.round(w * s), Math.round(h * s), g => { g.scale(s, s); if (k === 'tulong') tulong(g); else PAINT[kind](g, tone(k), t, k); });
   }
   const icons = {};
   function icon(k) {

@@ -2816,7 +2816,7 @@ const BLADE = sword(26), BIG = sword(36);
 // a weapon held in the hand (Ahn: cầm kiếm cho đúng thế): its grip on the hand, pointing along a (0 forward, PI/2 down),
 // mirrored with the body. Where the sword hand is in each strike frame of the side view (personSide) and how the blade points.
 // a small skull of the element, what a banner looses at the foe (Ahn's sheet: đầu lâu nhỏ theo màu hệ), with a wisp of its colour
-const esc = {}; function elShot(k, e) { const key = k + (e || ''); return esc[key] || (esc[key] = e && NH[e] ? tinted(WV(k), NH[e][1], .45) : WV(k)); } // a sword or talisman washed in the element's colour
+const esc = {}; function elShot(k, e) { const key = k + (e || ''); return esc[key] || (esc[key] = e && NH[e] && k !== 'tulong' ? tinted(WV(k), NH[e][1], .45) : WV(k)); } // a sword or talisman washed in the element's colour
 const skc = {}; function skullOf(e) { if (skc[e]) return skc[e]; const c = document.createElement('canvas'); c.width = 16; c.height = 16; const q = c.getContext('2d'), col = NH[e][1];
   q.globalAlpha = .45; q.fillStyle = col; q.beginPath(); q.arc(8, 8, 7.5, 0, 7); q.fill(); q.globalAlpha = 1;
   q.fillStyle = '#f4eedc'; q.fillRect(4, 3, 8, 6); q.fillRect(3, 4, 10, 4); q.fillRect(5, 9, 6, 3); q.fillStyle = col; q.fillRect(4, 3, 8, 1); q.fillRect(3, 7, 10, 1);
