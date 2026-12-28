@@ -378,6 +378,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 <script src="worldmap.js"></script>
 <script src="codex.js"></script>
 <script src="weapons3.js"></script>
+<script src="weapons4.js"></script>
 <script src="trees2.js"></script>
 <script src="bamboo.js"></script>
 <script src="pcenv.js"></script>
@@ -2822,13 +2823,25 @@ const skc = {}; function skullOf(e) { if (skc[e]) return skc[e]; const c = docum
   q.fillStyle = '#1a1210'; q.fillRect(5, 5, 2, 2); q.fillRect(9, 5, 2, 2); q.fillRect(7, 8, 2, 1); q.fillRect(6, 11, 1, 1); q.fillRect(9, 11, 1, 1); q.fillStyle = '#ffffff'; q.fillRect(5, 5, 1, 1); q.fillRect(9, 5, 1, 1);
   return skc[e] = c; }
 const isSwordW = k => window.isKiem ? isKiem(k) : false; // a blade that can fly; talismans and banners stay in the hand
-function inHand(k, x, y, f, a, cx, cy) { const wv = WV(k), grip = k.startsWith('phien') ? 18 : 6; g.save(); g.translate(Math.round(x - cx), Math.round(y - cy)); g.scale(f, 1); g.rotate(a + Math.PI / 2); g.drawImage(wv, -wv.width / 2 | 0, -(wv.height - grip)); g.restore(); }
+function inHand(k, x, y, f, a, cx, cy) { const H = heldWeapon(k), wv = H ? H.img : WV(k), grip = H ? H.grip : k.startsWith('phien') ? 18 : 6; g.save(); g.translate(Math.round(x - cx), Math.round(y - cy)); g.scale(f, 1); g.rotate(a + Math.PI / 2);
+  if (H && H.grade > 1) heldLight(H, wv.height - grip);
+  g.drawImage(wv, -wv.width / 2 | 0, -(wv.height - grip)); g.restore(); }
+// light about a weapon of some grade, and sparks climbing it; len is how far it reaches above the hand
+function heldLight(H, len) {
+  const n = parseInt(H.col[1].slice(1), 16), rgb = `${n >> 16},${(n >> 8) & 255},${n & 255}`, pulse = 1 + .12 * Math.sin(T * 5);
+  g.save(); g.globalCompositeOperation = 'lighter';
+  for (const t of [.45, .7, .92]) { const y = -len * t, r = (5 + H.grade * 2.2) * pulse, gr = g.createRadialGradient(0, y, 0, 0, y, r); gr.addColorStop(0, `rgba(${rgb},${.1 + H.grade * .06})`); gr.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = gr; g.fillRect(-r, y - r, r * 2, r * 2); }
+  if (H.grade > 2) { g.fillStyle = H.col[2]; for (let i = 0; i < H.grade + 1; i++) { const u = (T * .9 + i / (H.grade + 1)) % 1; g.globalAlpha = 1 - u; g.fillRect(Math.round(Math.sin(i * 2.4 + T * 3) * 7), Math.round(-len * (.2 + u * .85)), 1, u < .5 ? 2 : 1); } }
+  g.restore();
+}
 const STRIKE_HAND = [[-5.5, -44.5, -2.3], [12.5, -30.5, -.05], [8, -22, 1], [12.5, -30.5, -.45]];
 // at rest or walking: the hand at the side, the blade hanging point down (a banner held upright); y is the feet
-function holdAt(k, x, y, f, view, pose, fr, cx, cy) { const sw = pose === 'walk' ? [1, 0, -1, 0][fr % 4] : 0, ph = k.startsWith('phien');
+function holdAt(k, x, y, f, view, pose, fr, cx, cy) { const sw = pose === 'walk' ? [1, 0, -1, 0][fr % 4] : 0, H = heldWeapon(k), kind = H ? H.kind : k.startsWith('phien') ? 'phien' : 'kiem';
   const tl = TALL.ready() && !TALL.off, SH = [2.7, 2.7, 2.7, 1.3, 2.7, 4]; // tall: the hand of the tall sheet (front/back (16,67), side (37..39,66)) less the foot (33,102), over 1.5
-  const hx = tl ? (view === 'side' ? SH[pose === 'walk' ? 2 + fr % 4 : 0] : -11.3) : view === 'side' ? 3 + sw * 4.5 : view === 'back' ? 8 + sw * 2 : -8 - sw * 2.4, hy = tl ? -21.3 : -20 + (pose === 'walk' && fr % 2 ? 1 : 0);
-  inHand(k, x + f * hx, y + hy, f, ph ? -Math.PI / 2 + sw * .08 : view === 'side' ? 1.2 + sw * .25 : Math.PI / 2 - .25, cx, cy); }
+  const hx = tl ? (view === 'side' ? SH[pose === 'walk' ? 2 + fr % 4 : 0] : view === 'back' ? 11.3 : -11.3) : view === 'side' ? 3 + sw * 4.5 : view === 'back' ? 8 + sw * 2 : -8 - sw * 2.4, hy = tl ? -21.3 : -20 + (pose === 'walk' && fr % 2 ? 1 : 0);
+  const up = -Math.PI / 2, a = kind === 'phien' ? up + sw * .08 : kind === 'phu' ? up + (view === 'back' ? .55 : view === 'side' ? .5 : -.55) + sw * .1 : up + (view === 'side' ? -.62 : view === 'back' ? .42 : -.42) + sw * .06;
+  const out = kind === 'phien' ? (view !== 'side' ? hx * .2 : 0) : kind === 'phu' ? (view === 'side' ? 9 : view === 'back' ? 5 : -5) : 0; // a banner and a talisman are held clear of the face
+  inHand(k, x + f * (hx + out), y + hy, f, a, cx, cy); }
 // a villager's hoe or hammer in the right hand: raised high, or brought down to the ground or the anvil (Ahn: nông dân cầm cuốc)
 function tool(o, f, up, cx, cy) { const ham = o.act === 'hammer', hy = o.y - (LOOK[o.who] && LOOK[o.who].hat ? 25 : 28) - (up ? 7 : 0);
   g.save(); g.translate(Math.round(o.x + f * 7.6 - cx), Math.round(hy - cy)); g.scale(f, 1); g.rotate(up ? (ham ? -1.9 : -2.3) : (ham ? .55 : .95));
@@ -2846,6 +2859,32 @@ function sizedWeapon(k) { const b = weaponSmall(k), want = WEP_H(k); if (!want) 
 const HOE = (() => { const c = document.createElement('canvas'); c.width = 12; c.height = 22; const q = c.getContext('2d'); q.fillStyle = '#6a4424'; q.fillRect(2, 0, 2, 20); q.fillStyle = '#8a5a30'; q.fillRect(2, 0, 1, 20); q.fillStyle = '#5a5e66'; q.fillRect(0, 17, 11, 4); q.fillStyle = '#a8aeb8'; q.fillRect(0, 17, 11, 1); return c; })(); // a hoe, held by the top of its handle
 const wvc = {}, WV = k => { const kk = k + (NH_WEP.has(k) ? window.heMain() : ''); return wvc[kk] || (wvc[kk] = sizedWeapon(k)); };
 const mk = (c, fn) => { const w = document.createElement('canvas'); w.width = c.width; w.height = c.height; const x = w.getContext('2d'); x.drawImage(c, 0, 0); fn(x, w); return w; };
+// a boss is a small picture blown up: round off its stair steps first (Scale3x), then keep the outline one pixel wide,
+// so it does not turn into fat blocks
+const smoothC = new WeakMap(); function smoothBig(c, k) {
+  let m = smoothC.get(c); if (m) return m; const w = c.width, h = c.height, S = c.getContext('2d').getImageData(0, 0, w, h).data, T3 = new ImageData(w * 3, h * 3);
+  const src = new Uint32Array(S.buffer), out = new Uint32Array(T3.data.buffer), at = (x, y) => x < 0 || y < 0 || x >= w || y >= h ? 0 : src[y * w + x];
+  const same = (a, b) => a === b || Math.abs((a & 255) - (b & 255)) + Math.abs((a >>> 8 & 255) - (b >>> 8 & 255)) + Math.abs((a >>> 16 & 255) - (b >>> 16 & 255)) + Math.abs((a >>> 24) - (b >>> 24)) < 40;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const A = at(x - 1, y - 1), B = at(x, y - 1), C = at(x + 1, y - 1), D = at(x - 1, y), E = at(x, y), F = at(x + 1, y), G = at(x - 1, y + 1), H = at(x, y + 1), I = at(x + 1, y + 1), r = [E, E, E, E, E, E, E, E, E];
+    if (!same(B, H) && !same(D, F)) {
+      const db = same(D, B), bf = same(B, F), dh = same(D, H), hf = same(H, F);
+      if (db) r[0] = D; if (bf) r[2] = F; if (dh) r[6] = D; if (hf) r[8] = F;
+      if ((db && !same(E, C)) || (bf && !same(E, A))) r[1] = B; if ((db && !same(E, G)) || (dh && !same(E, A))) r[3] = D;
+      if ((bf && !same(E, I)) || (hf && !same(E, C))) r[5] = F; if ((dh && !same(E, I)) || (hf && !same(E, G))) r[7] = H;
+    }
+    for (let i = 0; i < 9; i++) out[(y * 3 + (i / 3 | 0)) * w * 3 + x * 3 + i % 3] = r[i];
+  }
+  const t = document.createElement('canvas'); t.width = w * 3; t.height = h * 3; t.getContext('2d').putImageData(T3, 0, 0);
+  m = document.createElement('canvas'); m.width = c.width * k; m.height = c.height * k; const q = m.getContext('2d'); q.imageSmoothingEnabled = false; q.drawImage(t, 0, 0, m.width, m.height);
+  // peel the outer of the two dark pixels the blow-up made of the outline
+  const W = m.width, Hh = m.height, I2 = q.getImageData(0, 0, W, Hh), d = I2.data;
+  const solid = i => d[i * 4 + 3] > 0, dark = i => solid(i) && d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2] < 150, edge = new Uint8Array(W * Hh), peel = [];
+  for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (solid(i) && (!x || !y || x === W - 1 || y === Hh - 1 || !solid(i - 1) || !solid(i + 1) || !solid(i - W) || !solid(i + W))) edge[i] = 1; }
+  for (let y = 1; y < Hh - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; if (edge[i] && dark(i) && [i - 1, i + 1, i - W, i + W].some(j => dark(j) && !edge[j])) peel.push(i); }
+  for (const i of peel) d[i * 4 + 3] = 0; q.putImageData(I2, 0, 0);
+  if (w > 1 && S.some(v => v)) smoothC.set(c, m); return m; // a picture still loading is blank: try again next frame
+}
 const bigC = new WeakMap(); function bigOf(c, k) { let m = bigC.get(c); if (!m) { m = document.createElement('canvas'); m.width = c.width * k; m.height = c.height * k; const x = m.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(c, 0, 0, m.width, m.height); bigC.set(c, m); } return m; }
 const tints = new Map(); const tinted = (c, col, a = .45) => { const k = col + a; let m = tints.get(k); if (!m) tints.set(k, m = new WeakMap()); let w = m.get(c); if (!w) { w = mk(c, (x, w) => { x.globalCompositeOperation = 'source-atop'; x.globalAlpha = a; x.fillStyle = col; x.fillRect(0, 0, w.width, w.height); }); m.set(c, w); } return w; };
 
@@ -2948,7 +2987,7 @@ function pixiFrame(cx, cy, tint) {
   for (const n of [...W.npc, ...(W.amb || []).filter(o => o.who && !o.prop)]) { if (!inViewPx(n.x, n.y, cx, cy)) continue; const c = n.mv ? tallC(n.who, 'walk', ((T * 6) | 0) % 4, n.view || 'side') : tallC(n.who, 'stand', ((T * 1.6 + n.x) | 0) % 2, 'front'); if (c) { const [ax, ay] = foot(c); put(n, c, n.x, n.y + 2, n.mv ? n.f : n.x > hero.x ? -1 : 1, 1 / TALL_K, ax, ay); } }
   { const pose = hero.fly ? 'stand' : hero.pose, fr = pose === 'walk' ? ((T * 10) | 0) % 4 : pose === 'strike' ? Math.min(3, (hero.pt || 0) / .06 | 0) : pose === 'cast' ? Math.min(3, (hero.pt || 0) / .11 | 0) : ((T * 1.6) | 0) % 2, v = pose === 'strike' || pose === 'cast' ? 'side' : hero.view, c = tallC(hero.look, pose, fr, v);
     if (c) { const [ax, ay] = foot(c); put(hero, c, hero.x, hero.y - hero.alt + 2, hero.f, 1 / TALL_K, ax, ay); } }
-  for (const w of W.mon) if (!w.dead && !w.pvp && inViewPx(w.x, w.y, cx, cy)) { const xb = XB[w.k], mv = w.run && w.ice <= 0, f = mv ? ((w.t * 9) | 0) % (xb ? 3 : 4) : 4 + (((w.t * (xb ? 4 : 1.5)) | 0) % (xb ? 3 : 2)), sc = w.boss ? w.boss.sc : 1; const tl = duelFig(w); if (tl) { const [ax, ay] = foot(tl); put(w, tl, w.x + (w.kx || 0), w.y + 2 - (w.jz || 0), w.f, 1 / TALL_K, ax, ay); continue; } put(w, sc > 1 && !XB_HD[w.k] ? bigOf(W_(w.k, f), sc) : W_(w.k, f), w.x + (w.kx || 0), w.y + 2 - (w.jz || 0), w.f); } /* same frames as the canvas build */
+  for (const w of W.mon) if (!w.dead && !w.pvp && inViewPx(w.x, w.y, cx, cy)) { const xb = XB[w.k], mv = w.run && w.ice <= 0, f = mv ? ((w.t * 9) | 0) % (xb ? 3 : 4) : 4 + (((w.t * (xb ? 4 : 1.5)) | 0) % (xb ? 3 : 2)), sc = w.boss ? w.boss.sc : 1; const tl = duelFig(w); if (tl) { const [ax, ay] = foot(tl); put(w, tl, w.x + (w.kx || 0), w.y + 2 - (w.jz || 0), w.f, 1 / TALL_K, ax, ay); continue; } put(w, sc > 1 && !XB_HD[w.k] ? smoothBig(W_(w.k, f), sc) : W_(w.k, f), w.x + (w.kx || 0), w.y + 2 - (w.jz || 0), w.f); } /* same frames as the canvas build */
   for (const [key, sp] of PX.live) if (!seen.has(key)) { world.removeChild(sp); sp.destroy(); PX.live.delete(key); }
   world.scale.set(k); world.position.set(-cx * k, -cy * k);
   cm.matrix = [tint[0], 0, 0, 0, 0, 0, tint[1], 0, 0, 0, 0, 0, tint[2], 0, 0, 0, 0, 0, 1, 0];
@@ -3008,9 +3047,10 @@ function render() {
       else if (o.act === 'train' || o.act === 'fight') { const c = (o.t + (o.ph || 0)) % 1.3; pose = c < .44 ? 'strike' : 'stand'; fr = pose === 'strike' ? Math.min(3, c / .11 | 0) : 0; if (o.beast) f = o.bx < o.x ? -1 : 1; v = 'side'; }
       if (o.act === 'hammer') { g.fillStyle = '#2e2e32'; g.fillRect(Math.round(o.x + f * 14 - 6 - cx), Math.round(o.y - 9 - cy), 12, 5); g.fillRect(Math.round(o.x + f * 14 - 3 - cx), Math.round(o.y - 4 - cy), 6, 5); g.fillStyle = '#6a6e74'; g.fillRect(Math.round(o.x + f * 14 - 6 - cx), Math.round(o.y - 9 - cy), 12, 1); } // the anvil before the smith
       const tw = pose === 'train' && LOOK[o.who] && tallSprite(LOOK[o.who], o.act, fr, 'side'); // tall: the tool is drawn into the frame
+      if (pose !== 'strike' && (o.act === 'train' || o.act === 'fight')) holdAt('kiemthuong', o.x, o.y, f, 'side', 'stand', 0, cx, cy); // resting on the shoulder, behind the head
       drawP(o.who, tw ? o.act : pose, fr, tw ? 'side' : v, o.x, o.y + 2 + (o.act === 'bow' ? Math.max(0, Math.sin(o.t * 1.4)) * 2 : 0), f);
       if (pose === 'train' && !tw) tool(o, f, fr === 0, cx, cy);
-      if (pose === 'strike') { const [hx, hy, a] = (tallSprite(LOOK[o.who], 'strike', fr, 'side') ? TALL_STRIKE_HAND : STRIKE_HAND)[fr]; inHand('kiemthuong', o.x + f * hx, o.y + 2 + hy, f, a, cx, cy); } else if (o.act === 'train' || o.act === 'fight') holdAt('kiemthuong', o.x, o.y, f, 'side', 'stand', 0, cx, cy);
+      if (pose === 'strike') { const [hx, hy, a] = (tallSprite(LOOK[o.who], 'strike', fr, 'side') ? TALL_STRIKE_HAND : STRIKE_HAND)[fr]; inHand('kiemthuong', o.x + f * hx, o.y + 2 + hy, f, a, cx, cy); }
     }]);
   }
   for (const w of W.mon) if (!w.dead && w.sk && w.sk.ph === 'wind' && (w.sk.kind === 'lunge' || w.sk.kind === 'charge') && inView(w.x, w.y)) { const K = w.sk, x0 = w.x - cx, y0 = w.y - cy, a = .25 + .2 * Math.sin(T * 20); /* the red mark of a leap or a charge, on the ground */
@@ -3019,7 +3059,7 @@ function render() {
   for (const w of W.mon) if (!w.dead && !w.pvp && inView(w.x, w.y)) D.push([w.y, () => {
     const B = BEAST[w.k], fly = B && B.fly ? B.fly + Math.round(Math.sin(w.t * 3) * 3) : 0;
     const sc = w.boss ? w.boss.sc : 1; if (w.boss) { g.fillStyle = w.boss.col ? `rgba(${rgbOf(w.boss.col)},${.3 + .1 * Math.sin(T * 4)})` : `rgba(220,40,30,${.22 + .08 * Math.sin(T * 4)})`; g.beginPath(); g.ellipse(w.x - cx, w.y - cy, 24 * sc, 7 * sc, 0, 0, 7); g.fill(); }
-    shadow(w.x, w.y, (B ? B.sh : 22) * sc); const xb = XB[w.k], mv = (w.run || fly) && w.ice <= 0, f = mv ? ((w.t * (fly ? 12 : 9)) | 0) % (xb ? 3 : 4) : 4 + (((w.t * (xb ? 4 : 1.5)) | 0) % (xb ? 3 : 2)), s0 = sc > 1 && !XB_HD[w.k] ? bigOf(W_(w.k, f), sc) : W_(w.k, f), s = w.boss && w.n.includes('Vương') && !/_v$|^hovuong$/.test(w.k) ? tinted(s0, '#ff2a1a', .38) : s0; // a king is red, unless drawn as one
+    shadow(w.x, w.y, (B ? B.sh : 22) * sc); const xb = XB[w.k], mv = (w.run || fly) && w.ice <= 0, f = mv ? ((w.t * (fly ? 12 : 9)) | 0) % (xb ? 3 : 4) : 4 + (((w.t * (xb ? 4 : 1.5)) | 0) % (xb ? 3 : 2)), s0 = sc > 1 && !XB_HD[w.k] ? smoothBig(W_(w.k, f), sc) : W_(w.k, f), s = w.boss && w.n.includes('Vương') && !/_v$|^hovuong$/.test(w.k) ? tinted(s0, '#ff2a1a', .38) : s0; // a king is red, unless drawn as one
     const tl = duelFig(w);
     if (tl) { tallQ(g, w.hit > 0 ? tinted(tl, '#ffffff', 1) : w.ice > 0 ? tinted(tl, '#8ad8ff') : w.burn > 0 ? tinted(tl, '#ff6a2a') : tl, Math.round(w.x + w.kx - cx), Math.round(w.y + 2 - (w.jz || 0) - cy), w.f, VW, VH); return; }
     // the pack's beasts get life on top of their few frames: a breath standing, a bob and a lean into the run (Ahn: thêm cử động)
@@ -3051,19 +3091,18 @@ function render() {
     if (hero.fly) { for (let i = hero.trail.length - 1; i > 0; i -= 3) { const [ax, ay] = hero.trail[i]; g.globalAlpha = .2; draw(tinted(P_(hero.look, 'fly', 0), '#a8e8ff', .8), ax, ay + 2, hero.f); } g.globalAlpha = 1; draw(BIG, hero.x, y + 6, hero.f); }
     // a strike plays wind-up, cut, follow-through, recover; a cast gathers, pushes, raises, holds
     const pose = hero.fly ? 'fly' : asc ? 'sit' : hero.pose, pt = hero.pt || 0, fr = pose === 'walk' ? ((T * 10) | 0) % 4 : pose === 'fly' ? ((T * 4) | 0) % 6 : pose === 'strike' ? Math.min(3, pt / .06 | 0) : pose === 'cast' ? Math.min(3, pt / .11 | 0) : ((T * 1.6) | 0) % 2;
-    const hv = pose === 'fly' || pose === 'sit' ? 'front' : pose === 'strike' ? 'side' : hero.view, held = hero.weapon && !isPhu(hero.weapon) && !hero.fly && !hero.med && pose !== 'sit' && pose !== 'strike' && pose !== 'cast';
-    const flyS = hero.weapon && isSwordW(hero.weapon) && !hero.fly && !hero.med && pose !== 'sit'; /* a sword hangs in the air by the shoulder and follows (Ahn 27/12: kiếm bay theo người) */
-    if (flyS) { const atk = pose === 'strike' || pose === 'cast', tx = hero.x + (atk ? hero.f * 22 : -hero.f * 15), ty = y - (atk ? 30 : 44) + Math.sin(T * 2.2) * 2.5;
-      hero.fsx = hero.fsx == null || Math.abs(hero.fsx - tx) > 160 ? tx : hero.fsx + (tx - hero.fsx) * (atk ? .45 : .16); hero.fsy = hero.fsy == null || Math.abs(hero.fsy - ty) > 160 ? ty : hero.fsy + (ty - hero.fsy) * (atk ? .45 : .16);
-      inHand(hero.weapon, hero.fsx, hero.fsy, hero.f, atk ? -.2 : -Math.PI / 2 - hero.f * .18 + Math.sin(T * 1.7) * .06, cx, cy); } else hero.fsx = hero.fsy = null;
-    if (held && !flyS && hv === 'back') holdAt(hero.weapon, hero.x, y, hero.f, hv, pose, fr, cx, cy); // seen from behind, the blade is half behind the body
+    const hv = pose === 'fly' || pose === 'sit' ? 'front' : pose === 'strike' ? 'side' : hero.view, held = hero.weapon && !hero.fly && !hero.med && pose !== 'sit' && pose !== 'strike' && !(isPhu(hero.weapon) && (pose === 'cast' || hero.atk > 0));
+    const behind = held && (hero.weapon.startsWith('phien') || hero.weapon === 'amthi' || hv !== 'back'); // the weapon shows behind its bearer (a banner from every side), so it never veils the face
+    if (behind) holdAt(hero.weapon, hero.x, y, hero.f, hv, pose, fr, cx, cy); // seen from behind, the blade is half behind the body
     const tl = tallSprite(LOOK[hero.look], pose, fr, hv); // the tall figure goes on the finer people layer (tallFlush), not into the scene
     if (tl) { const n0 = TQ.length; tallQ(g, tl, Math.round(hero.x - cx), Math.round(y + 2 - cy), hero.f, VW, VH, S && orbHave().length === 5 && !hero.fly ? vanTuong : null); if (TQ.length > n0) TQ[n0].ghost = 1; } else draw(P_(hero.look, pose, fr, hv), hero.x, y + 2, hero.f);
-    if (held && !flyS && hv !== 'back') holdAt(hero.weapon, hero.x, y, hero.f, hv, pose, fr, cx, cy);
+    if (held && !behind) holdAt(hero.weapon, hero.x, y, hero.f, hv, pose, fr, cx, cy);
     if (isPhu(hero.weapon) && !hero.fly && !hero.med && (pose === 'strike' || pose === 'cast' || hero.atk > 0)) { const wv = WV(hero.weapon); g.save(); g.translate(Math.round(hero.x + hero.f * 15 - cx), Math.round(y - 30 - cy)); g.rotate(hero.f * (.35 + Math.sin(T * 9) * .08)); g.drawImage(wv, -wv.width / 2 | 0, -wv.height / 2 | 0); g.restore(); }
     if (pose === 'strike' && !isPhu(hero.weapon)) { // the blade follows the arm, and a pale crescent trails the cut
-      if (hero.weapon && !flyS) { const [hx, hy, a] = (tallSprite(LOOK[hero.look], 'strike', fr, 'side') ? TALL_STRIKE_HAND : STRIKE_HAND)[fr]; inHand(hero.weapon, hero.x + hero.f * hx, y + 2 + hy, hero.f, a, cx, cy); }
-      if (fr === 1 || fr === 2) { g.save(); g.translate(Math.round(hero.x + hero.f * 6 - cx), Math.round(y - 28 - cy)); g.scale(hero.f, 1); g.strokeStyle = `rgba(240,248,255,${fr === 1 ? .85 : .4})`; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 20, -1.6, fr === 1 ? .3 : 1.1); g.stroke(); g.strokeStyle = `rgba(200,230,255,${fr === 1 ? .4 : .2})`; g.lineWidth = 6; g.beginPath(); g.arc(0, 0, 17, -1.3, fr === 1 ? .2 : .9); g.stroke(); g.restore(); } }
+      if (hero.weapon) { const [hx, hy, a] = (tallSprite(LOOK[hero.look], 'strike', fr, 'side') ? TALL_STRIKE_HAND : STRIKE_HAND)[fr]; inHand(hero.weapon, hero.x + hero.f * hx, y + 2 + hy, hero.f, a, cx, cy); }
+      if (fr === 1 || fr === 2) { const H = hero.weapon && heldWeapon(hero.weapon), R = H ? 30 + H.grade * 3 : 20; g.save(); g.translate(Math.round(hero.x + hero.f * 6 - cx), Math.round(y - 30 - cy)); g.scale(hero.f, 1); g.globalAlpha = fr === 1 ? .9 : .45;
+        const arc = (r, w, col, a0, a1) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, a0, a1); g.stroke(); };
+        arc(R - 4, 8, H ? H.col[1] : '#c8e6ff', -1.5, fr === 1 ? .35 : 1.15); arc(R, 3, H ? H.col[2] : '#f0f8ff', -1.7, fr === 1 ? .4 : 1.2); arc(R + 1, 1, '#ffffff', -1.3, fr === 1 ? .3 : 1); g.restore(); } }
   }]);
   if (pvp && pvp.W === W) { g.save(); g.strokeStyle = `rgba(240,90,60,${.55 + .2 * Math.sin(T * 4)})`; g.lineWidth = 3; g.setLineDash([10, 6]); g.beginPath(); g.ellipse(pvp.cx - cx, pvp.cy - cy, PVP_RING, PVP_RING * .6, 0, 0, 7); g.stroke(); g.restore(); }
   for (const F of [].concat(W.T.fall || [])) if (F.mine && F.options.v2 && inView(F.options.x, F.options.y - F.options.height / 2)) D.push([F.options.y - 2, () => fallSoft(F.options, cx, cy)]); // in the depth order: what stands in front of the pool (the old cherry) covers it
