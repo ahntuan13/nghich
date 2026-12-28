@@ -13,6 +13,13 @@
 5. **14 bộ đồ, 14 vũ khí** từ Ngưng Khí tới Anh Biến: toàn bộ tên, bậc, giá, chỉ số, màu nằm trong `src/gear.js`;
    hình cắt bằng `tools/gear/cut.py` ra `src/img/xp/gear.png`.
 
+## Cần làm trước (phát hiện 28/12, chưa sửa)
+- [ ] **Người chơi kẹt ở Nguyên Anh Viên Mãn:** lên Hóa Thần cần `hoathanlenh`, chưa có chỗ nào cho ra (`anhbienngoc`, `loitienan`, `tanphien`, `tienvat` cũng vậy). 4 bộ đồ, 4 vũ khí cao nhất chưa lấy được.
+- [ ] Hết nhiệm vụ chính ở Kết Đan; bãi quái dừng cấp 14, boss cấp 18.
+- [ ] Lời dẫn `bia`, `thien` trong `src/story.js` còn kể về tấm bia, không khớp nhiệm vụ phong thư.
+
+Luồng nhiệm vụ và cấp bậc chi tiết: thư mục `tai-lieu/`.
+
 ## Chưa làm (theo file `Tong_Hop_20_..._v7_CoSkill.xlsx`)
 - [ ] Đồ và vũ khí 15–20. Game mới tới Vấn Đỉnh: bậc Đại Thừa, Đạp Thiên cần thêm cảnh giới.
 - [ ] Bộ Ngũ Hành: phiên, phù, Ngũ Hành Châu (10 món) và trượng mẫu gốc.
