@@ -18,11 +18,14 @@ const XB = {
   hinhthien: [48, 65, 3, 'Hình Thiên', 14], daxoa: [38, 69, 3, 'Dạ Xoa', 12], tamdien: [46, 65, 3, 'Tam Diện Quỷ Tướng', 14],
   toad_v: [159, 92, 3, 'Kim Thiềm Vương', 40], kiemlinh_v: [196, 80, 3, 'Huyết Kiếm Linh Vương', 24, 20], thuonggiao: [146, 121, 2, 'Thương Giao', 46, 18], jiangshi: [22, 45, 3, 'Thi khôi', 10],
 };
+// Drawn at the size they are shown on screen (tools/beastgen/humans_hd.py): the picture is this many times the w, h above,
+// and the render must not blow it up again. w and h stay as they were, so reach, shadow and name sit where they did.
+const XB_HD = { oanhon: 2, khoiloi: 2, hinhthien: 2.2, daxoa: 2, tamdien: 2.2 };
 const XB_IMG = {}, XB_C = {};
 for (const k in XB) { const [w, h, , name, sh, fly] = XB[k]; BEAST[k] = { w, h, sh, label: h + 4, name, fly: fly || 0, eyes: [] }; const im = new Image(); im.src = (window.XP_IMG && XP_IMG[k]) || 'img/xp/' + k + '.png'; XB_IMG[k] = im; }
 // the beast frames the game asks for: 0-3 on the move, 4-5 standing; a blank frame until the picture has loaded
 function xbeast(k, f) {
-  const [w, h, n] = XB[k], im = XB_IMG[k], key = k + f; if (XB_C[key]) return XB_C[key];
+  const [w0, h0, n] = XB[k], z = XB_HD[k] || 1, w = Math.round(w0 * z), h = Math.round(h0 * z), im = XB_IMG[k], key = k + f; if (XB_C[key]) return XB_C[key];
   const c = document.createElement('canvas'); c.width = w; c.height = h; if (!im.complete || !im.naturalWidth) return c;
   const i = f < 4 ? n + (f % n) : (f - 4) % n; c.getContext('2d').drawImage(im, i * w, 0, w, h, 0, 0, w, h); return XB_C[key] = c;
 }
