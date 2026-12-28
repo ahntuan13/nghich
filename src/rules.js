@@ -31,8 +31,10 @@ const skillsOpen = (r, s) => r === 0 ? 0 : r === 1 ? [1, 1, 2, 2, 3, 3, 4, 4, 5,
 const MIN1 = [5, 5, 6, 6, 7, 8, 8, 9, 10, 10], KPM = 7; // simulated: 60 → 74 put the auto run at ~65 min of Ngưng Khí, so a player clicking by hand lands in 1h–1h30
 const medRate = (r, s) => r === 1 ? needTv(r, s) / (MIN1[s] * 60 * 10) : needTv(r, s) / ((90 + r * 30 + s * 6) * (r ? DIFF : 1));
 // a kill at a ground of your own level; a lower ground less, a higher one up to half again more
-const killTv = (r, s, L) => Math.max(1, Math.round((r === 1 ? needTv(r, s) * .7 / (MIN1[s] * KPM) : medRate(r, s) * 10) * Math.min(1.5, Math.max(.3, lvPow(L) / lvPow(heroLvOf(r, s))))));
-console.assert(MIN1.reduce((a, b) => a + b) === 74 && killTv(1, 0, 1) === Math.round(needTv(1, 0) * .7 / (5 * KPM)), 'pacing');
+// KILL_TV: tu vi per kill over the pacing above. 2 = farming takes half the time (hunting was too slow); kings and bosses follow, x10 on top
+const KILL_TV = 2;
+const killTv = (r, s, L) => Math.max(1, Math.round((r === 1 ? needTv(r, s) * .7 / (MIN1[s] * KPM) : medRate(r, s) * 10) * Math.min(1.5, Math.max(.3, lvPow(L) / lvPow(heroLvOf(r, s)))) * KILL_TV));
+console.assert(MIN1.reduce((a, b) => a + b) === 74 && killTv(1, 0, 1) === Math.round(needTv(1, 0) * .7 / (5 * KPM) * KILL_TV), 'pacing');
 
 const ITEM = {
   // against the tribulation (Ahn, 25/12): up to two treasures and one pill are set before Độ Kiếp; treasures stay, Dẫn Lôi Trâm and the pills are used up
