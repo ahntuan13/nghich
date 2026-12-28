@@ -1,0 +1,40 @@
+# Ghi chú cập nhật NGHỊCH
+
+## Bản đang chạy
+- 28/12/2026 18:52, `main` = `ee79b48`. Bản ngay trước đó: `c0a1a69` (28/12 14:44).
+- Trang chơi: https://ahntuan13.github.io/nghich/ (người chơi tự tải lại khi `version.txt` đổi).
+
+## Đã thay đổi trong đợt 28/12 (sau `c0a1a69`)
+1. **NPC Thôn, Thành** dùng hình người riêng; nhân vật chính có vòng vàng dưới chân.
+   `tools/npcart/`, `src/img/xp/npc.png`, `src/tall.js` (`npcSprite`), bảng `art` sau `LOOK.thanhchu` trong `src/index.html`.
+2. **Vũ khí cầm tay còn 70%** (`HELD_K` trong `src/index.html`).
+3. **Tự đánh từng con** (`focus`, `foe`); đòn tự động không lan. **Boss chỉ đánh khi bấm chọn** (`pick`, `picked`), ở bãi săn không tự gây sự.
+4. **Linh lực:** tuyệt kỹ 8% (`skCost`), Ngũ Hành 15% (`orbCost`), hồi 3%/giây, ngồi thiền 8%/giây.
+5. **14 bộ đồ, 14 vũ khí** từ Ngưng Khí tới Anh Biến: toàn bộ tên, bậc, giá, chỉ số, màu nằm trong `src/gear.js`;
+   hình cắt bằng `tools/gear/cut.py` ra `src/img/xp/gear.png`.
+
+## Chưa làm (theo file `Tong_Hop_20_..._v7_CoSkill.xlsx`)
+- [ ] Đồ và vũ khí 15–20. Game mới tới Vấn Đỉnh: bậc Đại Thừa, Đạp Thiên cần thêm cảnh giới.
+- [ ] Bộ Ngũ Hành: phiên, phù, Ngũ Hành Châu (10 món) và trượng mẫu gốc.
+- [ ] 32 chiêu thức theo vũ khí (hiệu ứng, mana).
+- [ ] 5 kỹ năng linh châu.
+- [ ] Bạo kích, đòn đánh lan, hỗ trợ linh sủng, tỉ lệ luyện đan, trừ độc, đẩy lùi.
+
+File thiếu hình Huyết Kích, Linh Tiên, Phá Giới Đao (đang vẽ tạm theo tên); hình áo Thanh Liên, Huyết Sát, Vạn Thú không khớp tên.
+
+## Việc khác còn lại
+- [ ] Đệ tử ba phái còn giống nhân vật chính.
+- [ ] Hai gói hình binh đoàn (thư mục `NGHICH` trên máy) chưa đưa vào.
+- [ ] Đấu người chơi chưa giới hạn tốc độ đánh.
+- [ ] Lưu đám mây có thể bị ghi đè giữa các máy.
+- [ ] Nhập file lưu (`importSave`) có thể bị chèn mã.
+- [ ] Sổ tra cứu ghi "Nơi gặp: undefined" ở vài boss.
+
+## Cần theo dõi
+- Vũ khí mới mạnh tới x5.5: xem quái, boss có chết quá nhanh không.
+- Chưa thử: điện thoại, đấu người chơi, mua vũ khí ở tiệm.
+
+## Cách làm tiếp
+- Sửa trong `src/`, không sửa tay `index.html` ở gốc.
+- Làm trên nhánh riêng; chơi thử và đồng ý rồi mới đưa lên `main`.
+- Build: `sh tools/build_game.sh <đường dẫn esbuild>` (cần Python 3; hình cắt lại cần Pillow, numpy, scipy).
