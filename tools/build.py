@@ -1,7 +1,7 @@
 import re, subprocess, pathlib
 D = pathlib.Path('/home/claude/draft'); src = (D/'index.html').read_text()
 m = re.search(r'<script type="module">(.*?)</script>', src, re.S); mod = m.group(1)
-mod = re.sub(r"from\s+['\"]\./pxfx\.js['\"]", "from '/home/claude/draft/pxfx.js'", mod)
+mod = re.sub(r"from\s+['\"]\./(pxfx\.js|pixelfx/[^'\"]+)['\"]", lambda k: f"from '{D.as_posix()}/{k.group(1)}'", mod)
 pathlib.Path('main.mjs').write_text(mod)
 subprocess.run(['/opt/npm-tools/node_modules/.bin/esbuild', 'main.mjs', '--bundle', '--format=iife', '--outfile=main.js', '--log-level=warning'], check=True)
 out = src.replace(m.group(0), lambda_ := '<script>' + pathlib.Path('main.js').read_text().replace('</script', '<\\/script') + '</script>')

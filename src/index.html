@@ -395,6 +395,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 <script src="story.js"></script>
 <script type="module">
 import * as X from './pxfx.js';
+import { skillFx } from './pixelfx/skills.js';
 const { createFrame, clearFrame, createFx, composite, painterFor, hex } = X;
 /* beasts no longer drop leftover parts that nothing uses: each becomes a herb for the healer's pots (Hồi Xuân, Hồi Linh, Đại Hoàn).
    Sói gió keeps its fangs and hides, which the first quests ask for; Yêu đan, Linh thảo, Kết Kim Thảo and the rest stay as they were (Ahn 27/12) */
@@ -1453,7 +1454,7 @@ function castSkill(auto) {
   const c = skCost(); if ((hero.mp || 0) < c) { if (!auto) toast(`Thiếu linh lực (cần ${c}). Uống Hồi Linh Đan (R) hoặc ngồi thiền (Q).`); return false; }
   const w = clickMon && !clickMon.dead && W.mon.includes(clickMon) ? clickMon : near(reachOf()); if (!w) { if (!auto) toast('Không có quái trong tầm.'); return false; }
   hero.mp -= c; stopMed(); face(w); hero.cast = .4; hero.pose = 'cast'; hero.ring = .8; Snd.play('sword'); src = SKN[e]; hero.atkN = (hero.atkN || 0) + 1; hero.atkTo = [Math.round(w.x), Math.round(w.y - 16)];
-  sheet('arcane-magic-circle', w.x, w.y + 2); floats.push({ x: hero.x, y: hero.y - 90, s: SKN[e], c: NH[e][1], t: 0 });
+  sheet('arcane-magic-circle', w.x, w.y + 2); live.push(skillFx(e, w.x, w.y, w.x < hero.x ? -1 : 1)); floats.push({ x: hero.x, y: hero.y - 90, s: SKN[e], c: NH[e][1], t: 0 });
   for (const o of W.mon.filter(o => !o.dead && !o.duel && Math.hypot(o.x - w.x, o.y - w.y) < 70)) { hurt(o, isGift(hero.weapon) ? 22 : 14); if (isGift(hero.weapon) && hasBT(hero.weapon)) giftHit(o, e); }
   return true;
 }
