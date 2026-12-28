@@ -2079,6 +2079,9 @@ LOOK.monk = { ...LOOK.elder, pham: 1, hair: 'bald', knot: 0, long: 0, bun: 0, be
 LOOK.trutri = { ...LOOK.monk, beard: 2, beardHair: 'white', tool: 'staff', pham: 1, robe: R5('#4a0e0a', '#6e1810', '#922418', '#b43a24', '#d05a38'), trim: R5('#6a5020', '#a07c30', '#c89a40', '#e8c060', '#f8e090') }; // the abbot: a red kasaya edged with gold, a staff
 LOOK.linhgac = { ...LOOK.dtden, tool: 'spear' }; // the town guard: a spear with a red tassel
 LOOK.thanhchu = { ...LOOK.elder, hair: 'black', beard: 1, knot: 1, cap: 'kim', wide: 1, robe: R5('#2a0e30', '#40164a', '#5a2266', '#763284', '#9448a4'), trim: R5('#6a5020', '#a07c30', '#c89a40', '#e8c060', '#f8e090'), sash: R5('#6a5020', '#a07c30', '#e0b850') }; // the lord of the town: purple and gold, a gold crown
+// the common folk wear Ahn's painted people, so none of them reads as a cultivator or as the hero (tall.js npcSprite rows)
+LOOK.balao = { ...LOOK.t3 };
+for (const [k, art] of Object.entries({ v1: 4, v2: 2, v3: 3, v4: 4, v5: 0, smith: 1, mother: 2, father: 4, chief: 3, tieuphu: 3, linhgac: 5, thanhchu: 6, t1: 7, t2: 2, t3: 9, t4: 0, t5: 8, balao: 2 })) if (LOOK[k]) LOOK[k].art = art;
 LOOK.elder_s = { ...LOOK.elder, cap: 'lien' }; LOOK.laoto = { ...LOOK.elder, cap: 'tien' };
 // ---------- ambient folk ----------
 function ambInit() {
@@ -2983,7 +2986,7 @@ function pixiFrame(cx, cy, tint) {
     for (const L of W.bins.values()) for (const [c, x, y] of L) { const sp = new PIXI.Sprite(pxTex(c)); sp.anchor.set(.5, 1); sp.position.set(Math.round(x), Math.round(y)); sp.zIndex = y; world.addChild(sp); } } // the props never move: made once
   const seen = new Set(), put = (key, c, x, y, f, sc = 1, ax = .5, ay = 1) => { if (!c) return; let sp = PX.live.get(key); if (!sp) { sp = new PIXI.Sprite(); world.addChild(sp); PX.live.set(key, sp); } seen.add(key);
     sp.texture = pxTex(c); sp.anchor.set(ax, ay); sp.position.set(Math.round(x), Math.round(y)); sp.scale.set((f < 0 ? -1 : 1) * sc, sc); sp.zIndex = y; };
-  const tallC = (who, pose, fr, v) => LOOK[who] && tallSprite(LOOK[who], pose, fr, v), foot = c => [TALL_FOOT[0] / c.width, TALL_FOOT[1] / c.height];
+  const tallC = (who, pose, fr, v) => LOOK[who] && tallSprite(LOOK[who], pose, fr, v), foot = c => [(c.foot || TALL_FOOT)[0] / c.width, (c.foot || TALL_FOOT)[1] / c.height];
   for (const n of [...W.npc, ...(W.amb || []).filter(o => o.who && !o.prop)]) { if (!inViewPx(n.x, n.y, cx, cy)) continue; const c = n.mv ? tallC(n.who, 'walk', ((T * 6) | 0) % 4, n.view || 'side') : tallC(n.who, 'stand', ((T * 1.6 + n.x) | 0) % 2, 'front'); if (c) { const [ax, ay] = foot(c); put(n, c, n.x, n.y + 2, n.mv ? n.f : n.x > hero.x ? -1 : 1, 1 / TALL_K, ax, ay); } }
   { const pose = hero.fly ? 'stand' : hero.pose, fr = pose === 'walk' ? ((T * 10) | 0) % 4 : pose === 'strike' ? Math.min(3, (hero.pt || 0) / .06 | 0) : pose === 'cast' ? Math.min(3, (hero.pt || 0) / .11 | 0) : ((T * 1.6) | 0) % 2, v = pose === 'strike' || pose === 'cast' ? 'side' : hero.view, c = tallC(hero.look, pose, fr, v);
     if (c) { const [ax, ay] = foot(c); put(hero, c, hero.x, hero.y - hero.alt + 2, hero.f, 1 / TALL_K, ax, ay); } }
@@ -3083,6 +3086,9 @@ function render() {
   D.push([hero.y, () => {
     const y = hero.y - hero.alt + (hero.fly ? Math.round(Math.sin(T * 3) * 1.5) : 0);
     shadow(hero.x, hero.y, hero.fly ? 5 : 6);
+    { const X = Math.round(hero.x - cx), Y = Math.round(hero.y - cy), p = Math.sin(T * 3.5); g.save(); // whose feet these are (Ahn: không biết nhân vật đang đứng đâu): a gold ring that turns, only the hero has it
+      const ring = (w, col, dash) => { g.lineWidth = w; g.strokeStyle = col; g.setLineDash(dash); g.beginPath(); g.ellipse(X, Y, 17 + p, 8 + p * .4, 0, 0, 7); g.stroke(); };
+      ring(4, 'rgba(30,18,4,.6)', []); ring(2, '#ffd24a', []); g.lineDashOffset = -T * 14; ring(1, '#fffbe0', [6, 12]); g.restore(); }
     if (kiep && kiep.shield > 0) { const k = kiep.shield / kiep.shield0; g.save(); g.globalAlpha = .18 + .3 * k; g.strokeStyle = '#5ae0b0'; g.lineWidth = 2; g.beginPath(); g.ellipse(Math.round(hero.x - cx), Math.round(hero.y - 28 - cy), 22, 34, 0, 0, 7); g.stroke(); g.globalAlpha = .08 + .12 * k; g.fillStyle = '#5ae0b0'; g.fill(); g.restore(); } // Huyền Vũ Thuẫn's shell of light
     if (hero.ring > 0 && !hero.fly) { const k = hero.ring / .6, col = NH[heMain()] ? NH[heMain()][1] : '#f0e0a0', r = 13 + (1 - k) * 5; // a soft ring of light at the feet while striking (Ahn: dưới chân có vòng tròn phát sáng)
       g.save(); g.globalAlpha = .55 * k; g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.ellipse(Math.round(hero.x - cx), Math.round(hero.y - cy), r, r * .42, 0, 0, 7); g.stroke();

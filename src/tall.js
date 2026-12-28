@@ -6,7 +6,24 @@
 'use strict';
 const TALL = { FW: 56, FH: 106, AV: 80 };
 const tallImg = k => { const i = new Image(); i.src = (window.XP_IMG && XP_IMG[k]) || 'img/xp/' + k + '.png'; return i; };
-TALL.src = { tall: tallImg('tall'), tall_map: tallImg('tall_map'), ava: tallImg('ava'), ava_map: tallImg('ava_map') };
+TALL.src = { tall: tallImg('tall'), tall_map: tallImg('tall_map'), ava: tallImg('ava'), ava_map: tallImg('ava_map'), npc: tallImg('npc') };
+// The common folk of Thôn and Thành (Ahn 28/12: NPC phải khác hẳn nhân vật trong game): ready-painted people from Ahn's sheets
+// (tools/npcart), a look with `art` takes one of them. img/xp/npc.png: 80x112 frames, feet at (40,108), one row per person,
+// columns front 0-2, back 3-5, side (facing right) 6-8. Those carrying a hoe, cane, spear or staff keep it in the same hand.
+// Rows: 0 youth, 1 smith, 2 woman, 3 old man, 4 farmer, 5 soldier, 6 official, 7 pedlar, 8 wanderer, 9 sage.
+const NPC_FW = 80, NPC_FH = 112, NPC_FOOT = [40, 108];
+const NPC_PLAIN = { front: [1, [0, 1, 2, 1]], back: [4, [3, 4, 5, 4]], side: [7, [8, 7, 6, 7]] }; // [standing, walking] columns
+const NPC_HELD = { 3: { front: [1, [0, 1, 2, 1]], back: [3, [3, 5]], side: [8, [8, 6]] }, 4: { front: [1, [0]], back: [3, [3, 5]], side: [8, [8, 6]] },
+  5: { front: [0, [0, 2]], back: [3, [3, 5]], side: [7, [8, 7, 6, 7]] }, 9: { front: [0, [0]], back: [3, [3, 5]], side: [8, [8, 6]] } };
+const NPC_C = {};
+function npcSprite(who, pose, f, view) {
+  const V = (NPC_HELD[who] || NPC_PLAIN)[view] || NPC_PLAIN.front, col = pose === 'walk' ? V[1][f % V[1].length] : V[0];
+  const bob = pose === 'walk' && V[1].length < 4 && f % 2 ? 1 : 0, k = who + ',' + col + ',' + bob;
+  if (NPC_C[k]) return NPC_C[k];
+  const c = document.createElement('canvas'); c.width = NPC_FW; c.height = NPC_FH; c.foot = NPC_FOOT;
+  c.getContext('2d').drawImage(TALL.src.npc, col * NPC_FW, who * NPC_FH, NPC_FW, NPC_FH, 0, -bob, NPC_FW, NPC_FH);
+  return NPC_C[k] = c;
+}
 TALL.ready = () => Object.values(TALL.src).every(i => i.complete && i.naturalWidth);
 TALL.px = {}; // decoded pixels of each sheet, read once
 function tallPixels(k) {
@@ -125,6 +142,7 @@ const TALL_C = new WeakMap(); // per look object: a new look (new robe, new rank
 // a frame of the tall figure for a look: pose 'walk' (f 0-3) or anything else (stand, f 0-1); view front, back or side (facing right)
 function tallSprite(L, pose, f, view) {
   if (!L || !TALL.ready() || TALL.off) return null;
+  if (L.art !== undefined) return pose === 'hoe' || pose === 'hammer' ? null : npcSprite(L.art, pose, f, view); // at work the tool is drawn on top
   const row = ({ front: 0, back: 1, side: 2 }[view] || 0) + (L.g === 'nu' ? 3 : 0);
   const col = pose === 'walk' ? 2 + (f % 4) : pose === 'strike' ? 6 + Math.min(3, f) : pose === 'cast' ? 10 + Math.min(3, f) : pose === 'sit' ? 14 + (f % 2) : f % 2; // strike and cast cells hold the profile, sit cells the front
   let m = TALL_C.get(L); if (!m) TALL_C.set(L, m = {});
@@ -141,6 +159,10 @@ function tallSprite(L, pose, f, view) {
 // the detailed bust for the HUD, the slots and the talk box
 function tallAva(L) {
   if (!L || !TALL.ready()) return null;
+  if (L.art !== undefined) { const k = 'ava' + L.art; if (NPC_C[k]) return NPC_C[k]; // the portrait: head and shoulders of the standing figure
+    const fr = npcSprite(L.art, 'stand', 0, 'front'), d = fr.getContext('2d').getImageData(0, 0, NPC_FW, NPC_FH).data; let top = 0;
+    while (top < NPC_FH - 40 && ![...Array(20)].some((_, x) => d[(top * NPC_FW + 30 + x) * 4 + 3])) top++;
+    const c = document.createElement('canvas'); c.width = c.height = TALL.AV; const q = c.getContext('2d'); q.imageSmoothingEnabled = false; q.drawImage(fr, 20, Math.max(0, top - 2), 40, 40, 0, 0, TALL.AV, TALL.AV); return NPC_C[k] = c; }
   let m = TALL_C.get(L); if (!m) TALL_C.set(L, m = {});
   return m.ava || (m.ava = tallCut('ava', 'ava_map', L.g === 'nu' ? TALL.AV : 0, 0, TALL.AV, TALL.AV, L, 0));
 }
@@ -211,7 +233,8 @@ function tallFlush(pc, outd, VW) {
     if (lr < .97 || lg < .97 || lb < .97) { const tc = TALL.tc || (TALL.tc = document.createElement('canvas')); if (tc.width !== q.c.width || tc.height !== q.c.height) { tc.width = q.c.width; tc.height = q.c.height; } const hg = tc.getContext('2d'); hg.clearRect(0, 0, tc.width, tc.height); /* resizing a canvas per figure reallocates it */
       hg.drawImage(q.c, 0, 0); hg.globalCompositeOperation = 'multiply'; hg.fillStyle = `rgb(${lr * 255 | 0},${lg * 255 | 0},${lb * 255 | 0})`; hg.fillRect(0, 0, tc.width, tc.height); hg.globalCompositeOperation = 'destination-in'; hg.drawImage(q.c, 0, 0); hg.globalCompositeOperation = 'source-over'; fig = tc; }
     if (q.under) q.under(pg, Math.round(q.sx * TALL_K), Math.round(q.sy * TALL_K)); // drawn behind the figure (Vạn Tượng Đồng Quy)
-    pg.save(); pg.translate(Math.round(q.sx * TALL_K), Math.round(q.sy * TALL_K)); if (q.f < 0) pg.scale(-1, 1); pg.drawImage(fig, -TALL_FOOT[0], -TALL_FOOT[1]); pg.restore();
+    const foot = q.c.foot || TALL_FOOT;
+    pg.save(); pg.translate(Math.round(q.sx * TALL_K), Math.round(q.sy * TALL_K)); if (q.f < 0) pg.scale(-1, 1); pg.drawImage(fig, -foot[0], -foot[1]); pg.restore();
     if (any) { TALL.sg.putImageData(TALL.sb, 0, 0, 0, 0, w, h); pg.drawImage(sc, 0, 0, w, h, Math.round(x0 * TALL_K), Math.round(y0 * TALL_K), Math.round(w * TALL_K), Math.round(h * TALL_K)); }
     if (q.ghost) { const c = tallSpare('gc', fig); c.getContext('2d').drawImage(fig, 0, 0); ghost = { q, c, after: n }; } // copied now: the tint canvas is reused by the next figure
   }
@@ -222,7 +245,7 @@ function tallFlush(pc, outd, VW) {
 function tallSpare(key, like) { const c = TALL[key] || (TALL[key] = document.createElement('canvas')); if (c.width !== like.width || c.height !== like.height) { c.width = like.width; c.height = like.height; } else c.getContext('2d').clearRect(0, 0, c.width, c.height); return c; }
 // the hero shows through a tree or rock in front, half seen (Ahn: vòng tròn ăn hết người), but never through a person standing nearer
 function tallGhost(pg, { q, c, after }, list) {
-  const left = f => Math.round(f.sx * TALL_K) - (f.f < 0 ? f.c.width - TALL_FOOT[0] : TALL_FOOT[0]), top = f => Math.round(f.sy * TALL_K) - TALL_FOOT[1];
+  const foot = f => f.c.foot || TALL_FOOT, left = f => Math.round(f.sx * TALL_K) - (f.f < 0 ? f.c.width - foot(f)[0] : foot(f)[0]), top = f => Math.round(f.sy * TALL_K) - foot(f)[1];
   const s = tallSpare('gs', c), sg = s.getContext('2d'); sg.imageSmoothingEnabled = false;
   const put = (img, f) => { sg.save(); sg.translate(left(f) - left(q), top(f) - top(q)); if (f.f < 0) { sg.translate(f.c.width, 0); sg.scale(-1, 1); } sg.drawImage(img, 0, 0); sg.restore(); };
   put(c, q); sg.globalCompositeOperation = 'destination-out'; for (let n = after + 1; n < list.length; n++) if (list[n].c) put(list[n].c, list[n]);
