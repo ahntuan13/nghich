@@ -110,37 +110,65 @@ function tallAva(L) {
 }
 
 // ---- the people layer (Ahn 26/12, cách A): the tall hero is laid on a canvas 1.5x finer than the scene, so it keeps its detail
-// while the map stays as it is. Whatever the scene drew over the hero's spot after the hero's turn (a roof, a tree in front, a
-// blade, a spell) is copied on top, and the hero takes the light of the pixels around it (night, lanterns).
+// while the map stays as it is. Whatever the scene draws after the hero's turn (a roof, a tree in front, a blade) is noted as
+// it is drawn and cut out of the people layer in the same order, so the scene shows there; spell light is copied on top, and
+// the hero takes the light of the pixels around it (night, lanterns). Nothing is read back from the scene canvas for each
+// figure: with a village full of people that readback was most of the frame.
 const TALL_K = 1.5, TALL_FOOT = [33, 102], TALL_STRIKE_HAND = [[-4.7, -48, -2.3], [10.7, -45.3, -.05], [10, -36, 1], [6, -28.7, -.45]];
 const TQ = [];
 function tallQ(g, c, sx, sy, f, VW, VH, under) {
   const x0 = Math.max(0, sx - 24), y0 = Math.max(0, sy - 70), w = Math.min(VW, sx + 24) - x0, h = Math.min(VH, sy + 2) - y0;
-  const t0 = performance.now(); if (w > 0 && h > 0) TQ.push({ c, sx, sy, f, x0, y0, w, h, under, nofx: !!(TALL.pz && Math.abs(sx - TALL.pz[0]) < 70 && Math.abs(sy - TALL.pz[1]) < 46), pre: g.getImageData(x0, y0, w, h).data }); // on the teleport circle its glow is light, not something in front TALL.ms = (TALL.ms || 0) + performance.now() - t0;
+  tallWatch(g); if (w > 0 && h > 0) TQ.push({ c, sx, sy, f, x0, y0, w, h, under, nofx: !!(TALL.pz && Math.abs(sx - TALL.pz[0]) < 70 && Math.abs(sy - TALL.pz[1]) < 46) }); // on the teleport circle its glow is light, not something in front
 }
-// the scene under each tall figure as it stood once every sprite was drawn, before the river ripples and the light of the hour
-/* post: the scene as drawn (to see what was drawn over a figure after its turn); lit: the same after the water ripples, which change every frame and are
-   not in front of anyone, so the spell-light test compares against them (Ahn 27/12: mất người khi qua cầu) */
-function tallPost(d8, VW, key = 'post') { for (const q of TQ) { const a = new Uint8ClampedArray(q.w * q.h * 4); for (let y = 0; y < q.h; y++) a.set(d8.subarray(((q.y0 + y) * VW + q.x0) * 4, ((q.y0 + y) * VW + q.x0 + q.w) * 4), y * q.w * 4); q[key] = a; } }
+// listen to the scene canvas once: while figures are waiting, every picture, rectangle and shape drawn may stand in front of one
+function tallWatch(g) {
+  if (g.tallWatched) return; g.tallWatched = true;
+  let path = null, clipped = false; const saved = []; // inside a clip the outline has been filled already, so what follows adds nothing
+  const wrap = (name, note) => { const f = g[name]; g[name] = function (...a) { note(a); return f.apply(g, a); }; };
+  const alphaOf = s => { if (typeof s !== 'string') return s && s.solid ? 1 : 0; const m = /^rgba\([^)]*,\s*([\d.]+)\)$/.exec(s) || /^#[\da-f]{6}([\da-f]{2})$/i.exec(s); return !m ? 1 : s[0] === '#' ? parseInt(m[1], 16) / 255 : +m[1]; };
+  // a gradient that fades out is a glow or a light streak and stands in front of nobody; a beast's shaded body is solid all through
+  for (const n of ['createLinearGradient', 'createRadialGradient']) { const make = g[n]; g[n] = function (...a) { const gr = make.apply(g, a), add = gr.addColorStop; gr.solid = true; gr.addColorStop = (o, c) => { if (alphaOf(c) < 1) gr.solid = false; add.call(gr, o, c); }; return gr; }; }
+  wrap('save', () => saved.push(clipped)); wrap('restore', () => { clipped = !!saved.pop(); }); wrap('clip', () => { clipped = true; });
+  wrap('drawImage', a => { if (!TQ.length || clipped) return; const [x, y, w, h] = a.length > 5 ? a.slice(5) : a.length > 3 ? a.slice(1) : [a[1], a[2], a[0].width, a[0].height];
+    const al = g.globalAlpha; tallCover(g, al >= .4 ? 1 : al, c => c.drawImage(...a), x, y, w, h); }); // a tree gone see-through still hides, faint rain and petals only veil
+  wrap('fillRect', a => { if (TQ.length && !clipped) tallCover(g, g.globalAlpha * alphaOf(g.fillStyle), c => c.fillRect(...a), ...a); });
+  wrap('beginPath', () => { path = TQ.length ? new Path2D() : null; });
+  for (const n of ['moveTo', 'lineTo', 'arc', 'ellipse', 'rect', 'closePath', 'quadraticCurveTo', 'bezierCurveTo', 'arcTo']) wrap(n, a => { if (path) path[n](...a); });
+  wrap('fill', () => { const p = path; if (p && TQ.length && !clipped) tallCover(g, g.globalAlpha * alphaOf(g.fillStyle), c => c.fill(p)); });
+  wrap('stroke', () => { const p = path, lw = g.lineWidth, cap = g.lineCap; if (p && TQ.length && !clipped) tallCover(g, g.globalAlpha * alphaOf(g.strokeStyle), c => { c.lineWidth = lw; c.lineCap = cap; c.stroke(p); }); });
+}
+function tallCover(g, a, paint, x, y, w, h) {
+  if (a <= .02 || g.globalCompositeOperation !== 'source-over') return; // light added on top is not something in front
+  const m = g.getTransform();
+  if (w !== undefined) { // a picture or rectangle that touches no figure so far need not be kept
+    const xs = [x, x + w, x, x + w], ys = [y, y, y + h, y + h];
+    let l = 1e9, t = 1e9, r = -1e9, b = -1e9;
+    for (let i = 0; i < 4; i++) { const px = m.a * xs[i] + m.c * ys[i] + m.e, py = m.b * xs[i] + m.d * ys[i] + m.f; l = Math.min(l, px); r = Math.max(r, px); t = Math.min(t, py); b = Math.max(b, py); }
+    if (!TQ.some(q => q.c && r > q.x0 && l < q.x0 + q.w && b > q.y0 && t < q.y0 + q.h)) return;
+  }
+  TQ.push({ m, a, paint });
+}
+// the scene under each tall figure after the water ripples, which change every frame and are not in front of anyone: the light of the
+// hour and the spell-light test are measured against it (Ahn 27/12: mất người khi qua cầu)
+function tallPost(d8, VW) { for (const q of TQ) { if (!q.c) continue; const a = new Uint8ClampedArray(q.w * q.h * 4); for (let y = 0; y < q.h; y++) a.set(d8.subarray(((q.y0 + y) * VW + q.x0) * 4, ((q.y0 + y) * VW + q.x0 + q.w) * 4), y * q.w * 4); q.lit = a; } }
 function tallFlush(pc, outd, VW) {
   const t0 = performance.now(); TALL.ms = (TALL.ms || 0); TALL.n = (TALL.n || 0) + 1; // cost of the people layer, read by the speed test
   const pg = pc.getContext('2d'); pg.imageSmoothingEnabled = false; pg.clearRect(0, 0, pc.width, pc.height);
-  for (const q of TQ.splice(0)) {
-    const { x0, y0, w, h, pre } = q; let rs = 0, gs = 0, bs = 0, rb = 1, gb = 1, bb = 1;
-    const same = new Uint8Array(w * h);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const i = ((y0 + y) * VW + x0 + x) * 4, j = (y * w + x) * 4, base = q.post, lit = q.lit || base;
-      if (Math.abs(base[j] - pre[j]) + Math.abs(base[j + 1] - pre[j + 1]) + Math.abs(base[j + 2] - pre[j + 2]) < 6) { same[y * w + x] = 1; rs += outd[i]; gs += outd[i + 1]; bs += outd[i + 2]; rb += lit[j]; gb += lit[j + 1]; bb += lit[j + 2]; }
-    }
+  const list = TQ.splice(0); let ghost = null;
+  for (let n = 0; n < list.length; n++) {
+    const q = list[n];
+    if (!q.c) { const m = q.m; pg.save(); pg.globalCompositeOperation = 'destination-out'; pg.globalAlpha = q.a; pg.fillStyle = pg.strokeStyle = '#000';
+      pg.setTransform(m.a * TALL_K, m.b * TALL_K, m.c * TALL_K, m.d * TALL_K, m.e * TALL_K, m.f * TALL_K); q.paint(pg); pg.restore(); continue; } // cut away what stands in front
+    const { x0, y0, w, h, lit } = q; let rs = 0, gs = 0, bs = 0, rb = 1, gb = 1, bb = 1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = ((y0 + y) * VW + x0 + x) * 4, j = (y * w + x) * 4; rs += outd[i]; gs += outd[i + 1]; bs += outd[i + 2]; rb += lit[j]; gb += lit[j + 1]; bb += lit[j + 2]; }
     const lr = Math.min(1, rs / rb), lg = Math.min(1, gs / gb), lb = Math.min(1, bs / bb);
-    // in front of the figure: what was drawn after its turn, and spell light that the compositor added beyond the general tint.
+    // in front of the figure: spell light that the compositor added beyond the general tint.
     // One scratch canvas and one buffer serve every figure (a village has twenty or thirty on screen)
     const sc = TALL.scr || (TALL.scr = document.createElement('canvas')); if (sc.width !== 48) { sc.width = 48; sc.height = 72; TALL.sg = sc.getContext('2d'); TALL.sb = TALL.sg.createImageData(48, 72); }
     const od = TALL.sb.data; od.fill(0); let any = 0;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const i = ((y0 + y) * VW + x0 + x) * 4, j = (y * 48 + x) * 4, base = q.lit || q.post, k = (y * w + x) * 4;
-      const fx = Math.abs(outd[i] - base[k] * lr) + Math.abs(outd[i + 1] - base[k + 1] * lg) + Math.abs(outd[i + 2] - base[k + 2] * lb) > 60;
-      if (!same[y * w + x] || (fx && !q.nofx)) { od[j] = outd[i]; od[j + 1] = outd[i + 1]; od[j + 2] = outd[i + 2]; od[j + 3] = 255; any = 1; }
+    if (!q.nofx) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = ((y0 + y) * VW + x0 + x) * 4, j = (y * 48 + x) * 4, k = (y * w + x) * 4;
+      if (Math.abs(outd[i] - lit[k] * lr) + Math.abs(outd[i + 1] - lit[k + 1] * lg) + Math.abs(outd[i + 2] - lit[k + 2] * lb) > 60) { od[j] = outd[i]; od[j + 1] = outd[i + 1]; od[j + 2] = outd[i + 2]; od[j + 3] = 255; any = 1; }
     }
     // the figure, in the light around it (a tint only when it is darker than day)
     let fig = q.c;
@@ -148,8 +176,20 @@ function tallFlush(pc, outd, VW) {
       hg.drawImage(q.c, 0, 0); hg.globalCompositeOperation = 'multiply'; hg.fillStyle = `rgb(${lr * 255 | 0},${lg * 255 | 0},${lb * 255 | 0})`; hg.fillRect(0, 0, tc.width, tc.height); hg.globalCompositeOperation = 'destination-in'; hg.drawImage(q.c, 0, 0); hg.globalCompositeOperation = 'source-over'; fig = tc; }
     if (q.under) q.under(pg, Math.round(q.sx * TALL_K), Math.round(q.sy * TALL_K)); // drawn behind the figure (Vạn Tượng Đồng Quy)
     pg.save(); pg.translate(Math.round(q.sx * TALL_K), Math.round(q.sy * TALL_K)); if (q.f < 0) pg.scale(-1, 1); pg.drawImage(fig, -TALL_FOOT[0], -TALL_FOOT[1]); pg.restore();
-    if (any) { TALL.sg.putImageData(TALL.sb, 0, 0, 0, 0, w, h); pg.drawImage(sc, 0, 0, w, h, Math.round(x0 * TALL_K), Math.round(y0 * TALL_K), Math.round(w * TALL_K), Math.round(h * TALL_K));
-      if (q.ghost) { pg.save(); pg.globalAlpha = .5; pg.translate(Math.round(q.sx * TALL_K), Math.round(q.sy * TALL_K)); if (q.f < 0) pg.scale(-1, 1); pg.drawImage(fig, -TALL_FOOT[0], -TALL_FOOT[1]); pg.restore(); } } // the hero shows through a tree or rock in front, half seen (Ahn: vòng tròn ăn hết người)
+    if (any) { TALL.sg.putImageData(TALL.sb, 0, 0, 0, 0, w, h); pg.drawImage(sc, 0, 0, w, h, Math.round(x0 * TALL_K), Math.round(y0 * TALL_K), Math.round(w * TALL_K), Math.round(h * TALL_K)); }
+    if (q.ghost) { const c = tallSpare('gc', fig); c.getContext('2d').drawImage(fig, 0, 0); ghost = { q, c, after: n }; } // copied now: the tint canvas is reused by the next figure
   }
+  if (ghost) tallGhost(pg, ghost, list);
   TALL.ms += performance.now() - t0;
+}
+// a cleared canvas the size of the figure, kept from frame to frame
+function tallSpare(key, like) { const c = TALL[key] || (TALL[key] = document.createElement('canvas')); if (c.width !== like.width || c.height !== like.height) { c.width = like.width; c.height = like.height; } else c.getContext('2d').clearRect(0, 0, c.width, c.height); return c; }
+// the hero shows through a tree or rock in front, half seen (Ahn: vòng tròn ăn hết người), but never through a person standing nearer
+function tallGhost(pg, { q, c, after }, list) {
+  const left = f => Math.round(f.sx * TALL_K) - (f.f < 0 ? f.c.width - TALL_FOOT[0] : TALL_FOOT[0]), top = f => Math.round(f.sy * TALL_K) - TALL_FOOT[1];
+  const s = tallSpare('gs', c), sg = s.getContext('2d'); sg.imageSmoothingEnabled = false;
+  const put = (img, f) => { sg.save(); sg.translate(left(f) - left(q), top(f) - top(q)); if (f.f < 0) { sg.translate(f.c.width, 0); sg.scale(-1, 1); } sg.drawImage(img, 0, 0); sg.restore(); };
+  put(c, q); sg.globalCompositeOperation = 'destination-out'; for (let n = after + 1; n < list.length; n++) if (list[n].c) put(list[n].c, list[n]);
+  sg.globalCompositeOperation = 'source-over';
+  pg.save(); pg.globalAlpha = .5; pg.drawImage(s, left(q), top(q)); pg.restore();
 }
