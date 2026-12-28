@@ -94,6 +94,33 @@ function tallTool(c, kind, v, col, work, f) {
   else if (kind === 'hammer') { tallStick(q, x, hy - 2, x, hy + 16, WOODC); q.fillStyle = IRON[0]; q.fillRect(x - 3, hy + 14, 7, 5); q.fillStyle = IRON[2]; q.fillRect(x - 3, hy + 14, 7, 1); }
   return c;
 }
+// The fighting stance (Ahn 28/12: xuất chiêu phải chân trước chân sau, có uy thế). The sheet's strike and cast cells stand to
+// attention, so the legs and skirt are drawn anew facing right: the front knee bent, the back leg stretched out, the robe
+// flying back, and everything above the sash lowered and leaning into the blow. STANCE_DROP and STANCE_LEAN move the hands too.
+const STANCE_DROP = 4, STANCE_LEAN = col => col === 6 ? 0 : col === 7 ? 2 : col < 10 ? 3 : 2;
+function tallStance(c, L, col) {
+  const lower = (typeof lowerOf === 'function' ? lowerOf(L) : L.lower) || L.robe, ink = [20, 14, 18];
+  const tone = (r, i) => r[Math.max(0, Math.min(r.length - 1, i))], rgb = v => `rgb(${v.map(Math.round)})`, dim = (v, k) => v.map(n => n * k);
+  const out = document.createElement('canvas'); out.width = c.width; out.height = c.height; const q = out.getContext('2d');
+  // a hard-edged shape, outlined in ink: every pixel inside the polygon, the rim of it dark
+  const shape = (pts, fill) => {
+    const inside = (x, y) => { let n = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [ax, ay] = pts[i], [bx, by] = pts[j]; if ((ay > y) !== (by > y) && x < (bx - ax) * (y - ay) / (by - ay) + ax) n = !n; } return n; };
+    for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) { const X = x + .5, Y = y + .5; if (!inside(X, Y)) continue;
+      q.fillStyle = inside(X - 1, Y) && inside(X + 1, Y) && inside(X, Y - 1) && inside(X, Y + 1) ? rgb(typeof fill === 'function' ? fill(x, y) : fill) : rgb(ink); q.fillRect(x, y, 1, 1); }
+  };
+  const boot = ['#0e0a0c', '#26201e', '#4a3e36'];
+  const foot = (x, w) => { q.fillStyle = boot[0]; q.fillRect(x, 96, w - 3, 3); q.fillRect(x, 99, w, 4); q.fillStyle = boot[1]; q.fillRect(x + 1, 96, w - 5, 3); q.fillRect(x + 1, 99, w - 2, 3); q.fillStyle = boot[2]; q.fillRect(x + 2, 99, w - 5, 1); };
+  const n = lower.length, pant = tone(lower, n >> 1), lean = STANCE_LEAN(col);
+  shape([[27, 62], [35, 66], [23, 84], [17, 98], [9, 98], [14, 82]], dim(pant, .72)); foot(7, 11); // the back leg, stretched out behind
+  shape([[31, 62], [41, 63], [51, 76], [51, 82], [49, 98], [42, 98], [42, 82], [33, 72]], (x, y) => (x > 46 ? tone(lower, (n >> 1) + 1) : pant)); foot(42, 13); // the front leg, the knee bent over the foot
+  const m = L.robe.length, mid = tone(L.robe, m >> 1), dark = tone(L.robe, (m >> 1) - 1), lit = tone(L.robe, (m >> 1) + 1);
+  shape([[25, 60], [34, 60], [31, 74], [27, 88], [17, 94], [4, 95], [12, 86], [18, 74]], dark); // the tail of the robe, flying wide behind
+  shape([[29, 60], [41, 60], [49, 70], [53, 82], [45, 80], [39, 90], [30, 95], [31, 76]], (x, y) => (x > 42 ? lit : x < 34 ? dark : mid)); // the front panel, over the thigh and past the knee
+  const trim = (L.trim && L.trim[L.trim.length - 2]) || dim(lit, 1.1); q.strokeStyle = rgb(trim); q.lineWidth = 2; q.beginPath(); // the hem, edged
+  q.moveTo(30.5, 93.5); q.lineTo(38.5, 89); q.lineTo(44.5, 79.5); q.lineTo(52, 81); q.moveTo(5.5, 93.8); q.lineTo(16.5, 93); q.lineTo(26, 87.5); q.stroke();
+  q.drawImage(c, 0, 0, c.width, 62, lean, STANCE_DROP, c.width, 62); // head, body and arms, lowered and leaning forward
+  return out;
+}
 const TALL_C = new WeakMap(); // per look object: a new look (new robe, new rank) starts a fresh cache
 // a frame of the tall figure for a look: pose 'walk' (f 0-3) or anything else (stand, f 0-1); view front, back or side (facing right)
 function tallSprite(L, pose, f, view) {
@@ -101,13 +128,15 @@ function tallSprite(L, pose, f, view) {
   const row = ({ front: 0, back: 1, side: 2 }[view] || 0) + (L.g === 'nu' ? 3 : 0);
   const col = pose === 'walk' ? 2 + (f % 4) : pose === 'strike' ? 6 + Math.min(3, f) : pose === 'cast' ? 10 + Math.min(3, f) : pose === 'sit' ? 14 + (f % 2) : f % 2; // strike and cast cells hold the profile, sit cells the front
   let m = TALL_C.get(L); if (!m) TALL_C.set(L, m = {});
-  if (pose === 'hoe' || pose === 'hammer') { const k = pose + (f & 1) + row; if (m[k]) return m[k]; const b = tallSprite({ ...L, tool: 0 }, 'strike', f & 1 ? 3 : 0, 'side'), c = document.createElement('canvas'); c.width = TALL.FW; c.height = TALL.FH; c.getContext('2d').drawImage(b, 0, 0); return m[k] = tallTool(c, pose, 2, 0, 1, f & 1); }
+  if (pose === 'hoe' || pose === 'hammer') { const k = pose + (f & 1) + row; if (m[k]) return m[k]; const b = tallSprite({ ...L, tool: 0, flat: 1 }, 'strike', f & 1 ? 3 : 0, 'side'), c = document.createElement('canvas'); c.width = TALL.FW; c.height = TALL.FH; c.getContext('2d').drawImage(b, 0, 0); return m[k] = tallTool(c, pose, 2, 0, 1, f & 1); }
   if (pose === 'sit' && view === 'back') { const k = 'sb' + (f & 1) + row; if (m[k]) return m[k]; // kneeling seen from behind: the back's upper half on the folded robe of the front sit
     const fr = tallSprite(L, 'sit', f, 'front'), bk = tallSprite(L, 'stand', 0, 'back'), c = document.createElement('canvas'); c.width = TALL.FW; c.height = TALL.FH; const q = c.getContext('2d');
     q.drawImage(fr, 0, 84, TALL.FW, TALL.FH - 84, 0, 84, TALL.FW, TALL.FH - 84); q.drawImage(bk, 0, 0, TALL.FW, 60, 0, 24, TALL.FW, 60); return m[k] = c; }
   const k = row + ',' + col;
   if (L.tool && col < 6 && !m[k]) m[k] = tallTool(tallDeco(tallCut('tall', 'tall_map', col * TALL.FW, row * TALL.FH, TALL.FW, TALL.FH, L, 0), L, row % 3, 0, col), L.tool, row % 3, col, 0);
-  return m[k] || (m[k] = tallDeco(tallCut('tall', 'tall_map', col * TALL.FW, row * TALL.FH, TALL.FW, TALL.FH, L, col >= 14 ? 24 : 0), L, col >= 14 ? 0 : row % 3, col >= 14 ? 24 : 0, col));
+  if (m[k]) return m[k];
+  const c = tallDeco(tallCut('tall', 'tall_map', col * TALL.FW, row * TALL.FH, TALL.FW, TALL.FH, L, col >= 14 ? 24 : 0), L, col >= 14 ? 0 : row % 3, col >= 14 ? 24 : 0, col);
+  return m[k] = col >= 6 && col < 14 && !L.flat ? tallStance(c, L, col) : c; // a villager at work (flat) stays upright
 }
 // the detailed bust for the HUD, the slots and the talk box
 function tallAva(L) {
@@ -121,7 +150,7 @@ function tallAva(L) {
 // it is drawn and cut out of the people layer in the same order, so the scene shows there; spell light is copied on top, and
 // the hero takes the light of the pixels around it (night, lanterns). Nothing is read back from the scene canvas for each
 // figure: with a village full of people that readback was most of the frame.
-const TALL_K = 1.5, TALL_FOOT = [33, 102], TALL_STRIKE_HAND = [[-4.7, -48, -2.3], [10.7, -45.3, -.05], [10, -36, 1], [6, -28.7, -.45]];
+const TALL_K = 1.5, TALL_FOOT = [33, 102], TALL_STRIKE_HAND = [[-4.7, -45.3, -2.3], [12, -42.6, -.05], [12, -33.3, 1], [8, -26, -.45]], TALL_CAST_HAND = [[11.7, -38.3], [13, -41], [13.7, -42.3], [13, -40.3]]; // moved with the stance
 const TQ = [];
 function tallQ(g, c, sx, sy, f, VW, VH, under) {
   const x0 = Math.max(0, sx - 24), y0 = Math.max(0, sy - 70), w = Math.min(VW, sx + 24) - x0, h = Math.min(VH, sy + 2) - y0;

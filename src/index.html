@@ -3091,13 +3091,15 @@ function render() {
     if (hero.fly) { for (let i = hero.trail.length - 1; i > 0; i -= 3) { const [ax, ay] = hero.trail[i]; g.globalAlpha = .2; draw(tinted(P_(hero.look, 'fly', 0), '#a8e8ff', .8), ax, ay + 2, hero.f); } g.globalAlpha = 1; draw(BIG, hero.x, y + 6, hero.f); }
     // a strike plays wind-up, cut, follow-through, recover; a cast gathers, pushes, raises, holds
     const pose = hero.fly ? 'fly' : asc ? 'sit' : hero.pose, pt = hero.pt || 0, fr = pose === 'walk' ? ((T * 10) | 0) % 4 : pose === 'fly' ? ((T * 4) | 0) % 6 : pose === 'strike' ? Math.min(3, pt / .06 | 0) : pose === 'cast' ? Math.min(3, pt / .11 | 0) : ((T * 1.6) | 0) % 2;
-    const hv = pose === 'fly' || pose === 'sit' ? 'front' : pose === 'strike' ? 'side' : hero.view, held = hero.weapon && !hero.fly && !hero.med && pose !== 'sit' && pose !== 'strike' && !(isPhu(hero.weapon) && (pose === 'cast' || hero.atk > 0));
+    const hv = pose === 'fly' || pose === 'sit' ? 'front' : pose === 'strike' ? 'side' : hero.view, held = hero.weapon && !hero.fly && !hero.med && pose !== 'sit' && pose !== 'strike' && pose !== 'cast' && !(isPhu(hero.weapon) && hero.atk > 0);
+    const aim = hero.weapon && !isPhu(hero.weapon) && !hero.fly && !hero.med && pose === 'cast'; // thrust forward with the casting arm
     const behind = held && (hero.weapon.startsWith('phien') || hero.weapon === 'amthi' || hv !== 'back'); // the weapon shows behind its bearer (a banner from every side), so it never veils the face
     if (behind) holdAt(hero.weapon, hero.x, y, hero.f, hv, pose, fr, cx, cy); // seen from behind, the blade is half behind the body
     const tl = tallSprite(LOOK[hero.look], pose, fr, hv); // the tall figure goes on the finer people layer (tallFlush), not into the scene
     if (tl) { const n0 = TQ.length; tallQ(g, tl, Math.round(hero.x - cx), Math.round(y + 2 - cy), hero.f, VW, VH, S && orbHave().length === 5 && !hero.fly ? vanTuong : null); if (TQ.length > n0) TQ[n0].ghost = 1; } else draw(P_(hero.look, pose, fr, hv), hero.x, y + 2, hero.f);
     if (held && !behind) holdAt(hero.weapon, hero.x, y, hero.f, hv, pose, fr, cx, cy);
     if (isPhu(hero.weapon) && !hero.fly && !hero.med && (pose === 'strike' || pose === 'cast' || hero.atk > 0)) { const wv = WV(hero.weapon); g.save(); g.translate(Math.round(hero.x + hero.f * 15 - cx), Math.round(y - 30 - cy)); g.rotate(hero.f * (.35 + Math.sin(T * 9) * .08)); g.drawImage(wv, -wv.width / 2 | 0, -wv.height / 2 | 0); g.restore(); }
+    if (aim) { const [hx, hy] = tallSprite(LOOK[hero.look], 'cast', fr, 'side') ? TALL_CAST_HAND[fr] : [8, -30]; inHand(hero.weapon, hero.x + hero.f * hx, y + 2 + hy, hero.f, hero.weapon.startsWith('phien') || hero.weapon === 'amthi' ? -1.15 : -.5, cx, cy); }
     if (pose === 'strike' && !isPhu(hero.weapon)) { // the blade follows the arm, and a pale crescent trails the cut
       if (hero.weapon) { const [hx, hy, a] = (tallSprite(LOOK[hero.look], 'strike', fr, 'side') ? TALL_STRIKE_HAND : STRIKE_HAND)[fr]; inHand(hero.weapon, hero.x + hero.f * hx, y + 2 + hy, hero.f, a, cx, cy); }
       if (fr === 1 || fr === 2) { const H = hero.weapon && heldWeapon(hero.weapon), R = H ? 30 + H.grade * 3 : 20; g.save(); g.translate(Math.round(hero.x + hero.f * 6 - cx), Math.round(y - 30 - cy)); g.scale(hero.f, 1); g.globalAlpha = fr === 1 ? .9 : .45;
