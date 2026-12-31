@@ -60,9 +60,6 @@ const ITEM = {
   thutv: ['Thư Tử Vân', 'scroll', 'Phong thư cũ buộc dây đỏ, rơi bên thác. Ngoài đề: "Gửi người có duyên". Mang về cho Trưởng thôn.'],
   linhchi: ['Linh Chi', 'herb', 'Nấm linh ở bìa rừng phía tây nam.'],
   nanhsoi: ['Nanh sói', 'fang', 'Rơi từ sói gió.'],
-  thit: ['Thịt lợn rừng', 'meat', 'Rơi từ heo rừng.'],
-  dagau: ['Da gấu', 'hide', 'Rơi từ gấu.'],
-  vay: ['Vảy thủy mãng', 'scale', 'Rơi từ rắn.'],
   thanhdiep: ['Thanh Diệp thảo', 'm:leaf:#4ab05a', 'Lá thuốc mọc ven rừng quanh thôn, yêu thú cũng hay rơi. Sắc Hồi Xuân Đan (máu) và Tiểu Hồi Linh Đan (linh lực).'],
   huyetsam: ['Huyết sâm', 'm:root:#c8484a', 'Rễ sâm đỏ, hiếm, mọc ở bìa rừng; gấu, rắn, nhện, hổ đôi khi rơi. Sắc Đại Hoàn Đan (máu) và Trung Hồi Linh Đan (linh lực).'],
   hoixuan: ['Hồi Xuân Đan', 'm:vial:#d84040', 'Bình nhỏ: hồi 35% máu. Bấm T, hoặc tự uống khi máu dưới 40%. Mua bằng bạc ở Thầy thuốc, Cống Hiến Đường.'],
@@ -91,13 +88,10 @@ const ITEM = {
   yeudan3: ['Yêu đan cấp 2', 'core', 'Cần cho bốn bước Kết Đan (mỗi bước 2 viên). Rơi ở Động Hỏa Thú tầng 2: quái thường 3%, Quái Vương và Tinh Anh chắc rơi. Động Hỏa Thú và các boss săn thỉnh thoảng cũng có; hoặc nhờ Đan sư luyện 5 Yêu đan cấp 1 và 50 linh thạch.'], yeudan4: ['Yêu đan cấp 3', 'core', 'Cần cho bốn bước Nguyên Anh (mỗi bước 2 viên). Rơi ở Loạn Tinh: quái thường 3%, Quái Vương và Tinh Anh chắc rơi. Tương Liễu (boss săn, Hốc rắn) rơi một nửa số lần.'],
   xalinh: ['Xà Linh Thảo', 'herb', 'Một vị của Trúc Cơ Đan. Rơi 40% mỗi lần từ Độc Nhãn Xà Vương (Mộc, Hốc rắn) hoặc Hắc A Cẩu (Kim, Mộ Địa Âm Phiến).'], chuty: ['Chu Ty Hoa', 'herb', 'Một vị của Trúc Cơ Đan. Rơi 40% mỗi lần từ Bạch Chu Mẫu (Mộc, Hang nhện) hoặc Hổ Vương (Thổ, Bãi gấu tây).'],
   hungqua: ['Thạch Hùng Quả', 'herb', 'Một vị của Trúc Cơ Đan. Rơi 40% mỗi lần từ Thạch Giáp Hùng Vương (Thổ, Bãi gấu tây) hoặc Hàn Sương Lang Vương (Thủy, Bờ sông đông).'],
-  ketkim: ['Kết Kim Thảo', 'herb', 'Linh thảo mọc cạnh Hỏa Thú. Đột phá không cần tới nữa; Thương nhân ở Thành Triệu Quốc mua giá tốt.'], anhnguyen: ['Anh Nguyên Quả', 'herb', 'Cần để lên Kết Đan Viên Mãn. Hạ Chưởng môn Hỏa Quốc (bản đồ thế giới, từ Kết Đan) chắc chắn được.'],
+  anhnguyen: ['Anh Nguyên Quả', 'herb', 'Cần để lên Kết Đan Viên Mãn. Hạ Chưởng môn Hỏa Quốc (bản đồ thế giới, từ Kết Đan) chắc chắn được.'],
   hoathanlenh: ['Hóa Thần Lệnh', 'talisman', 'Cần để lên Nguyên Anh Viên Mãn. Hạ Chưởng môn Đấu Tà phái, ở sâu trong Cổ Thần Chi Địa, chắc chắn được.'], anhbienngoc: ['Anh Biến Ngọc', 'jade', 'Tông chủ Luyện Hồn Tông.'],
   loitienan: ['Lôi Tiên Ấn', 'crystal', 'Điện chủ Lôi Tiên Điện.'], tanphien: ['Tàn phiến môn phái', 'scroll', 'Thắng chiến môn phái.'], tienvat: ['Vật phẩm tiên môn', 'crystal', 'Chiến tiên môn.'],
 };
-// what each beast drops: item, chance
-const DROP = { grey: ['nanhsoi', .6], frost: ['nanhsoi', .5], blood: ['yeudan1', .35], boar: ['thit', .6], bear: ['dagau', .5], snake: ['vay', .5], mosquito: ['yeudan1', .15], bat: ['yeudan1', .2], spider: ['yeudan1', .3], scorpion: ['yeudan1', .3], bull: ['yeudan1', 1] };
-
 // the village chain: from a mortal to Ngưng Khí tầng 1 and the choice of a sect
 // goal kinds: collect {item: n}, kill {kind, n}, reach (a named spot), full (bar full), realm [r, s], sect
 const QUESTS = [
@@ -134,7 +128,7 @@ const QUESTS = [
   { id: 'truc', from: null, to: null, title: 'Trúc Cơ', text: 'Đầy tu vi tầng 10, săn ba vị linh thảo, mỗi vị có hai boss khác hệ rơi 40% mỗi lần (xem Bách khoa) rồi nhờ Đan sư luyện Trúc Cơ Đan (thêm 400 linh thạch), lắp pháp bảo chống kiếp rồi bấm B độ kiếp lên Trúc Cơ.', goal: { realm: [2, 0] }, pay: { stone: 200 } },
   // after Trúc Cơ (Ahn 26/12: hướng dẫn xuyên suốt): the sect's weapon, the herb for Kết Đan, the manual
   { id: 'baokhi', from: null, to: null, title: 'Đoạt Bảo Khí', text: 'Bạn đã là chân truyền. Gặp Đệ tử tiếp dẫn ở cổng phái, lên võ đài thắng Phó chưởng môn để đoạt vũ khí phái. Né vòng đỏ dưới chân.', goal: { win: 'pho', n: 1 }, pay: { tv: 200 } },
-  // chapter II opens here, in the place the old Kết Kim Thảo quest had (its id stays: saves count by place)
+  // chapter II opens here, in the place of an older quest (its id stays: saves count by place)
   { id: 'ketkim', from: null, to: null, title: 'Rời khỏi giới hạn', text: 'Tu tới Trúc Cơ Viên Mãn, rồi tới Tàng Kinh Các của phái gặp Trưởng lão Tàng Kinh, đọc hai quyển sách ghi đường lên Kết Đan và Nguyên Anh.', goal: { ev: 'sach', n: 2 }, need: [2, 3], pay: { stone: 300 } },
   { id: 'ketdan', from: null, to: null, title: 'Kết Đan', text: 'Xuống Động Hỏa Thú tầng 2 (cửa trong Động Hỏa Thú, cuối Hẻm núi đông), săn 2 Yêu đan cấp 2 và 200 linh thạch trung phẩm. Đầy tu vi Trúc Cơ Viên Mãn thì bấm B độ kiếp lên Kết Đan (6 đạo lôi).', goal: { realm: [3, 0] }, pay: { stone2: 50 }, ground: 'hoadong2' },
   { id: 'baovat', from: null, to: null, title: 'Đoạt Bảo Vật', text: 'Bạn đã là trưởng lão. Lên võ đài thắng Chưởng môn để đoạt bí tịch, chiêu của vũ khí phái. Phái khác cũng đánh được: đồ phái khác mạnh 80%, thắng lần đầu ngộ thêm hệ.', goal: { win: 'cm', n: 1 }, pay: { tv: 400 } },

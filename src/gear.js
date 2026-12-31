@@ -90,12 +90,14 @@
   ];
   const W = Object.fromEntries(WEPS7.map((w, i) => [w[0], { i, at: w[5], price: w[6], kind: w[7], grip: w[8], h: w[9], g: w[10], col: w[11] }]));
   window.GEAR_WEP = W;
+  window.GEAR_OPEN = 4; // the last realm whose gear is in the game; the rest waits, ready, for its chapter: raise this when chapter III opens (Ahn 31/12)
+  window.gearSoon = k => !!W[k] && W[k].at[0] > GEAR_OPEN;
   window.GEAR14 = WEPS7.map((w, i) => ({ wep: w[0], out: SLOT[i], at: ROBES_N[i][2] })); // step by step: the weapon, the robe's place in OUTFITS, the realm of both
   console.assert(WEPS7.every((w, i) => w[5].join() === ROBES_N[i][2].join()) && ROBES_N.every(r => !r[7].atk && !r[7].leech && !r[7].boss), 'gear steps');
   const pct = x => Math.round(x * 100) + '%';
   window.gearText = (k, g = W[k] && W[k].g) => { if (!g) return '';
     return [g.spd ? `tốc đánh ${g.spd > 1 ? '+' : ''}${pct(g.spd - 1)}` : '', g.el ? `+${pct(g.el[1])} sát thương hệ ${({ moc: 'Mộc', hoa: 'Hỏa', thuy: 'Thủy' })[g.el[0]]}` : '', g.burn ? 'thiêu đốt' : '', g.pen ? `phá giáp +${pct(g.pen)}` : '', g.leech ? 'hút máu' : '', g.boss ? `+${pct(g.boss)} lên boss` : '', g.slow ? 'làm chậm' : '', g.beast ? `+${pct(g.beast)} lên yêu thú` : '', g.mp ? 'đánh trúng hồi linh lực' : '', g.stun ? 'làm choáng' : '', g.full ? `+${pct(g.full)} khi đầy máu` : ''].filter(Boolean).join(' · '); };
-  for (const [k, n, grade, kind, line, at, price, , , , g, col] of WEPS7) CX_WEP.push([k, n, grade, kind, 200, `x${g.mul} sát thương`, line, `Binh Khí Các của phái, ${price} bạc.`, col]);
+  for (const [k, n, grade, kind, line, at, price, , , , g, col] of WEPS7) CX_WEP.push([k, n, grade, kind, 200, `x${g.mul} sát thương`, line, gearSoon(k) ? 'Mở ở chương III.' : `Binh Khí Các của phái, ${price} bạc.`, col]);
 
   // the weapon upright at k times its drawn size
   const art = (k, z) => mem('a' + k + z, () => { const w = W[k], src = piece(w.i * 64 + 8, 96 - w.h, 48, w.h), c = document.createElement('canvas'); c.width = Math.round(48 * z); c.height = Math.round(w.h * z); const q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(src, 0, 0, c.width, c.height); return c; });
