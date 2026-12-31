@@ -62,8 +62,13 @@
 - Thương nhân ở Thành Triệu Quốc và Hỏa Quốc thu đồ săn, giá ở `C2_SELL`.
 - Nhiệm vụ chương II nằm cuối `QUESTS`; bản lưu nhớ vị trí theo số thứ tự nên không chèn giữa.
 
-## Chiêu vũ khí, dọn vật phẩm, sửa lag, 31/12 (`src/wskill.js`)
-- 24 vũ khí có chiêu riêng, phím 3; tự đánh cũng dùng (chỉ trúng mục tiêu đang đánh). Bảng `WSK` lấy theo sheet "Skill (32 Chiêu Thức)" của file `v7_CoSkill`: 17 món khớp (số dòng ghi ở cuối mỗi hàng), 7 món file không có thì tự đặt (3 kiếm phái, Tử Lôi phù, Âm Phong phiên, Vạn Quỷ phiên, Trấn Nhạc Đồng Chùy). 100% ATK = một loạt phi kiếm (`WSK_ATK`). Cột "Tốn mana" là lượng linh lực (Ahn xác nhận, dù file ghi "4s"): 4 = 4% bể linh lực. Hồi chiêu file không có, để chung 4 giây (`WSK_CD`). Nhặt trùng vũ khí thì chiêu lên tầng, tối đa 3. Ba vũ khí phái ban vẫn dùng chiêu theo bí tịch.
+## Bí tịch, dọn vật phẩm, sửa lag, 31/12 (`src/wskill.js`)
+- **Bí tịch** (Ahn đổi 31/12: vũ khí không kèm chiêu). 40 chiêu trong `WSK`, mã `bt1`..`bt32` theo số dòng trong sheet "Skill (32 Chiêu Thức)", `bt33` là Bạch Kim Tam Long Phá, `bt34`..`bt40` là 7 chiêu game tự đặt trước đó. Nhặt là học, trùng thì lên tầng (tối đa 3), đủ tầng thì đổi bạc (`dropBook`). Bản lưu: `S.bt` = { mã: tầng }, `S.bton` = chiêu ở phím 3, 4, 5; ba phím hồi chung 4 giây (`WSK_CD`).
+- Bản lưu cũ: chiêu của mọi vũ khí đang có được đổi thành bí tịch, giữ tầng (`wskOfOld`), dùng được bất kể cảnh giới (`S.btold`).
+- Linh lực tính bằng công thức `wskPct` (sát thương, số mục tiêu, số tính năng, phần hồi), không gõ tay. Chiêu hồi linh lực luôn tốn nhiều hơn phần nó hồi, có assert canh.
+- Hạng: tới Kết Đan có đủ trắng, xanh lá, xanh dương, tím; từ Nguyên Anh chỉ tím và vàng, vàng khi có từ 3 tính năng hoặc từ 400% ATK. Tỉ lệ rơi: `BT_MOB`, `BT_KING`, `BT_ELITE`. Chiêu bậc Hóa Thần trở lên đã làm sẵn, chờ `GEAR_OPEN`.
+- Hình: `window.btIcon(hệ, hạng)` vẽ cuộn sách tre, sheet `xf-tamlong` vẽ rồng; chưa có thì dùng hình thay thế.
+- 100% ATK = một loạt phi kiếm (`WSK_ATK`). Tự đánh chỉ trúng mục tiêu đang đánh. Ba vũ khí phái ban vẫn có chiêu riêng theo bí tịch của Chưởng môn.
 - `GEAR_OPEN` trong `src/gear.js`: chương cao nhất đã mở. Đồ của chương sau không bán, không rơi; xây chương III xong thì tăng số này.
 - Bỏ Kết Kim Thảo và các vật phẩm không còn dùng. Còn trong túi thì đổi thành linh thạch lúc vào game (`C2_GONE`, `c2Clean` trong `src/ch2.js`). Hình cũ còn nằm trong `src/items2.js`.
 - Hai Chưởng môn còn 1/3 máu (`C2_HP.chief`), hạ mất khoảng 55 giây với đồ thường. Boss đi xa chỗ đứng quá 240 bước từng bỏ trận và không mất máu nữa; nay là 600.
@@ -78,17 +83,16 @@
 - Vũ khí phái đánh kẻ bị khắc hệ: đòn đầu mỗi 4 giây từng bị mất vì lỗi, đã sửa trong `hurt`.
 
 ## Phẩm chất và tỉ lệ rơi, 31/12 (`src/loot.js`, theo sheet "phân bổ" của Ahn)
-- Mọi số nằm trong `src/loot.js`. Màu từng cặp đồ ở `GEAR_Q` (0 trắng, 1 xanh lá, 2 xanh dương, 3 tím, 4 vàng); chương nào cũng đủ năm màu.
-- Quái thường: trắng 16%, xanh lá 11%, xanh dương 9%; bạc và linh thạch 18–25% (mỗi lần nhiều hơn, trung bình như cũ); thảo dược 16–20%. Quái Vương: tím 25–35%, trung phẩm 25–35%. Tinh Anh, boss SĂN, boss theo giờ: vàng 3–7%, tím 6–10%, Tị Lôi Châu và Dẫn Lôi Trâm 12%; con thứ 15 liền không ra vàng thì chắc ra (`S.dry`).
-- Vũ khí trùng: đồ thường có 20% nâng tầng chiêu, còn lại đổi ra bạc.
+- Mọi số nằm trong `src/loot.js`. Màu từng cặp đồ ở `GEAR_Q` (0 trắng, 1 xanh lá, 2 xanh dương, 3 tím, 4 vàng); chương I, II đủ năm màu, từ Nguyên Anh trở lên chỉ tím và vàng theo số tính năng.
+- Quái thường: trắng 8%, xanh lá 5,5%, xanh dương 4,5% (Ahn giảm một nửa 31/12); bạc và linh thạch 18–25% (mỗi lần nhiều hơn, trung bình như cũ); thảo dược 16–20%. Quái Vương: tím 25–35%, trung phẩm 25–35%. Tinh Anh, boss SĂN, boss theo giờ: vàng 3–7%, tím 6–10%, Tị Lôi Châu và Dẫn Lôi Trâm 12%; con thứ 15 liền không ra vàng thì chắc ra (`S.dry`).
+- Đồ trùng đổi ra bạc.
 - Bãi săn chung: đồ đọc từ thời điểm quái chết, nên tỉ lệ mới chỉ áp dụng từ `CO_NEW` (0 giờ 1/1/2027 giờ Việt Nam); đồ rơi trước đó giữ nguyên. Không đổi luật Firebase.
 - Tổ đội: `PT_XP`, `PT_DROP`. Một mình 2.00x trong file chính là `KILL_TV = 2` đã có sẵn; hệ số tổ đội nhân lên trên mức đó.
 - Hai áo đầu (Thanh Mộc, Xích Hỏa) nay cũng phải săn; bản lưu cũ đã có thì giữ (`S.gv = 2`).
 
-## Chưa làm (theo file `Tong_Hop_20_..._v8.xlsx`)
+## Chưa làm (theo file `Tong_Hop_20_..._v9.xlsx`)
 - [ ] Đồ và vũ khí 15–20. Game mới tới Vấn Đỉnh: bậc Đại Thừa, Đạp Thiên cần thêm cảnh giới.
 - [ ] Bộ Ngũ Hành: phiên, phù, Ngũ Hành Châu (10 món) và trượng mẫu gốc.
-- [ ] 15 chiêu còn lại trong file, chờ có vũ khí: bậc 15–20, Giáo Tinh Vân, phù Kim, Hỏa, Thổ, phiên Kim, Mộc, Hỏa, Thổ, Ngũ Hành Châu.
 - [ ] 5 kỹ năng linh châu.
 - [ ] Bạo kích, đòn đánh lan, hỗ trợ linh sủng, tỉ lệ luyện đan, trừ độc, đẩy lùi.
 
