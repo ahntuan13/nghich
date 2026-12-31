@@ -82,7 +82,7 @@ console.assert([...HUNTED].every(i => Object.keys(C2_PAY).concat('nh_moc', 'vm_m
 
 // ---------- the maps ----------
 const C2_IM = {}; for (const k of ['skull', 'ribs', 'cone', 'titan', 'sword', 'stele', 'coral', 'jelly', 'jade', 'phoenix', 'forge', 'boat', 'totem']) { const im = new Image(); im.src = (window.XP_IMG && XP_IMG['c2_' + k]) || 'img/xp/c2_' + k + '.png'; C2_IM[k] = im; }
-const c2Pic = k => { const im = C2_IM[k], c = document.createElement('canvas'); c.width = im.naturalWidth || 1; c.height = im.naturalHeight || 1; if (im.naturalWidth) c.getContext('2d').drawImage(im, 0, 0); return c; };
+let c2Pic = k => { const im = C2_IM[k], c = document.createElement('canvas'); c.width = im.naturalWidth || 1; c.height = im.naturalHeight || 1; if (im.naturalWidth) c.getContext('2d').drawImage(im, 0, 0); return c; };
 // a shape painted at half size and asked pixel by pixel; its rim wanders by `wob` so nothing is ruler-straight
 function c2Mask(w, h, wob, draw) {
   const W = w >> 1, H = h >> 1, c = document.createElement('canvas'); c.width = W; c.height = H; const q = c.getContext('2d', { willReadFrequently: true }); q.scale(.5, .5); q.fillStyle = q.strokeStyle = '#fff'; q.lineCap = q.lineJoin = 'round';

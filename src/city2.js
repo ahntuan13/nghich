@@ -121,8 +121,8 @@ function city2Build(season) {
   // banners on the gate, guards' lanterns
   for (const dx of [-58, 58]) { at(banner(), C2_GATE[0] + dx, WS - 4, 6); T.lamps.push([C2_GATE[0] + dx, WS - 40, '#ffb060', 26]); }
   // red lanterns on posts, every so often along the avenues and the west street
-  const POST = spr(12, 48, q => { q.fillStyle = rgb(WOOD[1]); q.fillRect(5, 8, 3, 40); q.fillStyle = rgb(WOOD[3]); q.fillRect(5, 8, 1, 40); q.fillStyle = rgb(WOOD[0]); q.fillRect(2, 6, 9, 3);
-    q.fillStyle = '#7a1a10'; q.fillRect(2, 10, 8, 12); q.fillStyle = '#d0402a'; q.fillRect(3, 11, 6, 10); q.fillStyle = '#ff9a5a'; q.fillRect(4, 13, 3, 5); q.fillStyle = '#e0b040'; q.fillRect(5, 22, 2, 3); });
+  const POST = asThing(spr(12, 48, q => { q.fillStyle = rgb(WOOD[1]); q.fillRect(5, 8, 3, 40); q.fillStyle = rgb(WOOD[3]); q.fillRect(5, 8, 1, 40); q.fillStyle = rgb(WOOD[0]); q.fillRect(2, 6, 9, 3);
+    q.fillStyle = '#7a1a10'; q.fillRect(2, 10, 8, 12); q.fillStyle = '#d0402a'; q.fillRect(3, 11, 6, 10); q.fillStyle = '#ff9a5a'; q.fillRect(4, 13, 3, 5); q.fillStyle = '#e0b040'; q.fillRect(5, 22, 2, 3); }), 'redlamp', { p: 14 });
   const post = (x, y) => { at(POST, x, y, 4, 4); T.lamps.push([x, y - 32, '#ff9050', 26]); };
   for (let y = 700; y < 1190; y += 110) if (Math.abs(y - 862) > 60 && Math.abs(y - C2_PLAZA[1]) > C2_PLAZA[3] + 20) { post(C2_GATE[0] - 60, y); post(C2_GATE[0] + 60, y); }
   for (let y = 330; y < 1190; y += 120) if (Math.abs(y - 862) > 50) { post(390, y); post(460, y); }
@@ -130,12 +130,12 @@ function city2Build(season) {
   // ---- the lord's court: a white wall round it, the great hall, two side halls, a gate hall, stone lions, banners ----
   { const [ax, ay, bx, by] = C2_PALACE, WW = BLD.whiteWall(100);
     for (let x = ax; x < bx - 10; x += 96) { if (Math.abs(x + 48 - 1000) < 90) continue; at(WW, x + 48, by, 96, 10); }
-    for (let y = ay + 30; y <= by - 20; y += 26) { at(spr(10, 30, q => { q.fillStyle = '#d8d4c8'; q.fillRect(1, 6, 8, 24); q.fillStyle = rgb(SLATE[3]); q.fillRect(0, 2, 10, 5); q.fillStyle = rgb(SLATE[1]); q.fillRect(0, 6, 10, 1); }), ax + 5, y, 10, 26); at(spr(10, 30, q => { q.fillStyle = '#c8c4b8'; q.fillRect(1, 6, 8, 24); q.fillStyle = rgb(SLATE[3]); q.fillRect(0, 2, 10, 5); }), bx - 5, y, 10, 26); }
+    for (let y = ay + 30; y <= by - 20; y += 26) { at(asThing(spr(10, 30, q => { q.fillStyle = '#d8d4c8'; q.fillRect(1, 6, 8, 24); q.fillStyle = rgb(SLATE[3]); q.fillRect(0, 2, 10, 5); q.fillStyle = rgb(SLATE[1]); q.fillRect(0, 6, 10, 1); }), 'stake', { stone: 1, p: 1 }), ax + 5, y, 10, 26); at(asThing(spr(10, 30, q => { q.fillStyle = '#c8c4b8'; q.fillRect(1, 6, 8, 24); q.fillStyle = rgb(SLATE[3]); q.fillRect(0, 2, 10, 5); }), 'stake', { stone: 1, p: 1 }), bx - 5, y, 10, 26); }
     const gh = pav(150, false); at(gh, 1000, by + 6); win(gh, 1000, by + 6); solid.push([1000 - 75, by - 40, 50, 46], [1000 + 25, by - 40, 50, 46]); // the gate hall: its middle bay is the way through
     const mh = pav(270, true); at(mh, 1000, 470, 250, 50); win(mh, 1000, 470); T.names.push([1000, 470, 'Phủ Thành Chủ', 215]);
     for (const [x, f] of [[800, 1], [1200, -1]]) { const sh = pav(130, false); at(sh, x, 560, 120, 36); win(sh, x, 560); }
     fill(SLAB, () => g.rect(960, 470, 80, by - 470));
-    const LION = spr(22, 24, q => { const C = ['#4a4a4e', '#7a7a80', '#a4a4aa', '#c8c8cc']; q.fillStyle = C[0]; q.fillRect(2, 18, 18, 6); q.fillStyle = C[1]; q.fillRect(4, 8, 14, 11); q.fillStyle = C[2]; q.fillRect(5, 2, 12, 9); q.fillStyle = C[3]; q.fillRect(6, 3, 5, 3); q.fillStyle = C[0]; for (let k = 0; k < 4; k++) q.fillRect(5 + k * 3, 1 + (k % 2), 2, 2); q.fillStyle = '#1a1a1a'; q.fillRect(8, 6, 1, 1); q.fillRect(13, 6, 1, 1); });
+    const LION = asThing(spr(22, 24, q => { const C = ['#4a4a4e', '#7a7a80', '#a4a4aa', '#c8c8cc']; q.fillStyle = C[0]; q.fillRect(2, 18, 18, 6); q.fillStyle = C[1]; q.fillRect(4, 8, 14, 11); q.fillStyle = C[2]; q.fillRect(5, 2, 12, 9); q.fillStyle = C[3]; q.fillRect(6, 3, 5, 3); q.fillStyle = C[0]; for (let k = 0; k < 4; k++) q.fillRect(5 + k * 3, 1 + (k % 2), 2, 2); q.fillStyle = '#1a1a1a'; q.fillRect(8, 6, 1, 1); q.fillRect(13, 6, 1, 1); }), 'lion');
     for (const x of [950, 1050]) { at(LION, x, by + 20, 16, 6); at(LION, x, 512, 16, 6); }
     for (const x of [905, 1095]) at(banner(), x, by + 26, 6);
     at(BLD.cauldron(), 1000, 560, 26, 8); T.glows.push([1000, 540, '255,160,70', 16]); T.smoke.push([1000, 528]);
@@ -157,23 +157,23 @@ function city2Build(season) {
   // ---- the Dược Đường: a walled court, the pagoda in it, cauldrons smoking, beds of herbs, drying racks ----
   { const [ax, ay, bx, by] = C2_DAN, WW = BLD.whiteWall(100);
     for (let x = ax; x < bx - 10; x += 96) { if (Math.abs(x + 48 - 1605) < 70) continue; at(WW, x + 48, by, 96, 10); }
-    for (let y = ay + 30; y <= by - 20; y += 26) for (const x of [ax + 5, bx - 5]) at(spr(10, 30, q => { q.fillStyle = '#d8d4c8'; q.fillRect(1, 6, 8, 24); q.fillStyle = rgb(SLATE[3]); q.fillRect(0, 2, 10, 5); }), x, y, 10, 26);
+    for (let y = ay + 30; y <= by - 20; y += 26) for (const x of [ax + 5, bx - 5]) at(asThing(spr(10, 30, q => { q.fillStyle = '#d8d4c8'; q.fillRect(1, 6, 8, 24); q.fillStyle = rgb(SLATE[3]); q.fillRect(0, 2, 10, 5); }), 'stake', { stone: 1, p: 1 }), x, y, 10, 26);
     { const gh = pav(110, false); at(gh, 1605, by + 6); solid.push([1605 - 55, by - 34, 34, 40], [1605 + 21, by - 34, 34, 40]); }
     const pg = BLD.pagoda(season, 'city'); at(pg, 1605, 560, pg.fw, 36); win(pg, 1605, 560); T.lamps.push([1605, 440, '#ffb060', 40]); T.names.push([1605, 560, 'Chùa Vàng', pg.height + 8]);
     for (const [x, y] of [[1480, 470], [1730, 470], [1500, 640], [1710, 640]]) { at(BLD.cauldron(), x, y, 26, 8); T.glows.push([x, y - 18, '255,150,60', 18]); T.smoke.push([x, y - 30]); }
-    const BED = spr(60, 22, q => { q.fillStyle = '#4a3a26'; q.fillRect(0, 2, 60, 20); q.fillStyle = '#6e5636'; q.fillRect(1, 3, 58, 18); for (let r = 0; r < 3; r++) for (let x = 4; x < 58; x += 6) { q.fillStyle = (x + r) % 4 ? '#3e8a3a' : '#62b04a'; q.fillRect(x, 6 + r * 5, 4, 3); q.fillStyle = '#8ad060'; q.fillRect(x + 1, 6 + r * 5, 1, 1); } });
+    const BED = asThing(spr(60, 22, q => { q.fillStyle = '#4a3a26'; q.fillRect(0, 2, 60, 20); q.fillStyle = '#6e5636'; q.fillRect(1, 3, 58, 18); for (let r = 0; r < 3; r++) for (let x = 4; x < 58; x += 6) { q.fillStyle = (x + r) % 4 ? '#3e8a3a' : '#62b04a'; q.fillRect(x, 6 + r * 5, 4, 3); q.fillStyle = '#8ad060'; q.fillRect(x + 1, 6 + r * 5, 1, 1); } }), 'herbbed');
     for (const [x, y] of [[1470, 720], [1540, 720], [1670, 720], [1740, 720]]) at(BED, x, y, 56, 18);
-    const RACK = spr(30, 34, q => { q.fillStyle = rgb(WOOD[1]); q.fillRect(1, 4, 3, 30); q.fillRect(26, 4, 3, 30); q.fillRect(0, 4, 30, 3); q.fillRect(0, 18, 30, 2); for (let x = 4; x < 26; x += 5) { q.fillStyle = x % 2 ? '#7a8a3a' : '#a87a3a'; q.fillRect(x, 7, 3, 10); q.fillRect(x + 1, 20, 3, 8); } });
+    const RACK = asThing(spr(30, 34, q => { q.fillStyle = rgb(WOOD[1]); q.fillRect(1, 4, 3, 30); q.fillRect(26, 4, 3, 30); q.fillRect(0, 4, 30, 3); q.fillRect(0, 18, 30, 2); for (let x = 4; x < 26; x += 5) { q.fillStyle = x % 2 ? '#7a8a3a' : '#a87a3a'; q.fillRect(x, 7, 3, 10); q.fillRect(x + 1, 20, 3, 8); } }), 'basketrack');
     for (const [x, y] of [[1460, 400], [1750, 400]]) at(RACK, x, y, 28, 8);
     T.seclude = { x: 1605, y: 650, n: 'Tĩnh thất Chùa Vàng' }; }
   // ---- the drill ground: a gate hall, racks of weapons, wooden men, banners ----
   { const [ax, ay, bx, by] = C2_VO, WW = BLD.whiteWall(100);
     for (let x = ax; x < bx - 10; x += 96) { if (Math.abs(x + 48 - 1470) < 60) continue; at(WW, x + 48, ay, 96, 10); }
-    for (let y = ay + 40; y <= by; y += 26) at(spr(10, 30, q => { q.fillStyle = '#d8d4c8'; q.fillRect(1, 6, 8, 24); q.fillStyle = rgb(SLATE[3]); q.fillRect(0, 2, 10, 5); }), bx - 5, y, 10, 26);
+    for (let y = ay + 40; y <= by; y += 26) at(asThing(spr(10, 30, q => { q.fillStyle = '#d8d4c8'; q.fillRect(1, 6, 8, 24); q.fillStyle = rgb(SLATE[3]); q.fillRect(0, 2, 10, 5); }), 'stake', { stone: 1, p: 1 }), bx - 5, y, 10, 26);
     const hq = pav(150, false); at(hq, 1640, ay + 4, 140, 30); win(hq, 1640, ay + 4); T.names.push([1640, ay + 4, 'Võ Trường', 120]);
-    const WRACK = spr(40, 40, q => { q.fillStyle = rgb(WOOD[1]); q.fillRect(2, 8, 3, 32); q.fillRect(35, 8, 3, 32); q.fillRect(0, 8, 40, 3); q.fillRect(0, 30, 40, 3);
-      for (let k = 0; k < 6; k++) { const x = 6 + k * 5; q.fillStyle = rgb(WOOD[2]); q.fillRect(x, 4, 2, 30); q.fillStyle = k % 2 ? '#c0c4cc' : '#8a8e96'; k % 3 === 0 ? q.fillRect(x - 1, 0, 4, 6) : q.fillRect(x, 0, 2, 5); } });
-    const DUMMY = spr(24, 44, q => { q.fillStyle = rgb(WOOD[1]); q.fillRect(10, 6, 5, 38); q.fillStyle = rgb(WOOD[3]); q.fillRect(10, 6, 2, 38); q.fillStyle = rgb(WOOD[2]); q.fillRect(2, 14, 20, 3); q.fillRect(4, 24, 16, 3); q.fillStyle = rgb(WOOD[0]); q.fillRect(9, 2, 7, 6); q.fillRect(6, 42, 13, 2); });
+    const WRACK = asThing(spr(40, 40, q => { q.fillStyle = rgb(WOOD[1]); q.fillRect(2, 8, 3, 32); q.fillRect(35, 8, 3, 32); q.fillRect(0, 8, 40, 3); q.fillRect(0, 30, 40, 3);
+      for (let k = 0; k < 6; k++) { const x = 6 + k * 5; q.fillStyle = rgb(WOOD[2]); q.fillRect(x, 4, 2, 30); q.fillStyle = k % 2 ? '#c0c4cc' : '#8a8e96'; k % 3 === 0 ? q.fillRect(x - 1, 0, 4, 6) : q.fillRect(x, 0, 2, 5); } }), 'rackw');
+    const DUMMY = asThing(spr(24, 44, q => { q.fillStyle = rgb(WOOD[1]); q.fillRect(10, 6, 5, 38); q.fillStyle = rgb(WOOD[3]); q.fillRect(10, 6, 2, 38); q.fillStyle = rgb(WOOD[2]); q.fillRect(2, 14, 20, 3); q.fillRect(4, 24, 16, 3); q.fillStyle = rgb(WOOD[0]); q.fillRect(9, 2, 7, 6); q.fillRect(6, 42, 13, 2); }), 'dummy');
     for (const x of [1450, 1500, 1760]) at(WRACK, x, ay + 60, 36, 8);
     for (let k = 0; k < 6; k++) at(DUMMY, 1460 + k * 56, by - 14, 8, 6);
     for (const x of [1540, 1740]) at(banner(), x, ay + 40, 6);

@@ -345,9 +345,9 @@ function placeSect(season, gr) {
   put(pagoda(s), 1560, 790, [70, 16]); T.spots.tangkinh = [1560, 800]; lamp(1480, 880); lamp(1640, 880);
   // Đại Điện Chưởng Môn on the highest terrace of the row, the sect's statue before it
   hallAt(1100, 540, 260, true, BLUE, 'daidien');
-  { const st = arenaProp('statue_hangnhac'), k = 1.15, c = document.createElement('canvas'); c.width = st.width * k | 0; c.height = st.height * k | 0; const x2 = c.getContext('2d'); x2.imageSmoothingEnabled = false; x2.drawImage(st, 0, 0, c.width, c.height);
+  { const st = arenaProp('statue_hangnhac'), k = 1.15, c = document.createElement('canvas'); c.width = st.width * k | 0; c.height = st.height * k | 0; const x2 = c.getContext('2d'); x2.imageSmoothingEnabled = false; x2.drawImage(st, 0, 0, c.width, c.height); hdAs(c, st);
     put(c, 1100, 722, [80, 12]); T.glows = [[1100, 722 - c.height * .86, '110,190,255', 44], [1100, 722 - c.height * .45, '110,190,255', 30]]; T.statueH = c.height; } // the stone sword with its blue orb
-  { const b0 = bigCenser('hangnhac'), bc = document.createElement('canvas'); bc.width = b0.width * .7 | 0; bc.height = b0.height * .7 | 0; { const q = bc.getContext('2d'); q.imageSmoothingEnabled = false; q.drawImage(b0, 0, 0, bc.width, bc.height); } put(bc, 1100, 818, [42, 8]); T.smoke = [[1100, 792], [536, 772]]; T.lamps.push([536, 812, '#ff8a3a', 26]); T.lamps.push([1100, 798, '#ff9a40', 30]); } // the censer at the statue's feet
+  { const b0 = bigCenser('hangnhac'), bc = document.createElement('canvas'); bc.width = b0.width * .7 | 0; bc.height = b0.height * .7 | 0; { const q = bc.getContext('2d'); q.imageSmoothingEnabled = false; q.drawImage(b0, 0, 0, bc.width, bc.height); } hdAs(bc, b0); put(bc, 1100, 818, [42, 8]); T.smoke = [[1100, 792], [536, 772]]; T.lamps.push([536, 812, '#ff8a3a', 26]); T.lamps.push([1100, 798, '#ff9a40', 30]); } // the censer at the statue's feet
   for (const x of [930, 1270]) lamp(x, 600); put(stoneLion(s), 1018, 832, [16, 6]); put(flipped(stoneLion(s)), 1182, 832, [16, 6]);
   // behind it the elders' cave dwellings and the inner disciples' lodging
   hallAt(880, 250, 84, false, null); hallAt(1010, 250, 84, false, null); hallAt(1150, 250, 96, false, BLUE); lamp(1380, 290);

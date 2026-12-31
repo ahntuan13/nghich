@@ -417,7 +417,8 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 <script src="story.js"></script>
 <script src="items2.js"></script>
 <script src="lands.js"></script>
-<script src="paint.js"></script><script src="figure.js"></script><script src="strokes.js"></script><script src="hd.js"></script>
+<script src="paint.js"></script><script src="figure.js"></script><script src="strokes.js"></script>
+<script src="brute.js"></script><script src="things.js"></script><script src="hd.js"></script>
 <script type="module">
 import * as X from './pxfx.js';
 import { skillFx } from './pixelfx/skills.js';
@@ -562,7 +563,7 @@ let ALTAR_C = null; const altar = () => ALTAR_C || (ALTAR_C = (() => { const c =
   x.fillStyle = '#2a1a10'; x.fillRect(4, 14, 3, 11); x.fillRect(27, 14, 3, 11); x.fillStyle = '#4a2c18'; x.fillRect(1, 11, 32, 4); x.fillStyle = '#6a4024'; x.fillRect(1, 11, 32, 1); x.fillStyle = '#8a2a1a'; x.fillRect(3, 15, 28, 3); // legs, top, red cloth
   x.fillStyle = '#c8c0a8'; x.fillRect(4, 9, 10, 2); for (const [fx, fc] of [[6, '#e8a020'], [9, '#d04020'], [12, '#e8a020'], [8, '#80b040']]) { x.fillStyle = fc; x.fillRect(fx - 1, fx === 8 ? 5 : 7, 3, 3); } // fruit
   x.fillStyle = '#9a7a30'; x.fillRect(20, 7, 9, 4); x.fillStyle = '#c8a040'; x.fillRect(20, 7, 9, 1); x.fillStyle = '#b02a1a'; for (const sx of [22, 24, 26]) x.fillRect(sx, 0, 1, 7); x.fillStyle = '#ffb040'; for (const sx of [22, 24, 26]) x.fillRect(sx, 0, 1, 1); // censer, incense
-  return c; })());
+  return asThing(c, 'altar'); })());
 const BOW_ARC = [[[852, 386], [820, 412], [814, 446], [840, 480], [878, 498]], [[948, 386], [980, 412], [986, 446], [960, 480], [922, 498]]];
 const bowWalk = i => { const L = curvePL(BOW_ARC[i], 8).L.filter((_, k, a) => k % 4 === 0 || k === a.length - 1).map(([x, y]) => [Math.round(x), Math.round(y)]); return { quiet: 1, x: L[0][0], y: L[0][1] + (i ? 0 : 1), path: [...L, ...L.slice(1, -1).reverse()], kn: L.length - 1 }; };
 const FIELD = {
@@ -644,11 +645,11 @@ function gateSide(face) { const c = document.createElement('canvas'); c.width = 
   q.fillStyle = wd[0]; q.fillRect(14, 8, 12, 50); q.fillStyle = wd[2]; q.fillRect(14, 8, 12, 3);
   const TH = ['#5a4218', '#8a6a2a', '#b08a3a', '#d0aa50']; for (let y = 0; y < 62; y++) for (let x = 4; x < 36; x++) { const d = Math.abs(x - 20); q.fillStyle = TH[clamp(Math.round(3 - d / 6 - (((x + y * 3) % 7) < 2 ? 1 : 0)), 0, 3)]; q.fillRect(x, y, 1, 1); }
   q.fillStyle = wd[0]; q.fillRect(19, 0, 2, 62); const bx = face < 0 ? 2 : 34; q.fillStyle = '#3a2412'; q.fillRect(bx, 18, 4, 26); q.fillStyle = '#d8b878'; q.fillRect(bx + (face < 0 ? 0 : 1), 20, 3, 22); // the name board, turned toward the road
-  return c; }
+  return asThing(c, 'strawgate'); }
 function gateArt() { const c = document.createElement('canvas'); c.width = 64; c.height = 70; const q = c.getContext('2d'), wd = WOOD.map(v => `rgb(${v})`);
   q.fillStyle = wd[1]; q.fillRect(6, 14, 7, 56); q.fillRect(51, 14, 7, 56); q.fillStyle = wd[3]; q.fillRect(8, 14, 3, 56); q.fillRect(53, 14, 3, 56);
   q.fillStyle = wd[1]; q.fillRect(0, 8, 64, 8); q.fillStyle = wd[4]; q.fillRect(0, 8, 64, 3); q.fillStyle = wd[2]; q.fillRect(4, 20, 56, 5);
-  q.fillStyle = '#e8d6a8'; q.fillRect(22, 24, 20, 22); q.fillStyle = '#3a2414'; for (let i = 0; i < 3; i++) q.fillRect(29, 28 + i * 6, 6, 3); q.fillStyle = wd[1]; q.fillRect(31, 16, 2, 8); return c; }
+  q.fillStyle = '#e8d6a8'; q.fillRect(22, 24, 20, 22); q.fillStyle = '#3a2414'; for (let i = 0; i < 3; i++) q.fillRect(29, 28 + i * 6, 6, 3); q.fillStyle = wd[1]; q.fillRect(31, 16, 2, 8); return asThing(c, 'fieldgate'); }
 function lanternString(w) { const c = document.createElement('canvas'); c.width = w + 8; c.height = 90; const q = c.getContext('2d');
   q.fillStyle = '#3a2414'; q.fillRect(2, 10, 3, 80); q.fillRect(w + 3, 10, 3, 80); q.strokeStyle = '#2a1a10'; q.lineWidth = 1; q.beginPath(); q.moveTo(4, 14); q.quadraticCurveTo(w / 2 + 4, 34, w + 4, 14); q.stroke();
   for (let i = 1; i < 7; i++) { const x = 4 + w * i / 7, y = 14 + 20 * (1 - Math.pow(2 * i / 7 - 1, 2)); q.fillStyle = '#5a1a10'; q.fillRect(x - .5, y, 1, 4); q.fillStyle = '#c8301e'; q.beginPath(); q.ellipse(x, y + 9, 4, 5.5, 0, 0, 7); q.fill(); q.fillStyle = '#ff7a3a'; q.fillRect(x - 1, y + 6, 2, 5); q.fillStyle = '#e8b030'; q.fillRect(x - 2, y + 3, 4, 1); q.fillRect(x - 2, y + 14, 4, 1); }
@@ -798,17 +799,17 @@ function makeField(id) {
     hallAt(520, 640, 100, false, 'Cống Hiến Đường'); hallAt(1280, 640, 100, false, 'Đan Phòng'); hallAt(760, 1250, 100, false, 'Linh Thạch Điện'); // on the gate terrace, left of the way up (Ahn 27/12)
     putB(gateArt(), SONDAO.hdt[0], SONDAO.hdt[1] + 6, 0); T.names.push([SONDAO.hdt[0], SONDAO.hdt[1], 'Sơn đạo · bãi quái', 74]);
     if (!TA) { for (const x of [760, 800, 1000, 1040]) putB(dummy(), x, 640, 6, 4); for (const x of [700, 1100]) putB(prop('rack', s), x, 696, 24, 5); }
-    else for (let i = 0; i < 6; i++) { const x = 660 + i * 96; if (Math.abs(x - 900) < 60) continue; const c = document.createElement('canvas'); c.width = 8; c.height = 34; const x2 = c.getContext('2d'); x2.fillStyle = '#3a2a1e'; x2.fillRect(1, 2, 6, 32); x2.fillStyle = '#5a4430'; x2.fillRect(1, 2, 2, 32); putB(c, x, 660, 6, 4); }
+    else for (let i = 0; i < 6; i++) { const x = 660 + i * 96; if (Math.abs(x - 900) < 60) continue; const c = document.createElement('canvas'); c.width = 8; c.height = 34; const x2 = c.getContext('2d'); x2.fillStyle = '#3a2a1e'; x2.fillRect(1, 2, 6, 32); x2.fillStyle = '#5a4430'; x2.fillRect(1, 2, 2, 32); asThing(c, 'stake'); putB(c, x, 660, 6, 4); }
     T.names.push([900, 600, TA ? 'Diễn Âm Trường' : 'Diễn Võ Trường', 0]); lantern(640, 706); lantern(1160, 706);
     // the great hall on the highest terrace, the sect's statue before it, the scripture hall and the task hall either side
     hallAt(900, 370, TA ? 250 : 290, true, TA ? 'Chính Điện' : 'Đại Điện'); hallAt(680, 330, 100, false, 'Tàng Kinh Các'); hallAt(1120, 330, 100, false, TA ? 'Chấp Sự Đường' : 'Nhiệm Vụ Đường');
-    { const st = arenaProp('statue_' + F.sect), k = .62, c = document.createElement('canvas'); c.width = st.width * k | 0; c.height = st.height * k | 0; const x2 = c.getContext('2d'); x2.imageSmoothingEnabled = false; x2.drawImage(st, 0, 0, c.width, c.height);
+    { const st = arenaProp('statue_' + F.sect), k = .62, c = document.createElement('canvas'); c.width = st.width * k | 0; c.height = st.height * k | 0; const x2 = c.getContext('2d'); x2.imageSmoothingEnabled = false; x2.drawImage(st, 0, 0, c.width, c.height); hdAs(c, st);
       putB(c, 900, 458, 44, 10); T.names.push([900, 458, TA ? 'Âm Phiên Trấn Phái' : 'Linh Phù Trấn Phái', c.height + 8]); /* on the bowing ledge below the great hall (Ahn's sketch) */
       T.glows.push(TA ? [930, 458 - c.height * .69, '190,110,255', 32] : [903, 458 - c.height * .6, '255,210,90', 38]); putB(altar(), 900, 476, 26, 5);
       { let n = 0; for (const [x, y] of [[842, 446], [852, 458], [866, 466], [880, 470], [958, 446], [948, 458], [934, 466], [920, 470], [846, 466], [954, 466], [872, 448], [928, 448]]) P.push([n++ % 3 === 2 ? prop('flowers', s) : lupine(4 + n % 2), x, y]); } // flowers growing round the rock
       const rail = len => { const c = document.createElement('canvas'); c.width = len; c.height = 18; const q = c.getContext('2d'); q.fillStyle = '#5a5650'; q.fillRect(0, 4, len, 4); q.fillStyle = '#b8b2a4'; q.fillRect(0, 3, len, 2);
-        for (let x = 0; x < len; x += 13) { q.fillStyle = '#7a756c'; q.fillRect(x, 6, 6, 12); q.fillStyle = '#d0cabc'; q.fillRect(x, 6, 2, 12); q.fillStyle = '#c8c2b4'; q.fillRect(x - 1, 2, 8, 3); } return c; };
-      const post = () => { const c = document.createElement('canvas'); c.width = 8; c.height = 20; const q = c.getContext('2d'); q.fillStyle = '#7a756c'; q.fillRect(1, 5, 6, 15); q.fillStyle = '#d0cabc'; q.fillRect(1, 5, 2, 15); q.fillStyle = '#c8c2b4'; q.fillRect(0, 2, 8, 4); q.fillStyle = '#b8b2a4'; q.fillRect(3, 0, 2, 5); return c; };
+        for (let x = 0; x < len; x += 13) { q.fillStyle = '#7a756c'; q.fillRect(x, 6, 6, 12); q.fillStyle = '#d0cabc'; q.fillRect(x, 6, 2, 12); q.fillStyle = '#c8c2b4'; q.fillRect(x - 1, 2, 8, 3); } return asThing(c, 'rail', { p: 2 }); };
+      const post = () => { const c = document.createElement('canvas'); c.width = 8; c.height = 20; const q = c.getContext('2d'); q.fillStyle = '#7a756c'; q.fillRect(1, 5, 6, 15); q.fillStyle = '#d0cabc'; q.fillRect(1, 5, 2, 15); q.fillStyle = '#c8c2b4'; q.fillRect(0, 2, 8, 4); q.fillStyle = '#b8b2a4'; q.fillRect(3, 0, 2, 5); return asThing(c, 'stake', { stone: 1, cap: '#e4e0d2', p: 2 }); };
       putB(rail(212), 900, 512, 212, 10); for (const x of [798, 1002]) for (let y = 428; y <= 506; y += 13) putB(post(), x, y, 8, 12); } // a stone balustrade round the bowing ledge
     for (const x of [640, 1160]) lantern(x, 410);
     { const orn = k => SC(k, s === 'winter' ? s : ''); for (const x of [776, 1024]) putB(orn(TA ? 'rocks' : 'pillar'), x, 446, TA ? 44 : 28, 8); for (const x of [830, 970]) putB(orn(TA ? 'stone' : 'lotus'), x, 690, TA ? 20 : 44, 10); } // ornaments of the pack
@@ -823,7 +824,7 @@ function makeField(id) {
     else { hallAt(1400, 112, 80, false, 'Nhà Giữ Suối'); putB(prop('barrel', s), 1456, 116, 8, 5); putB(prop('barrel', s), 1468, 120, 8, 5); lantern(1336, 118);
       // Tế Đàn on its crag west of the drill ground, across a plank bridge
       const c = document.createElement('canvas'); c.width = 96; c.height = 70; const x2 = c.getContext('2d'); x2.fillStyle = '#26262c'; x2.fillRect(4, 44, 88, 22); x2.fillStyle = '#3a3a42'; x2.fillRect(10, 38, 76, 10); x2.fillStyle = '#4a4a54'; x2.fillRect(30, 30, 36, 10);
-      for (const px of [12, 80]) { x2.fillStyle = '#34343c'; x2.fillRect(px - 4, 4, 8, 40); x2.fillStyle = '#5affb0'; x2.fillRect(px - 3, 0, 6, 5); } x2.fillStyle = '#18181c'; x2.fillRect(42, 20, 12, 12); x2.fillStyle = '#5affb0'; x2.fillRect(45, 14, 6, 7);
+      for (const px of [12, 80]) { x2.fillStyle = '#34343c'; x2.fillRect(px - 4, 4, 8, 40); x2.fillStyle = '#5affb0'; x2.fillRect(px - 3, 0, 6, 5); } x2.fillStyle = '#18181c'; x2.fillRect(42, 20, 12, 12); x2.fillStyle = '#5affb0'; x2.fillRect(45, 14, 6, 7); asThing(c, 'darkaltar', { p: 14 });
       putB(c, 265, 640, 84, 20); T.glows.push([265, 580, '90,255,176', 22], [227, 574, '90,255,176', 14], [303, 574, '90,255,176', 14]); T.names.push([265, 640, 'Tế Đàn', 80]); lantern(200, 690); lantern(330, 690); }
     T.names.push([900, 1214, 'Sơn Môn', 96], [900, 860, 'Ngoại Môn', 0]);
     for (const [x, y] of [[954, 1322], [994, 1310]]) putB(tree(s, TA ? 'pine' : 'sakura', .55, 1), x, y, 10, 4);
@@ -2996,7 +2997,7 @@ window.smoothBig = smoothBig; const smoothC = new WeakMap(); function smoothBig(
   for (const i of peel) d[i * 4 + 3] = 0; q.putImageData(I2, 0, 0);
   if (w > 1 && S.some(v => v)) smoothC.set(c, m); return m; // a picture still loading is blank: try again next frame
 }
-const bigC = new WeakMap(); function bigOf(c, k) { let m = bigC.get(c); if (!m) { m = document.createElement('canvas'); m.width = c.width * k; m.height = c.height * k; const x = m.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(c, 0, 0, m.width, m.height); bigC.set(c, m); } return m; }
+const bigC = new WeakMap(); function bigOf(c, k) { let m = bigC.get(c); if (!m) { m = hdAs(document.createElement('canvas'), c); m.width = c.width * k; m.height = c.height * k; const x = m.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(c, 0, 0, m.width, m.height); bigC.set(c, m); } return m; }
 const tints = new Map(); const tinted = (c, col, a = .45) => { const k = col + a; let m = tints.get(k); if (!m) tints.set(k, m = new WeakMap()); let w = m.get(c); if (!w) { w = mk(c, (x, w) => { x.globalCompositeOperation = 'source-atop'; x.globalAlpha = a; x.fillStyle = col; x.fillRect(0, 0, w.width, w.height); }); if (c.hdp) w.hdp = { ...c.hdp, tint: col, a }; m.set(c, w); } return w; };
 
 // tileable noise for the river, the bayer matrix that dithers its shades, its colours deep to light
@@ -3163,7 +3164,7 @@ function render() {
     if (o.act === 'fly') { const ax = o.x, ay = o.y; if (ax < cx - 60 || ax > cx + VW + 60 || ay < cy - 40 || ay > cy + VH + 120) continue;
       D.push([1e6, () => { const y = ay - 70 + Math.sin(o.t * 3) * 3; g.fillStyle = 'rgba(10,16,8,.16)'; g.beginPath(); g.ellipse(Math.round(ax - cx), Math.round(ay - cy), 8, 2.4, 0, 0, 7); g.fill(); draw(BIG, ax, y + 6, o.f); drawP(folk(o), 'fly', ((o.t * 4) | 0) % 6, 'front', ax, y + 2, o.f); }]); continue; }
     if (!inView(o.x, o.y)) continue;
-    if (o.act === 'animal') { const im = animalSprite(o.kind, o.mv ? 1 + ((o.t * 7) | 0) % 3 : o.graze && ((o.t * (o.kind.startsWith('ga') || o.kind.startsWith('vit') ? 3 : .7)) | 0) % 2 ? 4 : 0); D.push([o.y, () => { shadow(o.x, o.y, im.width / 6); tallQ(g, im, Math.round(o.x - cx), Math.round(o.y + 1 - cy), o.f, VW, VH); }]); continue; }
+    if (o.act === 'animal') { const eat = o.graze && ((o.t * (o.kind.startsWith('ga') || o.kind.startsWith('vit') ? 3 : .7)) | 0) % 2, dr = MUC.on; if (!dr && !FARM[o.kind + 0]) continue; const im = animalSprite(o.kind, o.mv ? dr ? 10 + ((o.t * 11) | 0) % 8 : 1 + ((o.t * 7) | 0) % 3 : eat ? dr ? 40 : 4 : dr ? ((o.t * 3) | 0) % 8 : 0); D.push([o.y, () => { shadow(o.x, o.y, im.width / 6); tallQ(g, im, Math.round(o.x - cx), Math.round(o.y + 1 - cy), o.f, VW, VH); }]); continue; }
     D.push([o.y, () => { shadow(o.x, o.y, 6);
       if (o.act === 'med') { const a = .18 + .1 * Math.sin(o.t * 2); g.fillStyle = o.seclude ? `rgba(160,220,255,${a})` : `rgba(255,220,120,${a})`; g.beginPath(); g.ellipse(Math.round(o.x - cx), Math.round(o.y - 10 - cy), 16, 18, 0, 0, 7); g.fill(); }
       let pose = 'stand', fr = ((o.t * 3 + o.x) | 0) % 4, v = 'front', f = o.f;
