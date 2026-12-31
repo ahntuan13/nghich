@@ -1472,8 +1472,8 @@ function giftHit0(w, e, solo) {
 // the element skill (key 1): no wait between casts, only the Linh lực it costs. It strikes the foe and all close round it with the weapon's element
 const SKN = { kim: 'Canh Kim Trảm', moc: 'Thanh Đằng Phọc', thuy: 'Huyền Băng Bạo', hoa: 'Xích Viêm Phần', tho: 'Hậu Thổ Chấn' };
 const SKF = { kim: 'xf-sword_rain', moc: 'xf-lotus', thuy: 'xf-frost_shard', hoa: 'xf-phoenix', tho: 'xf-stone_spike' }; // the picture each one leaves on the foe
-const skCost = () => Math.round(mpBase() * .08); // Ahn 28/12: two or three casts emptied the pool, farming stalled // of the base pool: Thủy Nguyên Châu's extra 20% is extra casts
-const orbCost = () => Math.ceil(mpBase() * .15 - 1e-6); // round up, without 39.0000001 turning into 40
+const skCost = () => Math.round(mpAt(S.r, S.s | 0) * .08); // fixed points for each realm and tầng (Ahn 31/12: points, not %); a bigger pool from robes or Thủy châu does not raise it // Ahn 28/12: two or three casts emptied the pool, farming stalled // of the base pool: Thủy Nguyên Châu's extra 20% is extra casts
+const orbCost = () => Math.round(mpAt(S.r, S.s | 0) * .15);
 // Vạn Tượng Đồng Quy: all five orbs owned, they turn slowly in a ring behind the hero's shoulders, in the cycle of creation
 // (Mộc at the top, then Hỏa, Thổ, Kim, Thủy), a gold rune ring through them and a swirl of light at the heart (Ahn's picture)
 function vanTuong(pg, x, y) {

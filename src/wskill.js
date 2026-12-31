@@ -58,14 +58,14 @@ const WSK_KEYS = 3; // skills carried at once: keys 3, 4, 5
 const WSK_COL = { kim: '#ffe9a0', moc: '#7ae8a0', thuy: '#a8e4ff', hoa: '#ff8a40', tho: '#ffc060', loi: '#c090ff', ma: '#ff5a6a', tinh: '#a8c0ff' };
 const GHOSTS = /^(thima|lamthi|hacquy|tuthan|oanhon|daxoa|hoama|jiangshi|hc_|ct_|c2_ta|tamdien)/; // the dead, demons and devils
 const wskMul = t => 1 + WSK_UP * (Math.min(WSK_MAX, Math.max(1, t | 0)) - 1);
-// linh lực, in % of the pool so it weighs the same at every realm: by what the skill does (its damage, reaching many, each gift, what it heals), and whatever linh lực it gives back is paid for,
-// so no skill fills the pool it drinks from (the table's 13 for a skill that returns 20 would have)
-// linh lực in points, as Ahn's table has them (Ahn 31/12: "4 điểm / 324", not 4%); the seven skills the table lacks are priced by wskPct's yardstick, read as points
-const WSK_MP = [4, 5, 6, 6, 5, 7, 8, 8, 6, 7, 9, 10, 10, 9, 10, 11, 12, 12, 13, 15, 10, 9, 10, 9, 10, 11, 6, 7, 6, 7, 8, 12];
-const wskMp = k => WSK_MP[+k.slice(2) - 1] || wskPct(k);
+// the price as a share of the pool, by what the skill does (its damage, reaching many, each gift, what it heals); wskMp turns it into points
+// (what a skill gives back is a gift like any: castWep never returns more than half the price)
+// linh lực in fixed points (Ahn 31/12: every skill in points, none in %, balanced by realm): wskPct of the pool a hero has on reaching the skill's own realm, so a skill is dear when new and grows cheap as the pool grows
+const mpAt = (r, s) => 40 + 18 * (r === 0 ? 0 : r === 1 ? 1 + s : 11 + (r - 2) * 4 + s); // the base pool at a realm and stage, as mpBase in index.html has it
+const wskMp = k => Math.max(3, Math.round(wskPct(k) * mpAt(...WSK[k][10]) / 100));
 function wskPct(k) {
-  const [, , , shape, pct, n, , , E] = WSK[k], gifts = Object.keys(E).filter(m => !['max', 'far', 'thrift', 'mp', 'mpHit', 'pile', 'haste'].includes(m)).length;
-  return Math.max(3, Math.round((pct * n * (shape === 'fan' ? 3 : 1) / 60 + (shape === 'one' ? 0 : 1) + gifts * .5 + ((E.heal || 0) + (E.shield || 0) + (E.hot ? E.hot[0] * E.hot[1] : 0)) * 10 + (E.mp || 0) * 100 + (E.mpHit || 0) * 200) * (E.thrift || 1)));
+  const [, , , shape, pct, n, , , E] = WSK[k], gifts = Object.keys(E).filter(m => !['max', 'far', 'thrift', 'pile', 'haste'].includes(m)).length;
+  return Math.max(3, Math.round((pct * n * (shape === 'fan' ? 3 : 1) / 60 + (shape === 'one' ? 0 : 1) + gifts * .5 + ((E.heal || 0) + (E.shield || 0) + (E.hot ? E.hot[0] * E.hot[1] : 0)) * 10) * (E.thrift || 1)));
 }
 // every gift of a skill in words: their number is its colour, and the list is what the player reads
 const pc_ = x => String(Math.round(x * 1000) / 10).replace('.', ',') + '%', sec_ = x => String(x).replace('.', ',') + ' giây';
@@ -116,7 +116,7 @@ const wskOfOld = (weps, lv) => { const o = {}; for (const k in WSK) if (WSK[k][1
 { const o = (x, y) => ({ x, y }), h = o(0, 0), a = o(100, 0), b = o(150, 10), c = o(-50, 0), d = o(100, 50), n = (k, w) => wskHits(k, [a, b, c, d], w, h).length, F = wskFan([a, b, c, d], a, h);
   console.assert(n('bt5', a) === 2 && n('bt10', a) === 1 && n('bt6', a) === 3 && wskHits('bt29', [d, c, b, o(110, 0), a], a, h)[0] === a && wskHits('bt29', [d, c, b, o(110, 0), a], a, h).length === 3 && n('bt40', a) === 2 && wskMul(0) === 1 && wskMul(9) === 1.4, 'skills');
   console.assert(F.get(a)[0] === 3 && F.get(a)[1] === 3 && F.get(b)[1] < F.get(b)[0] && !F.has(c), 'three dragons');
-  console.assert(Object.keys(WSK).length === 40 && Object.values(WSK).every(r => FXS[r[7]] && WSK_COL[r[2]]) && Object.keys(WSK).every(k => wskMp(k) >= 3 && wskMp(k) <= 15) && wskMp('bt1') === 4 && wskMp('bt20') === 15, 'skill rows and prices');
+  console.assert(Object.keys(WSK).length === 40 && Object.values(WSK).every(r => FXS[r[7]] && WSK_COL[r[2]]) && Object.keys(WSK).every(k => wskMp(k) >= 3 && wskMp(k) <= 120) && mpAt(3, 3) === 364 && wskMp("bt1") === 3, 'skill rows and prices');
   console.assert(Object.values(WSK).every(r => r[10][0] < 4 || r[9] >= 3) && Object.keys(WSK).every(k => Object.keys(WSK[k][8]).every(m => WSK_SAY[m] || m === 'max' || m === 'far')) && new Set(Object.keys(WSK).filter(k => !wskSoon(k)).map(wskQ)).size === 5, 'colours of the skills'); const old = wskOfOld(['g_moc', 'thapluc'], { g_moc: 3 }); console.assert(old.bt1 === 3 && old.bt28 === 1 && Object.keys(old).length === 2, 'old skills kept');
   const seen = new Set(); for (const L of [1, 8, 14, 15, 18, 22]) for (const rk of [0, 1, 2]) for (let i = 0; i < 40; i++) for (const lo of [.001, .015, .019, .035, .07]) { let t = 0; const k = wskRoll(rk, L, {}, () => t++ ? (i + .5) / 40 : lo); if (k) seen.add(k); }
   console.assert(seen.size === Object.keys(WSK).filter(k => !wskSoon(k)).length, 'every open book falls somewhere', seen.size); }
