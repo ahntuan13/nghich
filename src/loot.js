@@ -46,3 +46,14 @@ const gearFrom = i => { const q = GEAR_Q[i], c = `chương ${['', 'I', 'II', 'II
   for (const ch of [1, 2]) console.assert(new Set(GEAR_Q.filter((q, i) => GEAR_CHAP[i] === ch)).size === 5, 'every colour in chapter', ch);
   console.assert(gearRoll(1, 0, 1, 0) === 0 && gearRoll(1, 0, 1, .2) === -1 && gearRoll(1, 1, 14, 0) === 3 && gearRoll(1, 2, 13, 0) === 14 && gearRoll(2, 1, 16, 0) === 6 && gearRoll(2, 2, 20, .99, GOLD_SURE - 1) === 9 && gearRoll(2, 2, 17, .99, 40) === -1 && gearRoll(2, 1, 16, .5) === -1 && gearRoll(1, 1, 2, 0) === 0, 'gear roll');
   console.assert(Math.abs(herbRow([['yeudan1', .2], ['linhchi', .3], ['thanhdiep', .24]], 1).reduce((a, h) => a + h[1], 0) - .36) < .002, 'herbs'); }
+
+// ---------- the recall (Ahn 31/12): once for every character, the sheet's weapons, robes and bí tịch picked up so far go back. Everything else stays: the sects' own weapons (bought, given, won in the arena)
+// and the skill won there, Ngũ Hành Châu, treasures, money, herbs. Nothing is destroyed: it lies in S.thuhoi, to be given back by hand if need be ----------
+const RECALL_AT = Date.UTC(2026, 11, 31, 12); // gear that fell on a shared ground before this is no longer read from the server's book (coItem)
+function recall(S) { // how many went back
+  if (S.thuhoi) return 0; const R = new Set(GEAR14.map(G => G.out)), out = { weps: (S.weps || []).filter(k => GEAR_WEP[k]), robes: (S.robes || []).filter(i => R.has(i)), weapon: S.weapon, robe: S.look.robe, bt: S.bt || {}, bton: S.bton || [], btold: S.btold || [] };
+  S.weps = (S.weps || []).filter(k => !GEAR_WEP[k]); S.robes = (S.robes || []).filter(i => !R.has(i)); S.bt = {}; S.bton = []; S.btold = []; S.thuhoi = out;
+  return out.weps.length + out.robes.length + Object.keys(out.bt).length;
+}
+{ const s = { weps: ['g_sat', 'tulong', 'thapluc'], weapon: 'g_sat', look: { robe: 0 }, robes: [13, GEAR14[1].out], items: { chau_moc: 1 }, bt: { bt1: 2 }, bton: ['bt1'], bitich: { tulong: 1 } };
+  console.assert(recall(s) === 3 && s.robes.join() === '13' && s.weps.join() === 'tulong,thapluc' && s.bitich.tulong && s.items.chau_moc && !s.bton.length && s.thuhoi.bt.bt1 === 2 && s.thuhoi.weps[0] === 'g_sat' && recall(s) === 0, 'recall'); }
