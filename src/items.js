@@ -7,10 +7,10 @@ const HE = { kim: ['Kim', '#e8d070'], moc: ['Mộc', '#6ac04a'], bang: ['Băng',
 // tâm pháp: help meditation; thân pháp: help the body
 const PASSIVES = [
   ['tp_dankhi', 'Dẫn Khí Quyết', 0, 'Tâm pháp nhập môn: biết ngồi thiền.', 'Thư Tử Vân, nhặt bên thác trong thôn.'],
-  ['tp_tunguyen', 'Tụ Nguyên Quyết', 1, 'Tâm pháp: ngồi thiền nhanh thêm 25%.', 'Boss săn cấp 10–14 rơi (8%).'],
-  ['tp_thaihu', 'Thái Hư Tâm Pháp', 2, 'Tâm pháp: ngồi thiền nhanh thêm 50%.', 'Người bí ẩn ở Sở Quốc (chương 3).'],
+  ['tp_tunguyen', 'Tụ Nguyên Quyết', 1, 'Tâm pháp: ngồi thiền nhanh thêm 25%.', 'Quái Vương Động Hỏa Thú tầng 2 rơi 8%, Chưởng môn Hỏa Quốc 10%.'],
+  ['tp_thaihu', 'Thái Hư Tâm Pháp', 2, 'Tâm pháp: ngồi thiền nhanh thêm 50%.', 'Tinh Anh ở ba bãi chương II rơi 6–12%, Chưởng môn Đấu Tà 10%.'],
   ['tp_honnguyen', 'Hỗn Nguyên Đạo Kinh', 3, 'Tâm pháp: ngồi thiền nhanh thêm 90%.', 'Tiên môn ở Thiên Vận tinh (chương 5).'],
-  ['tp_kimcang', 'Kim Cang Thể', 1, 'Thân pháp: giảm 15% sát thương nhận vào.', 'Rơi từ Man Ngưu Vương (hiếm).'],
+  ['tp_kimcang', 'Kim Cang Thể', 1, 'Thân pháp: giảm 15% sát thương nhận vào.', 'Rơi từ Man Ngưu Vương, Quái Vương và Tinh Anh chương II (hiếm).'],
   ['tp_hoixuan', 'Thanh Mộc Hồi Xuân', 0, 'Thân pháp: khí huyết hồi nhanh gấp đôi khi không đánh nhau.', 'Đan sư Hằng Hà, đổi bằng 10 Linh Chi.'],
 ];
 // materials dropped by beasts and bosses: key, name, icon shape, colour, use
@@ -54,7 +54,7 @@ const BOSSES = [
   ['b_daxoa', 'daxoa', 'Dạ Xoa', 14, 'bucdoi', 0, 0, 2, [['yeudan3', .6], ['huyettinh', 1], ['robe_xichlong', .1], ['robe_xich', 0.06]], 3],
   ['b_baohao', 'baohao', 'Bào Hào', 15, 'hoadong', 0, 0, 1.8, [['yeudan3', 1], ['huyettinh', 1], ['robe_xichlong', .12], ['robe_tu', 0.05]], 3],
   ['b_tamdien', 'tamdien', 'Tam Diện Quỷ Tướng', 16, 'song', 0, 0, 2.2, [['yeudan3', 1], ['robe_kimgiap', .15], ['robe_xichlong', .1], ['robe_tu', 0.05]], 3],
-  ['b_tuonglieu', 'tuonglieu', 'Tương Liễu', 18, 'ran', 0, 0, 1.4, [['anhnguyen', .35], ['yeudan4', .5], ['yeudan3', 1], ['robe_xichlong', .2], ['robe_tu', 0.05]], 3],
+  ['b_tuonglieu', 'tuonglieu', 'Tương Liễu', 18, 'ran', 0, 0, 1.4, [['yeudan4', .5], ['yeudan3', 1], ['robe_xichlong', .2], ['robe_tu', 0.05]], 3],
 ];
 const BOSS_RESPAWN = 180;
 const ORB_DROP = { hunt: .3, cm: .1 }; // a hunt boss about one kill in three; a sect master, fought again every 15 minutes, one win in ten
