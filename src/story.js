@@ -1,12 +1,12 @@
 // The telling: the opening, one line of story for each main quest, and the guide a player can open when they forget.
 // Novel characters only appear in the narration; the player's own name is put in where {n} stands.
-const INTRO = [
-  ['vista', 'Triệu Quốc, một nước nhỏ nằm ở rìa tu chân giới. Dưới núi, phàm nhân cày ruộng, đốn củi. Trên núi cao, tiên môn ẩn mình trong mây.'],
-  ['login', 'Người ta truyền nhau: ai có linh căn, dẫn được linh khí trời đất vào người, sẽ sống lâu hơn núi sông, đạp kiếm mà bay, gọi gió hô mưa.'],
-  ['login', 'Nhưng đường tu là đường nghịch. Thuận theo trời thì làm phàm nhân, sinh lão bệnh tử. Nghịch trời mới thành tiên, và mỗi lần phá cảnh, trời giáng kiếp xuống.'],
-  ['scene', 'Năm ấy, ở một thôn nhỏ dưới chân núi, có một thiếu niên tên {n}. Cha đốn gỗ, mẹ hái thuốc. Không ai nghĩ đứa trẻ ấy sẽ bước lên tiên lộ.'],
-  ['vista', 'Truyện cũ còn kể, cũng thời ấy, một thiếu niên khác của Triệu Quốc rời thôn lên núi. Về sau người đời gọi hắn là Vương Lâm. Đường của hắn là truyện của hắn.'],
-  ['scene', 'Còn đường của {n}, bắt đầu từ sáng nay. Mẹ đang gọi ngoài sân.'],
+const INTRO = [ // one line a scene of film.js
+  'Triệu Quốc, một nước nhỏ nằm ở rìa tu chân giới. Dưới núi, phàm nhân cày ruộng, đốn củi. Trên núi cao, tiên môn ẩn mình trong mây.',
+  'Người ta truyền nhau: ai có linh căn, dẫn được linh khí trời đất vào người, sẽ sống lâu hơn núi sông, đạp kiếm mà bay, gọi gió hô mưa.',
+  'Nhưng đường tu là đường nghịch. Thuận theo trời thì làm phàm nhân, sinh lão bệnh tử. Nghịch trời mới thành tiên, và mỗi lần phá cảnh, trời giáng kiếp xuống.',
+  'Năm ấy, ở một thôn nhỏ dưới chân núi, có một thiếu niên tên {n}. Cha đốn gỗ, mẹ hái thuốc. Không ai nghĩ đứa trẻ ấy sẽ bước lên tiên lộ.',
+  'Truyện cũ còn kể, cũng thời ấy, một thiếu niên khác của Triệu Quốc rời thôn lên núi. Về sau người đời gọi hắn là Vương Lâm. Đường của hắn là truyện của hắn.',
+  'Còn đường của {n}, bắt đầu từ sáng nay. Mẹ đang gọi ngoài sân.',
 ];
 // keyed by quest id: shown as a chapter card when that quest begins
 const STORY_Q = {

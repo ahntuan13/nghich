@@ -14,5 +14,3 @@ function folk(n) {
   return k;
 }
 const faceMood = t => /ha ha|haha|đa tạ|cảm ơn|chúc mừng|tốt lắm|giỏi|khá lắm|mừng|hay lắm|vui/i.test(t) ? 1 : /hừ|cút|láo|to gan|dám|chết|nguy|cẩn thận|chạy mau|giặc|yêu quái/i.test(t) ? 2 : 0;
-// draws a person's face over the whole canvas; false while the picture is not there yet
-function faceDraw(x, n, text) { if (!FACE_IM.complete || !FACE_IM.naturalWidth) return false; x.drawImage(FACE_IM, faceMood(text) * FACE_W, FACE_ROW.indexOf(faceOf(n)) * FACE_H, FACE_W, FACE_H, 0, 0, FACE_W, FACE_H); return true; }

@@ -231,8 +231,7 @@ details.dev{margin-top:14px}
 
 /* ---- the telling: opening, chapter card, guide ---- */
 #story{position:absolute;inset:0;z-index:20;background:#000;cursor:pointer}#story[hidden]{display:none}
-#stBg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;animation:stPan 14s ease-in-out infinite alternate}
-@keyframes stPan{from{transform:scale(1.04) translateX(-1%)}to{transform:scale(1.08) translateX(1%)}}
+#stBg{position:absolute;inset:0;width:100%;height:100%;}
 .stBox{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);width:min(760px,82%);padding:16px 22px 12px;background:linear-gradient(#0e0a08e8,#0e0a08f4);border:12px solid transparent;border-image:var(--frame) 9 fill / 12px round;cursor:default}
 .stBox p{margin:0;min-height:4.6em;font:18px/1.6 'Noto Serif',Georgia,serif;color:#fff2d6;text-shadow:0 1px 0 #000}
 .stBox .row2{justify-content:flex-end}
@@ -420,6 +419,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 <script src="paint.js"></script><script src="figure.js"></script><script src="strokes.js"></script>
 <script src="brute.js"></script><script src="things.js"></script><script src="earth.js"></script>
 <script src="hd.js"></script>
+<script src="face.js"></script><script src="film.js"></script>
 <script type="module">
 import * as X from './pxfx.js';
 import { skillFx } from './pixelfx/skills.js';
@@ -447,7 +447,7 @@ document.documentElement.style.setProperty('--frame', `url(${frameArt('#17130f')
 talkEl.onclick = () => { talkEl.hidden = true; };
 function say(who, text) {
   const n = W && W.npc.find(n => n.n === who), g = document.getElementById('talkP').getContext('2d');
-  const f = document.createElement('canvas'); f.width = 144; f.height = 128; const p = n ? faceDraw(f.getContext('2d'), n, text) ? f : portrait(n.who) : S && who === S.name && (tallAva(LOOK.player) || portrait('player')); g.clearRect(0, 0, 432, 384); if (p) p === f ? g.drawImage(MUC.pic(f, 3), 0, 0, 432, 384) : g.drawImage(MUC.pic(p, 3), 24, 0, 384, 384);
+  const p = n ? FACE.of(faceOf(n), faceMood(text)) : S && who === S.name && playerBust(LOOK.player, faceMood(text)); g.clearRect(0, 0, 432, 384); if (p) g.drawImage(p, 0, 0);
   document.getElementById('talkN').textContent = who; document.getElementById('talkT').textContent = text; talkEl.hidden = false; talkT = Math.max(3.5, text.length * .065);
   const d = document.createElement('div'); d.textContent = `${who}: "${text}"`; logEl.append(d); while (logEl.children.length > 5) logEl.firstChild.remove();
 }
@@ -2166,16 +2166,16 @@ const $ = id => document.getElementById(id), tagsEl = $('tags'), zoneBan = $('zo
 const NO_INTRO = /[?&]acct=test\b/.test(location.search); // shortcut: the test runs enter as "test" and skip the opening
 const tale = i => { const q = QUESTS[i]; return q && STORY_Q[q.id] ? [`Hồi ${i + 1} · ${q.title}`, STORY_Q[q.id]] : null; };
 function showChap(i) { const t = tale(i); if (!t) return; const el = $('chap'); el.querySelector('small').textContent = chapName(S.r); el.querySelector('b').textContent = t[0]; el.querySelector('p').textContent = t[1]; el.classList.add('on'); clearTimeout(el.t); el.t = setTimeout(() => el.classList.remove('on'), 5200); }
-let storyOn = false; const COVER = ['img/cover1.jpg', 'img/cover2.jpg'].map(u => { const i = new Image(); i.src = u; return i; });
+let storyOn = false;
 function playIntro(done) {
   const box = $('story'), bg = $('stBg'), tx = $('stT'); let i = -1, typing = 0, full = '';
   storyOn = true; box.hidden = false; closeModals();
-  const paint = k => { const g = bg.getContext('2d'), BW = bg.width, BH = bg.height; g.imageSmoothingEnabled = false; if (k === 'scene') { g.drawImage(MUC.land($('scene'), 1.5), 0, 0, BW, BH); g.fillStyle = 'rgba(10,8,6,.35)'; g.fillRect(0, 0, BW, BH); return; } const im = COVER[k === 'login' ? 0 : 1]; im.ink ||= im.complete && im.naturalWidth && MUC.land(im); const q = Math.max(BW / im.width, BH / im.height); g.fillStyle = '#f1e6d2'; g.fillRect(0, 0, BW, BH); g.drawImage(im.ink || im, (BW - im.width * q) / 2, (BH - im.height * q) / 2, im.width * q, im.height * q); };
+  let t0 = 0; const roll = () => { if (!storyOn) return FILM.clear(); FILM.draw(bg, i, (performance.now() - t0) / 1000); requestAnimationFrame(roll); };
   const end = () => { clearInterval(typing); box.hidden = true; storyOn = false; done(); };
   const next = () => { if (tx.textContent.length < full.length) { clearInterval(typing); tx.textContent = full; return; } if (++i >= INTRO.length) return end();
-    const [k, t] = INTRO[i]; paint(k); full = t.replaceAll('{n}', S.name); tx.textContent = ''; let n = 0; clearInterval(typing); typing = setInterval(() => { tx.textContent = full.slice(0, ++n); if (n >= full.length) clearInterval(typing); }, 28);
+    const t = INTRO[i]; t0 = performance.now(); full = t.replaceAll('{n}', S.name); tx.textContent = ''; let n = 0; clearInterval(typing); typing = setInterval(() => { tx.textContent = full.slice(0, ++n); if (n >= full.length) clearInterval(typing); }, 28);
     $('stNext').textContent = i === INTRO.length - 1 ? 'Bắt đầu ▸' : 'Tiếp ▸'; };
-  $('stNext').onclick = next; $('stSkip').onclick = end; box.onclick = e => { if (e.target === box || e.target === bg) next(); }; next();
+  $('stNext').onclick = next; $('stSkip').onclick = end; box.onclick = e => { if (e.target === box || e.target === bg) next(); }; next(); roll();
 }
 function openGuide() {
   const g = $('guidePanel'); if (!g.hidden) { g.hidden = true; return; }
