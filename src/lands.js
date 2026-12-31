@@ -22,30 +22,27 @@ const LAND = (() => {
   const i4 = h => (h * 4) | 0;
   const PAL = {
     oak: { spring: ramp('#16382c', '#1f5534', '#2f7a3c', '#4c9e44', '#7cc454', '#b4e47a'), summer: ramp('#122f2a', '#1a4a32', '#286c3a', '#418c40', '#6cb04c', '#a2d468'), autumn: ramp('#4a1c16', '#7c301a', '#b04e1e', '#d8782a', '#f0a43c', '#ffd470'), winter: ramp('#22343a', '#33494e', '#4c6468', '#a8bac6', '#dfe8f0', '#ffffff') },
-    maple: { spring: ramp('#1a3c20', '#286028', '#3f8a34', '#68b044', '#a0d45e', '#dcf494'), summer: ramp('#163420', '#205028', '#327430', '#52983e', '#84bc52', '#bce07a'), autumn: ramp('#420a10', '#7c1414', '#b82a18', '#e2541e', '#f88c34', '#ffc868'), winter: ramp('#22343a', '#33494e', '#4c6468', '#a8bac6', '#dfe8f0', '#ffffff') },
-    sakura: { spring: ramp('#6a2448', '#a4406e', '#d86a98', '#f094b8', '#ffc0d6', '#fff0f6'), summer: ramp('#5e2040', '#963a64', '#c8608c', '#e88cb0', '#ffb8d0', '#ffecf4'), autumn: ramp('#5a2012', '#8c3a16', '#c0601e', '#e48a30', '#f8b452', '#ffe08c'), winter: ramp('#22343a', '#33494e', '#4c6468', '#a8bac6', '#dfe8f0', '#ffffff') },
   };
   const NEEDLE = ramp('#0c2826', '#143c32', '#1e563c', '#2f7646', '#54984e', '#8cc068');
-  const WOODY = { oak: ['#241610', '#40281a', '#624028', '#845a38', '#a87c50'], maple: BARK.maple, sakura: BARK.sakura };
+  const WOODY = { oak: ['#241610', '#40281a', '#624028', '#845a38', '#a87c50'] };
   // the crown's lobes in a unit frame: x across, y up from the crown's middle; three looks to each kind
   const LOOKS = [[[-30, 12, 20], [28, 13, 20], [0, 16, 24], [-38, -6, 17], [37, -4, 18], [-20, -16, 22], [19, -14, 23], [0, -4, 24], [-10, -34, 19], [13, -33, 18], [2, -45, 13]],
     [[-26, 14, 22], [31, 9, 18], [4, 17, 22], [-40, -2, 15], [34, -13, 17], [-24, -14, 21], [12, -10, 25], [-8, -29, 21], [18, -33, 17], [-2, -44, 12]],
     [[-33, 8, 18], [25, 15, 21], [-4, 15, 24], [40, -1, 15], [-31, -14, 18], [24, -16, 21], [-8, -10, 25], [8, -34, 20], [-15, -36, 16]]];
-  function leafy(season, kind, sz, v) {
-    const old = kind === 'sakura' && v === 1, w = Math.round(116 * sz), h = Math.round(150 * sz), s = Spr(w, h), cx = w / 2, cy = h - 74 * sz, X = f => f * sz, B = WOODY[kind].map(hexv), snow = season === 'winter';
-    let L = PAL[kind][season]; if (kind === 'oak' && v) L = L.map(c => near(c, season === 'autumn' ? v === 1 ? [120, 24, 26] : [226, 190, 70] : v === 1 ? [16, 34, 52] : [214, 206, 90], season === 'autumn' ? .3 : .14)); // no two neighbours quite the same
+  function leafy(season, sz, v) {
+    const w = Math.round(116 * sz), h = Math.round(150 * sz), s = Spr(w, h), cx = w / 2, cy = h - 74 * sz, X = f => f * sz, B = WOODY.oak.map(hexv), snow = season === 'winter';
+    let L = PAL.oak[season]; if (v) L = L.map(c => near(c, season === 'autumn' ? v === 1 ? [120, 24, 26] : [226, 190, 70] : v === 1 ? [16, 34, 52] : [214, 206, 90], season === 'autumn' ? .3 : .14)); // no two neighbours quite the same
     // a trunk that leans and forks, its roots gripping the ground
     for (const d of [-1, 1]) trunk(s, [[cx + X(d * 13), h - 1.5], [cx + X(d * 5), h - X(7)], [cx, h - X(20)]], X(2.4), X(4), B);
-    trunk(s, [[cx, h - X(3)], [cx - X(old ? 8 : 4), h - X(24)], [cx + X(3), cy + X(18)]], X(old ? 9 : 6.4), X(4.4), B);
+    trunk(s, [[cx, h - X(3)], [cx - X(4), h - X(24)], [cx + X(3), cy + X(18)]], X(6.4), X(4.4), B);
     for (const [a, b] of [[-26, 2], [26, 0], [-9, -20], [13, -22]]) trunk(s, [[cx + X(2), cy + X(22)], [cx + X(a * .5), cy + X(b * .5 + 12)], [cx + X(a), cy + X(b)]], X(3), X(1.3), B);
-    if (old) trunk(s, [[cx - X(3), h - X(30)], [cx + X(24), h - X(38)], [cx + X(38), h - X(46)]], X(3.6), X(1.8), B);
     const lobes = LOOKS[v % 3].map(([x, y, r]) => [cx + X(x), cy + X(y), X(r), X(r * .8)]);
     if (snow) { // bare boughs, a little snow lying on them
       for (let k = 0; k < 11; k++) { const a = -2.9 + k * .5 * .55, l = X(34 + hash(k, 5 + v) * 20), x1 = cx + Math.cos(a) * l, y1 = cy + X(8) + Math.sin(a) * l; trunk(s, [[cx, cy + X(12)], [cx + Math.cos(a + .2) * l * .5, cy + X(8) + Math.sin(a + .2) * l * .5], [x1, y1]], X(1.8), .6, B);
         for (const e of [-.5, .5]) s.line(cx + (x1 - cx) * .6, cy + X(8) + (y1 - cy - X(8)) * .6, cx + (x1 - cx) * .6 + Math.cos(a + e) * l * .32, cy + X(8) + (y1 - cy - X(8)) * .6 + Math.sin(a + e) * l * .32, B[1]); }
       for (let x = 0; x < w; x++) for (let y = 1, n = 0; y < cy + X(12) && n < 3; y++) if (s.get(x, y) && !s.get(x, y - 1)) { s.px(x, y - 1, [246, 250, 255]); n++; y += 3; }
       return s.done(); }
-    if (old) crown(s, [[cx + X(38), h - X(50), X(15), X(10)]], L, 7); crown(s, lobes, L, 11 + v * 31 + Math.round(sz * 40));
+    crown(s, lobes, L, 11 + v * 31 + Math.round(sz * 40));
     return s.done();
   }
   // a fir: boughs hanging in layers, each a fan of needles, lit on the left
@@ -57,25 +54,8 @@ const LAND = (() => {
         for (let y = Math.round(top); y <= tip; y++) { const d = (tip - y) / Math.max(1, tip - top); let q = .3 + d * .55 - (x - cx) / r * .24 + ((x + y * 2 + k) % 6 === 0 ? -.2 : 0) + (hash(x >> 1, y >> 1) - .5) * .22; if (y >= tip - 1) q -= .3; if (snow && d > .5 && hash(x >> 1, k) > .2) { s.px(x, y, d > .75 ? [250, 253, 255] : [206, 220, 236]); continue; } s.px(x, y, L[clamp(Math.round(q * 5), 0, 5)]); } } }
     s.rect(cx - .5, 2 * sz, 1.4, 9 * sz, L[3]); return s.done();
   }
-  // an old garden pine: a bent trunk, cloud-shaped pads of needles
-  function bonsai(season, sz) {
-    const w = Math.round(104 * sz), h = Math.round(110 * sz), s = Spr(w, h), X = f => f * sz, cx = w / 2, B = BARK.bonsai.map(hexv), snow = season === 'winter';
-    trunk(s, [[cx + X(5), h - 2], [cx - X(11), h - X(26)], [cx + X(9), h - X(50)], [cx - X(4), h - X(74)]], X(6.4), X(2.6), B); for (const d of [-9, 15]) trunk(s, [[cx + X(d), h - 2], [cx + X(3), h - X(9)]], X(2), X(3), B);
-    for (const P of [[[-8, 34], [-24, 38], [-34, 44]], [[5, 50], [20, 53], [33, 60]], [[-2, 68], [-16, 73], [-25, 80]]]) trunk(s, P.map(([x, y]) => [cx + X(x), h - X(y)]), X(2.6), X(1.2), B);
-    for (const [x, y, r, q] of [[-33, 43, 16, 7], [32, 59, 18, 8], [17, 72, 13, 6], [-24, 80, 17, 7], [6, 91, 18, 8]]) { crown(s, [[cx + X(x - r * .5), h - X(y - 1), X(r * .6), X(q * .75)], [cx + X(x + r * .5), h - X(y - 1), X(r * .6), X(q * .75)], [cx + X(x), h - X(y + 2), X(r * .7), X(q)]], NEEDLE, x + 90, 1.3); if (snow) s.ell(cx + X(x), h - X(y + 6), X(r * .7), X(2.4), [246, 250, 255]); }
-    return s.done();
-  }
-  function willow(season, sz, v) {
-    const w = Math.round(112 * sz), h = Math.round(140 * sz), s = Spr(w, h), X = f => f * sz, cx = w / 2, snow = season === 'winter', B = BARK.willow.map(hexv), L = WILLOW[snow ? 'autumn' : season].map(hexv).map(c => season === 'autumn' ? near(c, [120, 120, 30], .16) : c);
-    trunk(s, [[cx + X(3), h - 2], [cx - X(6), h - X(34)], [cx + X(3), h - X(84)]], X(6.6), X(3.4), B); for (const d of [-9, 13]) trunk(s, [[cx + X(d), h - 2], [cx + X(1), h - X(10)]], X(2), X(3.6), B);
-    for (const [a, b] of [[-26, 104], [24, 102], [-8, 116]]) trunk(s, [[cx, h - X(78)], [cx + X(a * .5), h - X(96)], [cx + X(a), h - X(b)]], X(2.8), X(1.2), B);
-    if (!snow) crown(s, [[cx - X(20), h - X(104), X(22), X(14)], [cx + X(20), h - X(103), X(22), X(14)], [cx, h - X(116), X(26), X(16)]], L, 5 + v);
-    for (let k = 0; k < 58; k++) { const row = k % 3, x0 = cx + ((k * .618 + v * .3) % 1 - .5) * X(92), top = h - X(112) + Math.abs(x0 - cx) * .42 + hash(2, k) * X(12), len = X(38 + hash(k, 9) * 48) * (row ? 1 : .8), lean = (x0 - cx) * .14;
-      for (let j = 0; j < len; j++) { const t = j / len, x = x0 + lean * t * t + Math.sin(t * 5 + k) * 1.1, y = top + j; if (y > h - 5) break; if (snow) { if (j % 2 === 0) s.px(x, y, j % 6 ? B[2] : [236, 242, 250]); continue; }
-        const q = clamp(Math.round((.74 - t * .42 - (x - cx) / X(100) * .4 - (row ? 0 : .25) + (hash(k, j >> 2) - .5) * .3) * 5), 0, 5); s.px(x, y, L[q]); if (j % 4 === 1) s.px(x + 1, y, L[Math.max(0, q - 1)]); if (j % 8 === 5) s.px(x - 1, y, L[Math.min(5, q + 1)]); } }
-    return s.done();
-  }
-  const draw = (season, kind, sz = 1, v = 0) => kind === 'pine' ? pine(season, sz, v) : kind === 'bonsai' ? bonsai(season, sz) : kind === 'willow' ? willow(season, sz, v) : leafy(season, PAL[kind] ? kind : 'oak', sz, v);
+  const PACK = { maple: 'peach', sakura: 'peach', willow: 'willow', bonsai: 'pine' }; // these come from the pack (scenes2.js)
+  const draw = (season, kind, sz = 1, v = 0) => kind === 'pine' ? pine(season, sz, v) : PACK[kind] ? SC(PACK[kind], season, Math.round(sz * 20) / 20, v & 1) : leafy(season, sz, v);
   // a shrub: a low mound of the same leaves, berries or blossom by the season
   function shrub(season, r) {
     const s = Spr(r * 2 + 8, r * 2 + 4), cx = r + 4, y = r * 1.2 + 2, L = PAL.oak[season === 'autumn' ? 'summer' : season].map(c => season === 'autumn' ? near(c, [176, 120, 40], .38) : c);

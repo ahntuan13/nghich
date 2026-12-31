@@ -400,7 +400,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 <script src="gates.js"></script>
 <script src="bld.js"></script>
 <script src="layout.js"></script>
-<script src="linhthu.js"></script><script src="farm.js"></script><script src="village2.js"></script>
+<script src="linhthu.js"></script><script src="farm.js"></script><script src="scenepics.js"></script><script src="scenes2.js"></script><script src="village2.js"></script>
 <script src="city2.js"></script>
 <script src="beasts4.js"></script>
 <script src="nguhanh.js"></script>
@@ -808,6 +808,7 @@ function makeField(id) {
       const post = () => { const c = document.createElement('canvas'); c.width = 8; c.height = 20; const q = c.getContext('2d'); q.fillStyle = '#7a756c'; q.fillRect(1, 5, 6, 15); q.fillStyle = '#d0cabc'; q.fillRect(1, 5, 2, 15); q.fillStyle = '#c8c2b4'; q.fillRect(0, 2, 8, 4); q.fillStyle = '#b8b2a4'; q.fillRect(3, 0, 2, 5); return c; };
       putB(rail(212), 900, 512, 212, 10); for (const x of [798, 1002]) for (let y = 428; y <= 506; y += 13) putB(post(), x, y, 8, 12); } // a stone balustrade round the bowing ledge
     for (const x of [640, 1160]) lantern(x, 410);
+    { const orn = k => SC(k, s === 'winter' ? s : ''); for (const x of [776, 1024]) putB(orn(TA ? 'rocks' : 'pillar'), x, 446, TA ? 44 : 28, 8); for (const x of [830, 970]) putB(orn(TA ? 'stone' : 'lotus'), x, 690, TA ? 20 : 44, 10); } // ornaments of the pack
     // west of the great hall the temple on its hill, a path between rows of trees, its monk at the door
     { const tp = BLD.templeOf(s, F.sect); putB(tp, 320, 250, tp.width - 20, 34); T.names.push([320, 250, 'Chùa ' + (TA ? 'U Minh' : 'Linh Thú'), tp.height + 6]); putB(burner(), 320, 290, 28, 8);
       for (let x = 500, i = 0; x <= 580; x += 40, i++) for (const y of [284, 344]) { const kind = TA ? (i % 2 ? 'maple' : 'pine') : 'sakura', sea = TA && i % 2 ? 'winter' : s; P.push([tree(sea, kind, .7), x, y]); for (let yy = y - 6; yy <= y; yy += 2) for (let xx = x - 6; xx <= x + 6; xx += 2) block[(yy >> 2) * (FW >> 2) + (xx >> 2)] = 1; } }
@@ -3074,7 +3075,7 @@ function render() {
     if (o.act === 'fly') { const ax = o.x, ay = o.y; if (ax < cx - 60 || ax > cx + VW + 60 || ay < cy - 40 || ay > cy + VH + 120) continue;
       D.push([1e6, () => { const y = ay - 70 + Math.sin(o.t * 3) * 3; g.fillStyle = 'rgba(10,16,8,.16)'; g.beginPath(); g.ellipse(Math.round(ax - cx), Math.round(ay - cy), 8, 2.4, 0, 0, 7); g.fill(); draw(BIG, ax, y + 6, o.f); drawP(folk(o), 'fly', ((o.t * 4) | 0) % 6, 'front', ax, y + 2, o.f); }]); continue; }
     if (!inView(o.x, o.y)) continue;
-    if (o.act === 'animal') { const im = animalSprite(o.kind, o.mv ? ((o.t * 7) | 0) % 2 : o.graze && ((o.t * (o.kind.startsWith('ga') || o.kind.startsWith('vit') ? 3 : .7)) | 0) % 2 ? 2 : 0); D.push([o.y, () => { shadow(o.x, o.y, im.width / 4); draw(im, o.x, o.y + 1, o.f); }]); continue; }
+    if (o.act === 'animal') { const im = animalSprite(o.kind, o.mv ? 1 + ((o.t * 7) | 0) % 3 : o.graze && ((o.t * (o.kind.startsWith('ga') || o.kind.startsWith('vit') ? 3 : .7)) | 0) % 2 ? 4 : 0); D.push([o.y, () => { shadow(o.x, o.y, im.width / 6); tallQ(g, im, Math.round(o.x - cx), Math.round(o.y + 1 - cy), o.f, VW, VH); }]); continue; }
     D.push([o.y, () => { shadow(o.x, o.y, 6);
       if (o.act === 'med') { const a = .18 + .1 * Math.sin(o.t * 2); g.fillStyle = o.seclude ? `rgba(160,220,255,${a})` : `rgba(255,220,120,${a})`; g.beginPath(); g.ellipse(Math.round(o.x - cx), Math.round(o.y - 10 - cy), 16, 18, 0, 0, 7); g.fill(); }
       let pose = 'stand', fr = ((o.t * 3 + o.x) | 0) % 4, v = 'front', f = o.f;

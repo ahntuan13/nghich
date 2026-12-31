@@ -336,6 +336,8 @@ function placeSect(season, gr) {
   put(burner(), 980, 1440, [28, 8]); put(stele(), 1220, 1440, [20, 6]);
   for (const [x, y] of [[760, 1104], [760, 1350], [1440, 1350]]) lamp(x, y);
   for (const x of [1010, 1190]) put(flagPole(BLUE), x, 1036, [4, 3]);
+  const orn = k => SC(k, s === 'winter' ? s : ''); // ornaments of the pack: dragon pillars at the great stair, bowls of lotus before the hall, scholar's rocks
+  for (const x of [964, 1236]) put(orn('pillar'), x, 1048, [30, 10]); for (const x of [990, 1210]) put(orn('bowl'), x, 640, [50, 14]); for (const [x, y] of [[1950, 1130], [1900, 1400]]) put(orn('rocks'), x, y, [48, 8]);
   // Đan Phòng to the west, Tàng Kinh Các to the east, each a terrace of its own a step below the great hall's
   hallAt(640, 790, 120, false, BLUE, 'danphong'); put(jars(s), 740, 800, [40, 8]); put(danLo(), 536, 820, [30, 8]); T.danlo = [536, 820]; lamp(560, 880); lamp(720, 880);
   T.spots.sondao = [1560, 2470]; // Sơn đạo: the way down to every beast ground (Ahn 27/12), its gate drawn by sectWorld
