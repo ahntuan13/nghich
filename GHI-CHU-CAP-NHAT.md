@@ -117,6 +117,8 @@ File thiếu hình Huyết Kích, Linh Tiên, Phá Giới Đao (đang vẽ tạm
 - Vũ khí bay cạnh người: `holdAt`, `floatAt`. Cỡ đầu nhân vật: `HS` trong `tools/tall/pose.py`. Cỡ khi bay: `HELD_S` trong `src/index.html` (Ahn muốn kiếm thanh, nhỏ, ngắn). Kiếm vẽ bằng `jian`, đao bằng `dao` trong `src/items2.js`.
 - Bí tịch: `btIcon(hệ, màu)` trong `src/items2.js` trả về hình cuộn sách tre 40x40; hệ là kim, moc, thuy, hoa, tho, loi, ma, tinh; màu 0 tới 4 là trắng tới vàng.
 - Bạch Kim Tam Long Phá: ba hiệu ứng trong `src/strokes.js`, gọi bằng `sheet()` hoặc `FXP.draw()`: `xf-tamlong-tu` (tụ lực), `xf-tamlong` (một con rồng bay sang phải, mũi ở gốc tọa độ), `xf-tamlong-no` (nổ).
+- Võ đài: `src/arena.js` (`ARENA.ops`) trả danh sách nét vẽ `[x0, y0, x1, y1, hàm vẽ, hạt giống]`; `hd.js` vẽ thẳng từng ô ở cỡ lớn nên không nhòe. Màu mỗi phái ở `LOOK`. Đường dẫn chạy tới mép bản đồ (`LED` trong `makeArena`).
+- Hình vũ khí (`src/items2.js`): `reach()` đo hình vẽ, `fit()` thu cho vừa khung, nên vũ khí mới không cần tự canh cỡ, không bị cắt góc. Bùa chỉ có một lá.
 
 ## Cách làm tiếp
 - Sửa trong `src/`, không sửa tay `index.html` ở gốc.
