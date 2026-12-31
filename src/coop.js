@@ -8,7 +8,7 @@
 // health: about 25 seconds and 5 minutes for one player of that realm with its weapon
 const CO_ROWS = [
   ['co_truc', 'Vạn Thú Nguyên', 13, 2, ['haclang', 'Hắc Phong Vương', 1.3], ['baohao', 'Bào Hào Tinh Anh', 1.8], 32000, 390000, [2, 3], ['yeudan1', 3], { ...NH_LOOK.moc }, [3, 14]],
-  ['co_ket', 'Huyết Nguyệt Nguyên', 17, 3, ['tamkhuyen', 'Tam Khuyển Vương', 1.3], ['hinhthien', 'Hình Thiên Tinh Anh', 2.2], 55000, 650000, [4, 5, 6], ['yeudan3', 1], { ...NH_LOOK.moc, tint: [150, 80, 50, .32], patch: 'red', trees: ['pine', 'maple'], plants: ['twigs', 'pebbles'], rocks: 30, dry: 1 }, [6, 9]],
+  ['co_ket', 'Huyết Nguyệt Nguyên', 17, 3, ['tamkhuyen', 'Tam Khuyển Vương', 1.3], ['hinhthien', 'Hình Thiên Tinh Anh', 2.2], 55000, 650000, [4, 5, 6], ['yeudan3', 1], { ...NH_LOOK.moc, tint: [150, 80, 50, .32], patch: 'red', trees: ['pine', 'maple'], plants: ['twigs', 'pebbles'], rocks: 30, dry: 1 }, [7, 9]],
   ['co_anh', 'Thương Long Uyên', 21, 4, ['daxoa', 'Dạ Xoa Vương', 1.5], ['thuonggiao', 'Thương Long Tinh Anh', 1.4], 90000, 1100000, [7, 8, 9], ['yeudan4', 1], { ...NH_LOOK.thuy }, [8, 9]],
 ];
 // one Tinh Anh ('v' on the server, the big one) and five Vương ('t0'..'t4') a ground, as Ahn's sheet has it (31/12). The server's keys and rules are as they were
@@ -40,10 +40,10 @@ function coItem(it) {
   }
   CO_MEMO.set(key, o); return o;
 }
-// what each of n members finds besides the server's one drop: { gear: place in GEAR14 or -1, items, st2 }
-function coExtra(w, n, rnd) {
+// what each of n members finds besides the server's one drop: { gear: place in GEAR14 or -1, items, st2, book: a bí tịch or null }
+function coExtra(w, n, rnd, bt = {}) {
   const P = Object.values(CO).find(c => c.lv === w.lv), el = w.m === 'v', each = PT_DROP[n] / n, more = (PT_DROP[n] - 1) / n, r = rnd(), gold = el ? byLv(...ELITE_Q[0], w.lv) * more : 0, pur = byLv(...(el ? ELITE_Q[1] : KING_CH), w.lv) * more;
-  return { gear: r < gold ? P.two[1] : r < gold + pur ? P.two[0] : -1, items: kiepRow([], el ? 1 : 0, w.lv).filter(([, ch]) => rnd() < ch * each).map(([it]) => [it, 1]), st2: rnd() < byLv(...KING_CH, w.lv) * each ? Math.round(lvPow(w.lv) / 2) * (el ? 4 : 1) : 0 };
+  return { book: rnd() < each ? wskRoll(el ? 2 : 1, P.lv, bt, rnd) : null, gear: r < gold ? P.two[1] : r < gold + pur ? P.two[0] : -1, items: kiepRow([], el ? 1 : 0, w.lv).filter(([, ch]) => rnd() < ch * each).map(([it]) => [it, 1]), st2: rnd() < byLv(...KING_CH, w.lv) * each ? Math.round(lvPow(w.lv) / 2) * (el ? 4 : 1) : 0 };
 }
 { let gear = 0, king = 0; for (let s = 1798e9; s < 1798e9 + 4000; s++) { const a = coItem({ g: 'co_ket', m: 't1', s }), b = coItem({ g: 'co_ket', m: 'v', s }); if (!a.mat) gear++; if (b.q === 2) king++; if (b.mat) console.assert(0, 'the big one always dropped gear'); } CO_MEMO.clear();
   let g4 = 0, g3 = 0, k3 = 0; for (let s = CO_NEW; s < CO_NEW + 4000; s++) { const a = coItem({ g: 'co_ket', m: 'v', s }), b = coItem({ g: 'co_ket', m: 't1', s }); if (a.c === 4) g4++; if (a.c === 3) g3++; if (b.c === 3) k3++; } CO_MEMO.clear(); console.assert(g4 > 160 && g4 < 320 && g3 > 290 && g3 < 450 && k3 > 1150 && k3 < 1500, 'shared odds', g4, g3, k3);
@@ -190,7 +190,7 @@ const Coop = (() => {
   // ---------- the bag: wearing, using, selling ----------
   const canWear = o => S().r > o.at[0] || (S().r === o.at[0] && (S().s | 0) >= o.at[1]);
   const isOn = k => !!(S().gw && S().gw.id === k && coWep()) || !!(S().gr && S().gr.id === k && coRobe());
-  function wear(k) { const it = mine[k], o = coItem(it); if (!o || !canWear(o)) return; const rec = { id: k, g: it.g, m: it.m, s: it.s }; if (o.wep) { X.equip(o.wep); S().weapon = o.wep; S().gw = rec; } else { S().look.robe = o.robe; S().gr = rec; X.newLook(); } X.toast('Đã dùng ' + o.name + '.'); X.save(); X.renderBag(); }
+  function wear(k) { const it = mine[k], o = coItem(it); if (!o || !canWear(o)) return; const rec = { id: k, g: it.g, m: it.m, s: it.s }; if (o.wep) { X.equip(o.wep); S().weapon = o.wep; S().gw = rec; if (it.s < CO_NEW) for (const [b, t] of Object.entries(wskOfOld([o.wep]))) if (!S().bt[b]) { S().bt = { ...S().bt, [b]: t }; S().btold = [...(S().btold || []), b]; } /* it fell when weapons still taught a skill */ } else { S().look.robe = o.robe; S().gr = rec; X.newLook(); } X.toast('Đã dùng ' + o.name + '.'); X.save(); X.renderBag(); }
   function spend(k) { // out of the server's book for good, into the save: material to the bag, gear for bạc
     const o = coItem(mine[k]); if (!o || isOn(k)) return; d.remove(ref('gear/' + k)).then(() => { if (o.mat) X.gain(o.mat, o.n); else { S().bac = (S().bac || 0) + o.bac; X.toast(`Bán ${o.name}, được ${o.bac} bạc.`); } X.save(); X.renderBag(); }).catch(fail('dùng món này lúc đang giao dịch')); }
   function bag(box) { box.textContent = ''; if (!me) return el('p', 'Đăng nhập Google để săn và giữ đồ ở bãi săn chung.', box); const L = Object.entries(mine).filter(([, it]) => coItem(it)).sort((a, b) => b[1].s - a[1].s), u = el('ul', '', box); if (!L.length) el('li', 'Chưa có gì. Vào Sơn đạo, chọn bãi săn chung; ai kết liễu tinh anh hoặc boss vương thì nhận đồ.', u);

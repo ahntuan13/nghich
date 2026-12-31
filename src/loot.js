@@ -2,27 +2,26 @@
 // Every number to tune is in this file. The same numbers are written in the sheet's own columns "Phẩm chất" and "Tỷ lệ rơi mẫu".
 'use strict';
 const QUAL = [['thường', 'trắng', '#f4f4f0'], ['tốt', 'xanh lá', '#6ade7a'], ['siêu tốt', 'xanh dương', '#6ab0ff'], ['hiếm', 'tím', '#c48aff'], ['siêu hiếm', 'vàng', '#ffd040']];
-// the colour of each step of GEAR14: every chapter runs through all five, so none holds all the good things
-const GEAR_Q = [0, 1, 2, 3, 0, 1, 3, 2, 3, 4, 2, 3, 4, 2, 4];
+// the colour of each step of GEAR14: chapters I and II run through all five; from Nguyên Anh on there is only tím and vàng (Ahn 31/12), vàng for the step of its realms with the most gifts (the sheet's "Số tính năng")
+const GEAR_Q = [0, 1, 2, 3, 0, 1, 2, 3, 3, 4, 3, 3, 4, 3, 4];
 const GEAR_CHAP = GEAR14.map(({ at }) => at[0] <= 2 ? 1 : at[0] <= 4 ? 2 : at[0] === 5 ? 3 : 4), GEAR_LV = GEAR14.map(({ at }) => heroLvOf(...at));
 const ROBE_Q = { 13: 1, 17: 1, 14: 2, 18: 2, 15: 3, 19: 3, 16: 3, 20: 3 }; GEAR14.forEach((G, i) => { ROBE_Q[G.out] = GEAR_Q[i]; }); for (const i of [0, 1]) { const { out, at } = GEAR14[i]; OUTFITS[out][2] = 'drop'; DROP_NEED[out] = at; } /* the first two robes fall from beasts as well now; whoever had them keeps them (S.gv in index.html) */ // the bosses' older robes by the realm they ask for
 const wepQ = k => GEAR_WEP[k] ? GEAR_Q[GEAR_WEP[k].i] : /luc$|cuong$/.test(k) ? 1 : /lam$|dong$/.test(k) ? 2 : /tim$|thiet$/.test(k) ? 3 : Object.values(SECTS).some(s => s.wep === k) ? 4 : 0; // a sect's three shop weapons were drawn green, blue, purple; its treasure is gold
 const qName = (q, n) => `<span style="color:${QUAL[q][2]}">${n}</span>`;
 
 const byLv = (lo, hi, lv) => lo + (hi - lo) * Math.max(0, Math.min(1, (lv - 1) / 21)); // "theo cấp map": the low end at level 1, the high end at 22
-const PURSE = [.18, .25], HERB = [.16, .20], MOB_Q = [.16, .11, .09]; // a common beast: bạc with linh thạch; a herb; a white, green, blue piece
+const PURSE = [.18, .25], HERB = [.16, .20], MOB_Q = [.08, .055, .045]; /* half of what it was: a ground gave all its common gear in 15 to 45 kills */ // a common beast: bạc with linh thạch; a herb; a white, green, blue piece
 const KING_CH = [.25, .35], ELITE_Q = [[.03, .07], [.06, .10]], KIEP_CH = .12; // a king: trung phẩm, and a purple piece; an elite: gold, then purple; an elite's tribulation treasures
 const GOLD_SURE = 15; // the fifteenth elite in a row without gold leaves it for certain, so a long dry run ends
-const DUP_SKILL = .2; // a second common weapon teaches its move one time in five, or everything would be learnt in ten minutes
 // a party on a shared ground: all its tu vi, and all its rolls for treasure, against one player's; the sheet's own ranges, by members 1..5
 const PT_XP = [0, 1, 1.3, 1.4, 1.6, 1.75], PT_DROP = [0, 1, 1.35, 1.55, 1.75, 2.1];
 
-// the piece of colour q for a beast of level L in chapter ch: the highest one its hunters can soon wear, or null
-const gearPick = (ch, L, q) => { let b = null; GEAR_Q.forEach((g, i) => { if (g === q && GEAR_CHAP[i] === ch && GEAR_LV[i] <= L && (b === null || GEAR_LV[i] > GEAR_LV[b])) b = i; }); return b; };
+// the piece of colour q for a beast of level L in chapter ch: the highest one its hunters can soon wear, or null; two a level apart share (u: 0..1)
+const gearPick = (ch, L, q, u = 0) => { const P = GEAR_Q.map((g, i) => i).filter(i => GEAR_Q[i] === q && GEAR_CHAP[i] === ch && GEAR_LV[i] <= L), top = Math.max(...P.map(i => GEAR_LV[i])), N = P.filter(i => GEAR_LV[i] >= top - 1); return N.length ? N[u * N.length | 0] : null; };
 // rank 0 common, 1 king, 2 elite. A place in GEAR14, or -1. dry: elites since the last gold
 function gearRoll(ch, rank, L, r, dry = 0) {
   if (!rank) { for (let q = 0; q < 3; q++) { if (r < MOB_Q[q]) { const i = gearPick(ch, L + 1, q); return i === null ? -1 : i; } r -= MOB_Q[q]; } return -1; }
-  const best = q => { for (; q >= 0; q--) { const i = gearPick(ch, L + 2, q); if (i !== null) return i; } return -1; }; // a low map's king has no purple of its own: the best its map can give
+  const best = q => { for (; q >= 0; q--) { const i = gearPick(ch, L + 2, q, r * 1e4 % 1); if (i !== null) return i; } return -1; }; // a low map's king has no purple of its own: the best its map can give
   if (rank === 1) return r < byLv(...KING_CH, L) ? best(3) : -1;
   const gold = byLv(...ELITE_Q[0], L), top = best(4); if (r < gold || (dry >= GOLD_SURE - 1 && GEAR_Q[top] === 4)) return top; // no sure gold where the map has none to give
   return r < gold + byLv(...ELITE_Q[1], L) ? best(3) : -1;
@@ -39,7 +38,7 @@ function kiepRow(row, elite, lv) {
   for (const [it, ch] of T) { const h = out.find(o => o[0] === it); if (h) h[1] = Math.max(h[1], ch); else out.push([it, ch]); } return out;
 }
 // where a piece falls, for the codex
-const gearFrom = i => { const q = GEAR_Q[i], c = `chương ${['', 'I', 'II', 'III', 'IV'][GEAR_CHAP[i]]}`, pc = a => a.map(x => Math.round(x * 100)).join('–') + '%';
+const gearFrom = i => { const q = GEAR_Q[i], c = `chương ${['', 'I', 'II', 'III', 'IV'][GEAR_CHAP[i]]}`, pc = a => a.map(x => String(Math.round(x * 1000) / 10).replace('.', ',')).join('–') + '%';
   return q < 3 ? `quái thường ${c} từ cấp ${Math.max(1, GEAR_LV[i] - 1)} (${pc([MOB_Q[q]])})` : q === 3 ? `Quái Vương ${c} từ cấp ${GEAR_LV[i] - 2} (${pc(KING_CH)}), Tinh Anh và boss SĂN (${pc(ELITE_Q[1])})` : `Tinh Anh, boss SĂN và boss theo giờ ${c} từ cấp ${GEAR_LV[i] - 2} (${pc(ELITE_Q[0])}, con thứ ${GOLD_SURE} chắc ra)`; };
 
 { const n = [0, 0, 0, 0, 0], N = 20000; for (let k = 0; k < N; k++) { const i = gearRoll(2, 0, 18, (k + .5) / N); if (i >= 0) n[GEAR_Q[i]]++; }
