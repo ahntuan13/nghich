@@ -80,4 +80,9 @@ R = {
     + both("newData.child('f').val() === auth.uid", "newData.child('t').val() === now", "newData.child('k').isString() && newData.child('id').isString() && newData.child('id').val().length <= 40",
       "newData.child('n').isString() && newData.child('n').val().length <= 16", "!data.exists() || data.child('t').val() + 30000 < now") + ')'}},
 }
+# what went wrong on a player's machine (index.html, report): written once each, read only in the Firebase console
+STR = lambda n: f'newData.isString() && newData.val().length <= {n}'
+R['loi'] = {'$u': {'$id': {'.write': "auth != null && auth.uid === $u && !data.exists()", '.validate': "newData.child('t').val() === now && newData.child('k').isString()",
+  'k': {'.validate': STR(20)}, 'm': {'.validate': STR(300)}, 'gpu': {'.validate': STR(120)}, 'b': {'.validate': STR(20)}, 'ua': {'.validate': STR(200)}, 'map': {'.validate': STR(30)},
+  't': {'.validate': True}, '$x': {'.validate': False}}}}
 pathlib.Path(__file__).with_name('coop.rules.json').write_text(json.dumps({'rules': R}, indent=2) + '\n')
