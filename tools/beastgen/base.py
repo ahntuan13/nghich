@@ -1,7 +1,8 @@
 # The pack's wolf (CC0), full size, turned to face right: the base every four-legged beast is built from.
 from PIL import Image, ImageDraw
 import numpy as np
-P = '/home/claude/packs/Xianxia_Pixel_Pack_v2_1/Xianxia_Pixel_Pack/characters/xf_mob_wolf_'
+import os
+P = os.environ.get('XPACK', '/home/claude/packs/Xianxia_Pixel_Pack_v2_1/Xianxia_Pixel_Pack') + '/characters/xf_mob_wolf_'
 def frames():
     out = []
     for a in ('idle', 'move'):

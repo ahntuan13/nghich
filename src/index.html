@@ -177,7 +177,7 @@ details.dev{margin-top:14px}
 #bossBar{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:360px;text-align:center;pointer-events:none;font:700 13px 'Noto Serif',Georgia,serif;color:#ffd0a0;text-shadow:0 1px 2px #000}#bossBar b{display:block;margin-bottom:3px}.bb{position:relative;height:16px;background:#1a0c08;border:2px solid #b8904a;outline:1px solid #000}.bb i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#e05a3a,#8a1e14)}.bb span{position:relative;font:700 11px/16px 'Be Vietnam Pro',system-ui;color:#fff3e0}
 #autoB[aria-pressed=true]{filter:drop-shadow(0 0 6px #ffd040)}
 .tilt{position:absolute;left:0;right:0;top:0;height:20%;pointer-events:none;backdrop-filter:blur(2.2px);-webkit-backdrop-filter:blur(2.2px);mask-image:linear-gradient(#000 20%,transparent);-webkit-mask-image:linear-gradient(#000 20%,transparent)}.tilt.b{top:auto;bottom:0;height:16%;mask-image:linear-gradient(transparent,#000 70%);-webkit-mask-image:linear-gradient(transparent,#000 70%)}#haze{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 90% 70% at 18% 0%,rgba(255,236,180,.5),rgba(255,220,150,.12) 45%,transparent 70%),linear-gradient(transparent 60%,rgba(20,30,40,.18));mix-blend-mode:soft-light}.nohd .tilt,.nohd #haze{display:none}
-#talk{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);width:min(640px,72%);display:flex;gap:14px;align-items:center;padding:6px 14px;border:12px solid transparent;border-image:var(--frame) 9 fill / 12px round;image-rendering:pixelated;color:#f4ead2;font:14px/1.5 'Noto Serif',Georgia,serif;cursor:pointer;z-index:5}#talk[hidden]{display:none}#talk b{color:#ffd070;font-size:15px}#talk p{margin:2px 0 0}#talkP{width:72px;height:72px;image-rendering:pixelated;flex:none;background:#0e1626;border:2px solid #c8922a}
+#talk{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);width:min(640px,72%);display:flex;gap:14px;align-items:center;padding:6px 14px;border:12px solid transparent;border-image:var(--frame) 9 fill / 12px round;image-rendering:pixelated;color:#f4ead2;font:14px/1.5 'Noto Serif',Georgia,serif;cursor:pointer;z-index:5}#talk[hidden]{display:none}#talk b{color:#ffd070;font-size:15px}#talk p{margin:2px 0 0}#talkP{width:144px;height:128px;margin:-56px 0 -7px;image-rendering:pixelated;flex:none;filter:drop-shadow(0 2px 5px #0009)}
 #toast{border:10px solid transparent;border-image:var(--frame2) 9 fill / 10px round;background:none;padding:2px 12px}#stoneT img,img.lt{width:16px;height:16px;image-rendering:pixelated;vertical-align:-3px;margin-right:3px}img.lt2{width:21px;height:21px}
 #ascP{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:340px;padding:26px 20px 16px;text-align:center;color:#fff0d0;cursor:pointer;z-index:6;border-radius:50%;aspect-ratio:1;display:flex;flex-direction:column;justify-content:center;background:radial-gradient(circle,#7a1410 0,#4a0a0a 55%,transparent 71%),repeating-conic-gradient(rgba(255,200,80,.25) 0 6deg,transparent 6deg 15deg);text-shadow:0 2px 2px #000;font:14px/1.5 'Noto Serif',Georgia,serif}#ascP[hidden]{display:none}#ascP small{color:#ffd070;font-size:13px;letter-spacing:.1em}#ascP b{font-size:26px;color:#fff;margin:4px 0 8px}#ascP p{margin:2px 0}#ascP i{color:#8aff8a;font-style:normal}#ascP em{font-size:11px;opacity:.6;margin-top:6px}
 #menu{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center}#menu[hidden]{display:none}#mBg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
@@ -319,7 +319,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
   </div>
   <div id="ascP" hidden></div>
   <button id="updB" hidden style="position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99;padding:6px 14px;font:700 14px 'Be Vietnam Pro',sans-serif;background:#7a1a14;color:#fff2dc;border:1px solid #f0c040;border-radius:16px;cursor:pointer">Có bản mới · bấm để tải lại (game đã tự lưu)</button>
-  <div id="talk" hidden><canvas id="talkP" width="48" height="48"></canvas><div><b id="talkN"></b><p id="talkT"></p></div></div>
+  <div id="talk" hidden><canvas id="talkP" width="144" height="128"></canvas><div><b id="talkN"></b><p id="talkT"></p></div></div>
   <div id="bossBar" hidden><b id="bbN"></b><div class="bb"><i id="bbF"></i><span id="bbT"></span></div></div>
   <div class="skillbar" id="skills"></div>
   <div class="acts" id="acts">
@@ -369,6 +369,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 <script src="outfits.js"></script>
 <script src="tall.js"></script>
 <script src="ambient.js"></script>
+<script src="faces.js"></script>
 <script src="cover.js"></script>
 <script src="fxsheets.js"></script>
 <script src="beasts.js"></script>
@@ -434,7 +435,7 @@ document.documentElement.style.setProperty('--frame', `url(${frameArt('#1c2a44')
 talkEl.onclick = () => { talkEl.hidden = true; };
 function say(who, text) {
   const n = W && W.npc.find(n => n.n === who), g = document.getElementById('talkP').getContext('2d');
-  g.clearRect(0, 0, 48, 48); if (n) g.drawImage(portrait(n.who), 0, 0); else if (S && who === S.name) { const a = tallAva(LOOK.player); a ? g.drawImage(a, 0, 0, 48, 48) : g.drawImage(portrait('player'), 0, 0); }
+  g.imageSmoothingEnabled = false; g.clearRect(0, 0, 144, 128); const p = n ? !faceDraw(g, n, text) && portrait(n.who) : S && who === S.name && (tallAva(LOOK.player) || portrait('player')); if (p) g.drawImage(p, 8, 0, 128, 128);
   document.getElementById('talkN').textContent = who; document.getElementById('talkT').textContent = text; talkEl.hidden = false; talkT = Math.max(3.5, text.length * .065);
   const d = document.createElement('div'); d.textContent = `${who}: "${text}"`; logEl.append(d); while (logEl.children.length > 5) logEl.firstChild.remove();
 }
@@ -955,7 +956,7 @@ function duelFig(w) {
   if (!w.duel) return null; const L = LOOK[DUEL[w.duel.sk][w.duel.kind][0]]; if (!L) return null;
   const since = (w.duel.kind === 'cm' ? 3.2 : 4.2) - w.duel.t; // how long ago the sect's move went out
   if (!w.duel.wait && since >= 0 && since < .9) return tallSprite(L, 'cast', Math.min(3, (since / .15) | 0), 'side');
-  const walk = w.run && w.ice <= 0; return tallSprite(L, walk ? 'walk' : 'stand', walk ? ((w.t * 9) | 0) % 4 : ((w.t * 1.6) | 0) % 2, 'side');
+  const walk = w.run && w.ice <= 0; return tallSprite(L, walk ? 'walk' : 'stand', walk ? ((w.t * 18) | 0) % 12 : ((w.t * 3) | 0) % 4, 'side');
 }
 function duelMon(sk, kind) { const [, name, lv, tier] = DUEL[sk][kind], w = MON('duel_' + sk + '_' + kind, W.stage.wait[0], W.stage.wait[1], name);
   w.lv = lv; w.max = bossHp(lvPow(lv), tier); w.boss = { key: 'duel', sc: 1, drops: [], tier }; w.duel = { sk, kind, t: 2, wait: 1 }; w.aggro = 0; w.f = -1; return w; }
@@ -1344,7 +1345,7 @@ function orbDrop(ch) { const lack = ORB_K.filter(e => !orbOn(e)); if (!lack.leng
   gain(it, 1); if (fight) fight.drops[it] = (fight.drops[it] || 0) + 1; hero.hp = Math.min(hpMax(), hero.hp); showBanner('Nhặt được ' + ITEM[it][0]);
   toast(orbHave().length === 1 ? `Nhặt được ${ITEM[it][0]}! Học được ${ORB_SK} (phím 2).` : orbHave().length === 5 ? `Nhặt được ${ITEM[it][0]}: đủ năm viên, Vạn Tượng Đồng Quy!` : `Nhặt được ${ITEM[it][0]} (${orbHave().length}/5).`); }
 function kill(w) {
-  Snd.play('kill'); sheet('impacts-death-poof', w.x, w.y - 8); w.dead = 25; w.hp = 0; w.aggro = 0; w.picked = 0;
+  Snd.play('kill'); sheet('impacts-death-poof', w.x, w.y - 8); w.dead = 25; w.deadT = T; w.hp = 0; w.aggro = 0; w.picked = 0;
   if (robeGift().kill) hero.hp = Math.min(hpMax(), hero.hp + hpMax() * robeGift().kill); const P = lvPow(w.lv), tv = Math.round(killTv(S.r, S.s, w.lv) * (w.boss ? 10 : 1) * (1 + (robeGift().tv || 0))), st = w.boss || Math.random() < .5 ? Math.round(2 * (Math.round(P) + ((Math.random() * (P * .6 + 1)) | 0)) * (!w.boss && w.lv >= 4 && w.lv <= 6 ? 1.3 : 1)) : 0, bc = Math.round(1 + P + Math.random() * P) * (w.boss ? 20 : 1);
   const t2 = payT2(w); /* chapter II grounds and Hỏa Thú pay trung phẩm, a tenth as many; the rest of chapter I pays hạ phẩm (Ahn 27/12) */ const st2 = t2 ? Math.floor(st / 10) + (Math.random() < st % 10 / 10 ? 1 : 0) : 0; addTv(tv); if (t2) S.stone2 = (S.stone2 | 0) + st2; else S.stone += st; S.bac = (S.bac || 0) + bc; if (fight) { fight.kills++; fight.tv += tv; fight.st += st + (w.boss && !w.boss.cb ? Math.round(P * 20) : 0); } floats.push({ x: w.x, y: w.y - 50, s: `+${tv} tu vi` + (t2 ? (st2 ? `  ◈${st2}` : '') : st ? `  ◆${st}` : '') + `  ⬤${bc}`, c: '#9ad0ff', t: 0 });
   const DL = w.boss ? w.boss.drops : DROPS[w.k] || []; for (const [it, ch] of DL) if (Math.random() < ch) { gain(it, 1); if (fight) fight.drops[it] = (fight.drops[it] || 0) + 1; }
@@ -1411,7 +1412,7 @@ function beastAct(w, dt) {
   if (w.ice > 0) { w.sk = null; return true; } // frozen mid-move: the move is lost
   if (beastSkill(w, dt, d)) return true;
   if (d > 18) { const v = (w.boss && w.boss.fast ? 64 : 46) * (w.slow > 0 ? (w.slowN ? Math.pow(.7, w.slowN) : .5) : 1); /* Canh Kim stacks: 70%, 49%, 34% speed */ w.x += (hero.x - w.x) / d * v * dt; w.y += (hero.y - w.y) / d * v * dt; w.f = hero.x > w.x ? 1 : -1; w.run = 1; }
-  else { w.run = 0; if (w.cd <= 0) { w.cd = 1.3; heroHit(Math.round((lvPow(w.lv) * 4 + 2) * (S.r === 0 ? .55 : 1) * (w.boss ? w.boss.bite || BOSS_TIER[w.boss.tier][2] : 1) * heIn(w)), w.he); w.kx = w.f * 12; sheet('melee-x-slash', hero.x, hero.y - 24, { s: w.boss ? .6 : .4 }); /* it lunges into the hero and the claw mark shows on them (Ahn 27/12: quái ra đòn trực tiếp vào nv) */ } }
+  else { w.run = 0; if (w.cd <= 0) { w.cd = 1.3; heroHit(Math.round((lvPow(w.lv) * 4 + 2) * (S.r === 0 ? .55 : 1) * (w.boss ? w.boss.bite || BOSS_TIER[w.boss.tier][2] : 1) * heIn(w)), w.he); w.kx = w.f * 12; sheet('xf-tiger_claw', hero.x, hero.y - 24, { s: w.boss ? .6 : .4 }); /* it lunges into the hero and the claw mark shows on them (Ahn 27/12: quái ra đòn trực tiếp vào nv) */ } }
   return true;
 }
 // safe ground: the village core and the sect's own grounds (x, y, rx, ry); beasts stay out of it
@@ -1446,6 +1447,7 @@ function giftHit0(w, e, solo) {
 }
 // the element skill (key 1): no wait between casts, only the Linh lực it costs. It strikes the foe and all close round it with the weapon's element
 const SKN = { kim: 'Canh Kim Trảm', moc: 'Thanh Đằng Phọc', thuy: 'Huyền Băng Bạo', hoa: 'Xích Viêm Phần', tho: 'Hậu Thổ Chấn' };
+const SKF = { kim: 'xf-sword_rain', moc: 'xf-lotus', thuy: 'xf-frost_shard', hoa: 'xf-phoenix', tho: 'xf-stone_spike' }; // the picture each one leaves on the foe
 const skCost = () => Math.round(mpBase() * .08); // Ahn 28/12: two or three casts emptied the pool, farming stalled // of the base pool: Thủy Nguyên Châu's extra 20% is extra casts
 const orbCost = () => Math.ceil(mpBase() * .15 - 1e-6); // round up, without 39.0000001 turning into 40
 // Vạn Tượng Đồng Quy: all five orbs owned, they turn slowly in a ring behind the hero's shoulders, in the cycle of creation
@@ -1472,7 +1474,7 @@ function castOrb(auto) {
   const x0 = hero.x + hero.f * 10, y0 = hero.y - 36, kimN = Math.min(3, 1 + (w.lv > heroLv() ? 1 : 0) + (w.lv >= heroLv() + 4 ? 1 : 0));
   let hit = 0; const fly = .38;
   wfx({ W, dur: fly + .25, upd(e) { if (hit || e.t < fly) return; hit = 1; const tx = w.x, ty = w.y - 20;
-      live.push(createFx(X.sunburst, { x: tx, y: ty, size: .7 })); live.push(createFx(X.smallExplosion, { x: tx, y: ty + 6, size: .7 })); burstAt(tx, w.y, '#ffd870', 96); shake = Math.max(shake, .25);
+      live.push(createFx(X.sunburst, { x: tx, y: ty, size: .7 })); live.push(createFx(X.smallExplosion, { x: tx, y: ty + 6, size: .7 })); burstAt(tx, w.y, '#ffd870', 96); sheet('xf-taiji', tx, ty); shake = Math.max(shake, .25);
       const s0 = src; src = ORB_SK; // the crit check in hurt() keys on this, read when hurt() is called
       for (const o of W.mon.filter(o => !o.dead && (auto ? o === w : !o.duel && Math.hypot(o.x - tx, o.y - ty) < 60))) hurt(o, o === w ? 10 + has.length * 3 : 8, 0, () => {
         if (orbOn('kim')) { o.slow = 3; o.slowN = Math.min(3, (o.slowN || 0) + (o === w ? kimN : 1)); } });
@@ -1497,7 +1499,7 @@ function castSkill(auto) {
   const c = skCost(); if ((hero.mp || 0) < c) { if (!auto) toast(`Thiếu linh lực (cần ${c}). Uống Hồi Linh Đan (R) hoặc ngồi thiền (Q).`); return false; }
   const w = auto ? focus(reachOf()) : clickMon && !clickMon.dead && W.mon.includes(clickMon) ? clickMon : near(reachOf()); if (!w) { if (!auto) toast('Không có quái trong tầm.'); return false; }
   hero.mp -= c; stopMed(); face(w); hero.cast = .4; hero.pose = 'cast'; hero.ring = .8; Snd.play('sword'); src = SKN[e]; hero.atkN = (hero.atkN || 0) + 1; hero.atkTo = [Math.round(w.x), Math.round(w.y - 16)];
-  burstAt(w.x, w.y, NH[e][1], 78); sheet('arcane-magic-circle', w.x, w.y + 2, { tint: NH[e][1] }); /* the circle in the element's colour, not always purple */ live.push(skillFx(e, w.x, w.y, w.x < hero.x ? -1 : 1)); floats.push({ x: hero.x, y: hero.y - 90, s: SKN[e], c: NH[e][1], t: 0 });
+  burstAt(w.x, w.y, NH[e][1], 78); sheet(SKF[e], w.x, w.y + 6, { s: .9 }); sheet('arcane-magic-circle', w.x, w.y + 2, { tint: NH[e][1] }); /* the circle in the element's colour, not always purple */ floats.push({ x: hero.x, y: hero.y - 90, s: SKN[e], c: NH[e][1], t: 0 });
   for (const o of W.mon.filter(o => !o.dead && (auto ? o === w : !o.duel && Math.hypot(o.x - w.x, o.y - w.y) < 70))) { hurt(o, isGift(hero.weapon) ? 22 : 14); if (isGift(hero.weapon) && hasBT(hero.weapon)) giftHit(o, e, auto); }
   return true;
 }
@@ -1868,7 +1870,7 @@ function newRobe(was) {
 console.assert(bestRobe(0, 0) === 1 && bestRobe(1, 0) === 2 && bestRobe(2, 1) === 4, 'bestRobe');
 function doBreak() {
   const robeWas = bestRobe(S.r, S.s);
-  Snd.play('up'); sheet('ui-level-up', 0, 0, { follow: hero, oy: 2 }); sheet('holy-revive-pillar', 0, 0, { follow: hero, oy: 6 });
+  Snd.play('up'); sheet('ui-level-up', 0, 0, { follow: hero, oy: 2 }); sheet('xf-ascend', 0, 0, { follow: hero, oy: 6 });
   const before = { hp: hpMax(), dmg: dmgMul(), tu: medRate(S.r, S.s) * medMul(), full: needTv(S.r, S.s) / medRate(S.r, S.s), life: lifeOf(S.r, S.s) }, nx = nextOf(S.r, S.s); [S.r, S.s] = nx; S.tv = 0; hero.hp = hpMax(); pillar = 2.4;
   newRobe(robeWas);
   // a new realm gets the whole omen (rainbow vortex, qi of the land pouring in, a pillar of light); a small step a short one
@@ -1893,7 +1895,7 @@ function kiepStep(dt) {
   kiep.t += dt; kiep.potCd -= dt;
   if (kiep.prot.pill && hero.hp > 0 && hero.hp < hpMax() * .4 && kiep.potCd <= 0 && (S.items.bothien || 0) > 0) { S.items.bothien--; hero.hp = Math.min(hpMax(), hero.hp + hpMax() * .35); kiep.potCd = 4; sheet('holy-holy-heal', 0, 0, { follow: hero, oy: 4 }); floats.push({ x: hero.x, y: hero.y - 80, s: 'Bổ Thiên Đan +35%', c: '#8af0a0', t: 0 }); renderBag(); }
   if (kiep.i < kiep.n && kiep.t >= kiep.next) { kiep.marks.push({ x: hero.x, y: hero.y, t: 0, last: kiep.i === kiep.n - 1 }); kiep.i++; kiep.next = kiep.t + 1.5; }
-  for (const m of kiep.marks) { m.t += dt; if (!m.hit && m.t >= 1) { m.hit = 1; Snd.play('bolt'); sheet('lightning-lightning-strike', m.x, m.y + 2); WX.flash = m.last ? 1 : .7; add(X.lightningStrike, { x: m.x, y: m.y }); if (m.last) { add(X.thunderclap, { x: m.x, y: m.y }); add(X.lightningStrike, { x: m.x - 18, y: m.y + 4 }, .08); add(X.lightningStrike, { x: m.x + 18, y: m.y - 2 }, .16); shake = .6; } kiepBolt(m); if (kiep) kiep.took = (kiep.took || 0) + 1; } }
+  for (const m of kiep.marks) { m.t += dt; if (!m.hit && m.t >= 1) { m.hit = 1; Snd.play('bolt'); sheet('xf-tribulation', m.x, m.y + 2); WX.flash = m.last ? 1 : .7; add(X.lightningStrike, { x: m.x, y: m.y }); if (m.last) { add(X.thunderclap, { x: m.x, y: m.y }); add(X.lightningStrike, { x: m.x - 18, y: m.y + 4 }, .08); add(X.lightningStrike, { x: m.x + 18, y: m.y - 2 }, .16); shake = .6; } kiepBolt(m); if (kiep) kiep.took = (kiep.took || 0) + 1; } }
   if (!kiep) return; kiep.marks = kiep.marks.filter(m => m.t < 1.7);
   if (kiep.i >= kiep.n && !kiep.marks.length) { const n = kiep.took || kiep.n; kiepSky(); kiep = null; S.loi = (S.loi || 0) + n; doBreak(); setTimeout(() => toast(`Hứng trọn ${n} đạo lôi: thân thể tôi luyện, sát thương và khí huyết +${(n * .5).toFixed(1).replace('.0', '')}% (tổng +${(S.loi * .5).toFixed(1).replace('.0', '')}%).`), 2600); }
 }
@@ -2257,8 +2259,8 @@ function htEquip(mid, show) {
   { LOOK.pv = buildLook({ ...S.look }); cells[1][1] = person('pv', 'stand', 0, 'front'); }
   const pos = [[1, 1], [1, 3], [2, 1], [3, 1], [2, 3], [3, 3]];
   cells.forEach(([n, cv, t, f, r], i) => { const d = eqSlot(n, cv, t, f, r); d.style.gridRow = pos[i][0]; d.style.gridColumn = pos[i][1]; d.onmouseenter = d.onfocus = () => show(n, t); fig.append(d); });
-  const h = document.createElement('div'); h.className = 'hero'; const c = document.createElement('canvas'); c.width = TALL.FW; c.height = TALL.FH; h.append(c); fig.append(h);
-  let f = 0; const draw = () => { const g = c.getContext('2d'), t = tallSprite(LOOK.player, 'stand', f % 2, 'front'); g.clearRect(0, 0, c.width, c.height); g.drawImage(t || person('player', 'stand', f % 2, 'front'), 0, 0); f++; };
+  const h = document.createElement('div'); h.className = 'hero'; const c = document.createElement('canvas'); c.width = 56; c.height = TALL.FH; h.append(c); fig.append(h);
+  let f = 0; const draw = () => { const g = c.getContext('2d'), t = tallSprite(LOOK.player, 'stand', f % 4, 'front'); g.clearRect(0, 0, c.width, c.height); t ? g.drawImage(t, -13, 0) : g.drawImage(person('player', 'stand', f % 2, 'front'), 0, 0); f++; };
   draw(); clearInterval(HT.anim); HT.anim = setInterval(() => document.getElementById('bagPanel').hidden || HT.tab !== 'equip' ? clearInterval(HT.anim) : draw(), 600); // breathing
   const st = document.createElement('div'); st.className = 'htStats';
   st.innerHTML = [['Cảnh giới', rname(S.r, S.s | 0)], ['Khí huyết', hpMax()], ['Linh lực', mpMax()], ['Sát thương', 'x' + dmgMul().toFixed(2)], ['Tu vi', Math.floor(S.tv || 0) + '/' + needTv(S.r, S.s)], ['Linh căn', hes.map(e => NH[e][0]).join(', ') || '—']].map(([a, b]) => `<div>${a}<b>${b}</b></div>`).join('');
@@ -2361,8 +2363,8 @@ function creation() {
     for (let k = 0; k < 3; k++) ring(360, 360, 70 + k * 10 + Math.sin(T2 * 2) * 2, 17 + k * 3, '#7ae8d8', .7 - k * .2);
     for (let k = 0; k < 14; k++) { const ph = (T2 * .18 + k * .37) % 1, x = 360 + Math.sin(k * 7.3 + T2 * .6) * 52; g2.globalAlpha = Math.sin(ph * Math.PI) * .8; g2.fillStyle = k % 3 ? '#e8fff8' : '#9af0e0'; g2.fillRect(x | 0, (350 - ph * 330) | 0, 2, 2); } g2.globalAlpha = 1; // motes rising in the light
     const gr = g2.createRadialGradient(360, 357, 4, 360, 357, 74); gr.addColorStop(0, '#7ae8d855'); gr.addColorStop(1, '#7ae8d800'); g2.fillStyle = gr; g2.fillRect(286, 332, 148, 50);
-    const tl = tallSprite(LOOK.player, 'stand', (T2 * 1.6 | 0) % 2, view);
-    if (tl) g2.drawImage(tl, 360 - 56, 362 - 204, 112, 212); else if (me) g2.drawImage(me, 360 - 72, 357 - 252, 144, 256);
+    const tl = tallSprite(LOOK.player, 'stand', (T2 * 3 | 0) % 4, view);
+    if (tl) g2.drawImage(tl, 360 - 92, 362 - 204, 208, 212); else if (me) g2.drawImage(me, 360 - 72, 357 - 252, 144, 256);
     requestAnimationFrame(frame2);
   };
   upd(); C.hidden = false; requestAnimationFrame(frame2); setTimeout(() => inp.focus(), 50);
@@ -2827,7 +2829,7 @@ const motes = Array.from({ length: 90 }, () => ({ x: Math.random() * VW, y: Math
 
 // ---------- sprites ----------
 const pc = {}, P_ = (w, p, f, v = 'front') => pc[w + p + f + v] || (pc[w + p + f + v] = person(w, p, f, v));
-const wc = {}, W_ = (k, f) => XB[k] ? xbeast(k, f) : wc[k + f] || (wc[k + f] = PL.figure(FUR[k] ? wolf(k, f) : beast(k, f)));
+const isKing = w => !!(w.boss && w.n.includes('Vương') && !/_v$|^hovuong$/.test(w.k)), wc = {}, W_ = (k, f) => XB[k] ? xbeast(k, f) : wc[k + f] || (wc[k + f] = PL.figure(FUR[k] ? wolf(k, f) : beast(k, f)));
 const bc = [0, 1, 2, 3].map(sparrow);
 const fc = {}, FS = (st) => fc[season + st] || (fc[season + st] = field(season, st));
 const ICE = (() => { const s = Spr(28, 11), C = ramp('#1e4a8a', '#3a7ac8', '#6ab4ee', '#b8ecff', '#ffffff'); s.poly([[0, 5.5], [8, 1], [27, 5.5], [8, 10]], (nx, ny) => ny < -.35 ? C[4] : ny < 0 ? C[3] : ny < .45 ? C[2] : C[1]); s.line(3, 5, 26, 5, C[4]); s.poly([[2, 5], [6, 0], [9, 4]], C[3]); s.poly([[2, 6], [6, 11], [9, 7]], C[1]); return s.done(); })();
@@ -2856,9 +2858,9 @@ function heldLight(H, len) {
 }
 const STRIKE_HAND = [[-5.5, -44.5, -2.3], [12.5, -30.5, -.05], [8, -22, 1], [12.5, -30.5, -.45]];
 // at rest or walking: the hand at the side, the blade hanging point down (a banner held upright); y is the feet
-function holdAt(k, x, y, f, view, pose, fr, cx, cy) { const sw = pose === 'walk' ? [1, 0, -1, 0][fr % 4] : 0, H = heldWeapon(k), kind = H ? H.kind : k.startsWith('phien') ? 'phien' : 'kiem';
-  const tl = TALL.ready() && !TALL.off, SH = [2.7, 2.7, 2.7, 1.3, 2.7, 4]; // tall: the hand of the tall sheet (front/back (16,67), side (37..39,66)) less the foot (33,102), over 1.5
-  const hx = tl ? (view === 'side' ? SH[pose === 'walk' ? 2 + fr % 4 : 0] : view === 'back' ? 11.3 : -11.3) : view === 'side' ? 3 + sw * 4.5 : view === 'back' ? 8 + sw * 2 : -8 - sw * 2.4, hy = tl ? -21.3 : -20 + (pose === 'walk' && fr % 2 ? 1 : 0);
+function holdAt(k, x, y, f, view, pose, fr, cx, cy, L) { const wk = pose === 'walk', sw = wk ? Math.sin(fr / 6 * Math.PI) : 0, H = heldWeapon(k), kind = H ? H.kind : k.startsWith('phien') ? 'phien' : 'kiem';
+  const tl = TALL.ready() && !TALL.off, sh = tl && view === 'side' && tallHand(L, pose, fr); // tall: where the sheet holds the hand, less the foot
+  const hx = tl ? (view === 'side' ? sh[0] : view === 'back' ? 11.3 : -11.3) : view === 'side' ? 3 + sw * 4.5 : view === 'back' ? 8 + sw * 2 : -8 - sw * 2.4, hy = sh ? sh[1] : tl ? -21.3 + sw * (view === 'back' ? 1 : -1) * 1.6 : -20 + (wk && fr % 2 ? 1 : 0);
   const up = -Math.PI / 2, a = kind === 'thuong' ? up + (view === 'side' ? .1 : 0) + sw * .05 : kind === 'quat' ? up + (view === 'back' ? .5 : -.5) + sw * .08 : kind === 'riu' ? up + (view === 'side' ? -.45 : view === 'back' ? .38 : -.38) + sw * .06 : kind === 'phien' ? up + sw * .08 : kind === 'phu' ? up + (view === 'back' ? .55 : view === 'side' ? .5 : -.55) + sw * .1 : up + (view === 'side' ? -.62 : view === 'back' ? .42 : -.42) + sw * .06;
   const out = kind === 'thuong' ? (view === 'side' ? 3 : hx * .3) : kind === 'riu' ? (view === 'side' ? 3 : hx * .2) : kind === 'phien' ? (view !== 'side' ? hx * .2 : 0) : kind === 'phu' ? (view === 'side' ? 9 : view === 'back' ? 5 : -5) : 0; // a banner and a talisman are held clear of the face
   inHand(k, x + f * (hx + out), y + hy, f, a, cx, cy); }
@@ -2881,7 +2883,7 @@ const wvc = {}, WV = k => { const kk = k + (NH_WEP.has(k) ? window.heMain() : ''
 const mk = (c, fn) => { const w = document.createElement('canvas'); w.width = c.width; w.height = c.height; const x = w.getContext('2d'); x.drawImage(c, 0, 0); fn(x, w); return w; };
 // a boss is a small picture blown up: round off its stair steps first (Scale3x), then keep the outline one pixel wide,
 // so it does not turn into fat blocks
-const smoothC = new WeakMap(); function smoothBig(c, k) {
+window.smoothBig = smoothBig; const smoothC = new WeakMap(); function smoothBig(c, k) {
   let m = smoothC.get(c); if (m) return m; const w = c.width, h = c.height, S = c.getContext('2d').getImageData(0, 0, w, h).data, T3 = new ImageData(w * 3, h * 3);
   const src = new Uint32Array(S.buffer), out = new Uint32Array(T3.data.buffer), at = (x, y) => x < 0 || y < 0 || x >= w || y >= h ? 0 : src[y * w + x];
   const same = (a, b) => a === b || Math.abs((a & 255) - (b & 255)) + Math.abs((a >>> 8 & 255) - (b >>> 8 & 255)) + Math.abs((a >>> 16 & 255) - (b >>> 16 & 255)) + Math.abs((a >>> 24) - (b >>> 24)) < 40;
@@ -3004,10 +3006,10 @@ function pixiFrame(cx, cy, tint) {
   const seen = new Set(), put = (key, c, x, y, f, sc = 1, ax = .5, ay = 1) => { if (!c) return; let sp = PX.live.get(key); if (!sp) { sp = new PIXI.Sprite(); world.addChild(sp); PX.live.set(key, sp); } seen.add(key);
     sp.texture = pxTex(c); sp.anchor.set(ax, ay); sp.position.set(Math.round(x), Math.round(y)); sp.scale.set((f < 0 ? -1 : 1) * sc, sc); sp.zIndex = y; };
   const tallC = (who, pose, fr, v) => LOOK[who] && tallSprite(LOOK[who], pose, fr, v), foot = c => [(c.foot || TALL_FOOT)[0] / c.width, (c.foot || TALL_FOOT)[1] / c.height];
-  for (const n of [...W.npc, ...(W.amb || []).filter(o => o.who && !o.prop)]) { if (!inViewPx(n.x, n.y, cx, cy)) continue; const c = n.mv ? tallC(n.who, 'walk', ((T * 6) | 0) % 4, n.view || 'side') : tallC(n.who, 'stand', ((T * 1.6 + n.x) | 0) % 2, 'front'); if (c) { const [ax, ay] = foot(c); put(n, c, n.x, n.y + 2, n.mv ? n.f : n.x > hero.x ? -1 : 1, 1 / TALL_K, ax, ay); } }
-  { const pose = hero.fly ? 'stand' : hero.pose, fr = pose === 'walk' ? ((T * 10) | 0) % 4 : pose === 'strike' ? Math.min(3, (hero.pt || 0) / .06 | 0) : pose === 'cast' ? Math.min(3, (hero.pt || 0) / .11 | 0) : ((T * 1.6) | 0) % 2, v = pose === 'strike' || pose === 'cast' ? 'side' : hero.view, c = tallC(hero.look, pose, fr, v);
+  for (const n of [...W.npc, ...(W.amb || []).filter(o => o.who && !o.prop)]) { if (!inViewPx(n.x, n.y, cx, cy)) continue; const c = n.mv ? tallC(n.who, 'walk', ((T * 14) | 0) % 12, n.view || 'side') : tallC(n.who, 'stand', ((T * 3 + n.x) | 0) % 4, 'front'); if (c) { const [ax, ay] = foot(c); put(n, c, n.x, n.y + 2, n.mv ? n.f : n.x > hero.x ? -1 : 1, 1 / TALL_K, ax, ay); } }
+  { const pose = hero.fly ? 'stand' : hero.pose, fr = pose === 'walk' ? ((T * 19) | 0) % 12 : pose === 'strike' ? Math.min(3, (hero.pt || 0) / .06 | 0) : pose === 'cast' ? Math.min(3, (hero.pt || 0) / .11 | 0) : ((T * 3) | 0) % 4, v = pose === 'strike' || pose === 'cast' ? 'side' : hero.view, c = tallC(hero.look, pose, fr, v);
     if (c) { const [ax, ay] = foot(c); put(hero, c, hero.x, hero.y - hero.alt + 2, hero.f, 1 / TALL_K, ax, ay); } }
-  for (const w of W.mon) if (!w.dead && !w.pvp && inViewPx(w.x, w.y, cx, cy)) { const xb = XB[w.k], mv = w.run && w.ice <= 0, f = mv ? ((w.t * 9) | 0) % (xb ? 3 : 4) : 4 + (((w.t * (xb ? 4 : 1.5)) | 0) % (xb ? 3 : 2)), sc = w.boss ? w.boss.sc : 1; const tl = duelFig(w); if (tl) { const [ax, ay] = foot(tl); put(w, tl, w.x + (w.kx || 0), w.y + 2 - (w.jz || 0), w.f, 1 / TALL_K, ax, ay); continue; } put(w, sc > 1 && !XB_HD[w.k] ? smoothBig(W_(w.k, f), sc) : W_(w.k, f), w.x + (w.kx || 0), w.y + 2 - (w.jz || 0), w.f); } /* same frames as the canvas build */
+  for (const w of W.mon) if (!w.dead && !w.pvp && inViewPx(w.x, w.y, cx, cy)) { const xb = XB[w.k], mv = w.run && w.ice <= 0, f = mv ? ((w.t * 9) | 0) % (xb ? 3 : 4) : 4 + (((w.t * (xb ? 4 : 1.5)) | 0) % (xb ? 3 : 2)), sc = w.boss ? w.boss.sc : 1; const tl = duelFig(w); if (tl) { const [ax, ay] = foot(tl); put(w, tl, w.x + (w.kx || 0), w.y + 2 - (w.jz || 0), w.f, 1 / TALL_K, ax, ay); continue; } if (XB_FULL[w.k]) { const c = xfull(w.k, xframe(w, mv), sc, isKing(w)), [ax, ay] = foot(c); put(w, c, w.x + (w.kx || 0), w.y + 2 - (w.jz || 0), w.f, 1 / TALL_K, ax, ay); continue; } put(w, sc > 1 && !XB_HD[w.k] ? smoothBig(W_(w.k, f), sc) : W_(w.k, f), w.x + (w.kx || 0), w.y + 2 - (w.jz || 0), w.f); } /* same frames as the canvas build */
   for (const [key, sp] of PX.live) if (!seen.has(key)) { world.removeChild(sp); sp.destroy(); PX.live.delete(key); }
   world.scale.set(k); world.position.set(-cx * k, -cy * k);
   cm.matrix = [tint[0], 0, 0, 0, 0, 0, tint[1], 0, 0, 0, 0, 0, tint[2], 0, 0, 0, 0, 0, 1, 0];
@@ -3049,7 +3051,7 @@ function render() {
   if (W.sect) sectDraw(D, inView, cx, cy);
   if (vil()) for (const f of FIELDS) if (inView(f.x, f.y)) D.push([f.y - 50, () => g.drawImage(FS(f.stage), Math.round(f.x - 40 - cx), Math.round(f.y - 52 - cy))]);
   if (vil()) for (const b of BIRDS) if (b.fly < 2 && inView(b.x, b.y)) D.push([b.fly ? b.y + 200 : b.y, () => draw(bc[b.fly ? 2 + (((T * 14) | 0) % 2) : ((b.t * 2) | 0) % 3 === 0 ? 1 : 0], b.x, b.y - b.alt, b.f)]);
-  for (const n of W.npc) if (inView(n.x, n.y)) D.push([n.y, () => { shadow(n.x, n.y, 6); const wk = LOOK[n.who] && LOOK[n.who].wep, nf = n.crowd ? n.f : n.mv ? n.f : n.x > hero.x ? -1 : 1, nv = n.crowd ? 'side' : n.mv ? n.view : n.pose ? n.view || 'front' : 'front', nfr = n.mv ? ((T * 6) | 0) % 4 : 0; drawP(n.who, ...(n.crowd ? [W.cheer ? 'cheer' : 'stand', ((T * (W.cheer ? 5 : 1.6) + n.x * .37) | 0) % 2, 'side'] : n.mv ? ['walk', ((T * 6) | 0) % 4, n.view] : n.pose ? [n.pose, 0, n.view || 'front'] : ['stand', ((T * 1.6 + n.x) | 0) % 2, 'front']), n.x, n.y + 2, nf); if (n.fw) inHand(n.fw, n.x - nf * 15, n.y - 44 + Math.sin(T * 2.2 + n.x) * 2.5, nf, -Math.PI / 2 - nf * .18 + Math.sin(T * 1.7 + n.x) * .06, cx, cy); else if (wk && !isPhu(wk) && !n.pose) holdAt(wk, n.x, n.y, nf, nv, n.mv ? 'walk' : 'stand', nfr, cx, cy); if (n.hoe) { const f = n.mv ? n.f : 1, a = -.9 + Math.abs(Math.sin(T * 3.2 + n.x)) * 1.5; g.save(); g.translate(Math.round(n.x + f * 9 - cx), Math.round(n.y - 22 - cy)); g.scale(f, 1); g.rotate(a); g.drawImage(HOE, -2, -18); g.restore(); } }]); // a servant swinging a hoe as he works the field
+  for (const n of W.npc) if (inView(n.x, n.y)) D.push([n.y, () => { shadow(n.x, n.y, 6); const wk = LOOK[n.who] && LOOK[n.who].wep, nf = n.crowd ? n.f : n.mv ? n.f : n.x > hero.x ? -1 : 1, nv = n.crowd ? 'side' : n.mv ? n.view : n.pose ? n.view || 'front' : 'front', nfr = n.mv ? ((T * 14) | 0) % 12 : 0; drawP(n.who, ...(n.crowd ? [W.cheer ? 'cheer' : 'stand', ((T * (W.cheer ? 5 : 1.6) + n.x * .37) | 0) % 2, 'side'] : n.mv ? ['walk', ((T * 14) | 0) % 12, n.view] : n.pose ? [n.pose, 0, n.view || 'front'] : ['stand', ((T * 3 + n.x) | 0) % 4, 'front']), n.x, n.y + 2, nf); if (n.fw) inHand(n.fw, n.x - nf * 15, n.y - 44 + Math.sin(T * 2.2 + n.x) * 2.5, nf, -Math.PI / 2 - nf * .18 + Math.sin(T * 1.7 + n.x) * .06, cx, cy); else if (wk && !isPhu(wk) && !n.pose) holdAt(wk, n.x, n.y, nf, nv, n.mv ? 'walk' : 'stand', nfr, cx, cy, LOOK[n.who]); if (n.hoe) { const f = n.mv ? n.f : 1, a = -.9 + Math.abs(Math.sin(T * 3.2 + n.x)) * 1.5; g.save(); g.translate(Math.round(n.x + f * 9 - cx), Math.round(n.y - 22 - cy)); g.scale(f, 1); g.rotate(a); g.drawImage(HOE, -2, -18); g.restore(); } }]); // a servant swinging a hoe as he works the field
   for (const o of W.amb || []) {
     if (o.prop && inView(o.px, o.py)) { const pr = ambProp(o.prop); D.push([o.py, () => { g.drawImage(pr, Math.round(o.px - pr.width / 2 - cx), Math.round(o.py - pr.height - cy)); if (o.prop === 'forge') { g.fillStyle = `rgba(255,140,40,${.25 + .15 * Math.sin(T * 7)})`; g.beginPath(); g.ellipse(Math.round(o.px - 9 - cx), Math.round(o.py - 16 - cy), 12, 6, 0, 0, 7); g.fill(); } }]); }
     if (o.beast && inView(o.bx, o.by)) D.push([o.by, () => { const hit = o.act === 'fight' && ((o.t + .35) % 1.3) < .16, s = W_(o.beast, 4 + (((o.t * 1.5) | 0) % 2)); shadow(o.bx, o.by, 18); draw(hit ? tinted(s, '#ffffff', 1) : s, o.bx + (hit ? 4 * Math.sign(o.bx - o.x) : 0), o.by + 2, o.bx < o.x ? 1 : -1); }]);
@@ -3059,33 +3061,41 @@ function render() {
     if (o.act === 'animal') { const im = animalSprite(o.kind, o.mv ? ((o.t * 7) | 0) % 2 : o.graze && ((o.t * (o.kind.startsWith('ga') || o.kind.startsWith('vit') ? 3 : .7)) | 0) % 2 ? 2 : 0); D.push([o.y, () => { shadow(o.x, o.y, im.width / 4); draw(im, o.x, o.y + 1, o.f); }]); continue; }
     D.push([o.y, () => { shadow(o.x, o.y, 6);
       if (o.act === 'med') { const a = .18 + .1 * Math.sin(o.t * 2); g.fillStyle = o.seclude ? `rgba(160,220,255,${a})` : `rgba(255,220,120,${a})`; g.beginPath(); g.ellipse(Math.round(o.x - cx), Math.round(o.y - 10 - cy), 16, 18, 0, 0, 7); g.fill(); }
-      let pose = 'stand', fr = ((o.t * 1.6 + o.x) | 0) % 2, v = 'front', f = o.f;
-      if ((o.act === 'walk' || o.act === 'pace') && o.mv) { pose = 'walk'; fr = ((o.t * 6) | 0) % 4; v = o.view; }
+      let pose = 'stand', fr = ((o.t * 3 + o.x) | 0) % 4, v = 'front', f = o.f;
+      if ((o.act === 'walk' || o.act === 'pace') && o.mv) { pose = 'walk'; fr = ((o.t * 14) | 0) % 12; v = o.view; }
       else if (o.act === 'sit' || o.act === 'med') { pose = 'sit'; fr = 0; }
       else if (o.act === 'hoe' || o.act === 'hammer') { pose = 'train'; fr = ((o.t * (o.act === 'hammer' ? 2.6 : 1.5) + (o.ph || 0)) | 0) % 2; }
       else if (o.act === 'bow') { pose = 'sit'; fr = 0; v = 'back'; }
       else if (o.act === 'train' || o.act === 'fight') { const c = (o.t + (o.ph || 0)) % 1.3; pose = c < .44 ? 'strike' : 'stand'; fr = pose === 'strike' ? Math.min(3, c / .11 | 0) : 0; if (o.beast) f = o.bx < o.x ? -1 : 1; v = 'side'; }
       if (o.act === 'hammer') { g.fillStyle = '#2e2e32'; g.fillRect(Math.round(o.x + f * 14 - 6 - cx), Math.round(o.y - 9 - cy), 12, 5); g.fillRect(Math.round(o.x + f * 14 - 3 - cx), Math.round(o.y - 4 - cy), 6, 5); g.fillStyle = '#6a6e74'; g.fillRect(Math.round(o.x + f * 14 - 6 - cx), Math.round(o.y - 9 - cy), 12, 1); } // the anvil before the smith
       const tw = pose === 'train' && LOOK[o.who] && tallSprite(LOOK[o.who], o.act, fr, 'side'); // tall: the tool is drawn into the frame
-      if (pose !== 'strike' && (o.act === 'train' || o.act === 'fight')) holdAt('kiemthuong', o.x, o.y, f, 'side', 'stand', 0, cx, cy); // resting on the shoulder, behind the head
+      if (pose !== 'strike' && (o.act === 'train' || o.act === 'fight')) holdAt('kiemthuong', o.x, o.y, f, 'side', 'stand', 0, cx, cy, LOOK[o.who]); // resting on the shoulder, behind the head
       drawP(o.who, tw ? o.act : pose, fr, tw ? 'side' : v, o.x, o.y + 2 + (o.act === 'bow' ? Math.max(0, Math.sin(o.t * 1.4)) * 2 : 0), f);
       if (pose === 'train' && !tw) tool(o, f, fr === 0, cx, cy);
-      if (pose === 'strike') { const [hx, hy, a] = (tallSprite(LOOK[o.who], 'strike', fr, 'side') ? TALL_STRIKE_HAND : STRIKE_HAND)[fr]; inHand('kiemthuong', o.x + f * hx, o.y + 2 + hy, f, a, cx, cy); }
+      if (pose === 'strike') { const [hx, hy, a] = tallSprite(LOOK[o.who], 'strike', fr, 'side') ? [...tallHand(LOOK[o.who], 'strike', fr), TALL_CUT[fr]] : STRIKE_HAND[fr]; inHand('kiemthuong', o.x + f * hx, o.y + 2 + hy, f, a, cx, cy); }
     }]);
   }
   for (const w of W.mon) if (!w.dead && w.sk && w.sk.ph === 'wind' && (w.sk.kind === 'lunge' || w.sk.kind === 'charge') && inView(w.x, w.y)) { const K = w.sk, x0 = w.x - cx, y0 = w.y - cy, a = .25 + .2 * Math.sin(T * 20); /* the red mark of a leap or a charge, on the ground */
     g.save(); g.globalAlpha = a; g.strokeStyle = '#ff3a2a'; g.lineWidth = w.boss ? 18 : 12; g.lineCap = 'round'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + K.dx * K.dist, y0 + K.dy * K.dist); g.stroke(); g.restore(); }
   for (const e of ESHOTS) if (inView(e.x, e.y)) { g.fillStyle = e.col; g.globalAlpha = .35; g.beginPath(); g.arc(e.x - cx, e.y - cy, 7, 0, 7); g.fill(); g.globalAlpha = 1; g.beginPath(); g.arc(e.x - cx, e.y - cy, 3.5, 0, 7); g.fill(); g.fillStyle = '#fff'; g.fillRect(Math.round(e.x - cx - 1), Math.round(e.y - cy - 1), 2, 2); }
-  for (const w of W.mon) if (!w.dead && !w.pvp && inView(w.x, w.y)) D.push([w.y, () => {
+  window.GT = T;
+  for (const w of W.mon) if ((!w.dead || w.deadT && XB_FULL[w.k] && T - w.deadT < .75) && !w.pvp && inView(w.x, w.y)) D.push([w.dead ? w.y - 4 : w.y, () => {
     const B = BEAST[w.k], fly = B && B.fly ? B.fly + Math.round(Math.sin(w.t * 3) * 3) : 0;
-    const sc = w.boss ? w.boss.sc : 1; if (w.boss) { g.fillStyle = w.boss.col ? `rgba(${rgbOf(w.boss.col)},${.3 + .1 * Math.sin(T * 4)})` : `rgba(220,40,30,${.22 + .08 * Math.sin(T * 4)})`; g.beginPath(); g.ellipse(w.x - cx, w.y - cy, 24 * sc, 7 * sc, 0, 0, 7); g.fill(); }
-    shadow(w.x, w.y, (B ? B.sh : 22) * sc); const xb = XB[w.k], mv = (w.run || fly) && w.ice <= 0, f = mv ? ((w.t * (fly ? 12 : 9)) | 0) % (xb ? 3 : 4) : 4 + (((w.t * (xb ? 4 : 1.5)) | 0) % (xb ? 3 : 2)), s0 = sc > 1 && !XB_HD[w.k] ? smoothBig(W_(w.k, f), sc) : W_(w.k, f), s = w.boss && w.n.includes('Vương') && !/_v$|^hovuong$/.test(w.k) ? PL.king(s0) : s0; // a king is red, unless drawn as one
+    const sc = w.boss ? w.boss.sc : 1; if (w.dead) { const i = xframe(w), d = T - w.deadT; if (i < 0) return; shadow(w.x, w.y, (B ? B.sh : 22) * sc); // it falls where it stood
+      const tip = i ? 0 : Math.min(1, d / .4); tallQ(g, xfull(w.k, i, sc, isKing(w)), Math.round(w.x - cx), Math.round(w.y + 2 - fly * Math.max(0, 1 - d * 3) - cy), w.f, VW, VH, null, { rot: -tip * .25, kx: 1 + tip * .1, ky: 1 - tip * .6, al: tip ? 1 - Math.max(0, tip - .5) * 1.6 : 1 }); return; }
+    if (w.boss) { g.fillStyle = w.boss.col ? `rgba(${rgbOf(w.boss.col)},${.3 + .1 * Math.sin(T * 4)})` : `rgba(220,40,30,${.22 + .08 * Math.sin(T * 4)})`; g.beginPath(); g.ellipse(w.x - cx, w.y - cy, 24 * sc, 7 * sc, 0, 0, 7); g.fill(); }
+    shadow(w.x, w.y, (B ? B.sh : 22) * sc); const xb = XB[w.k], mv = (w.run || fly) && w.ice <= 0, f = mv ? ((w.t * (fly ? 12 : 9)) | 0) % (xb ? 3 : 4) : 4 + (((w.t * (xb ? 4 : 1.5)) | 0) % (xb ? 3 : 2)), full = XB_FULL[w.k], s0 = full ? xfull(w.k, xframe(w, mv), sc, isKing(w)) : sc > 1 && !XB_HD[w.k] ? smoothBig(W_(w.k, f), sc) : W_(w.k, f), s = isKing(w) && !full ? PL.king(s0) : s0; // a king is red, unless drawn as one
     const tl = duelFig(w);
     if (tl) { tallQ(g, w.hit > 0 ? tinted(tl, '#ffffff', 1) : w.ice > 0 ? tinted(tl, '#8ad8ff') : w.burn > 0 ? tinted(tl, '#ff6a2a') : tl, Math.round(w.x + w.kx - cx), Math.round(w.y + 2 - (w.jz || 0) - cy), w.f, VW, VH); return; }
     // the pack's beasts get life on top of their few frames: a breath standing, a bob and a lean into the run (Ahn: thêm cử động)
     const px = w.x - cx, py = w.y - cy, ph = w.t * (mv ? 9 : 2.4) + (w.hx || 0), bob = xb && mv && !fly ? -Math.abs(Math.sin(ph)) * 2.5 : 0;
-    if (xb) { g.save(); g.translate(px, py); g.rotate(mv ? (w.f || 1) * (.05 + Math.sin(ph) * .03) : 0); g.scale(mv ? 1 : 1 - Math.sin(ph) * .015, mv ? 1 + Math.sin(ph * 2) * .03 : 1 + Math.sin(ph) * .035); g.translate(-px, -py); }
-    draw(w.hit > 0 ? tinted(s, '#ffffff', 1) : w.ice > 0 ? tinted(s, '#8ad8ff') : w.burn > 0 ? tinted(s, '#ff6a2a') : s, w.x + w.kx, w.y + 2 - fly - (w.jz || 0) + bob, w.f);
+    const wind = w.sk && w.sk.ph === 'wind' ? 1 : 0, hitting = !wind && (w.sk || w.cd > 1.02) ? 1 : 0; // it crouches back before a leap and stretches out into it, whatever its frames
+    const tone = s => w.hit > 0 ? tinted(s, '#ffffff', 1) : w.ice > 0 ? tinted(s, '#8ad8ff') : w.burn > 0 ? tinted(s, '#ff6a2a') : s;
+    if (full) { const own = full[2] > 6, still = w.ice > 0 ? 0 : 1, k = own ? .4 : 1, c = tone(s); c.foot = s.foot;
+      tallQ(g, c, Math.round(px + w.kx), Math.round(py + 2 - fly - (w.jz || 0) + bob * still), w.f, VW, VH, null, { rot: mv ? (.04 + Math.sin(ph) * .025) * still : (wind * -.13 + hitting * .1) * k, kx: 1 - wind * .08 * k + hitting * .09 * k + (mv || wind || hitting ? 0 : -Math.sin(ph) * .012 * still), ky: 1 - wind * .1 * k - hitting * .04 * k + (mv ? Math.sin(ph * 2) * .025 : wind || hitting ? 0 : Math.sin(ph) * .03) * still, al: 1 });
+      if (w.he && NH[w.he]) PL.qi(g, px, py - fly, NH[w.he][1], T + (w.hx || 0), w.boss ? 14 : 5, w.boss ? 60 * sc : 34, .8); return; }
+    if (xb) { g.save(); g.translate(px, py); g.rotate((w.f || 1) * (mv ? .05 + Math.sin(ph) * .03 : wind * -.13 + hitting * .1)); g.scale(mv ? 1 : 1 - Math.sin(ph) * .015 - wind * .08 + hitting * .09, mv ? 1 + Math.sin(ph * 2) * .03 : 1 + Math.sin(ph) * .035); g.translate(-px, -py); }
+    draw(tone(s), w.x + w.kx, w.y + 2 - fly - (w.jz || 0) + bob, w.f);
     if (xb) g.restore();
     if (w.he && NH[w.he]) PL.qi(g, px, py - fly, NH[w.he][1], T + (w.hx || 0), w.boss ? 14 : 5, w.boss ? 60 * sc : 34, .8);
   }]);
@@ -3095,7 +3105,7 @@ function render() {
     if (d.a !== o.a) { const first = o.a === undefined; o.a = d.a; if (!first && Array.isArray(d.at) && Number.isFinite(d.at[0]) && Number.isFinite(d.at[1])) { o.atkT = T + .3; o.atF = d.at[0] > o.x ? 1 : -1; OSHOTS.push({ x: o.x, y: o.y - 30, tx: d.at[0], ty: d.at[1], t0: T, c: (NH[d.he] || NH.kim)[1] }); } } // their strike flies to what they hit (only to be seen: the damage is theirs)
     if (d.m && typeof d.m.t === 'string' && d.m.i !== o.mi) { const first = o.mi === undefined; o.mi = d.m.i; if (!first || Date.now() - (+d.m.mt || 0) < 15000) { const t = d.m.t.slice(0, 80); o.bub = { t, T: T + 6 }; say(String(d.n || 'Đạo hữu').slice(0, 16), t); } }
     if (o.bad || !inView(o.x, o.y)) continue;
-    D.push([o.y, () => { try { const fly = d.p === 'fly', hit = T < (o.atkT || 0) && !fly, pose = hit ? 'cast' : fly ? 'fly' : d.p === 'sit' ? 'sit' : o.mv ? 'walk' : 'stand', fr = pose === 'walk' ? ((T * 10) | 0) % 4 : pose === 'fly' ? ((T * 4) | 0) % 6 : pose === 'stand' ? ((T * 1.6) | 0) % 2 : 0;
+    D.push([o.y, () => { try { const fly = d.p === 'fly', hit = T < (o.atkT || 0) && !fly, pose = hit ? 'cast' : fly ? 'fly' : d.p === 'sit' ? 'sit' : o.mv ? 'walk' : 'stand', fr = pose === 'walk' ? ((T * 19) | 0) % 12 : pose === 'fly' ? ((T * 4) | 0) % 6 : pose === 'stand' ? ((T * 3) | 0) % 4 : 0;
       const v = hit ? 'side' : fly || pose === 'sit' ? 'front' : ['front', 'back', 'side'].includes(d.v) ? d.v : 'front', y = o.y - (fly ? 14 : 0);
       shadow(o.x, o.y, fly ? 5 : 6); if (d.r >= 2 && d.r < 8) PL.qi(g, o.x - cx, y - cy, (NH[d.he] || ['', '#f0e0a0'])[1], T, 3 + d.r * 2, 58, .75); if (fly) draw(BIG, o.x, y + 6, d.f); drawP(w, pose, hit ? Math.min(3, (3 - (o.atkT - T) / .1) | 0) : fr, v, o.x, y + 2, hit ? o.atF : d.f < 0 ? -1 : 1); } catch (e) { o.bad = 1; } }]);
   }
@@ -3115,18 +3125,18 @@ function render() {
       g.globalAlpha = .7 * k; g.fillStyle = '#fffbe8'; for (let i = 0; i < 6; i++) { const a = T * 2.4 + i * 1.047; g.fillRect(Math.round(hero.x + Math.cos(a) * r - cx), Math.round(hero.y + Math.sin(a) * r * .42 - cy), 1, 1); } g.restore(); }
     if (hero.fly) { for (let i = hero.trail.length - 1; i > 0; i -= 3) { const [ax, ay] = hero.trail[i]; g.globalAlpha = .2; draw(tinted(P_(hero.look, 'fly', 0), '#a8e8ff', .8), ax, ay + 2, hero.f); } g.globalAlpha = 1; draw(BIG, hero.x, y + 6, hero.f); }
     // a strike plays wind-up, cut, follow-through, recover; a cast gathers, pushes, raises, holds
-    const pose = hero.fly ? 'fly' : asc ? 'sit' : hero.pose, pt = hero.pt || 0, fr = pose === 'walk' ? ((T * 10) | 0) % 4 : pose === 'fly' ? ((T * 4) | 0) % 6 : pose === 'strike' ? Math.min(3, pt / .06 | 0) : pose === 'cast' ? Math.min(3, pt / .11 | 0) : ((T * 1.6) | 0) % 2;
+    const pose = hero.fly ? 'fly' : asc ? 'sit' : hero.pose, pt = hero.pt || 0, fr = pose === 'walk' ? ((T * 19) | 0) % 12 : pose === 'fly' ? ((T * 4) | 0) % 6 : pose === 'strike' ? Math.min(3, pt / .06 | 0) : pose === 'cast' ? Math.min(3, pt / .11 | 0) : ((T * 3) | 0) % 4;
     const hv = pose === 'fly' || pose === 'sit' ? 'front' : pose === 'strike' ? 'side' : hero.view, held = hero.weapon && !hero.fly && !hero.med && pose !== 'sit' && pose !== 'strike' && pose !== 'cast' && !(isPhu(hero.weapon) && hero.atk > 0);
     const aim = hero.weapon && !isPhu(hero.weapon) && !hero.fly && !hero.med && pose === 'cast'; // thrust forward with the casting arm
     const behind = held && (hero.weapon.startsWith('phien') || hero.weapon === 'amthi' || hv !== 'back'); // the weapon shows behind its bearer (a banner from every side), so it never veils the face
-    if (behind) holdAt(hero.weapon, hero.x, y, hero.f, hv, pose, fr, cx, cy); // seen from behind, the blade is half behind the body
+    if (behind) holdAt(hero.weapon, hero.x, y, hero.f, hv, pose, fr, cx, cy, LOOK[hero.look]); // seen from behind, the blade is half behind the body
     const tl = tallSprite(LOOK[hero.look], pose, fr, hv); // the tall figure goes on the finer people layer (tallFlush), not into the scene
     if (tl) { const n0 = TQ.length; tallQ(g, tl, Math.round(hero.x - cx), Math.round(y + 2 - cy), hero.f, VW, VH, S && orbHave().length === 5 && !hero.fly ? vanTuong : null); if (TQ.length > n0) TQ[n0].ghost = 1; } else draw(P_(hero.look, pose, fr, hv), hero.x, y + 2, hero.f);
-    if (held && !behind) holdAt(hero.weapon, hero.x, y, hero.f, hv, pose, fr, cx, cy);
+    if (held && !behind) holdAt(hero.weapon, hero.x, y, hero.f, hv, pose, fr, cx, cy, LOOK[hero.look]);
     if (isPhu(hero.weapon) && !hero.fly && !hero.med && (pose === 'strike' || pose === 'cast' || hero.atk > 0)) { const wv = WV(hero.weapon); g.save(); g.translate(Math.round(hero.x + hero.f * 15 - cx), Math.round(y - 30 - cy)); g.rotate(hero.f * (.35 + Math.sin(T * 9) * .08)); g.drawImage(wv, -wv.width / 2 | 0, -wv.height / 2 | 0); g.restore(); }
-    if (aim) { const [hx, hy] = tallSprite(LOOK[hero.look], 'cast', fr, 'side') ? TALL_CAST_HAND[fr] : [8, -30]; inHand(hero.weapon, hero.x + hero.f * hx, y + 2 + hy, hero.f, hero.weapon.startsWith('phien') || hero.weapon === 'amthi' ? -1.15 : -.5, cx, cy); }
+    if (aim) { const [hx, hy] = tallSprite(LOOK[hero.look], 'cast', fr, 'side') ? tallHand(LOOK[hero.look], 'cast', fr) : [8, -30]; inHand(hero.weapon, hero.x + hero.f * hx, y + 2 + hy, hero.f, hero.weapon.startsWith('phien') || hero.weapon === 'amthi' ? -1.15 : -.5, cx, cy); }
     if (pose === 'strike' && !isPhu(hero.weapon)) { // the blade follows the arm, and a pale crescent trails the cut
-      if (hero.weapon) { const [hx, hy, a] = (tallSprite(LOOK[hero.look], 'strike', fr, 'side') ? TALL_STRIKE_HAND : STRIKE_HAND)[fr]; inHand(hero.weapon, hero.x + hero.f * hx, y + 2 + hy, hero.f, a, cx, cy); }
+      if (hero.weapon) { const [hx, hy, a] = tallSprite(LOOK[hero.look], 'strike', fr, 'side') ? [...tallHand(LOOK[hero.look], 'strike', fr), TALL_CUT[fr]] : STRIKE_HAND[fr]; inHand(hero.weapon, hero.x + hero.f * hx, y + 2 + hy, hero.f, a, cx, cy); }
       if (fr === 1 || fr === 2) { const H = hero.weapon && heldWeapon(hero.weapon), R = (H ? 30 + H.grade * 3 : 20) * HELD_K; g.save(); g.translate(Math.round(hero.x + hero.f * 6 - cx), Math.round(y - 30 - cy)); g.scale(hero.f, 1); g.globalAlpha = fr === 1 ? .9 : .45;
         const arc = (r, w, col, a0, a1) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, a0, a1); g.stroke(); };
         arc(R - 4, 8, H ? H.col[1] : '#c8e6ff', -1.5, fr === 1 ? .35 : 1.15); arc(R, 3, H ? H.col[2] : '#f0f8ff', -1.7, fr === 1 ? .4 : 1.2); arc(R + 1, 1, '#ffffff', -1.3, fr === 1 ? .3 : 1); g.restore(); } }

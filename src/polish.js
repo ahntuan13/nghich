@@ -66,7 +66,7 @@ const PL = (() => {
   const kings = new WeakMap();
   function king(c) { let k = kings.get(c); if (k) return k; k = mk(c.width, c.height); const g = k.getContext('2d'); g.drawImage(c, 0, 0); const im = g.getImageData(0, 0, c.width, c.height), d = im.data, w = c.width, h = c.height;
     const on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 60;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (!d[i + 3]) continue; const l = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11, e = !on(x - 1, y) || !on(x + 1, y) || !on(x, y - 1) || !on(x, y + 1);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (d[i + 3] <= 60) continue; /* faint dust of a falling body stays as it is */ const l = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11, e = !on(x - 1, y) || !on(x + 1, y) || !on(x, y - 1) || !on(x, y + 1);
       if (e) { d[i] = 255; d[i + 1] = 92; d[i + 2] = 40; } else { d[i] = Math.min(255, l * 1.15 + 34); d[i + 1] = l * .52 + d[i + 1] * .16; d[i + 2] = l * .44 + d[i + 2] * .16; } }
     g.putImageData(im, 0, 0); kings.set(c, k); return k; }
 
@@ -84,8 +84,9 @@ const PL = (() => {
   }
 
   // the light a sheet throws on what is round it, by the first word of its name
-  const LIGHT = { fire: '255,130,40', ice: '110,200,255', lightning: '180,160,255', nature: '120,230,110', wind: '180,255,220', melee: '255,225,150' };
-  const lightOf = k => LIGHT[k.split('-')[0]];
+  const LIGHT = { fire: '255,130,40', ice: '110,200,255', lightning: '180,160,255', nature: '120,230,110', wind: '180,255,220', melee: '255,225,150',
+    'xf-sword_rain': '255,215,110', 'xf-lotus': '120,230,110', 'xf-frost_shard': '110,200,255', 'xf-phoenix': '255,130,40', 'xf-stone_spike': '230,180,100', 'xf-taiji': '255,220,120', 'xf-tribulation': '180,160,255', 'xf-ascend': '255,220,130' };
+  const lightOf = k => LIGHT[k] || LIGHT[k.split('-')[0]];
 
   // a blow landing: a ring running out over the ground and sparks thrown up. k: 0..1 through its life
   function burst(g, x, y, col, k, big) {

@@ -59,3 +59,6 @@ The pack's terms allow use and alteration in any project, commercial included; t
 # Xianxia Pixel Pack 2.1, CC0 1.0 — the new beasts in img/xp/ (xbeasts.js)
 Fifteen kinds of beast, two red kings and the flood dragon Thương Giao are cut from the pack's mob and boss sheets and
 turned to face right; common beasts at half size, kings full size and washed red. CC0 asks for no attribution; it is given here with thanks.
+Since 31/12/2026 also: the hero's side view (from the fan scholar and the swordswoman, weapons taken off, tools/tall/pose.py),
+the beasts at their full size with the pack's attack and death frames (tools/beastgen/full.py), the talk portraits
+(img/xp/faces.png) and nine spell effects recoloured by element (img/fx/xf-*.png, tools/xpack/make.py).
