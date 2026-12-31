@@ -4,17 +4,19 @@
 // things only when both sides have agreed. What a drop is comes from the moment the beast fell, stamped by the server.
 // Tu vi still lives in each player's own save, as everywhere else in the game.
 'use strict';
-// [id, name, cấp, opens at realm, elite [art, name, scale], king [art, name, scale], elite's and king's health, places in GEAR14 that drop, [other drop, how many]]
+// [id, name, cấp, opens at realm, the five kings' [art, name, scale], the one elite's, their health, places in GEAR14 that dropped before CO_NEW, [other drop, how many], look, [purple, gold] piece since]
 // health: about 25 seconds and 5 minutes for one player of that realm with its weapon
 const CO_ROWS = [
-  ['co_truc', 'Vạn Thú Nguyên', 13, 2, ['haclang', 'Hắc Phong Tinh Anh', 1.3], ['baohao', 'Bào Hào Vương', 1.8], 32000, 390000, [2, 3], ['yeudan1', 3], { ...NH_LOOK.moc }],
-  ['co_ket', 'Huyết Nguyệt Nguyên', 17, 3, ['tamkhuyen', 'Tam Khuyển Tinh Anh', 1.3], ['hinhthien', 'Hình Thiên Vương', 2.2], 55000, 650000, [4, 5, 6], ['yeudan3', 1], { ...NH_LOOK.moc, tint: [150, 80, 50, .32], patch: 'red', trees: ['pine', 'maple'], plants: ['twigs', 'pebbles'], rocks: 30, dry: 1 }],
-  ['co_anh', 'Thương Long Uyên', 21, 4, ['daxoa', 'Dạ Xoa Tinh Anh', 1.5], ['thuonggiao', 'Thương Long Vương', 1.4], 90000, 1100000, [7, 8, 9], ['yeudan4', 1], { ...NH_LOOK.thuy }],
+  ['co_truc', 'Vạn Thú Nguyên', 13, 2, ['haclang', 'Hắc Phong Vương', 1.3], ['baohao', 'Bào Hào Tinh Anh', 1.8], 32000, 390000, [2, 3], ['yeudan1', 3], { ...NH_LOOK.moc }, [3, 14]],
+  ['co_ket', 'Huyết Nguyệt Nguyên', 17, 3, ['tamkhuyen', 'Tam Khuyển Vương', 1.3], ['hinhthien', 'Hình Thiên Tinh Anh', 2.2], 55000, 650000, [4, 5, 6], ['yeudan3', 1], { ...NH_LOOK.moc, tint: [150, 80, 50, .32], patch: 'red', trees: ['pine', 'maple'], plants: ['twigs', 'pebbles'], rocks: 30, dry: 1 }, [6, 9]],
+  ['co_anh', 'Thương Long Uyên', 21, 4, ['daxoa', 'Dạ Xoa Vương', 1.5], ['thuonggiao', 'Thương Long Tinh Anh', 1.4], 90000, 1100000, [7, 8, 9], ['yeudan4', 1], { ...NH_LOOK.thuy }, [8, 9]],
 ];
+// one Tinh Anh ('v' on the server, the big one) and five Vương ('t0'..'t4') a ground, as Ahn's sheet has it (31/12). The server's keys and rules are as they were
+const CO_NEW = Date.UTC(2026, 11, 31, 17); // what fell before this moment (midnight in Việt Nam) is read by the old odds, or everyone's gear would change under them
 const HUNT = { elites: 5, cap: m => m === 'v' ? 10 : 60, back: m => m === 'v' ? 600e3 : 120e3, every: 450 }; // cap (of 1000) a blow and the return are the rules' own numbers
 const CO = {}, CO_FIELDS = {};
-for (const [id, n, lv, r, elite, king, hpE, hpK, pool, mat, look] of CO_ROWS) { CO[id] = { elite, king, hpE, hpK, pool, mat }; CO_FIELDS[id] = { ...look, n, lv, req: [r, 0], co: 1, mon: [] }; }
-const HUNTED = new Set([14, ...CO_ROWS.flatMap(r => r[8])]); /* 14: chapter I's own last set, only on the Ngũ Hành grounds (ch2.js), never in a pool here */ // these weapons and robes are won here, no longer bought or opened by realm
+for (const [id, n, lv, r, elite, king, hpE, hpK, pool, mat, look, two] of CO_ROWS) { CO[id] = { elite, king, hpE, hpK, pool, mat, lv, two }; CO_FIELDS[id] = { ...look, n, lv, req: [r, 0], co: 1, mon: [] }; }
+const HUNTED = new Set([14, ...CO_ROWS.flatMap(r => r[8])]); /* 14: chapter I's own last set */ // these weapons and robes are won here, no longer bought or opened by realm
 for (const i of HUNTED) { const { out, at } = GEAR14[i]; OUTFITS[out][2] = 'drop'; DROP_NEED[out] = at; } // where each falls is written in ch2.js
 { let i = OUT_ST.length; while (i--) if (OUTFITS[i][2] === 'drop' && !DROP_NEED[i]) console.warn('no realm for robe', i); }
 
@@ -26,18 +28,26 @@ function coItem(it) {
   if (!it || !Object.hasOwn(CO, it.g) || !/^(v|t[0-4])$/.test(it.m) || !Number.isFinite(it.s)) return null;
   const key = it.g + it.m + it.s; if (CO_MEMO.has(key)) return CO_MEMO.get(key);
   const P = CO[it.g], king = it.m === 'v', roll = n => { let h = Math.imul((it.s % 4294967296) ^ (n * 0x9e3779b9), 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
-  let o; if (!king && roll(1) >= .2) o = { mat: P.mat[0], n: P.mat[1], name: ITEM[P.mat[0]][0] + (P.mat[1] > 1 ? ' ×' + P.mat[1] : '') };
+  const now = it.s >= CO_NEW, luck = roll(1), gold = king ? byLv(...ELITE_Q[0], P.lv) : 0, pur = byLv(...(king ? ELITE_Q[1] : KING_CH), P.lv), mats = P.mat[1] * (now && king ? 3 : 1);
+  let o; if (now ? luck >= gold + pur : !king && luck >= .2) o = { mat: P.mat[0], n: mats, name: ITEM[P.mat[0]][0] + (mats > 1 ? ' ×' + mats : '') };
   else {
-    const i = P.pool[roll(2) * P.pool.length | 0], q = king ? (roll(3) < .4 ? 2 : 1) : roll(3) < .3 ? 1 : 0, wep = roll(4) < .5, G = GEAR14[i], more = {};
+    const i = now ? P.two[luck < gold ? 1 : 0] : P.pool[roll(2) * P.pool.length | 0], q = king ? (roll(3) < .4 ? 2 : 1) : roll(3) < .3 ? 1 : 0, wep = roll(4) < .5, G = GEAR14[i], more = {};
     const lines = CO_LINE[wep ? 'wep' : 'robe'].slice(); for (let k = 0; k < q; k++) { const [a, v] = lines.splice(roll(5 + k) * lines.length | 0, 1)[0]; more[a] = v; }
     const plus = g => { const r = { ...g }; for (const a in more) r[a] = (r[a] || 0) + more[a]; return r; }, tag = CO_Q[q] && ` · ${CO_Q[q]}`;
     if (wep) { const g = plus(GEAR_WEP[G.wep].g); g.mul = Math.round(g.mul * (1 + q * .06) * 100) / 100; o = { wep: G.wep, q, g, name: CX_WEP.find(r => r[0] === G.wep)[1] + tag }; }
     else { const [hp, el, sh, g] = OUT_ST[G.out]; o = { robe: G.out, q, st: [Math.round((hp + q * .02) * 100) / 100, el, sh, plus(g)], name: OUTFITS[G.out][0] + tag }; }
-    o.at = G.at; o.bac = Math.round(GEAR_WEP[G.wep].price * .05 * (1 + q));
+    o.at = G.at; o.c = GEAR_Q[i]; o.bac = Math.round(GEAR_WEP[G.wep].price * .05 * (1 + q));
   }
   CO_MEMO.set(key, o); return o;
 }
-{ let gear = 0, king = 0; for (let s = 1798e9; s < 1798e9 + 4000; s++) { const a = coItem({ g: 'co_ket', m: 't1', s }), b = coItem({ g: 'co_ket', m: 'v', s }); if (!a.mat) gear++; if (b.q === 2) king++; if (b.mat) console.assert(0, 'a king always drops gear'); } CO_MEMO.clear();
+// what each of n members finds besides the server's one drop: { gear: place in GEAR14 or -1, items, st2 }
+function coExtra(w, n, rnd) {
+  const P = Object.values(CO).find(c => c.lv === w.lv), el = w.m === 'v', each = PT_DROP[n] / n, more = (PT_DROP[n] - 1) / n, r = rnd(), gold = el ? byLv(...ELITE_Q[0], w.lv) * more : 0, pur = byLv(...(el ? ELITE_Q[1] : KING_CH), w.lv) * more;
+  return { gear: r < gold ? P.two[1] : r < gold + pur ? P.two[0] : -1, items: kiepRow([], el ? 1 : 0, w.lv).filter(([, ch]) => rnd() < ch * each).map(([it]) => [it, 1]), st2: rnd() < byLv(...KING_CH, w.lv) * each ? Math.round(lvPow(w.lv) / 2) * (el ? 4 : 1) : 0 };
+}
+{ let gear = 0, king = 0; for (let s = 1798e9; s < 1798e9 + 4000; s++) { const a = coItem({ g: 'co_ket', m: 't1', s }), b = coItem({ g: 'co_ket', m: 'v', s }); if (!a.mat) gear++; if (b.q === 2) king++; if (b.mat) console.assert(0, 'the big one always dropped gear'); } CO_MEMO.clear();
+  let g4 = 0, g3 = 0, k3 = 0; for (let s = CO_NEW; s < CO_NEW + 4000; s++) { const a = coItem({ g: 'co_ket', m: 'v', s }), b = coItem({ g: 'co_ket', m: 't1', s }); if (a.c === 4) g4++; if (a.c === 3) g3++; if (b.c === 3) k3++; } CO_MEMO.clear(); console.assert(g4 > 160 && g4 < 320 && g3 > 290 && g3 < 450 && k3 > 1150 && k3 < 1500, 'shared odds', g4, g3, k3);
+ 
   console.assert(gear > 650 && gear < 950 && king > 1450 && king < 1750 && !coItem({ g: 'toString', m: 'v', s: 1 }), 'drop odds', gear, king); }
 
 const Coop = (() => {
@@ -73,11 +83,11 @@ const Coop = (() => {
         first = false; }, e => { fail('vào bãi săn chung')(e); X.toast('Bãi săn chung chưa mở trên máy chủ.'); }),
       d.onValue(ref('mv/' + g), s => { pos = s.val() || {}; }, () => {})];
   }
-  function spawn(W) { // the king in the middle, the elites round it, each on the nearest open spot
+  function spawn(W) { // the elite in the middle, the kings round it, each on the nearest open spot
     const P = CO[g], free = (x, y) => { for (let r = 0; r < 500; r += 8) for (let a = 0; a < 6.28; a += .4) { const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r * .7; if (X.walkable(px | 0, py | 0)) return [px | 0, py | 0]; } return [x, y]; };
     const put = (m, [art, n, sc], hp, x, y, title, bite) => { const w = X.MON(art, ...free(x, y), n); w.lv = CO_FIELDS[g].lv; w.max = hp; w.m = m; w.co = 1; w.pend = 0; w.sent = 0; w.boss = { key: m, sc, drops: [], tier: 1, title, bite }; W.mon.push(w); };
-    put('v', P.king, P.hpK, W.w * .5, W.h * .42, 'Boss Vương', 2.6);
-    for (let i = 0; i < HUNT.elites; i++) { const a = i / HUNT.elites * 6.283 + .5; put('t' + i, P.elite, P.hpE, W.w * .5 + Math.cos(a) * W.w * .3, W.h * .45 + Math.sin(a) * W.h * .28, 'Tinh Anh', 1.4); }
+    put('v', P.king, P.hpK, W.w * .5, W.h * .42, 'Boss Tinh Anh', 2.6);
+    for (let i = 0; i < HUNT.elites; i++) { const a = i / HUNT.elites * 6.283 + .5; put('t' + i, P.elite, P.hpE, W.w * .5 + Math.cos(a) * W.w * .3, W.h * .45 + Math.sin(a) * W.h * .28, 'Boss Vương', 1.4); }
   }
   const gone = (v, m) => v && v.dead && now() < v.dead + HUNT.back(m) + 1500;
   function step(dt, id) { // every frame, after the beasts have moved
@@ -110,7 +120,7 @@ const Coop = (() => {
     X.sheet('impacts-death-poof', w.x, w.y - 8);
     const n = party && v.p === party.id ? Math.max(1, Object.entries(party.m).filter(([u, o]) => u === me || o.w === g).length) : 1;
     if (ours) X.reward(w, m === 'v' ? 40 : 4, n, v.k === me);
-    if (v.k !== me) X.toast(`${short(v.kn)} hạ ${w.n}` + (ours ? `, tổ đội chia ${n} phần tu vi.` : '.'));
+    if (v.k !== me) X.toast(`${short(v.kn)} hạ ${w.n}` + (ours ? `, tổ đội ${n} người chia tu vi.` : '.'));
   }
 
   // ---------- parties: up to five, for as long as they play ----------
@@ -175,7 +185,7 @@ const Coop = (() => {
   }
   const pic = o => o.mat ? X.itemIcon(o.mat) : o.wep ? weapon(o.wep) : gearRobeIcon(OUTFITS[o.robe][1]);
   const text = o => o.mat ? ITEM[o.mat][2] : (o.wep ? `Sát thương x${o.g.mul}` + (gearText(o.wep, o.g) ? ' · ' + gearText(o.wep, o.g) : '') : `Khí huyết +${Math.round(o.st[0] * 100)}%` + (o.st[1] ? `, kháng ${X.NH[o.st[1]][0]} ${Math.round(o.st[2] * 100)}%` : '') + X.giftText(o.st[3])) + `. Dùng từ ${rname(...o.at)}.`;
-  function row(u, it, more) { const o = coItem(it); if (!o) return; const li = el('li', '', u), c = el('canvas', '', li), im = pic(o); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); const s = el('span', '', li); s.style.flex = 1; el('b', o.name, s); el('br', '', s); el('small', text(o), s); more(li); }
+  function row(u, it, more) { const o = coItem(it); if (!o) return; const li = el('li', '', u), c = el('canvas', '', li), im = pic(o); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); const s = el('span', '', li); s.style.flex = 1; { const b = el('b', o.name, s); if (o.c != null) b.style.color = QUAL[o.c][2]; } el('br', '', s); el('small', text(o), s); more(li); }
 
   // ---------- the bag: wearing, using, selling ----------
   const canWear = o => S().r > o.at[0] || (S().r === o.at[0] && (S().s | 0) >= o.at[1]);

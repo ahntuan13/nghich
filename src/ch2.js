@@ -8,15 +8,13 @@ const C2_BEASTS = {
   cothan: { mob: [['ct_thi', 'Cổ thi', 112, 104, 'moc'], ['ct_mat', 'Bách nhãn ma', 124, 98, 'hoa', 6], ['ct_tram', 'Hắc tinh nhãn', 140, 92, 'kim', 6]], king: ['ct_v', 'Cổ Thần Thủ Vương', 200, 188, 'tho'], elite: ['ct_t', 'U Minh Quỷ Tướng', 200, 162, 'kim'] },
 };
 // how rich each ground is: tp, linh thạch trung phẩm against a plain beast's; core, the yêu đan of its realm and how often a common beast leaves one;
-// gear, the place in GEAR14 (gear.js) that common beasts, the king and the elite leave: thường, vừa, mạnh, as Ahn asked
+// weapons and robes fall by their colour (loot.js)
 const C2_PAY = {
-  hoadong2: { tp: 1, core: ['yeudan3', .03], gear: [4, 5, 6] },
-  loantinh: { tp: 2, core: ['yeudan4', .03], gear: [5, 7, 8] },
-  cothan: { tp: 2.6, core: null, gear: [7, 8, 9] },
+  hoadong2: { tp: 1, core: ['yeudan3', .03] },
+  loantinh: { tp: 2, core: ['yeudan4', .03] },
+  cothan: { tp: 2.6, core: null },
 };
-// chapter I has five sets: 0 and 1 at the smith's and by realm, 2, 3 and 14 on the Ngũ Hành grounds. [common beast's, king's]
-const C1_GEAR = { nh: [2, 3], vm: [3, 14] };
-const GEAR_CH = [.003, .08, .3], C2_ELITE = { ch: .02, stay: 300 }; // chances of a piece from a common beast, a king, an elite; an elite comes after one common kill in fifty and stays five minutes
+const C2_ELITE = { ch: .02, stay: 300 }; // an elite comes after one common kill in fifty and stays five minutes
 const C2_HP = { king: NH_KING_HP, elite: 15, chief: 4 }; // times a common beast's
 const C2_CHIEF = { c2_hoa: { title: 'Cường địch', tp: 60, back: 900 }, c2_ta: { title: 'Cường địch', tp: 120, back: 900 } };
 
@@ -50,7 +48,7 @@ for (const id in C2_BEASTS) { const F = C2_FIELDS[id], B = C2_BEASTS[id]; Object
   for (const [k, n, w, h, el, fly] of [...B.mob, B.king, B.elite]) { const W = Math.round(w / 1.5), H = Math.round(h / 1.5);
     XB[k] = [W, H, 3, n, Math.round(W * .3), fly || 0]; XB_FULL[k] = [w, h, 13]; BEAST[k] = { w: W, h: H, sh: XB[k][4], label: H + 6, name: n, fly: fly || 0, eyes: [] };
     const im = new Image(); im.src = (window.XP_IMG && XP_IMG[k]) || 'img/xp/' + k + '.png'; XB_IMG[k] = im; NH_KIND[k] = el; }
-  for (const [k, n] of B.mob) { DROPS[k] = F.core ? [F.core, ['tuyetnam', .03]] : [['tuyetnam', .04]]; CX_BEAST.push([k, n, F.lv, F.n, F.core ? ITEM[F.core[0]][0] + ', linh thạch trung phẩm' : 'Linh thạch trung phẩm, tu vi']); } }
+  for (const [k, n] of B.mob) { DROPS[k] = [...(F.core ? [F.core] : []), ['tuyetnam', .05], ['huyetsam', .15]]; CX_BEAST.push([k, n, F.lv, F.n, F.core ? ITEM[F.core[0]][0] + ', linh thạch trung phẩm' : 'Linh thạch trung phẩm, tu vi']); } }
 for (const id in C2_FIELDS) { C2_FIELDS[id].ch = 2; C2_FIELDS[id].c2 = 1; C2_FIELDS[id].mon ||= []; }
 // kings: yêu đan, bí tịch now and then; elites: more of each, and the rarest manual. Row as in items.js
 BOSSES.push(
@@ -71,14 +69,7 @@ const c2Clean = items => { let v = 0; for (const k in C2_GONE) { v += (items[k] 
 { const it = { ketkim: 2, thit: 1, yeudan1: 3 }; console.assert(c2Clean(it) === 201 && Object.keys(it).join() === 'yeudan1' && Object.keys(C2_GONE).every(k => !ITEM[k]), 'old items'); }
 console.assert(C2_SELL.yeudan3 < 5 * C2_SELL.yeudan1 + 50 && Object.keys(C2_SELL).every(k => ITEM[k]), 'merchant');
 
-// which piece a fallen beast leaves: a place in GEAR14, or -1. rank: 0 common, 1 king, 2 elite
-const gearOf = id => C2_FIELDS[id] ? C2_FIELDS[id].gear : /^(nh|vm)_/.test(id) ? C1_GEAR[id.slice(0, 2)] : null;
-const gearRoll = (id, rank, r) => { const G = gearOf(id || ''); return G && G[rank] != null && r < GEAR_CH[rank] ? G[rank] : -1; };
-for (const i of HUNTED) { const L = []; for (const id in C2_BEASTS) { const j = C2_PAY[id].gear.indexOf(i); if (j >= 0) L.push(`${['quái thường', 'Quái Vương', 'Tinh Anh'][j]} ${C2_FIELDS[id].n}`); }
-  if (C1_GEAR.nh.includes(i)) L.push(`${['quái thường', 'Quái Vương'][C1_GEAR.nh.indexOf(i)]} bãi Ngũ Hành cấp 13`); if (C1_GEAR.vm.includes(i)) L.push(`${['quái thường', 'Quái Vương'][C1_GEAR.vm.indexOf(i)]} bãi Ngũ Hành cấp 14`);
-  if (CO_ROWS.some(r => r[8].includes(i))) L.push('bãi săn chung (có Tinh phẩm, Vương phẩm, giao dịch được)'); CX_WEP.find(r => r[0] === GEAR14[i].wep)[7] = 'Rơi từ ' + L.join(', ') + '.'; }
-console.assert(gearRoll('hoadong2', 0, 0) === 4 && gearRoll('cothan', 2, .1) === 9 && gearRoll('vm_kim', 1, 0) === 14 && gearRoll('vm_kim', 2, 0) === -1 && gearRoll('soi', 1, 0) === -1 && gearRoll('hoadong2', 0, .01) === -1, 'gear roll');
-console.assert([...HUNTED].every(i => Object.keys(C2_PAY).concat('nh_moc', 'vm_moc').some(id => gearOf(id).includes(i))), 'every hunted piece falls somewhere');
+for (const i in GEAR14) if (GEAR14[i].at[0] <= GEAR_OPEN) { const r = CX_WEP.find(r => r[0] === GEAR14[i].wep), f = gearFrom(+i); r[7] = (HUNTED.has(+i) ? '' : r[7].replace('.', ', hoặc rơi từ ')) + (HUNTED.has(+i) ? f[0].toUpperCase() + f.slice(1) : f) + (CO_ROWS.some(R => R[11].includes(+i)) ? '; bãi săn chung (có Tinh phẩm, Vương phẩm, giao dịch được)' : '') + '.'; }
 
 // ---------- the maps ----------
 const C2_IM = {}; for (const k of ['skull', 'ribs', 'cone', 'titan', 'sword', 'stele', 'coral', 'jelly', 'jade', 'phoenix', 'forge', 'boat', 'totem']) { const im = new Image(); im.src = (window.XP_IMG && XP_IMG['c2_' + k]) || 'img/xp/c2_' + k + '.png'; C2_IM[k] = im; }
