@@ -9,16 +9,16 @@ const WORLD = [
   ['hangnhac', 'Hằng Hà Phái', 209, 101, [1, 0], 0, 'hangnhac', 'Tông kiếm tu trên núi Hằng Hà. Sơn môn, bậc đá dài, ngoại viện của tạp dịch, năm viện Kim Mộc Thủy Hỏa Thổ, chủ viện và hậu sơn.'],
   ['huyendao', 'Huyệt Phù Phái', 274, 121, [1, 0], 0, 'huyendao', 'Tông phù lục, đối thủ lâu năm của Hằng Hà: bùa vẽ bằng huyết mực, tung ra là nổ. Chưởng môn Phúc Lãng Khách; Thú Cốc phía tây để đệ tử thử bùa, cuối cốc có Thương Giao.'],
   ['thiam', 'Âm Phiến Phái', 149, 167, [1, 0], 0, 'thiam', 'Chi nhánh của Thi Tông giữa đầm sương tím, chuyên luyện thi khôi. Ba tầng sân mái ngói đen; Mộ Địa phía đông nhốt những xác luyện dở.'],
-  ['hoaphan', 'Hỏa Phần Quốc', 65, 115, [3, 0], 1, null, 'Đất núi lửa phía tây, tổng đàn Thi Tông. Mở ở chương 2.'],
-  ['tumahai', 'Tu Ma Hải', 382, 173, [3, 0], 1, null, 'Biển của tu sĩ đánh nhau giành linh mạch; ngoại vi nhiều tông nhỏ như Đấu Tà phái. Mở ở chương 2.'],
-  ['loantinh', 'Loạn Tinh', 446, 228, [3, 2], 1, null, 'Vòng tinh cầu vỡ giữa biển, một trong những chỗ nguy hiểm nhất Tu Ma Hải. Phụ bản chương 2.'],
+  ['hoaphan', 'Hỏa Quốc', 65, 115, [3, 0], 1, 'hoaquoc', 'Nước xây trên đất núi lửa phía tây: kênh dung nham, Phượng Hoàng Đài, Hỏa Điện. Hạ Chưởng môn Hỏa Quốc được Anh Nguyên Quả để lên Kết Đan Viên Mãn.'],
+  ['tumahai', 'Cổ Thần Chi Địa', 382, 173, [4, 0], 1, 'cothan', 'Hẻm đỏ trong Tu Ma Hải, nơi hài cốt cổ thần nằm lại. Yêu thú cấp 20, nhiều linh thạch trung phẩm và tu vi nhất chương II. Đi sâu vào trong là Đấu Tà phái.'],
+  ['loantinh', 'Loạn Tinh', 446, 228, [3, 3], 1, 'loantinh', 'Cổng vào Tu Ma Hải: những đảo đá vỡ nối nhau trên mây. Yêu thú cấp 18, rơi Yêu đan cấp 3 và linh thạch trung phẩm.'],
   ['soquoc', 'Sở Quốc', 380, 72, [4, 0], 2, null, 'Nước lớn phía đông bắc, có Vân Thiên Tông giỏi luyện đan trên biển mây. Mở ở chương 3.'],
   ['tuyetvuc', 'Tuyết Vực', 247, 228, [4, 0], 2, null, 'Băng nguyên phía nam, hồ đóng băng quanh năm. Mở ở chương 3.'],
   ['chutuoc', 'Chu Tước Quốc', 234, 32, [5, 0], 3, null, 'Nước tu chân lớn nhất phương bắc, ba tông lớn và núi Chu Tước rực lửa. Mở ở chương 4.'],
   ['thienvan', 'Thiên Vận tinh', 438, 60, [6, 0], 4, null, 'Tinh cầu ngoài trời, nơi các tiên môn tranh nhau. Mở ở chương 5.'],
 ];
 // the beast grounds of chapter I, drawn in the hills between the sects (Ahn 27/12: trên map phải có hiện bãi quái): [field id, x, y]
-const WORLD_GROUNDS = [['rungcui', 262, 90], ['soi', 178, 128], ['heo', 238, 142], ['song', 300, 140], ['thucoc', 324, 118], ['gau', 152, 118], ['modia', 118, 188], ['ran', 172, 204], ['hangnhen', 262, 176], ['dong', 314, 164], ['bucdoi', 94, 150], ['hoadong', 336, 186]];
+const WORLD_GROUNDS = [['rungcui', 262, 90], ['soi', 178, 128], ['heo', 238, 142], ['song', 300, 140], ['thucoc', 324, 118], ['gau', 152, 118], ['modia', 118, 188], ['ran', 172, 204], ['hangnhen', 262, 176], ['dong', 314, 164], ['bucdoi', 94, 150], ['hoadong', 336, 186], ['hoadong2', 352, 200]];
 const ROADS = [['thon', 'thanh'], ['thon', 'hangnhac'], ['thon', 'huyendao'], ['thon', 'thiam'], ['thiam', 'hoaphan'], ['huyendao', 'tumahai'], ['tumahai', 'loantinh'], ['huyendao', 'soquoc'], ['thiam', 'tuyetvuc'], ['hangnhac', 'chutuoc']];
 
 function worldMapArt() {

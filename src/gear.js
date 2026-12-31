@@ -1,4 +1,4 @@
-// The first fourteen steps of Ahn's sheet of robes and weapons (Tong_Hop_20..., 28/12), Ngưng Khí to Anh Biến. The file's
+// The first fourteen steps (and a fifteenth of our own, chapter I's last, so each chapter has its share) of Ahn's sheet of robes and weapons (Tong_Hop_20..., 28/12), Ngưng Khí to Anh Biến. The file's
 // big flat numbers (HP 450..12500, ATK 150..4600) are turned into shares of the hero's own, so the game stays balanced.
 // Pictures: tools/gear/cut.py -> img/xp/gear.png (row 0: weapons upright, 64x96; row 1 at y=96: robe icons, 34x34).
 'use strict';
@@ -50,17 +50,20 @@
     ['Hư Không Đạo Bào', 'g14', [6, 0], 'Đạo bào hư không, hai vành nguyệt xanh sau lưng.',
       { robe: R('#061018', '#0e2034', '#183452', '#244c74', '#346a98'), inner: R('#2a6a8a', '#48a0c0', '#88e0f0'), trim: R('#04202c', '#083848', '#105868', '#1c8090'), sash: R('#0a4a60', '#147890', '#2cb0c8'), lower: R('#040a12', '#081422', '#102238', '#183250'), collar: '#a0f4ff', tassel: '#40e0f0' },
       { moon: ['#1c8090', '#80f0ff'], cape: ['#081826', '#12304a', '#2cb0c8'], plate: ['#0c2838', '#1c5068', '#3c8ca8', '#b0f0ff'], frost: '#c8f8ff', hem: '#48d0e8', belt: '#a0f4ff', tails: '#1c7088', gem: '#c0ffff' }, [.34], { dodge: .18, def: .22, reflect: .15 }],
+    ['Trấn Nhạc Thổ Linh Bào', 'g15', [2, 3], 'Bào vàng đất, giáp vai đồng, khóa hổ phách.',
+      { robe: R('#4a3012', '#6e4a1e', '#96682c', '#bc8a40', '#dcb060'), inner: R('#b8a070', '#dcc898', '#f8ecc8'), trim: R('#2a180a', '#402812', '#5a3a1c', '#785028'), sash: R('#3a2210', '#5a381a', '#805228'), lower: R('#3c2810', '#5a3e1a', '#7c5826', '#a07636'), collar: '#f8ecc8', tassel: '#ffb040' },
+      { plate: ['#4a3010', '#8a5e20', '#c89438', '#f8d880'], chest: 1, hem: '#e0a848', belt: '#f8d880', gem: '#ffa030' }, [.15, 'tho', .2], { def: .08, reflect: .08 }],
   ];
   // where each goes in OUTFITS: the seven of the first batch over the old realm robes; of the second, three over the next
   // realm robes and four after the sect uniforms (new places, so nobody's saved choice moves)
-  const SLOT = [2, 3, 4, 5, 6, 7, 8, 9, 24, 25, 10, 26, 27, 11];
+  const SLOT = [2, 3, 4, 5, 6, 7, 8, 9, 24, 25, 10, 26, 27, 11, 28];
   ROBES_N.forEach(([n, key, at, line, look, mark, st, gift], i) => {
     LOOK[key] = { ...look, cut: key === 'g7' || key === 'g12' ? 'vo' : '', gear: { ...mark, icon: i } };
     OUTFITS[SLOT[i]] = [n, key, at, line];
     OUT_ST[SLOT[i]] = [st[0], st[1], st[2], gift];
   });
   OUT_ST[12] = [.36, 'thuy', .3, { def: .18, atk: .2 }]; // Vấn Đỉnh keeps its old robe till the third batch: not weaker than Anh Biến's
-  console.assert(OUTFITS.length === 28 && OUT_ST.length === 28 && OUTFITS.every(Boolean), 'gear robes');
+  console.assert(OUTFITS.length === 29 && OUT_ST.length === 29 && OUTFITS.every(Boolean), 'gear robes');
 
   const IMG = tallImg('gear');
   const piece = (x, y, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d'); if (IMG.complete && IMG.naturalWidth) q.drawImage(IMG, x, y, w, h, 0, 0, w, h); return c; };
@@ -83,6 +86,7 @@
     ['g_roi', 'Vạn Thú Linh Tiên', 'Tiên phẩm', 'Linh tiên', 'Roi linh cuộn như mãng, trói chân con mồi.', [5, 1], 58000, 'quat', 8, 58, { mul: 5.1, spd: 1.2, slow: 2.5 }, '#80f080'],
     ['g_truong', 'Tinh Thần Trượng', 'Tiên phẩm', 'Pháp trượng', 'Trượng đầu tinh tú, linh lực cuộn về theo từng đòn.', [5, 3], 75000, 'thuong', 32, 90, { mul: 6, spd: 1.05, mp: .005, slow: 1.5 }, '#90d8ff'],
     ['g_dao', 'Hư Không Phá Giới Đao', 'Tiên phẩm', 'Đại đao', 'Đại đao xẻ hư không, phá giáp cực mạnh.', [6, 0], 100000, 'kiem', 14, 84, { mul: 6.6, spd: 1.1, pen: .25, boss: .45 }, '#80f0ff'],
+    ['g_nhac', 'Trấn Nhạc Đồng Chùy', 'Linh phẩm', 'Chiến chùy', 'Chùy đồng đúc hình núi, nện xuống là đất rung.', [2, 3], 3500, 'riu', 16, 80, { mul: 2.4, spd: .92, pen: .1, stun: .3 }, '#ffc060'],
   ];
   const W = Object.fromEntries(WEPS7.map((w, i) => [w[0], { i, at: w[5], price: w[6], kind: w[7], grip: w[8], h: w[9], g: w[10], col: w[11] }]));
   window.GEAR_WEP = W;
@@ -100,7 +104,7 @@
   const w4 = weapon, s4 = window.weaponSmall, h4 = window.heldWeapon;
   weapon = (k, vert = false) => !W[k] ? w4(k, vert) : vert ? art(k, 1) : icon(k);
   window.weaponSmall = k => !W[k] ? s4(k) : art(k, .55);
-  window.heldWeapon = k => { const w = W[k]; if (!w) return h4(k); const c = w.col; return { img: art(k, 1), grip: w.grip, kind: w.kind, grade: w.i < 2 ? 1 : w.i < 4 ? 2 : w.i < 10 ? 3 : 4, col: [c, c, c] }; };
+  window.heldWeapon = k => { const w = W[k]; if (!w) return h4(k); const c = w.col; return { img: art(k, 1), grip: w.grip, kind: w.kind, grade: w.i < 2 ? 1 : w.i < 4 || w.i === 14 ? 2 : w.i < 10 ? 3 : 4, col: [c, c, c] }; };
 }
 // the older robes, drawn on the body as their lines in OUTFITS describe them (Ahn 31/12: áo mặc trên người)
 {

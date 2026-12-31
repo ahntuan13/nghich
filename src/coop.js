@@ -14,8 +14,8 @@ const CO_ROWS = [
 const HUNT = { elites: 5, cap: m => m === 'v' ? 10 : 60, back: m => m === 'v' ? 600e3 : 120e3, every: 450 }; // cap (of 1000) a blow and the return are the rules' own numbers
 const CO = {}, CO_FIELDS = {};
 for (const [id, n, lv, r, elite, king, hpE, hpK, pool, mat, look] of CO_ROWS) { CO[id] = { elite, king, hpE, hpK, pool, mat }; CO_FIELDS[id] = { ...look, n, lv, req: [r, 0], co: 1, mon: [] }; }
-const HUNTED = new Set(CO_ROWS.flatMap(r => r[8])); // these weapons and robes are won here, no longer bought or opened by realm
-for (const i of HUNTED) { const { out, at } = GEAR14[i]; OUTFITS[out][2] = 'drop'; DROP_NEED[out] = at; const c = CX_WEP.find(r => r[0] === GEAR14[i].wep); c[7] = 'Rơi từ quái tinh anh và boss vương ở bãi săn chung.'; }
+const HUNTED = new Set([14, ...CO_ROWS.flatMap(r => r[8])]); /* 14: chapter I's own last set, only on the Ngũ Hành grounds (ch2.js), never in a pool here */ // these weapons and robes are won here, no longer bought or opened by realm
+for (const i of HUNTED) { const { out, at } = GEAR14[i]; OUTFITS[out][2] = 'drop'; DROP_NEED[out] = at; } // where each falls is written in ch2.js
 { let i = OUT_ST.length; while (i--) if (OUTFITS[i][2] === 'drop' && !DROP_NEED[i]) console.warn('no realm for robe', i); }
 
 // ---------- what a drop is: read from its seed, so everyone sees the same thing and nobody can choose ----------
