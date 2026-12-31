@@ -1540,7 +1540,7 @@ function castSkill(auto) {
   return true;
 }
 // the skill of the weapon in hand (key 3): its row in wskill.js
-const wskLv = k => Math.max(1, S.wsk && S.wsk[k] | 0), wskCost = () => { const r = WSK[hero.weapon]; return r ? Math.round(mpBase() * (.04 + .01 * r[6]) * (r[8].thrift || 1)) : 0; }; // linh lực by the wait: 8% of the pool for 4 s, 14% for 10 s
+const wskLv = k => Math.max(1, (S.wsk || {})[k] | 0), wskCost = () => { const r = WSK[hero.weapon]; return r ? Math.round(mpBase() * (.04 + .01 * r[6]) * (r[8].thrift || 1)) : 0; }; // linh lực by the wait: 8% of the pool for 4 s, 14% for 10 s
 const wb = k => hero.wb && hero.wb[k] && hero.wb[k][1] > T ? hero.wb[k][0] : 0; // what the last skill lent the hero: up, dodge, shield
 function castWep(auto) {
   const k = hero.weapon, row = WSK[k]; if (!S || !row || S.r < 1 || hero.fly || hero.cast > 0) return false;
