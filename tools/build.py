@@ -13,7 +13,7 @@ _fc = (D/'fonts.css').read_text()
 _fc = _re.sub(r"url\(fonts/([^)]+)\)", lambda m: "url(data:font/woff2;base64," + base64.b64encode((D/'fonts'/m.group(1)).read_bytes()).decode() + ")", _fc)
 out = out.replace('<link rel="stylesheet" href="fonts.css">', '<style>' + _fc + '</style>', 1)
 
-for _n in ('cover1.jpg', 'cover2.jpg', 'worldmap.jpg', 'swirl.jpg'):
+for _n in ('worldmap.jpg', 'swirl.jpg'):
     out = out.replace('img/' + _n, 'data:image/jpeg;base64,' + base64.b64encode((D/'img'/_n).read_bytes()).decode())
 
 # the player's copy: no key cheat-sheet line and no tuning tools, those are for Ahn's own build
