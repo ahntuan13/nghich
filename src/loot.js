@@ -8,7 +8,10 @@ const byN = n => Math.max(0, Math.min(4, n - 1)), robeN = st => (st[1] ? 1 : 0) 
 const GEAR_Q = GEAR14.map(G => byN(wepN(GEAR_WEP[G.wep].g)));
 const GEAR_CHAP = GEAR14.map(({ at }) => at[0] <= 2 ? 1 : at[0] <= 4 ? 2 : at[0] === 5 ? 3 : 4), GEAR_LV = GEAR14.map(({ at }) => heroLvOf(...at));
 const ROBE_Q = OUT_ST.map(st => byN(robeN(st))); for (const i of [0, 1]) { const { out, at } = GEAR14[i]; OUTFITS[out][2] = 'drop'; DROP_NEED[out] = at; } /* the first two robes fall from beasts as well now; whoever had them keeps them (S.gv in index.html) */
-const wepQ = k => GEAR_WEP[k] ? GEAR_Q[GEAR_WEP[k].i] : Object.values(SECTS).some(s => s.wep === k) ? 4 : 0; // a sect's shop weapons have strength but no gift; its treasure has five skills
+// the three sect weapons won from the Phó chưởng môn: two gifts of their own besides +30% on the element one overcomes and their skill from the Chưởng môn's book, so four: purple, like the best of chapter I (Ahn 31/12: they were gold with almost nothing)
+const SECT_W = { tulong: { g: { pen: .08, boss: .1 } }, phuto: { g: { slow: 1.2, mp: .003 } }, amthi: { g: { leech: .004, beast: .1 } } }, sectN = k => 2 + wepN(SECT_W[k].g);
+const wepQ = k => GEAR_WEP[k] ? GEAR_Q[GEAR_WEP[k].i] : SECT_W[k] ? byN(sectN(k)) : 0; // a sect's shop weapons have strength but no gift
+console.assert(Object.values(SECTS).every(s => SECT_W[s.wep]) && ['tulong', 'phuto', 'amthi'].every(k => wepQ(k) === 3), 'sect weapons');
 const qText = (q, n) => `Phẩm chất ${QUAL[q][0]}, màu ${QUAL[q][1]}${n ? ` (${n} tính năng)` : ''}`;
 const qName = (q, n) => `<span style="color:${QUAL[q][2]}">${n}</span>`;
 
@@ -56,8 +59,8 @@ const gearFrom = i => { const q = GEAR_Q[i], c = `chương ${['', 'I', 'II', 'II
 const RECALL_AT = Date.UTC(2026, 11, 31, 12); // gear that fell on a shared ground before this is no longer read from the server's book (coItem)
 function recall(S) { // how many went back
   if (S.thuhoi) return 0; const R = new Set(GEAR14.map(G => G.out)), out = { weps: (S.weps || []).filter(k => GEAR_WEP[k]), robes: (S.robes || []).filter(i => R.has(i)), weapon: S.weapon, robe: S.look.robe, bt: S.bt || {}, bton: S.bton || [], btold: S.btold || [] };
-  S.weps = (S.weps || []).filter(k => !GEAR_WEP[k]); S.robes = (S.robes || []).filter(i => !R.has(i)); S.bt = {}; S.bton = []; S.btold = []; S.thuhoi = out;
+  S.weps = (S.weps || []).filter(k => !GEAR_WEP[k]); S.robes = (S.robes || []).filter(i => !R.has(i)); S.bt = {}; S.bton = (S.bton || []).map(k => /^bt\d/.test(k) ? null : k); S.btold = []; S.thuhoi = out;
   return out.weps.length + out.robes.length + Object.keys(out.bt).length;
 }
 { const s = { weps: ['g_sat', 'tulong', 'thapluc'], weapon: 'g_sat', look: { robe: 0 }, robes: [13, GEAR14[1].out], items: { chau_moc: 1 }, bt: { bt1: 2 }, bton: ['bt1'], bitich: { tulong: 1 } };
-  console.assert(recall(s) === 3 && s.robes.join() === '13' && s.weps.join() === 'tulong,thapluc' && s.bitich.tulong && s.items.chau_moc && !s.bton.length && s.thuhoi.bt.bt1 === 2 && s.thuhoi.weps[0] === 'g_sat' && recall(s) === 0, 'recall'); }
+  console.assert(recall(s) === 3 && s.robes.join() === '13' && s.weps.join() === 'tulong,thapluc' && s.bitich.tulong && s.items.chau_moc && !s.bton.some(Boolean) && s.thuhoi.bt.bt1 === 2 && s.thuhoi.weps[0] === 'g_sat' && recall(s) === 0, 'recall'); }

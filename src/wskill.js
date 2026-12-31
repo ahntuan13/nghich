@@ -54,26 +54,29 @@ const WSK = {
 // no wait between casts (Ahn 31/12: linh lực is the price); a foe cannot be held for good because stun and root leave it immune for a while (stunFor in index.html)
 const WSK_ATK = 32; // four flying swords of 8
 const WSK_MAX = 3, WSK_UP = .2; // the same book again: the skill climbs a tầng, a fifth stronger each
-const WSK_KEYS = 3; // skills carried at once: keys 3, 4, 5
+const WSK_KEYS = 5; // key slots 1 to 5, each holding any skill the player picks
 const WSK_COL = { kim: '#ffe9a0', moc: '#7ae8a0', thuy: '#a8e4ff', hoa: '#ff8a40', tho: '#ffc060', loi: '#c090ff', ma: '#ff5a6a', tinh: '#a8c0ff' };
 const GHOSTS = /^(thima|lamthi|hacquy|tuthan|oanhon|daxoa|hoama|jiangshi|hc_|ct_|c2_ta|tamdien)/; // the dead, demons and devils
 const wskMul = t => 1 + WSK_UP * (Math.min(WSK_MAX, Math.max(1, t | 0)) - 1);
-// linh lực, in % of the pool so it weighs the same at every realm: by what the skill does (its damage, reaching many, each gift, what it heals), and whatever linh lực it gives back is paid for,
-// so no skill fills the pool it drinks from (the table's 13 for a skill that returns 20 would have)
+// the price as a share of the pool, by what the skill does (its damage, reaching many, each gift, what it heals); wskMp turns it into points
+// (what a skill gives back is a gift like any: castWep never returns more than half the price)
+// linh lực in fixed points (Ahn 31/12: every skill in points, none in %, balanced by realm): wskPct of the pool a hero has on reaching the skill's own realm, so a skill is dear when new and grows cheap as the pool grows
+const mpAt = (r, s) => 40 + 18 * (r === 0 ? 0 : r === 1 ? 1 + s : 11 + (r - 2) * 4 + s); // the base pool at a realm and stage, as mpBase in index.html has it
+const wskMp = k => Math.max(3, Math.round(wskPct(k) * mpAt(...WSK[k][10]) / 100));
 function wskPct(k) {
-  const [, , , shape, pct, n, , , E] = WSK[k], gifts = Object.keys(E).filter(m => !['max', 'far', 'thrift', 'mp', 'mpHit', 'pile', 'haste'].includes(m)).length;
-  return Math.max(3, Math.round((pct * n * (shape === 'fan' ? 3 : 1) / 60 + (shape === 'one' ? 0 : 1) + gifts * .5 + ((E.heal || 0) + (E.shield || 0) + (E.hot ? E.hot[0] * E.hot[1] : 0)) * 10 + (E.mp || 0) * 100 + (E.mpHit || 0) * 200) * (E.thrift || 1)));
+  const [, , , shape, pct, n, , , E] = WSK[k], gifts = Object.keys(E).filter(m => !['max', 'far', 'thrift', 'pile', 'haste'].includes(m)).length;
+  return Math.max(3, Math.round((pct * n * (shape === 'fan' ? 3 : 1) / 60 + (shape === 'one' ? 0 : 1) + gifts * .5 + ((E.heal || 0) + (E.shield || 0) + (E.hot ? E.hot[0] * E.hot[1] : 0)) * 10) * (E.thrift || 1)));
 }
 // every gift of a skill in words: their number is its colour, and the list is what the player reads
 const pc_ = x => String(Math.round(x * 1000) / 10).replace('.', ',') + '%', sec_ = x => String(x).replace('.', ',') + ' giây';
 const WSK_SAY = { slow: v => `làm chậm ${sec_(v)}`, stun: v => `choáng ${sec_(v)}`, dot: v => `gây thương tích ${v[0]}% ATK mỗi giây trong ${sec_(v[1])}`, pile: () => 'thương tích cộng dồn 3 lần', weak: v => `giảm ${pc_(v[0])} phòng thủ địch trong ${sec_(v[1])}`,
   push: v => v < 0 ? 'hút địch lại gần' : 'đẩy lùi', purge: () => 'xóa phép hồi máu của địch', noheal: () => 'giảm 35% hồi máu của địch', pierce: v => `xuyên giáp ${pc_(v)}`, beast: v => `+${pc_(v)} lên yêu thú`, ghost: v => `+${pc_(v)} lên Ma, Quỷ`, vsBoss: v => `+${pc_(v)} lên boss`,
   high: v => `+${pc_(v)} khi máu trên 80%`, low: v => `+${pc_(v)} khi máu dưới một nửa`, lost: () => 'càng mất máu đánh càng đau', crit: v => `${pc_(v)} chí mạng`, haste: () => 'chí mạng thì hoàn 25% linh lực', burst: () => 'hạ gục thì nổ lan', crush: () => 'chí mạng xuyên thêm giáp', blast: () => 'nổ kiếm khí ra xung quanh',
-  heal: v => `hồi ${pc_(v)} khí huyết`, shield: v => `khiên ${pc_(v)} khí huyết`, hot: v => `hồi ${pc_(v[0])} khí huyết mỗi giây trong ${sec_(v[1])}`, mp: v => `hồi ${pc_(v)} linh lực`, mpHit: v => `hồi ${pc_(v)} linh lực mỗi mục tiêu`, up: v => `+${pc_(v[0])} sát thương trong ${sec_(v[1])}`,
+  heal: v => `hồi ${pc_(v)} khí huyết`, shield: v => `khiên ${pc_(v)} khí huyết`, hot: v => `hồi ${pc_(v[0])} khí huyết mỗi giây trong ${sec_(v[1])}`, mp: v => `hồi ${pc_(v)} linh lực (tối đa nửa phần tốn)`, mpHit: v => `hồi ${pc_(v)} linh lực mỗi mục tiêu (tối đa nửa phần tốn)`, up: v => `+${pc_(v[0])} sát thương trong ${sec_(v[1])}`,
   dodge: v => `+${pc_(v[0])} né trong ${sec_(v[1])}`, guard: v => `bớt ${pc_(v[0])} sát thương nhận trong ${sec_(v[1])}`, sure: () => 'chiêu sau chắc chắn chí mạng', blink: () => 'dịch chuyển tới mục tiêu', thrift: v => `tốn ít linh lực hơn ${pc_(1 - v)}` };
 const wskFeat = k => { const [, , , shape, , n, R, , E] = WSK[k]; return [shape === 'one' ? '' : shape === 'line' ? (E.far ? 'xuyên cả bản đồ' : 'xuyên thẳng một hàng') : shape === 'fan' ? 'xuyên qua, yếu dần 30%' : E.max ? `đánh lan ${E.max} mục tiêu` : R > 200 ? 'đánh khắp màn hình' : 'đánh lan', n > 1 ? `${n} nhát liên tiếp` : '', ...Object.keys(E).filter(m => WSK_SAY[m]).map(m => WSK_SAY[m](E[m]))].filter(Boolean); };
 for (const k in WSK) WSK[k][9] = byN(wskFeat(k).length);
-const wskText = k => { const r = WSK[k], F = wskFeat(k); return `${r[3] === 'fan' ? '3 rồng, mỗi rồng ' : r[5] > 1 ? r[5] + '×' : ''}${r[4]}% ATK, tốn ${wskPct(k)}% linh lực. ${F.length} tính năng: ${F.join('; ')}.`; };
+const wskText = k => { const r = WSK[k], F = wskFeat(k); return `${r[3] === 'fan' ? '3 rồng, mỗi rồng ' : r[5] > 1 ? r[5] + '×' : ''}${r[4]}% ATK, tốn ${wskMp(k)} linh lực. ${F.length} tính năng: ${F.join('; ')}.`; };
 // who is struck: L foes, w the one aimed at, h the hero
 function wskHits(k, L, w, h) {
   const [, , , shape, , , R, , E] = WSK[k], near = (o, c) => Math.hypot(o.x - c.x, o.y - c.y) <= R; if (shape === 'one') return [w]; if (shape === 'fan') return [...wskFan(L, w, h).keys()];
@@ -113,7 +116,7 @@ const wskOfOld = (weps, lv) => { const o = {}; for (const k in WSK) if (WSK[k][1
 { const o = (x, y) => ({ x, y }), h = o(0, 0), a = o(100, 0), b = o(150, 10), c = o(-50, 0), d = o(100, 50), n = (k, w) => wskHits(k, [a, b, c, d], w, h).length, F = wskFan([a, b, c, d], a, h);
   console.assert(n('bt5', a) === 2 && n('bt10', a) === 1 && n('bt6', a) === 3 && wskHits('bt29', [d, c, b, o(110, 0), a], a, h)[0] === a && wskHits('bt29', [d, c, b, o(110, 0), a], a, h).length === 3 && n('bt40', a) === 2 && wskMul(0) === 1 && wskMul(9) === 1.4, 'skills');
   console.assert(F.get(a)[0] === 3 && F.get(a)[1] === 3 && F.get(b)[1] < F.get(b)[0] && !F.has(c), 'three dragons');
-  console.assert(Object.keys(WSK).length === 40 && Object.values(WSK).every(r => FXS[r[7]] && WSK_COL[r[2]]) && Object.keys(WSK).every(k => wskPct(k) <= 36 && wskPct(k) / 100 > (WSK[k][8].mp || 0) + 5 * (WSK[k][8].mpHit || 0)), 'skill rows and prices');
+  console.assert(Object.keys(WSK).length === 40 && Object.values(WSK).every(r => FXS[r[7]] && WSK_COL[r[2]]) && Object.keys(WSK).every(k => wskMp(k) >= 3 && wskMp(k) <= 120) && mpAt(3, 3) === 364 && wskMp("bt1") === 3, 'skill rows and prices');
   console.assert(Object.values(WSK).every(r => r[10][0] < 4 || r[9] >= 3) && Object.keys(WSK).every(k => Object.keys(WSK[k][8]).every(m => WSK_SAY[m] || m === 'max' || m === 'far')) && new Set(Object.keys(WSK).filter(k => !wskSoon(k)).map(wskQ)).size === 5, 'colours of the skills'); const old = wskOfOld(['g_moc', 'thapluc'], { g_moc: 3 }); console.assert(old.bt1 === 3 && old.bt28 === 1 && Object.keys(old).length === 2, 'old skills kept');
   const seen = new Set(); for (const L of [1, 8, 14, 15, 18, 22]) for (const rk of [0, 1, 2]) for (let i = 0; i < 40; i++) for (const lo of [.001, .015, .019, .035, .07]) { let t = 0; const k = wskRoll(rk, L, {}, () => t++ ? (i + .5) / 40 : lo); if (k) seen.add(k); }
   console.assert(seen.size === Object.keys(WSK).filter(k => !wskSoon(k)).length, 'every open book falls somewhere', seen.size); }
