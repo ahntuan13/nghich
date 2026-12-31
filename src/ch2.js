@@ -179,7 +179,9 @@ function c2Map(id, E) {
   const bins = new Map(); for (const p of P) { const k = (p[1] >> 8) + ',' + (p[2] >> 8); (bins.get(k) || bins.set(k, []).get(k)).push(p); }
   const mini = document.createElement('canvas'); mini.width = 240; mini.height = Math.round(240 * h / w); PL.ground(cv, block, P, s, false); mini.getContext('2d').drawImage(cv, 0, 0, mini.width, mini.height);
   T.glint = M.liq === LAVA_R ? [] : E.glintsOn(w, h, (x, y) => blk(x, y) === 2);
-  return { cv, block, bins, T, mini, w, h, field: id, name: F.n, mon, npc: (F.npc || []).map(n => ({ ...n })) };
+  const rock = { G: EARTH.cov(w, h, i => G[i]), L: EARTH.cov(w, h, i => L[i]), R: EARTH.cov(w, h, i => R[i] || B[i] && !G[i]), up: M.walls ? 1 : 0, H: M.dark ? 140 : M.walls ? M.walls * 1.35 : M.drop, dark: M.dark, mist: M.sky === 'cloud', lava: M.liq === LAVA_R || M.liq === GOLD_R, C: M.dark ? M.cliff.map(c => c.map(v => Math.min(255, v * 1.6))) : M.cliff,
+    off: (x, y) => at(L, x | 0, y | 0) || at(B, x | 0, y | 0), keep: [...(M.rings || []).map(([x, y, a, b]) => [x, y, a + 5, b + 5]), T.portal && [...T.portal, 76, 50]].filter(Boolean) };
+  return { cv, block, bins, T, mini, w, h, field: id, name: F.n, mon, npc: (F.npc || []).map(n => ({ ...n })), rock };
 }
 // a common beast has just fallen at (x, y): now and then the elite of the ground answers. True when it comes
 function c2Lure(mon, x, y, now, r = Math.random()) { const e = mon.find(w => w.boss && w.boss.lure); if (!e || !e.dead || r >= C2_ELITE.ch) return null; Object.assign(e, { dead: 0, hp: 1, x, y, hx: x, hy: y, aggro: 0, picked: 0, provoked: 0, ice: 0, burn: 0, till: now + C2_ELITE.stay }); return e; }

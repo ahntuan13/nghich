@@ -418,7 +418,8 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 <script src="items2.js"></script>
 <script src="lands.js"></script>
 <script src="paint.js"></script><script src="figure.js"></script><script src="strokes.js"></script>
-<script src="brute.js"></script><script src="things.js"></script><script src="hd.js"></script>
+<script src="brute.js"></script><script src="things.js"></script><script src="earth.js"></script>
+<script src="hd.js"></script>
 <script type="module">
 import * as X from './pxfx.js';
 import { skillFx } from './pixelfx/skills.js';
@@ -487,12 +488,19 @@ function make(s) {
   // where water lies on each row, so the ripples are only worked out there
   { const rows = new Int16Array(V2H * 2).fill(-1); for (let y = 0; y < V2H; y++) { let a = -1, b = -1; for (let x = 0; x < V2W; x++) if (V.wd[y * V2W + x] || (gr.block[(y >> 2) * BW + (x >> 2)] === 2)) { if (a < 0) a = x; b = x; } rows[y * 2] = a; rows[y * 2 + 1] = b; } T.wrows = rows; }
   if (!SURF.wolves) { SURF.wolves = 1; SURF.push(...V2_WOLVES.map(([x, y]) => MON('grey', x, y))); }
-  return { ...gr, bins, T, mini, w: V2W, h: V2H, wd: V.wd, village: true, labels: V.labels, mon: SURF, npc: NPC };
+  const sup = ([cx, cy, rx, ry, a], x, y) => { const dx = x - cx, dy = y - cy; return Math.abs((dx * Math.cos(a) + dy * Math.sin(a)) / rx) ** 3 + Math.abs((-dx * Math.sin(a) + dy * Math.cos(a)) / ry) ** 3 < 1.1; }, TR = V2_RICE.filter(r => r[5]), [mx, my, mrx, mry, mf] = V2_MOUND, [ms0, ms1] = V2_MSTEP, my0 = my - mry * Math.sqrt(1 - ((ms0 + ms1) / 2 - mx) ** 2 / mrx ** 2);
+  const RK = s === 'winter' ? ramp('#3c3a40', '#5e5c62', '#86868c', '#aeb2b8', '#d6dce0', '#f2f6f8') : ramp('#33291f', '#594838', '#806a52', '#a58c6e', '#c6b08e', '#e6d6b6'), MOSS = s === 'winter' ? ['#f4f8fa', '#dfe8ee'] : s === 'autumn' ? ['#a8903a', '#8a9a3e'] : ['#5f9a4a', '#7fb45a', '#4c8440'], pool = Array.from({ length: 61 }, (_, i) => [V2_POOL[0] + Math.cos(i / 9.55) * V2_POOL[2] * 1.06, V2_POOL[1] + Math.sin(i / 9.55) * V2_POOL[3] * 1.08]);
+  const side = u => V2_STREAM.L.map(([x, y], i, L) => { const [a, b] = L[Math.max(0, i - 1)], [c, d] = L[Math.min(L.length - 1, i + 1)], l = Math.hypot(c - a, d - b) || 1; return [x - (d - b) / l * u * V2_STREAM.w * 1.1, y + (c - a) / l * u * V2_STREAM.w * 1.1]; }).filter(([x, y]) => ((x - V2_POOL[0]) / V2_POOL[2] / 1.05) ** 2 + ((y - V2_POOL[1]) / V2_POOL[3] / 1.05) ** 2 > 1 && y > 150);
+  T.flow = [{ L: V2_STREAM.L, w: V2_STREAM.w }]; T.smoke = [[V2_HOUSES[0][0] + 26, V2_HOUSES[0][1] - 84, .5], [V2_HOUSES[2][0] + 18, V2_HOUSES[2][1] - 66, .42], [V2_SMITHY[0] - 20, V2_SMITHY[1] - 66, .55]];
+  const dry = o => gr.block[((o[1] + 9) >> 2) * BW + ((o[0] + 9) >> 2)] !== 0 || !V2_BRIDGES.some(([bx, by, , len]) => Math.hypot(o[0] + 9 - bx, o[1] + 9 - by) < len / 2 + 6) && !V2_LANDINGS.some(([x, y]) => Math.hypot(o[0] + 9 - x, o[1] + 9 - y) < 28);
+  return { ...gr, bins, T, mini, w: V2W, h: V2H, wd: V.wd, village: true, labels: V.labels, mon: SURF, npc: NPC,
+    cliffs: [{ G: EARTH.cov(V2W, V2H, (i, x, y) => y >= V2_CLIFF(x) + V2_FACE), up: 1, even: 1, H: V2_FACE, C: RK, moss: MOSS }, { G: EARTH.cov(V2W, V2H, (i, x, y) => ((x - mx) / mrx) ** 2 + ((y - my) / mry) ** 2 < 1), even: 1, H: mf, C: RK, moss: MOSS }, { G: EARTH.cov(V2W, V2H, (i, x, y) => y < 300 && TR.some(r => sup(r, x, y))), even: 1, H: 9, C: RK }],
+    paint: [...EARTH.bank(side(1)), ...EARTH.bank(side(-1)), ...EARTH.bank(pool)].filter(dry).concat(V2_RICE.map(r => EARTH.rice(r, s)), [236, 700, 1200].map(x => EARTH.steps(x - 15, V2_CLIFF(x) - 4, x + 15, V2_CLIFF(x) + V2_FACE + 4, 9)), [EARTH.steps(ms0, my0 - 12, ms1, my0 + 8, 4, 3)]) };
 }
 const walkable = (x, y) => x > 8 && y > 8 && x < W.w - 8 && y < W.h - 8 && !W.block[(y >> 2) * (W.w >> 2) + (x >> 2)];
 
 // ---------- the cave: built once, the same in every season ----------
-let CAVE = null, inCave = false, surf = null;
+let CAVE = null, inCave = false, surf = null; const CAVE_C = ramp('#0a090e', '#201d28', '#3d3848', '#625a6c', '#8c8292', '#bcb0ba');
 // a waterfall of our own, after Ahn's pixel references: bands of falling water with bright streaks running down, darker
 // seams, a bright lip at the top, white foam and spray at the foot
 const FALLC = ['#1e5a96', '#2e7cc0', '#4a9edc', '#8ed2f6', '#dff6ff', '#ffffff'].map(c => hex(c));
@@ -546,7 +554,7 @@ function makeCave() {
   const bins = new Map(); for (const p of P) { const k = (p[1] >> 8) + ',' + (p[2] >> 8); (bins.get(k) || bins.set(k, []).get(k)).push(p); }
   const mini = document.createElement('canvas'); mini.width = 240; mini.height = Math.round(240 * CHT / CW); mini.getContext('2d').drawImage(gr.cv, 0, 0, mini.width, mini.height);
   // no teleport circle down here: the way out is the way you came in
-  return { ...gr, bins, T, mini, w: CW, h: CHT, cave: true, mon, npc: [] };
+  return { ...gr, bins, T, mini, w: CW, h: CHT, cave: true, mon, npc: [], rock: { G: EARTH.cov(CW, CHT, i => !gr.Wm[i]), L: EARTH.cov(CW, CHT, (i, x, y) => gr.block[(y >> 2) * (CW >> 2) + (x >> 2)] === 2), up: 1, H: 120, dark: 1, C: CAVE_C } };
 }
 function enterCave() { if (!CAVE) CAVE = makeCave(); inCave = true; W = CAVE; hero.fly = 0; hero.alt = 0; hero.x = CAVE_IN[0]; hero.y = CAVE_IN[1] + 50; hero.tx = hero.path = null; demo = false; toast('Hang viên châu. Trong hang tối, cẩn thận dơi và nhện.'); }
 function leaveCave() { inCave = false; W = surf; hero.x = W.T.cave[0]; hero.y = W.T.cave[1] + 26; hero.tx = hero.path = null; toast('Ra khỏi hang.'); }
@@ -721,7 +729,7 @@ function makeField(id) {
   const inPlaza = (x, y) => zAt(x, y) > 1 || street(x, y);
   const RPOOL = hdt ? [[600, 780, 915, 985], [1020, 1200, 915, 985]] : [], inR = (x, y, m = 0) => RPOOL.some(([a, b, c, e]) => x > a - m && x < b + m && y > c - m && y < e + m);
   const WATER = snow ? [190, 214, 232] : hdt ? [22, 52, 60] : F.ponds ? [34, 60, 52] : [30, 74, 106], HB = F_PAL.HB;
-  const GM = F.wall && new Uint8Array(FW * FH); // the open ground, for the cliffs round it (lands.js)
+  const GM = (F.wall || F.cave) && new Uint8Array(FW * FH); // the open ground, for the cliffs round it (lands.js)
   for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) { const i = (y * FW + x) * 4, gl = glade(x, y), nz = noise(x / 40, y / 40); if (GM && gl) GM[i >> 2] = 1;
     let c = S0.grass[1 + band(grassV(x, y), 3, x, y)], k = gl ? 0 : 1;
     if (!hdt && !city && !F.cave && gl) { const G = S0.grass, cx5 = x / 5 | 0, cy6 = y / 6 | 0, hh = hash(cx5 * 3 + 1, cy6 * 5 + 2), bx = cx5 * 5 + (hh * 4 | 0), by = cy6 * 6 + ((hh * 37 % 1) * 3 | 0); // the beast grounds' grass:
@@ -766,7 +774,7 @@ function makeField(id) {
       if (F.lava) { c = mixv(c, [110, 28, 22], .5); if (gl && inE(LAVA, x, y)) { const lv2 = noise(x / 11, y / 8) + hs * .15; c = lv2 > .62 ? [255, 214, 90] : lv2 > .46 ? [255, 128, 34] : [196, 46, 18]; k = 2; } else if (gl && inE(LAVA, x, y, 1.35)) c = mixv([34, 16, 14], [70, 30, 20], hs); } } // dark red rock round pools of lava
     if (snow && k !== 2 && !F.cave && hash(x, y) > .3) c = mixv(c, [236, 242, 248], .55);
     d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; if (k) { const bi = (y >> 2) * (FW >> 2) + (x >> 2); block[bi] = Math.max(block[bi], k); } }
-  if (GM) LAND.specks(d, GM, block, FW, FH), LAND.cliffs(d, GM, FW, FH, F.wall[0].slice(-1), S0.grass.map(c => F.tint ? mixv(c, F.tint.slice(0, 3), F.tint[3]) : c), snow);
+  if (F.wall) LAND.specks(d, GM, block, FW, FH), LAND.cliffs(d, GM, FW, FH, F.wall[0].slice(-1), S0.grass.map(c => F.tint ? mixv(c, F.tint.slice(0, 3), F.tint[3]) : c), snow);
   g2.putImageData(im, 0, 0);
   const P = [], T = { lamps: [], windows: [], exit: EX.slice() }, TRF = {}, trf = (k, z, v = 0) => { z = Math.round(z * 10) / 10; return TRF[k + z + v] || (TRF[k + z + v] = tree(s, k, z, v)); };
   const VALLEY = hdt ? [40, 236, 800, 1140] : null, inValley = (x, y) => VALLEY && x > VALLEY[0] && x < VALLEY[1] && y > VALLEY[2] && y < VALLEY[3];
@@ -909,7 +917,14 @@ function makeField(id) {
   const bins = new Map(); for (const p of P) { const k = (p[1] >> 8) + ',' + (p[2] >> 8); (bins.get(k) || bins.set(k, []).get(k)).push(p); }
   const mini = document.createElement('canvas'); mini.width = 240; mini.height = Math.round(240 * FH / FW); PL.ground(cv, block, P, s, !F.cave && !hdt); mini.getContext('2d').drawImage(cv, 0, 0, mini.width, mini.height);
   T.glint = glintsOn(FW, FH, (x, y) => block[(y >> 2) * (FW >> 2) + (x >> 2)] === 2);
-  return { cv, block, bins, T, mini, w: FW, h: FH, field: id, name: F.n, mon, npc: (F.npc || []).map(n => ({ ...n })) };
+  if (F.river) T.flow = [{ L: Array.from({ length: (FW >> 4) + 1 }, (_, i) => [i * 16, riverY(i * 16)]), w: 36 }]; if (city) T.flow = [{ L: [[60, 560], [FW - 60, 560]], w: 13 }];
+  if (F.crystal || id === 'hhcoc') { let at = null, best = 1e9; // a waterfall down the cave's wall into a pool: where the wall is tall, off the way through, nearest the middle
+    for (let x = 160; x < FW - 160; x += 8) for (let y = 200; y < FH - 120; y += 4) { const d = Math.hypot(x - FW / 2, y - FH / 2), rock = v => !GM[(y - v) * FW + x - 24] && !GM[(y - v) * FW + x + 24] && !GM[(y - v) * FW + x]; if (d > best || !GM[y * FW + x] || !rock(16) || !rock(50) || !rock(90) || [[-70, 30], [70, 30], [0, 64], [0, 30], [-90, 50], [90, 50]].some(([a, b]) => !GM[(y + b) * FW + x + a])) continue;
+      if (Math.abs(x - pathX(y)) < 80 || Math.hypot(x - EX[0], y - EX[1]) < 200 || T.seclude && Math.hypot(x - T.seclude.x, y - T.seclude.y) < 160 || P.some(p => Math.abs(p[1] - x) < 76 && Math.abs(p[2] - y - 20) < 46) || mon.some(w => Math.hypot(w.x - x, w.y - y) < 90)) continue; best = d; at = [x, y]; }
+    if (at) { const [x, y] = at; g2.fillStyle = '#2c7a9c'; g2.beginPath(); g2.ellipse(x, y + 20, 62, 24, 0, 0, 7); g2.fill(); for (let b = -24; b <= 24; b += 4) for (let a = -62; a <= 62; a += 4) if ((a / 62) ** 2 + (b / 24) ** 2 < 1) block[((y + 20 + b) >> 2) * (FW >> 2) + ((x + a) >> 2)] = 2; T.fall = mkFall({ x, y: y + 14, height: 124, width: 42 }); T.lamps.push([x, y - 40, '#9adcf4', 70]); } }
+  const wet = (i, x, y) => block[(y >> 2) * (FW >> 2) + (x >> 2)] === 2, E = F.cave ? { rock: { G: EARTH.cov(FW, FH, i => GM[i]), L: EARTH.cov(FW, FH, wet), up: 1, H: 150, dark: 1, lava: F.lava, C: F.lava ? ramp('#0c0506', '#2a100e', '#54221c', '#84392a', '#b05c3c', '#e09a66') : F.tint ? CAVE_C.map(c => mixv(c, F.tint.slice(0, 3), F.tint[3] * .7)) : CAVE_C, keep: [T.seclude && [T.seclude.x, T.seclude.y, 62, 40]].filter(Boolean) } }
+    : hdt ? { cliffs: [{ G: EARTH.cov(FW, FH, i => ZM[i]), off: (x, y) => zAt(x, y) === 8, H: WH, C: RF2 }], paint: TZ.filter(z => z[0] === 4).map(([, a, b, c, e]) => EARTH.steps(a + 6, b, c - 6, e, Math.round((e - b) / 8), 6, TA ? ['#c4ccc8', '#6f7a7a', '#a3adab'] : undefined)) } : {};
+  return { cv, block, bins, T, mini, w: FW, h: FH, field: id, name: F.n, mon, npc: (F.npc || []).map(n => ({ ...n })), ...E };
 }
 // ---------- the arenas: one round court per sect, after Ahn's pictures ----------
 // Hằng Hà: a flagstone circle with a gold taiji, a ring of water crossed by red bridges, cherry trees, the jade pagoda behind;
@@ -2613,7 +2628,7 @@ function sectWorld(sn) {
   T.altar = [1950, 430]; clearUnder({ ...gr, w: HNW }, bins, 1950, 450, 84, 66); decal(gr, altarArt(sn), 1950, 430);
   const mini = document.createElement('canvas'); mini.width = 240; mini.height = Math.round(240 * HNH / HNW); PL.ground(gr.cv, gr.block, [...bins.values()].flat(), sn, true); mini.getContext('2d').drawImage(gr.cv, 0, 0, mini.width, mini.height);
   T.glint = glintsOn(HNW, HNH, (x, y) => gr.block[(y >> 2) * (HNW >> 2) + (x >> 2)] === 2);
-  T.fall = mkFall({ x: T.fallAt[0], y: T.fallAt[1] + 26, height: 92, width: 16 }); // its foot in the pool
+  T.fall = mkFall({ x: T.fallAt[0], y: T.fallAt[1] + (MUC.on ? 10 : 26), height: MUC.on ? 80 : 92, width: MUC.on ? 30 : 16 }); // its foot in the pool
   const freeS = (x, y) => x > 8 && y > 8 && x < HNW - 8 && y < HNH - 8 && !gr.block[(y >> 2) * (HNW >> 2) + (x >> 2)];
   T.herbs = T.herbs.map(([hx, hy]) => { let x = hx, y = hy; for (let k = 1; k < 40 && !freeS(x, y); k++) { const a = k * 2.4; x = Math.round(hx + Math.cos(a) * k * 3); y = Math.round(hy + Math.sin(a) * k * 3); } return { x, y, t: 0, k: herbK(hx + hy) }; });
   const SW = SECTW[sn] = { ...gr, bins, T, mini, w: HNW, h: HNH, sect: 'hangnhac', name: 'Hằng Hà Phái', mon: SECT_MON, npc: SECT_NPC, season: sn }; if (MUC.on) HD.sectTrees(SW); return SW;
@@ -3130,7 +3145,7 @@ function render() {
   let [tint, night] = sky(hour); const sh = shake > 0 ? 3 : 0, cx = Math.round(cam.x + (Math.random() - .5) * sh * 2), cy = Math.round(cam.y + (Math.random() - .5) * sh * 2);
   const inView = (x, y) => x > cx - 60 && x < cx + VW + 60 && y > cy - 20 && y < cy + VH + 70;
   scene: { if (pxOn()) { pixiFrame(cx, cy, tint); break scene; } // the Pixi trial draws the village itself (?pixi=1)
-  if (hd) HD.ground(W, cx, cy, VW, VH); else g.drawImage(W.cv, -cx, -cy);
+  if (hd) HD.ground(W, cx, cy, VW, VH), HD.water(W, cx, cy, VW, VH, T); else g.drawImage(W.cv, -cx, -cy);
   if (W.T.leaves && season !== 'winter') { const LC = { spring: ['#f8b8cc', '#ffd8e4', '#6ab04a'], summer: ['#5aa040', '#7ac058', '#e8a0b8'], autumn: ['#e07a28', '#c8501e', '#f0b040'] }[season] || ['#8a6a3a', '#a8804a', '#6a5030'];
     for (const l of W.T.leaves) { const { L, cum, w } = l.st || W.T.stream; let i = 1; while (i < cum.length - 1 && cum[i] < l.s) i++; const u = (l.s - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1), ax = L[i - 1][0] + (L[i][0] - L[i - 1][0]) * u, ay = L[i - 1][1] + (L[i][1] - L[i - 1][1]) * u, dl = Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]) || 1, nx = -(L[i][1] - L[i - 1][1]) / dl, ny = (L[i][0] - L[i - 1][0]) / dl;
       const sw = Math.sin(T * 1.7 + l.ph) * .15, x = Math.round(ax + nx * w * (l.off + sw) - cx), y = Math.round(ay + ny * w * (l.off + sw) - cy); if (x < -4 || y < -4 || x > VW + 4 || y > VH + 4) continue;
@@ -3248,7 +3263,7 @@ function render() {
         arc(R - 4, 8, H ? H.col[1] : '#c8e6ff', -1.5, fr === 1 ? .35 : 1.15); arc(R, 3, H ? H.col[2] : '#f0f8ff', -1.7, fr === 1 ? .4 : 1.2); arc(R + 1, 1, '#ffffff', -1.3, fr === 1 ? .3 : 1); g.restore(); }); }
   }]);
   if (pvp && pvp.W === W) { g.save(); g.strokeStyle = `rgba(240,90,60,${.55 + .2 * Math.sin(T * 4)})`; g.lineWidth = 3; g.setLineDash([10, 6]); g.beginPath(); g.ellipse(pvp.cx - cx, pvp.cy - cy, PVP_RING, PVP_RING * .6, 0, 0, 7); g.stroke(); g.restore(); }
-  for (const F of [].concat(W.T.fall || [])) if (F.mine && F.options.v2 && inView(F.options.x, F.options.y - F.options.height / 2)) D.push([F.options.y - 2, () => fallSoft(F.options, cx, cy)]); // in the depth order: what stands in front of the pool (the old cherry) covers it
+  for (const F of [].concat(W.T.fall || [])) if (F.mine && F.options.v2 && !MUC.on && inView(F.options.x, F.options.y - F.options.height / 2)) D.push([F.options.y - 2, () => fallSoft(F.options, cx, cy)]); else if (F.mine && MUC.on && inView(F.options.x, F.options.y - F.options.height / 2)) D.push([F.options.y - 2, () => EARTH.fall(g, F.options, cx, cy, T)]); // in the depth order: what stands in front of the pool (the old cherry) covers it
   D.sort((a, b) => a[0] - b[0]).forEach(d => d[1]());
   for (const [x, y, ph] of W.T.glint || []) { if (!inView(x, y)) continue; const a = Math.sin(T * 2.3 + ph); if (a < .55) continue; const al = (a - .55) / .45, X = Math.round(x - cx), Y = Math.round(y - cy); // light catching the water
     g.fillStyle = `rgba(255,255,255,${al.toFixed(2)})`; g.fillRect(X, Y, 1, 1); if (al > .5) { g.fillStyle = `rgba(220,245,255,${(al * .6).toFixed(2)})`; g.fillRect(X - 1, Y, 3, 1); g.fillRect(X, Y - 1, 1, 3); } }
@@ -3267,7 +3282,7 @@ function render() {
     g.fillRect(m.x | 0, m.y | 0, season === 'winter' && m.v < 1 ? 1 : 2, 1 + (season === 'autumn' ? 1 : 0));
   }
   // read back once: ripples on the river, then the light of the hour
-  const d8 = hd ? null : g.getImageData(0, 0, VW, VH).data; if (hd) HD.water(W, cx, cy, VW, VH, T);
+  const d8 = hd ? null : g.getImageData(0, 0, VW, VH).data; if (hd && W.rock && W.rock.dark) EARTH.roof(g, cx, cy, VW, VH);
   const y0 = Math.max(0, cy), y1 = Math.min(WH, cy + VH);
   if (W.river && d8) for (let wy = y0; wy < y1; wy++) {
     const rx = riverX(wy); if (rx + RW < cx || rx - RW > cx + VW) continue;
@@ -3300,7 +3315,7 @@ function render() {
   clearFrame(frame);
   for (const F of [].concat(W.T.fall || [])) { if (F.mine) continue; const fo = F.options, fx0 = fo.x, fy0 = fo.y; if (inView(fx0, fy0)) { fo.x = fx0 - cx; fo.y = fy0 - cy; F.draw(frame); fo.x = fx0; fo.y = fy0; } }
   const p = painterFor(frame); p.place(-cx, -cy, false, 0); p.fade = 1; p.lightK = 1;
-  for (const F of [].concat(W.T.fall || [])) if (F.mine && !F.options.v2 && inView(F.options.x, F.options.y - F.options.height / 2)) drawFall(p, F.options);
+  for (const F of [].concat(W.T.fall || [])) if (F.mine && !F.options.v2 && !MUC.on && inView(F.options.x, F.options.y - F.options.height / 2)) drawFall(p, F.options);
   if (night > .05) {
     for (const [lx, ly, col, r] of W.T.lamps) if (inView(lx, ly)) { p.glow(lx, ly, r + 8, hex(col), .55 * night * (.92 + .08 * Math.sin(T * 9 + lx))); p.glow(lx, ly, 6, hex('#fff0c0'), .5 * night); }
     for (const [wx, wy] of W.T.windows) if (inView(wx, wy)) { p.glow(wx, wy, 20, hex('#ffc070'), .45 * night); p.rect(wx - 5, wy - 4, 11, 9, hex('#ffd890'), night > .5 ? 1 : 0); }
@@ -3342,7 +3357,8 @@ function render() {
   } // end of the scene block
   // names, bars, the talk hint, the minimap
   og.clearRect(0, 0, OVW, OVH); if (!MUC.on) PL.sky(og, cx, cy, K, T, night, !W.cave && !W.T.dark && !sndSet.lite);
-  for (const [x0, y0] of W.T.smoke || []) if (inView(x0, y0)) { const ppl = [hero, ...W.npc, ...Cloud.others.values()].filter(p => Math.abs(p.x - x0) < 150 && Math.abs(p.y - y0) < 200);
+  for (const [x0, y0, z = 1] of W.T.smoke || []) if (inView(x0, y0)) { const ppl = [hero, ...W.npc, ...Cloud.others.values()].filter(p => Math.abs(p.x - x0) < 150 && Math.abs(p.y - y0) < 200);
+    if (MUC.on) { og.save(); og.scale(K, K); og.translate(-cx, -cy); EARTH.smoke(og, x0, y0, T, z, (x, y, r) => ppl.some(p => Math.abs(x - p.x) < 14 + r && y > p.y - 84 - r && y < p.y + 6 + r) ? .12 : 1); og.restore(); continue; }
     for (let k = 0; k < 9; k++) { const u = (T * .22 + k / 9) % 1, x = x0 + Math.sin(u * 5 + k * 1.7 + T * .6) * 16 * u, y = y0 - u * 130, r = 5 + u * 20; // a slow plume from the censers; a puff over somebody thins to almost nothing, so no one is hidden in it (Ahn 27/12: khói che người)
     const over = ppl.some(p => Math.abs(x - p.x) < 14 + r && y > p.y - 84 - r && y < p.y + 6 + r);
     og.fillStyle = `rgba(214,210,200,${(.26 * (1 - u) * Math.min(1, u * 6) * (over ? .08 : 1)).toFixed(3)})`; og.beginPath(); og.arc((x - cx) * K, (y - cy) * K, r * K, 0, 7); og.fill(); } }

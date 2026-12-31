@@ -41,7 +41,7 @@ const HD = (() => {
   function tile(W, i, j) { const X = i * TS, Y = j * TS;
     if (W.sect === 'hangnhac' && W.Z && !W.hdOps) W.hdOps = sectGround(W);
     if (W.hdOps) { const c = mkc(TS * K, TS * K), q = c.getContext('2d'); q.setTransform(K, 0, 0, K, -X * K, -Y * K); q.lineJoin = 'round'; for (const [x0, y0, x1, y1, f, s] of W.hdOps) if (x1 > X && x0 < X + TS && y1 > Y && y0 < Y + TS) { q.save(); BR.on(q, s); f(q); q.restore(); } return c; }
-    const m = 8, s = mkc(TS + 2 * m, TS + 2 * m); s.getContext('2d').drawImage(W.cv, m - X, m - Y); const b = MUC.land(s, K), c = mkc(TS * K, TS * K); c.getContext('2d').drawImage(b, -m * K, -m * K); if (!W.cave) soften(W, c, s, X, Y, m); return c; }
+    const m = 8, s = mkc(TS + 2 * m, TS + 2 * m); s.getContext('2d').drawImage(W.cv, m - X, m - Y); const b = MUC.land(s, K); let c = mkc(TS * K, TS * K); c.getContext('2d').drawImage(b, -m * K, -m * K); if (W.rock) c = EARTH.ground(W, c, s, X, Y); else if (!W.cave) soften(W, c, s, X, Y, m); if (W.rock || W.cliffs || W.paint) EARTH.faces(W, c, X, Y); return c; }
 
   // grass and water of the other maps: the speckle of the small picture goes under a wash, a line of ink runs where they end, tufts of grass are drawn on
   const LAYER = [[(r, g, b) => g > r * .86 && g > b * 1.22 && g > 40, 'rgba(203,216,172,.5)'], [null, 'rgba(158,202,208,.5)']];
@@ -59,7 +59,7 @@ const HD = (() => {
       q.restore(); }); }
 
   // small moving ripples on whatever water is in sight (T.glint marks it)
-  H.water = (W, cx, cy, VW, VH, T) => { const L = W.T.glint; if (!L) return; const g = H.g; g.lineWidth = 1; g.lineCap = 'round'; for (const [x, y, ph] of L) { const a = Math.sin(T * 1.3 + ph); if (a < 0 || x < cx - 20 || x > cx + VW + 20 || y < cy || y > cy + VH) continue; const X = x - cx + Math.sin(T * .5 + ph) * 4, Y = y - cy; g.strokeStyle = `rgba(255,255,255,${a * .7})`; g.beginPath(); g.moveTo(X - 5, Y); g.quadraticCurveTo(X, Y - 2, X + 6, Y); g.stroke(); } };
+  H.water = (W, cx, cy, VW, VH, T) => { for (const F of W.T.flow || []) EARTH.flow(H.g, F, cx, cy, VW, VH, T, (x, y) => W.block[(y >> 2) * (W.w >> 2) + (x >> 2)] === 2); const L = W.T.glint; if (!L) return; const g = H.g; g.lineWidth = 1; g.lineCap = 'round'; for (const [x, y, ph] of L) { const a = Math.sin(T * 1.3 + ph); if (a < 0 || x < cx - 20 || x > cx + VW + 20 || y < cy || y > cy + VH) continue; const X = x - cx + Math.sin(T * .5 + ph) * 4, Y = y - cy; g.strokeStyle = `rgba(255,255,255,${a * .7})`; g.beginPath(); g.moveTo(X - 5, Y); g.quadraticCurveTo(X, Y - 2, X + 6, Y); g.stroke(); } };
 
   // Hằng Hà's ground from the same plan the game walks on (HNZ, HN_CURVES): terraces of pale stone and grass on cliffs, among peaks in a sea of mist
   function sectGround(W) {
