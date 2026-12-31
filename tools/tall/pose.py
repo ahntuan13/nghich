@@ -1,6 +1,6 @@
-# Builds the sheet of the tall figure (img/xp/tall.png, tall_map.png): front and back are posed from front.png (one standing and one
-# sitting cell for each, front_map.png beside it), the side view comes from the CC0 "Xianxia Pixel Pack" by willYEE:
-# the fan scholar for the man, the swordswoman for the woman. Weapons are taken out of the hands (the game draws its own),
+# Builds the people of the game from the CC0 "Xianxia Pixel Pack" by willYEE, every one of them from one and the same set of figures, so
+# whoever turns or walks away stays the same person: img/xp/tall.png + tall_map.png, a row for each body without its head (see BODIES),
+# and img/xp/heads.png, the heads cut from the pack's portraits. Weapons are taken out of the hands (the game draws its own),
 # every pixel gets the part id the game recolours by (see src/tall.js) and the figure is enlarged to the sheet's scale.
 #   python3 -I tools/tall/pose.py <pack folder> <out folder>
 import sys, json
@@ -18,7 +18,7 @@ wb, ib = 'smooth/' + B + 'walk', 'smooth/' + B + 'idle'
 c = lambda s, n: 'smooth/' + s + n
 MAN = [F(ia, 48, k, 24, 79, (), (31, 39)) for k in (24, 29, 34, 39)] + [F(wa, 60, k, 30, 79, (), (24, 43)) for k in range(12)] + [
     F(c(A, 'combo2'), 148, 3, 49, 82, [(0, 0, 44, 21)], (33, 23)), F(c(A, 'combo1'), 148, 7, 49, 82, [(79, 15, 148, 60)], (77, 34)),
-    F(c(A, 'combo1'), 148, 5, 49, 82, [(60, 56, 80, 76)], (61, 54)), F(wa, 60, 5, 30, 79, (), (24, 43)),
+    F(c(A, 'combo1'), 148, 6, 49, 82, [(79, 20, 148, 60)], (77, 32)), F(wa, 60, 5, 30, 79, (), (24, 43)),
     F(A + 'cast', 159, 0, 81, 73, (), (85, 21)), F(c(A, 'attack'), 85, 7, 28, 87, [(64, 10, 85, 48), (53, 10, 85, 30)], (62, 33)),
     F(c(A, 'combo1'), 148, 6, 49, 82, [(79, 20, 148, 60)], (77, 32)), F(c(A, 'combo2'), 148, 7, 49, 82, [(84, 15, 148, 50)], (82, 34))]
 HW = [39, 37, 32, 32, 29, 26, 24, 25, 28, 31, 31, 36]
@@ -79,90 +79,151 @@ def epx(a):  # Scale2x on whole pixels, so edges stay hard
     o = np.repeat(np.repeat(a, 2, 0), 2, 1); go = (U != D) & (L != R)
     o[::2, ::2] = np.where(go & (L == U), L, C); o[::2, 1::2] = np.where(go & (U == R), R, C); o[1::2, ::2] = np.where(go & (L == D), L, C); o[1::2, 1::2] = np.where(go & (D == R), R, C); return o
 
-K, NECK = 1.22, 17  # the head, a little larger than the pack draws it: the front view is drawn with a large head
-def sway(q, x0, y0, wind, n, ph):  # long hair down the back, blown behind by the stride
+# ---- the other bodies: what to take out of the hands, and which cloth is which
+Q = {k: v for k, v in json.load(open(P + '../pack.json'))['smooth_animations'].items()}
+J3 = np.ones((3, 3))
+def biggest(on): lab, n = nd.label(on, J3); return lab == 1 + int(np.argmax(nd.sum(on, lab, range(1, n + 1)))) if n else on
+def disarm(im, who, idle=999, body_x=0):  # idle: the beggar's staff stands beyond this column
+    r, g, b = im[..., 0], im[..., 1], im[..., 2]; mx, mn = im[..., :3].max(2), im[..., :3].min(2); on = im[..., 3] > 127; y, x = np.mgrid[:on.shape[0], :on.shape[1]]
+    skin = (r > 120) & (r > b + 30); top = np.where(on.any(1))[0][0]
+    if who == 'beggar': gun = on & (g > r + 2) & (g > b + 14) | on & (x > idle) & (r < 120)
+    else: gun = on & (mx - mn < .3 * mx) & (mx > 80) & (b >= r - 6) | (who == 'saber') & on & (r > 90) & (r > b * 2) & (g < r * .42)
+    if who == 'swordsman': gun |= on & (r > 60) & (r > b * 1.7) & (g < r * .5) & (abs(x - body_x) > 11) & (y > top + 24) & (y < top + 48)  # the sash's ends, flying level both ways like a blade
+    lab, n = nd.label(gun, J3); size = nd.sum(gun, lab, range(1, n + 1)); gun = np.isin(lab, [k + 1 for k, v in enumerate(size) if v > 7]); core = gun.copy()
+    near = nd.binary_dilation(core, J3, 4) & skin & on; hand = (float(x[near].mean()), float(y[near].mean())) if near.any() else None
+    gun |= nd.binary_dilation(gun, J3) & on & (mx < 74) & ~skin
+    body = on & ~gun; solid = nd.binary_closing(np.pad(nd.binary_opening(body, J3), 9), J3, 4)[9:-9, 9:-9]
+    ix = nd.distance_transform_edt(~nd.binary_opening(body, J3), return_distances=False, return_indices=True); hole = gun & solid
+    im[hole] = im[ix[0][hole], ix[1][hole]]; im[gun & ~solid] = 0
+    on = im[..., 3] > 127; thin = on & ~nd.binary_opening(on, J3) & nd.binary_dilation(core, J3, 3) & ~skin; im[thin] = 0
+    im[~biggest(im[..., 3] > 127)] = 0; return im, hand
+def cloth(im, who):
+    r, g, b = im[..., 0], im[..., 1], im[..., 2]; mx, mn = im[..., :3].max(2), im[..., :3].min(2); on = im[..., 3] > 127; y, x = np.mgrid[:on.shape[0], :on.shape[1]]
+    top = np.where(on.any(1))[0][0]; foot = np.where(on.any(1))[0][-1]; p = np.where(on, 4, 0); sat = (mx - mn) / np.maximum(1, mx); u = (y - top) / (foot - top)
+    skin = on & (r > b + 30) & (r > 118) & (g > b * .85) & (r - g < 100) & (g > 60)
+    if who == 'swordsman': p[on & (u < .6)] = 3; p[on & (u >= .6)] = 7; sash = on & (r > 70) & (r > b * 1.7) & (g < r * .5); p[sash & (u > .36) & (u < .62)] = 6; p[on & (u > .86) & (b < 60)] = 8
+    if who == 'saber': p[on & (u < .62)] = 3; p[on & (u >= .57)] = 7; p[on & (u > .4) & (u < .57) & (mx < 58)] = 6; p[on & (r > 90) & (r > b * 2) & (g < r * .5)] = 6; p[on & (u > .87)] = 8
+    if who == 'beggar': p[on & (u < .66)] = 3; p[on & (u >= .6) & (sat < .2)] = 7; p[on & (u > .42) & (u < .56) & (sat > .5) & ~skin] = 6
+    p[skin] = 2; edge = on & ~nd.binary_erosion(np.pad(on, 1), J3)[1:-1, 1:-1] & (mx < 60) & (p != 8) & (p != 2); p[edge] = 4; l = r * .3 + g * .59 + b * .11; return p, l, edge
+SPREAD = {}
+def level(p, l, edge, who):
+    out = np.zeros(p.shape)
+    for k in (2, 3, 4, 6, 7, 8):
+        m = (p == k) & ~edge
+        if m.any(): lo, hi = SPREAD.setdefault((who, k), tuple(np.percentile(l[m], (4, 96)))); out[m] = np.clip((l[m] - lo) / max(8, hi - lo), 0, 1) * (RNG[k][1] - RNG[k][0]) + RNG[k][0]
+    out[edge] = 14; return out
+
+NECK = 17  # rows from the crown to the collar in the pack
+def sway(q, x0, y0, wind, n, ph):  # long hair down the back, blown behind by the stride; its own layer, for those who wear it long
     for i in range(n):
         t = i / n; w = 7.5 * (1 - t ** 2.2) + .8; x = x0 - wind * t ** 1.4 - 2.2 * np.sin(t * 4.2 + ph) * t; a, b = int(round(x - w / 2)), int(round(x + w / 2))
         for X in range(a, b + 1):
             if 0 <= X < W and 0 <= y0 + i < H: q(X, y0 + i, 9 if X in (a, b) else 58 if (X - a) % 4 == 2 and i % 9 < 7 else 26)
-
-def frame(spec, woman, i):
+def old(spec, woman):  # the fan scholar and the swordswoman, cut by hand
     f, cw, k, cx, fy, box, hand = spec; im = np.array(Image.open(P + f + '.png').convert('RGBA')).astype(int)[:, k * cw:(k + 1) * cw].copy()
-    stick = f in (ib, wb) if woman else f in (ia, A + 'cast')
-    im = clean(im, woman, box, stick, hand); p, l = parts(im, woman, cx); on = im[..., 3] > 127; foot = np.where(on.any(1))[0][-1] + 1
-    y, x = np.mgrid[:on.shape[0], :on.shape[1]]; near = abs(x - cx) < 14; top = np.where((on & near & (p == 1)).any(1))[0][0]; face = on & (p == 2) & near & (y < top + NECK - 2)
-    hx = int(np.median(x[face])); head = on & ((p == 1) | ((p == 2) & (abs(x - hx) < 9) & (y < top + NECK + 2)))
-    lock = on & (((p == 1) & (x < hx + 10) & (y < top + (40 if woman else NECK))) | ((p == 6) & (y < top + 14))); lab, _ = nd.label(lock, np.ones((3, 3)))
-    crown = lab == np.bincount(lab[(lab > 0) & (abs(x - hx) < 9)]).argmax(); head &= crown | (p == 2) ; head |= crown; p[on & (p == 1) & ~head] = 4; l[on & (p == 4) & ~head & (l < 14)] = 14
-    rgb = np.zeros((H, W, 4), 'uint8'); mp = np.zeros((H, W, 4), 'uint8'); idx = np.arange(on.size).reshape(on.shape)
-    def lay(mask, z, px, py, X0, Y0):
-        code = np.where(mask, p * 256 + l.astype(int), 0); big = epx(epx(code)); src = epx(epx(np.where(mask, idx, -1)))
-        for Y in range(H):
-            for X in range(W):
-                v, u = int(((Y + .5 - Y0) / z + py) * 4), int(((X + .5 - X0) / z + px) * 4)
-                if v < 0 or u < 0 or v >= big.shape[0] or u >= big.shape[1] or big[v, u] == 0: continue
-                q = big[v, u]; rgb[Y, X] = (*im.reshape(-1, 4)[src[v, u]][:3], 255); mp[Y, X] = (q // 256 * 20, q % 256, 0, 255)
-    nx, ny = (hx - cx) * Z + FX, (top + NECK - foot) * Z + FY
-    def hair(X, Y, v): rgb[Y, X] = (v, int(v * .9), int(v * .95), 255); mp[Y, X] = (20, v, 0, 255)
-    walk = 4 <= i < 16
-    lay(on & ~head, Z, cx, foot, FX, FY)
-    if not woman: sway(hair, nx - 6.5 * K, int(ny - 9), 2 if i < 4 else 7 if walk else 11, 38 if i < 16 else 33, i * 1.57 if i < 4 else i * 1.047)
-    lay(head, Z * K, hx, top + NECK, nx, ny)
-    return rgb, mp, [round((hand[0] - cx) * Z / 1.5, 1), round((hand[1] - foot) * Z / 1.5, 1)], [round(nx), round(ny)]
+    im = clean(im, woman, box, f in (ib, wb) if woman else f in (ia, A + 'cast'), hand); p, l = parts(im, woman, cx); return im, p, l, cx, hand
+def new(who, f, k, dx=0):
+    q = Q['xf_hero_' + f]; cw = q['cell'][0]; im = np.array(Image.open(P + 'smooth/xf_hero_' + f + '.png').convert('RGBA')).astype(int)[:, k * cw:(k + 1) * cw].copy()
+    im, hand = disarm(im, who, 43 if f == 'staffbeggar_idle' else 999, q['body_x']); p, l, e = cloth(im, who)
+    if who == 'swordsman' and hand: y, x = np.mgrid[:p.shape[0], :p.shape[1]]; p[(np.hypot(x - hand[0], y - hand[1]) < 5) & (p > 2) & (p != 6) & ~((im[..., 0] > im[..., 2] * 1.7) & (im[..., 1] < im[..., 0] * .5)) & (l > 20) & (im[..., 0] > im[..., 2] + 6)] = 2
+    return im, p, level(p, l, e, who), q['body_x'] + dx, hand or (q['body_x'] + 14, q['foot_y'] - 38)
+def crown(im, p, cx, who):  # the head: everything over the collar, and the hair hanging from it
+    on = im[..., 3] > 127; y, x = np.mgrid[:on.shape[0], :on.shape[1]]; mx = im[..., :3].max(2); near = on & (abs(x - cx) < 14); rows = near.sum(1)
+    top = np.where(rows > 0)[0][0]; band = on & (y < top + NECK - 3) & (y > top + 4); face = band & (p == 2)
+    lab, n = nd.label(face, J3); k = 1 + int(np.argmin([abs(np.median(x[lab == i + 1]) - cx) + 200 / (lab == i + 1).sum() for i in range(n)])); hx = int(np.median(x[lab == k]))
+    dark = on & (mx < 85) & (y < top + 40) & (x < hx - 2) & (p == 1); head = on & (y < top + NECK - 1) & (abs(x - hx) < 12) | dark | on & (p == 1) & (y < top + NECK + 4)
+    head |= on & (y < top + NECK - 5) & (x < hx) & (x > hx - 24) & (p != 2) & ~nd.binary_dilation(on & (p == 2) & (x < hx - 11), J3, 2); return head, hx, top
+def frame(im, p, l, cx, hand, who, i, z=Z, wear=None):
+    on = im[..., 3] > 127; foot = np.where(on.any(1))[0][-1] + 1; head, hx, top = crown(im, p, cx, who)
+    rgb = np.zeros((H, W, 4), 'uint8'); mp = np.zeros((H, W, 4), 'uint8'); idx = np.arange(on.size).reshape(on.shape); mask = on & ~head; Y, X = np.mgrid[:on.shape[0], :on.shape[1]]; mask &= nd.binary_opening(mask, np.ones((2, 3))) | (Y > top + NECK + 7) | (X > hx - 6); mask = np.where(mask, biggest(mask), False)
+    p = np.where(p == 1, 4, p); code = np.where(mask, p * 256 + l.astype(int), 0); big = epx(epx(code)); src = epx(epx(np.where(mask, idx, -1)))
+    v = (((np.arange(H) + .5 - FY) / z + foot) * 4).astype(int); u = (((np.arange(W) + .5 - FX) / z + cx) * 4).astype(int)
+    V, U = np.meshgrid(v, u, indexing='ij'); ok = (V >= 0) & (U >= 0) & (V < big.shape[0]) & (U < big.shape[1]); C = np.where(ok, big[np.where(ok, V, 0), np.where(ok, U, 0)], 0); s = np.where(ok, src[np.where(ok, V, 0), np.where(ok, U, 0)], 0)
+    m = C > 0; rgb[m, :3] = im.reshape(-1, 4)[s[m]][:, :3]; rgb[m, 3] = 255; mp[m, 0] = C[m] // 256 * 20; mp[m, 1] = C[m] % 256; mp[m, 3] = 255
+    nx, ny = (hx - cx) * z + FX, (top + NECK - foot) * z + FY
+    def hair(X, Y, v): rgb[Y, X] = (v, int(v * .9), int(v * .95), 255); mp[Y, X] = (20, v, mp[Y, X, 0], 255) if mp[Y, X, 3] else (20, v, 1, 255)
+    LOCK = np.zeros((H, W), int)
+    def lock(X, Y, v): LOCK[Y, X] = v
+    sway(lock, nx - 7, int(ny - 8), 2 if i < 4 else 7 if i < 16 else 11, 38 if i < 16 else 33, i * 1.57 if i < 4 else i * 1.047)
+    mp[..., 2] = LOCK; m = (LOCK > 0) & (mp[..., 3] == 0); mp[m, 3] = 255                      # blue: the brightness of the long hair over (or beside) the figure
+    return rgb, mp, [round((hand[0] - cx) * z / 1.5, 1), round((hand[1] - foot) * z / 1.5, 1)], [round(nx), round(ny)]
 
-# ---- front and back
-HERE = __file__.rsplit('/', 1)[0] + '/'; FS, FM = (np.array(Image.open(HERE + n).convert('RGBA')) for n in ('front.png', 'front_map.png')); DX = FX - 33
-def cell(row, col):
-    o = [np.zeros((H, W, 4), 'uint8') for _ in range(2)]
-    for t, S0 in zip(o, (FS, FM)): t[:, DX:DX + 56] = S0[row * 106:row * 106 + 106, col * 56:col * 56 + 56]
-    return o
-def pose(pair, back, s=0., bob=0, hem=0., hair=0.):  # s: the stride (+ the left foot lifted, - the right), hem and hair: how far they swing
-    A0, M0 = pair; p = M0[..., 0] // 20; y, x = np.mgrid[:H, :W]; x = x - DX; on = A0[..., 3] > 0
-    arm = [on & (y > 46) & (y < 74) & (x < 22 - (y > 58) * 1) & (p != 1), on & (y > 46) & (y < 74) & (x > 43) & ((x > 45) | (y < 60)) & (p != 1)]
-    leg = [on & (y > 77) & (x < 34) & (((p != 3) & (p != 4)) | (y > 90)), on & (y > 77) & (x > 34) & (((p != 3) & (p != 4)) | (y > 90))]
-    lock = on & (p == 1) & (y > 33); rest = on & ~(arm[0] | arm[1] | leg[0] | leg[1])  # the hair's first drawing stays under its swing, so nothing shows through
-    out = [np.zeros_like(A0), np.zeros_like(M0)]
-    def put(mask, f):  # f: a drawn pixel to the pixel it shows
-        sy, sx = f(y, x); sx = sx + DX; ok = (sy >= 0) & (sy < H) & (sx >= 0) & (sx < W); sy, sx = np.where(ok, sy, 0), np.where(ok, sx, 0); m = ok & mask[sy, sx]
-        for o, a in zip(out, (A0, M0)): o[m] = a[sy, sx][m]
-    R = lambda v: np.floor(v + .5).astype(int)
-    for k in (0, 1):  # the lifted leg bends: the boot rises whole, the shin above it shortens
-        up = int(round(7 * max(0, s if k == 0 else -s))) - (1 if (s if k == 0 else -s) < -.5 else 0); t0 = 78 + bob; b0 = 93 - up
-        put(leg[k], lambda Y, X: (np.where(Y >= b0, Y + up, R(78 + (Y - t0) * 15 / max(1, b0 - t0))), X))
-    put(rest, lambda Y, X: (Y - bob, X - R(np.clip((Y - 66) / 24, 0, 1) * hem)))
-    put(lock, lambda Y, X: (Y - bob, X - R(np.clip((Y - 34) / (26 if back else 8), 0, 1) * hair)))
-    for k in (0, 1):  # the arm swings with the other leg: a little longer coming forward, shorter going back
-        d = (s if k else -s) * 3; put(arm[k], lambda Y, X: (R(47 + (Y - bob - 47) * 26 / (26 + d)), X + (R(np.clip((Y - 54) / 14, 0, 1) * abs(s) * (1 if k == 0 else -1)) if abs(s) > .4 else 0)))
-    return out
-def sitting(pair, back, f, stand):  # cross-legged: two knees under the robe, the hands resting in the lap
-    A0, M0 = [a.copy() for a in pair]; A0[84:] = 0; M0[84:] = 0
-    if back:
-        A0[:] = 0; M0[:] = 0; A0[24:87], M0[24:87] = stand[0][:63], stand[1][:63]
-    cx = FX + .5; y, x = np.mgrid[:H, :W]
+def sitting(stand, f):  # cross-legged: the upper body of the standing figure over two knees under the robe
+    A0, M0 = [np.zeros_like(a) for a in stand[:2]]; A0[24 - 0:86], M0[24:86] = stand[0][:62], stand[1][:62]; cx = FX + .5; y, x = np.mgrid[:H, :W]
     def blob(m, part, light):
-        e = m & ~nd.binary_erosion(m, np.ones((3, 3))); l = np.where(e, 14, light); q = np.where(e, 4, part)
-        A0[m] = np.stack([l, l, l, np.full(l.shape, 255)], -1)[m]; M0[m] = np.stack([q * 20, l, l * 0, np.full(l.shape, 255)], -1)[m]
-    def knee(d): u, v = (x - (cx + d * 12)) / 14, (y - 94 - (x - cx - d * 12) * d * .16) / 7.6; return u * u + v * v < 1, np.clip(196 - (v + .3) * 40 - abs(x - cx - d * 15) * .8, 117, 205).astype(int)
-    drape = (abs(x - cx) < 17 - (y - 84) * .1) & (y > 82) & (y < 99); A0[drape] = (142, 142, 142, 255); M0[drape] = (60, 142, 0, 255)
-    for d in (-1, 1): blob(*(lambda m, l: (m, 3, l))(*knee(d)))
-    if not back:
-        blob((abs(x - cx) < 11) & (abs(y - 99.5 + abs(x - cx) * .12) < 3), 7, np.full(x.shape, 40))                     # the crossed shins
-        front = (abs(x - cx) < 5 - (y - 86) * .12) & (y > 84) & (y < 100); blob(front, 3, np.where((x - int(cx)) % 4 == 0, 150, 196))  # the front panel over them
-        for d in (-1, 1):
-            m = ((x - cx - d * 4) / 4.6) ** 2 + ((y - 87) / 3) ** 2 < 1; e = m & ~nd.binary_erosion(m); A0[m] = (240, 205, 168, 255); A0[e] = (120, 84, 66, 255); M0[m] = (40, 210, 0, 255); M0[e] = (40, 100, 0, 255)
+        e = m & ~nd.binary_erosion(m, J3); l = np.where(e, 14, light); q = np.where(e, 4, part)
+        A0[m] = np.stack([l, l, l, np.full(l.shape, 255)], -1)[m]; M0[m] = np.stack([q * 20, l, M0[..., 2], np.full(l.shape, 255)], -1)[m]
+    drape = (abs(x - cx) < 15) & (y > 80) & (y < 99); blob(drape, 3, np.where((x - int(cx)) % 5 == 0, 135, 168))
+    for d in (-1, 1): u, v = (x - (cx + d * 11)) / 14, (y - 94 - (x - cx - d * 11) * d * .16) / 7.4; blob(u * u + v * v < 1, 3, np.clip(192 - (v + .3) * 44 - abs(x - cx - d * 14) * .9 - (((x * 2 + y) % 11 == 0) & (v > -.4)) * 26, 117, 203).astype(int))
     if f: A0[1:84], M0[1:84] = A0[:83].copy(), M0[:83].copy()
-    return A0, M0
+    return A0, M0, [stand[3][0], stand[3][1] + 24 + f]
 
-n = 26; S = np.zeros((6 * H, n * W, 4), 'uint8'); M = S.copy(); hands, heads = [], []
+SW, SB, BG = 'swordsman_', 'saber_', 'staffbeggar_'
+walk = lambda who, s, n=12: [new(who, s + 'walk', k) for k in range(n)]
+four = lambda who, s: [new(who, s + 'idle', int(k * Q['xf_hero_' + s + 'idle']['frames'] / 4)) for k in range(4)]
+BODIES = {  # stand x4, walk x12, strike x4 (raised, thrust, cut down, raised), cast x4
+  'robe': lambda: [old(q, False) for q in MAN], 'heroine': lambda: [old(q, True) for q in WOMAN],
+  'swordsman': lambda: four('swordsman', SW) + walk('swordsman', SW) + [new('swordsman', SW + a, k) for a, k in (('combo3', 2), ('attack', 5), ('combo2', 7), ('combo3', 2), ('combo2', 3), ('attack', 5), ('attack', 6), ('attack', 5))],
+  'saber': lambda: four('saber', SB) + walk('saber', SB) + [new('saber', SB + a, k) for a, k in (('combo1', 2), ('combo1', 8), ('combo1', 8), ('combo1', 2), ('combo1', 1), ('combo1', 8), ('combo1', 8), ('combo1', 8))],
+  'beggar': lambda: four('beggar', BG) + walk('beggar', BG) + [new('beggar', BG + a, k) for a, k in (('combo2', 0), ('combo2', 8), ('combo2', 2), ('combo2', 1), ('combo1', 1), ('combo2', 8), ('combo2', 8), ('combo2', 8))],
+}
+n = 26; S = np.zeros((len(BODIES) * H, n * W, 4), 'uint8'); M = S.copy(); hands, heads = [], []
 def place(r, i, a, m): S[r * H:(r + 1) * H, i * W:(i + 1) * W] = a; M[r * H:(r + 1) * H, i * W:(i + 1) * W] = m
-for g, (L, woman) in enumerate([(MAN, False), (WOMAN, True)]):
-    for back in (0, 1):
-        st, r = cell(g * 2 + back, 0), g * 3 + back
-        for i in range(4): place(r, i, *pose(st, back, 0, (0, 0, 1, 1)[i], (0, .6, 1, .6)[i], (0, 1, 1.4, .6)[i] * (1 if back else .6)))
-        for i in range(12): t = i / 12 * 2 * np.pi; place(r, 4 + i, *pose(st, back, np.sin(t), -int(abs(np.sin(t)) > .7), 2.2 * np.sin(t - .5), 1.8 * np.sin(t - .9)))
-        for i in range(2): place(r, 24 + i, *sitting(cell(g * 2 + back, 1), back, i, st))
-    hs, ks = [], []
-    for i, s in enumerate(L): a, m, h, k = frame(s, woman, i); place(g * 3 + 2, i, a, m); hs.append(h); ks.append(k)
-    hands.append(hs); heads.append(ks)
+for r, (who, make) in enumerate(BODIES.items()):
+    F4 = [frame(*q, who, i) for i, q in enumerate(make())]
+    for i, q in enumerate(F4): place(r, i, *q[:2])
+    sit = [sitting(F4[0], f) for f in (0, 1)]
+    for f, q in enumerate(sit): place(r, 24 + f, *q[:2])
+    hands.append([q[2] for q in F4]); heads.append([q[3] for q in F4] + [q[2] for q in sit])
+S[S[..., 3] == 0] = 0
 Image.fromarray(S).save(OUT + 'tall.png', optimize=True); Image.fromarray(M).save(OUT + 'tall_map.png', optimize=True)
-print(json.dumps(hands)); print(json.dumps(heads))
+
+# ---- heads: [outline of the head in the portrait], where its neck stands, and what the hat is not hair
+HC, HAX, HAY, HS = 64, 30, 50, .43
+PORT = {
+ 'abbot': ([(48,0),(108,0),(108,60),(98,60),(96,74),(78,74),(66,58),(48,54)], (80,64)), 'alchemist': ([(24,0),(64,0),(78,16),(78,50),(70,62),(58,64),(40,48),(33,40),(33,18),(24,18)], (58,62)),
+ 'beggar': ([(34,0),(96,0),(96,40),(90,70),(76,70),(62,64),(50,58),(34,44)], (70,66)), 'blacksmith': ([(42,0),(102,0),(104,50),(98,64),(84,66),(70,64),(58,52),(42,50)], (78,64)),
+ 'boatman': ([(22,52),(22,40),(70,0),(84,0),(131,36),(118,45),(102,46),(100,62),(90,72),(76,70),(60,60),(54,48)], (78,68)), 'bookboy': ([(4,0),(68,0),(70,52),(62,64),(44,66),(28,62),(18,48),(8,24)], (44,66)),
+ 'child': ([(8,0),(98,0),(98,38),(90,60),(72,72),(50,72),(34,66),(28,60),(10,52)], (58,72)), 'constable': ([(26,62),(26,44),(42,0),(96,0),(96,34),(90,58),(78,66),(62,60),(48,58),(42,50),(40,62)], (68,64)),
+ 'demonlord': ([(36,0),(100,0),(98,60),(86,74),(72,74),(56,60),(46,64),(42,90),(22,90),(30,40)], (68,70)), 'doctor': ([(14,0),(94,0),(94,60),(88,78),(72,78),(58,66),(46,68),(40,60),(14,50)], (66,70)),
+ 'drunkard': ([(32,0),(110,0),(104,54),(90,68),(74,66),(56,54),(32,44)], (76,66)), 'elder': ([(34,0),(100,0),(98,60),(92,108),(76,112),(58,90),(52,66),(38,52)], (66,68)),
+ 'fairy': ([(28,0),(96,0),(94,60),(84,72),(72,70),(62,62),(54,66),(46,84),(40,80),(42,40),(28,34)], (70,70)), 'fortune': ([(52,0),(112,0),(112,56),(106,84),(92,84),(84,62),(62,58),(54,36)], (82,66)),
+ 'general': ([(30,0),(88,0),(90,56),(84,86),(64,86),(50,70),(38,60),(30,40)], (66,68)), 'granny': ([(10,0),(90,0),(90,50),(78,64),(62,66),(48,58),(10,56)], (64,64)),
+ 'herbalist': ([(20,0),(98,0),(98,50),(88,68),(76,66),(56,56),(20,40)], (74,66)), 'hermit': ([(28,0),(108,0),(110,70),(102,82),(96,72),(82,74),(66,62),(56,82),(36,86),(36,60),(28,60)], (78,70)),
+ 'hunter': ([(46,0),(106,0),(106,50),(100,72),(84,74),(66,60),(46,54)], (82,68)), 'immortalboy': ([(8,0),(84,0),(84,50),(74,66),(54,72),(38,66),(22,58),(8,56)], (54,70)),
+ 'innkeeper': ([(26,0),(94,0),(94,56),(84,70),(60,70),(44,60),(26,46)], (64,68)), 'maid': ([(18,0),(92,0),(90,50),(76,66),(60,68),(46,60),(34,56),(18,48)], (58,66)),
+ 'nun': ([(30,0),(98,0),(98,50),(88,68),(74,66),(56,56),(30,42)], (72,66)), 'peddler': ([(50,0),(118,0),(118,50),(108,68),(86,70),(66,62),(50,40)], (84,68)),
+ 'princess': ([(14,0),(82,0),(82,50),(66,74),(52,76),(40,62),(26,76),(14,76)], (50,72)), 'scholar': ([(28,0),(86,0),(86,50),(76,66),(62,66),(46,60),(34,40)], (60,64)),
+ 'storyteller': ([(34,0),(90,0),(92,60),(82,84),(70,80),(56,64),(36,44)], (68,68)), 'swordsman': ([(20,46),(20,36),(84,0),(92,0),(136,40),(134,50),(106,44),(104,60),(92,72),(78,70),(64,58),(44,58),(44,46)], (80,66)),
+ 'taoist': ([(34,0),(88,0),(88,50),(76,66),(62,66),(50,60),(36,40)], (58,66)), 'teahouse': ([(16,0),(102,0),(102,56),(90,74),(62,74),(48,62),(22,60),(16,40)], (64,72)),
+}
+HAT = {'blacksmith', 'boatman', 'constable', 'fortune', 'general', 'hunter', 'innkeeper', 'nun', 'storyteller', 'swordsman'}
+def headcell(big, ax, ay, z, hat, name=''):  # one head, front and from behind, and the hair in each
+    big = big.astype(float); pm = big.copy(); pm[..., :3] *= big[..., 3:] / 255; o = Image.new('RGBA', (HC, HC)); w, h = max(1, round(big.shape[1] * z)), max(1, round(big.shape[0] * z))
+    ch = [np.array(Image.fromarray(pm[..., i].astype('float32')).resize((w, h), Image.LANCZOS if z < .9 else Image.NEAREST)) for i in range(4)]; a = np.maximum(ch[3], 1); sm = np.stack([np.clip(c / a * 255, 0, 255) for c in ch[:3]] + [np.where(ch[3] > 118, 255, 0)], -1)
+    from PIL import ImageFilter
+    im = Image.fromarray(sm.astype('uint8')); q = im.convert('RGB').filter(ImageFilter.UnsharpMask(1, 90, 1)) if z < .9 else im.convert('RGB'); c = np.dstack([np.array(q.quantize(28, dither=Image.Dither.NONE).convert('RGB')), sm[..., 3].astype('uint8')])
+    F = np.zeros((HC, HC, 4), 'uint8'); x0, y0 = HAX - round(ax * z), HAY - round(ay * z); F0 = Image.new('RGBA', (HC, HC)); F0.alpha_composite(Image.fromarray(c), (max(0, x0), max(0, y0)), (max(0, -x0), max(0, -y0))); F = np.array(F0)
+    on = biggest(F[..., 3] > 0); F[~on] = 0; e = on & ~nd.binary_erosion(np.pad(on, 1), nd.generate_binary_structure(2, 1))[1:-1, 1:-1]; f = F.astype(int); F[e, :3] = (f[e, :3] * .42).astype('uint8')
+    r, g, b = (f[..., i] for i in range(3)); mx, mn = f[..., :3].max(2), f[..., :3].min(2); y, x = np.mgrid[:HC, :HC]; rows = np.where(on.any(1))[0]; t0 = rows[0]
+    skin = on & (r > b + 18) & (r > 104) | on & (r > 200) & (g > 170) & (r >= b); hair = on & ~skin & ((mx < 92) & (mx - mn < 40)); 
+    if hat: hair &= y > t0 + 13
+    lab, n = nd.label(hair, J3); sz = nd.sum(hair, lab, range(1, n + 1)); hair = np.isin(lab, [i + 1 for i, v in enumerate(sz) if v > 22])
+    # from behind: the face, the beard and all below the hat are hair, in strands
+    tone = f[on & ~skin & (y > t0 + (13 if hat else 3)) & (x < HAX)][:, :3]; tone = tone[tone.max(1) > 24] if len(tone) else np.array([[40, 34, 44]]); T = np.percentile(tone, (25, 45, 62, 78), axis=0) if len(tone) else np.array([[20, 16, 22], [40, 34, 44], [58, 50, 62], [76, 68, 80]])
+    B = F.copy(); bald = not hat and not len(tone[tone.max(1) < 235]) or name == 'abbot'; brim = t0 + (15 if hat else 0); face = on & (skin & (y > t0 + (7 if hat else 0)) | (y > max(brim, t0 + 9)) & (x > HAX - 14)); low = y > HAY - 3 - np.maximum(0, abs(x - HAX) - 5) * .9; B[low & face] = 0; face &= ~low; nape = (abs(x - HAX) < 5) & (y > HAY - 8) & (y < HAY + 3) & (B[..., 3] == 0); B[nape] = (188, 132, 100, 255); B[nape & (abs(x - HAX) == 4)] = (112, 70, 54, 255)
+    if len(tone) and np.median(tone.max(1)) < 95: T = np.array([[14, 12, 18], [24, 21, 30], [38, 33, 46], [58, 51, 68]])  # black hair is black behind too
+    if bald: T = np.array([[150, 100, 74], [190, 134, 100], [216, 160, 122], [232, 180, 142]])
+    k = np.clip(2.3 - (x - HAX) / 11 - (y - t0) / 26 + (0 if bald else ((x * 5 + (y // 7) * 3) % 7 == 0) * -.9), 0, 3).round().astype(int); B[face, :3] = T[k[face]].astype('uint8'); on2 = B[..., 3] > 0; e = on2 & ~nd.binary_erosion(np.pad(on2, 1), nd.generate_binary_structure(2, 1))[1:-1, 1:-1]; B[e & face, :3] = (T[0] * .45).astype('uint8')
+    return F, B, hair, (hair & on2) | face
+NAMES = sorted(PORT) + ['heroine']; HD = np.zeros((4 * HC, len(NAMES) * HC, 4), 'uint8')
+for i, k in enumerate(NAMES):
+    if k in PORT:
+        im = np.array(Image.open(P + f'xf_npc_{k}_neutral.png').convert('RGBA')); po = Image.new('L', (im.shape[1], im.shape[0])); from PIL import ImageDraw; ImageDraw.Draw(po).polygon(PORT[k][0], fill=255); im[np.array(po) == 0] = 0
+        if k == 'demonlord': f = im.astype(float); m = f[..., :3].min(2) > 120; f[m, 1] *= .9; f[m, 2] *= .8; im = f.astype('uint8')  # warm the dead-white skin
+        q = headcell(im, *PORT[k][1], HS, k in HAT, k)
+    else:
+        spec = old(WOMAN[0], True); im, p, cx = spec[0], spec[1], spec[3]; head, hx, top = crown(im, p, cx, k); im = np.where((head | (p == 1))[..., None], im, 0).astype('uint8'); q = headcell(np.repeat(np.repeat(im, 1, 0), 1, 1), hx, top + NECK, Z * 1.12, False, k)
+    for r, a in enumerate(q): HD[r * HC:(r + 1) * HC, i * HC:(i + 1) * HC] = a if a.ndim == 3 else np.where(a[..., None], 255, 0)
+Image.fromarray(HD).save(OUT + 'heads.png', optimize=True)
+print(json.dumps(hands)); print(json.dumps(heads)); print(' '.join(NAMES))

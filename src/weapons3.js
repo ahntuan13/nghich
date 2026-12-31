@@ -150,5 +150,5 @@ CX_WEP.push(
   weapon = (k, vert = false) => EW[k] ? mem((vert ? 'v' : 'i') + k + he(), () => vert ? art(k, 1) : tilt(art(k, 1))) : RECOL.has(k) ? mem((vert ? 'v' : 'i') + k + he(), () => recol(w1(k, vert), E[he()].ramp)) : w1(k, vert);
   window.isPhu = k => !!EW[k] && EW[k][0] === 'phu';
   window.isKiem = k => (!!EW[k] && EW[k][0] === 'kiem') || k === 'tulong'; // Hằng Hà's blades, which hang in the air beside their owner
-  addEventListener('load', () => { for (const e in E) for (const k of ['thanhcuong', 'thapluc', 'phientim']) { const o = window.heMain; window.heMain = () => e; try { console.assert(weapon(k, true).height > 40 && weapon(k).width === 34, 'element weapon', k, e); } finally { window.heMain = o; } } }); } // after scale.js has set up SPK
+  addEventListener('load', () => { for (const e in E) for (const k of ['thanhcuong', 'thapluc', 'phientim']) { const o = window.heMain; window.heMain = () => e; try { console.assert(weapon(k, true).height > 40 && weapon(k).width === 40, 'element weapon', k, e); } finally { window.heMain = o; } } }); } // after scale.js has set up SPK
 { for (const w of CX_WEP) { const b = weapon(w[0], true), i = weapon(w[0]); console.assert(b.width > 6 && b.height > 20 && i.width === 34, 'weapon art', w[0]); } }

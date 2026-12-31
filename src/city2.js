@@ -144,15 +144,16 @@ function city2Build(season) {
   // ---- the round plaza: stalls round its rim, a few willows ----
   { const [px, py, rx, ry] = C2_PLAZA; T.plaza = [px, py];
     for (const [a, k] of [[-2.35, 'vai'], [-.8, 'tra'], [2.5, 'rau'], [.62, 'dan'], [-1.95, 'binh'], [-1.2, 'rau']]) { const x = px + Math.cos(a) * (rx - 30), y = py + Math.sin(a) * (ry - 22) + 14; at(ambProp(k), x, y, 40, 8); }
-    for (const [x, y] of [[730, 980], [1270, 980], [760, 720], [1240, 720]]) at(tree(season, 'willow', .8, 0), x, y, 12, 5); }
+    for (const [x, y] of [[730, 980], [1270, 980], [760, 720], [1240, 720]]) at(tree(season, 'willow', .8, x > 900 & 1), x, y, 12, 5); }
   // ---- the west: shophouses along the lantern street and the avenue, the inn by the crossing ----
   { const inn = TH[0]; at(inn, 540, 780, TW[0], 26); win(inn, 540, 780); T.names.push([540, 780, 'Khách điếm', 140]);
     for (const [x, y, k] of [[290, 420, 1], [540, 420, 2], [290, 560, 3], [540, 560, 1], [290, 780, 2], [290, 1010, 1], [540, 1010, 3], [290, 1170, 0], [540, 1170, 2]]) house(k, x, y);
     for (const [k, x, y] of [['barrel', 600, 800], ['crate', 610, 790], ['jar', 350, 790], ['barrel', 230, 1030], ['crate', 360, 430]]) at(prop(k, season), x, y, 8);
+    for (const [k, x, y, w] of [['bowl', 800, 598, 50], ['bowl', 1200, 598, 50], ['rocks', 1200, 1090, 48], ['rocks', 812, 1090, 48], ['orchid', 740, 664], ['orchid', 1290, 1050]]) at(SC(k, season === 'winter' ? season : ''), x, y, w); // ornaments of the pack
     for (const [x, y] of [[620, 990], [620, 560]]) at(tree(season, 'sakura', .9, 1), x, y, 10, 5); }
   // north strip behind the court and both canals' heads: bamboo and pines by the wall
   for (let x = x0 + 30; x < x1 - 20; x += 64) { const y = WN + top + face + 46; if (Math.abs(x - 1000) < 330 || Math.abs(x - 425) < 50) continue; at(hash(x, 5) > .5 ? bambooClump(season) : tree(season, 'pine', .8, 1), x, y, 12, 5); }
-  for (const cx of C2_CANALS) for (const y of [560, 760, 990, 1160]) for (const sd of [-1, 1]) if (Math.abs(y - 862) > 70 && hash(cx + sd, y) > .3) at(tree(season, 'willow', .74, 0), cx + sd * 50, y, 12, 5);
+  for (const cx of C2_CANALS) for (const y of [560, 760, 990, 1160]) for (const sd of [-1, 1]) if (Math.abs(y - 862) > 70 && hash(cx + sd, y) > .3) at(tree(season, 'willow', .74, sd < 0 ? 0 : 1), cx + sd * 50, y, 12, 5);
   // ---- the Dược Đường: a walled court, the pagoda in it, cauldrons smoking, beds of herbs, drying racks ----
   { const [ax, ay, bx, by] = C2_DAN, WW = BLD.whiteWall(100);
     for (let x = ax; x < bx - 10; x += 96) { if (Math.abs(x + 48 - 1605) < 70) continue; at(WW, x + 48, by, 96, 10); }
@@ -180,10 +181,10 @@ function city2Build(season) {
     g.strokeStyle = 'rgba(70,64,56,.6)'; g.lineWidth = 2; for (const x of [1500, 1620, 1740]) { g.beginPath(); g.ellipse(x, 1060, 40, 22, 0, 0, 7); g.stroke(); } }
   // ---- the south-west and the strip between the canals and the court: more houses ----
   { for (const [x, y, k] of [[760, 1170, 3], [1236, 1170, 3]]) house(k, x, y);
-    at(tree(season, 'sakura', .95, 1), 900, 1150, 10, 5); at(tree(season, 'sakura', .95, 1), 1100, 1150, 10, 5); }
+    at(tree(season, 'sakura', .95, 0), 900, 1150, 10, 5); at(tree(season, 'sakura', .95, 1), 1100, 1150, 10, 5); }
   // outside: willows along the far bank, a boat on the moat, the two guards' posts by the bridge
-  for (let x = 120; x < C2W - 100; x += 140) if (Math.abs(x - C2_GATE[0]) > 160) at(tree(season, 'willow', .8, 0), x, C2H - 30);
-  for (let y = 120; y < C2H - 80; y += 150) { at(tree(season, 'willow', .8, 0), 40, y); at(tree(season, 'willow', .8, 0), C2W - 40, y); }
+  for (let x = 120; x < C2W - 100; x += 140) if (Math.abs(x - C2_GATE[0]) > 160) at(tree(season, 'willow', .8, x < C2_GATE[0] ? 0 : 1), x, C2H - 30);
+  for (let y = 120; y < C2H - 80; y += 150) { at(tree(season, 'willow', .8, 1), 40, y); at(tree(season, 'willow', .8, 0), C2W - 40, y); }
   for (let x = 60; x < C2W; x += 120) at(tree(season, 'oak', .8, 1), x, OY0 - 12);
   { const bx = 1640, by = OY1 - moat / 2; g.fillStyle = rgb(WOOD[0]); g.beginPath(); g.moveTo(bx - 26, by - 4); g.lineTo(bx + 26, by - 4); g.lineTo(bx + 18, by + 6); g.lineTo(bx - 18, by + 6); g.fill();
     g.fillStyle = rgb(WOOD[2]); g.fillRect(bx - 24, by - 5, 48, 2); g.fillStyle = rgb([90, 74, 50]); g.beginPath(); g.ellipse(bx + 4, by - 8, 10, 6, 0, Math.PI, 0); g.fill(); } // a covered boat moored on the moat

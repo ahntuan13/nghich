@@ -34,7 +34,7 @@ const V2_LANDINGS = [[926, 288], [706, 510], [214, 716]];
 const V2_SQUARE = [960, 474, 78, 54];
 const V2_RICE = [[338, 120, 50, 24, -.3], [448, 108, 56, 26, -.22], [1404, 120, 98, 19, .03, 1], [1414, 168, 102, 19, .03, 1], [1424, 216, 102, 19, .03, 1], [1434, 264, 96, 19, .03, 1], // terraces down the slope, one paddy a step (Ahn, 26/12)
   [1180, 760, 64, 40, .1], [1430, 756, 104, 58, .05]];
-const V2_HOUSES = [[1040, 372, 1, 'Nhà Trưởng thôn', 1.3], [506, 300, 1, 'Nhà thợ mộc'], [250, 480, 0, ''], [1210, 352, 0, ''], [470, 520, 2, ''], [1215, 655, 1, '']];
+const V2_HOUSES = [[1040, 372, 3, 'Nhà Trưởng thôn', 1.3], [506, 300, 1, 'Nhà thợ mộc'], [250, 480, 0, ''], [1210, 352, 0, ''], [470, 520, 2, ''], [1215, 655, 1, '']];
 const V2_MARKET = [[1085, 492, 'vai'], [1188, 484, 'rau'], [1290, 474, 'dan']]; // stalls in a row along the main road, east of the square
 const V2_SMITHY = [1010, 620], V2_PENS = [[372, 648, 'trau'], [1330, 330, 'ga'], [985, 745, 'heo']];
 const V2_SHRINE = [124, 270], V2_PIT = [110, 176], V2_PORTAL = [1444, 534], V2_GATE = [768, 872];
@@ -76,7 +76,7 @@ const V2_LAYOUT = (() => {
     ...V2_LANDINGS.map(([x, y]) => [x, y, 28]), ...Object.values(V2_DOORS).map(([p]) => [p[0], p[1], 48])] });
   P.block((x, y) => y < V2_CLIFF(x) + V2_FACE + 8 || x < 70 || x > V2W - 70 || y > V2H - 46);
   P.rects.push([V2_SHRINE[0] - 60, V2_SHRINE[1] - 112, V2_SHRINE[0] + 60, V2_SHRINE[1] + 14, 'shrine']);
-  const hut = {}; for (const v of [0, 1, 2]) { const h = BLD.hut('spring', v); hut[v] = [h.width, h.height]; }
+  const hut = {}; for (const v of [0, 1, 2, 3]) { const h = BLD.hut('spring', v); hut[v] = [h.width, h.height]; }
   // put a thing near where it is wished; a thing with no room within reach is left out rather than set down on a road
   const put = (list, f) => { for (let i = 0; i < list.length; i++) { const at = f(list[i]); if (at) { list[i][0] = at[0]; list[i][1] = at[1]; } else list.splice(i--, 1); } };
   const house = h => { const [w, ht] = hut[h[2]], k = h[4] || 1, half = (w * k + 28) / 2, wood = h[3] === 'Nhà thợ mộc' ? 52 : 0; // the carpenter's woodpile is on his left
@@ -178,7 +178,7 @@ function village2Build(season) {
   const claim = (x, y, r) => taken.push([x, y, r]);
   const onLot = (x, y, m) => V2_LAYOUT.rects.some(r => x > r[0] - m && x < r[2] + m && y > r[1] - m && y < r[3] + m); // a house, yard, pen or plot stands there
   const atT = (img, x, y, foot) => { img.tree = 1; at(img, x, y, foot); };
-  const TR = {}, treeOf = (k, sz) => { sz = Math.round(sz * 25) / 25; return TR[k + sz] || (TR[k + sz] = tree(season, k, sz, 1)); }; // sizes rounded, so the same picture serves many trees
+  const TR = {}, treeOf = (k, sz) => { const v = k === 'oak' ? sz * 1000 % 3 | 0 : sz * 1000 & 1; sz = Math.round(sz * 25) / 25; return TR[k + sz + v] || (TR[k + sz + v] = tree(season, k, sz, v)); }; // sizes rounded, so the same picture serves many trees
   const canopyClear = (x, y, img) => !V2_LAYOUT.rects.some(r => x + img.width * .35 > r[0] && x - img.width * .35 < r[2] && y > r[1] && y - img.height * .8 < r[3]); // a tree's crown may not stand over a house, a pen or a plot // trees fade when someone walks behind them
   const fenceH = len => BLD.paling(len), fenceV = len => spr(6, len, q => { for (let y = 0; y < len; y += 7) { q.fillStyle = '#5a3c22'; q.fillRect(1, y, 4, 6); q.fillStyle = '#8a6038'; q.fillRect(1, y, 2, 6); } q.fillStyle = '#6a4a2a'; q.fillRect(2, 0, 2, len); });
   const stoneRow = len => spr(len, 12, q => { for (let x = 0; x < len; x += 7) { const h = 7 + (hash(x, len) * 4 | 0); q.fillStyle = '#6a665e'; q.fillRect(x, 12 - h, 7, h); q.fillStyle = '#9a968c'; q.fillRect(x + 1, 12 - h, 5, 2); q.fillStyle = '#3e3c38'; q.fillRect(x + 6, 12 - h, 1, h); } });
@@ -200,14 +200,13 @@ function village2Build(season) {
   for (const [x, y] of V2_FIELDS) { claim(x, y - 20, 46); solid.push([x - 38, y - 30, 76, 30]); clash('herb field ' + x, x - 40, y - 30, x + 40, y); }
   { const [cx, cy] = V2_SQUARE; at(prop('well', season), cx, cy + 10, [22, 10]); claim(cx, cy, 30); at(logSeat(season), cx - 54, cy + 4, [24, 6]); at(logSeat(season), cx + 54, cy + 4, [24, 6]); at(prop('barrel', season), cx + 30, cy + 22, [8, 4]); }
   { const [sx, sy] = V2_SMITHY; at(spr(110, 92, q => { // a smithy: an open shed under thatch, a stone forge glowing, an anvil, tools on the wall
-      const TH = ['#5a4218', '#8a6a2a', '#b08a3a', '#d0aa50'], W = ['#2a1a0e', '#4a2e16', '#6e4626'];
+      const W = ['#2a1a0e', '#4a2e16', '#6e4626'];
       q.fillStyle = '#3a2a1e'; q.fillRect(10, 40, 90, 46); q.fillStyle = '#2a1e16'; q.fillRect(14, 44, 82, 40); // the back wall in shadow
       for (const [x, k] of [[60, 0], [72, 1], [84, 2]]) { q.fillStyle = '#8a8e92'; q.fillRect(x, 50 + k * 2, 3, 14); q.fillStyle = '#5a3a1e'; q.fillRect(x, 62 + k * 2, 3, 8); } // tongs and hammers hung up
       q.fillStyle = '#5a5650'; q.fillRect(18, 56, 32, 28); q.fillStyle = '#7a756c'; q.fillRect(18, 56, 32, 4); q.fillStyle = '#ff8a2a'; q.fillRect(24, 62, 20, 10); q.fillStyle = '#ffd060'; q.fillRect(28, 64, 12, 6); // the forge's mouth
       q.fillStyle = '#3a3a3e'; q.fillRect(62, 74, 24, 6); q.fillRect(68, 80, 12, 6); q.fillStyle = '#6a6e74'; q.fillRect(62, 74, 24, 2); // the anvil
       for (const x of [8, 98]) { q.fillStyle = W[1]; q.fillRect(x, 30, 5, 58); q.fillStyle = W[2]; q.fillRect(x, 30, 2, 58); }
-      for (let y = 0; y < 34; y++) { const half = 44 + y * .9; for (let x = 55 - half; x < 55 + half; x++) { q.fillStyle = TH[clamp(Math.round(1.4 + (34 - y) / 34 * 2 - (((x + y * 3) % 7) < 2 ? 1 : 0)), 0, 3)]; q.fillRect(x, y + 2, 1, 1); } }
-      q.fillStyle = W[0]; q.fillRect(6, 35, 98, 3); }), sx, sy, [96, 16]); claim(sx, sy - 30, 70); T.forge = [sx - 21, sy - 22]; clash('smithy', sx - 50, sy - 40, sx + 50, sy); }
+      q.drawImage(BLD.hut(season, 0), 0, 0, 124, 46, 0, 0, 110, 44); }), sx, sy, [96, 16]); claim(sx, sy - 30, 70); T.forge = [sx - 21, sy - 22]; clash('smithy', sx - 50, sy - 40, sx + 50, sy); }
   for (const [mx, my] of V2_MARKET) { claim(mx, my - 10, 40); clash('stall ' + mx, mx - 24, my - 20, mx + 24, my + 4); }
   // pens: a chicken run, a byre with a buffalo and a cow
   for (const [px, py, kind] of V2_PENS) { const w = kind === 'trau' ? 110 : kind === 'heo' ? 70 : 100, h = kind === 'trau' ? 56 : kind === 'heo' ? 44 : 62; clash('pen ' + px, px - w / 2, py - h, px + w / 2, py); claim(px, py - h / 2, w / 2 + 10);
@@ -227,15 +226,13 @@ function village2Build(season) {
   for (const [r, f, sd] of [[0, .16, 1], [0, .4, -1], [0, .78, 1], [1, .5, 1], [3, .2, -1], [3, .86, 1], [6, .45, -1], [9, .5, 1]]) { const L = V2_ROADS[r].L, i = clamp(Math.round(f * (L.length - 1)), 1, L.length - 2);
     const [x0, y0] = L[i], dx = L[i + 1][0] - L[i - 1][0], dy = L[i + 1][1] - L[i - 1][1], n = Math.hypot(dx, dy) || 1, o = V2_ROADS[r].w + 9, x = Math.round(x0 - dy / n * o * sd), y = Math.round(y0 + dx / n * o * sd);
     if (onLot(x, y, 6) || SD(x, y) < 1.5 || V2_ROADS.some(c => curveDist(c, x, y)[0] < c.w + 3) || taken.some(([a, b, rr]) => Math.hypot(x - a, (y - b) * 1.4) < rr + 8)) continue; at(stoneLantern(season), x, y, [8, 5]); claim(x, y, 12); T.roadLamps.push([x, y - 20, '#ffa850', 26]); }
-  { const [gx, gy] = V2_GATE; at(spr(176, 120, q => { // the village gate: two posts, a thatched roof, the village's name on a board
-      const W = ['#2a1a0e', '#4a2e16', '#6e4626', '#925e34'], TH = ['#5a4218', '#8a6a2a', '#b08a3a', '#d0aa50', '#e8c870'];
-      for (const x of [34, 136]) { q.fillStyle = W[1]; q.fillRect(x, 36, 8, 84); q.fillStyle = W[3]; q.fillRect(x, 36, 3, 84); q.fillStyle = '#4a4440'; q.fillRect(x - 4, 112, 16, 8); }
-      q.fillStyle = W[1]; q.fillRect(22, 44, 132, 7); q.fillStyle = W[2]; q.fillRect(22, 44, 132, 2);
-      for (let y = 0; y < 34; y++) { const half = 60 + (34 - y) * 1.3 + (y > 26 ? (y - 26) * 2.5 : 0); for (let x = 88 - half; x < 88 + half; x++) { q.fillStyle = TH[clamp(Math.round(1.6 + (34 - y) / 34 * 2 - (((x + y * 3) % 7) < 2 ? 1 : 0)), 0, 4)]; q.fillRect(x, y + 4, 1, 1); } }
-      q.fillStyle = W[0]; q.fillRect(14, 37, 148, 3); q.fillStyle = '#3a2412'; q.fillRect(44, 56, 88, 22); q.fillStyle = '#d8b878'; q.fillRect(47, 59, 82, 16);
-      q.fillStyle = '#3a1a0a'; q.font = 'bold 9px "Be Vietnam Pro", system-ui'; q.textAlign = 'center'; q.fillText('THÔN DƯỚI NÚI', 88, 71); }), gx, gy);
-    solid.push([gx - 54, gy - 8, 12, 8], [gx + 46, gy - 8, 12, 8]); claim(gx, gy - 30, 110);
+  { const [gx, gy] = V2_GATE, G = SC('gate', season === 'winter' ? season : ''); at(spr(G.width, G.height, q => { q.drawImage(G, 0, 0); q.fillStyle = '#1c0e08'; q.fillRect(70, 52, 90, 21); q.fillStyle = '#c89a40'; q.fillRect(71, 53, 88, 19); q.fillStyle = '#2a1410'; q.fillRect(73, 55, 84, 15); // the village's name on the board
+      q.fillStyle = '#f4d890'; q.font = 'bold 9px "Be Vietnam Pro", system-ui'; q.textAlign = 'center'; q.fillText('THÔN DƯỚI NÚI', 115, 66); }), gx, gy);
+    solid.push(...[-91, -41, 39, 89].map(dx => [gx + dx - 7, gy - 8, 14, 8])); claim(gx, gy - 30, 110);
     for (const sd of [-1, 1]) { at(stoneRow(70), gx + sd * 128, gy - 2, [70, 6]); at(bambooFence(season, 70), gx + sd * 200, gy - 4, [70, 6]); } }
+  // ornaments of the pack where nothing else stands: a lotus pond, scholar's rocks, orchids, lingzhi, bamboo shoots, fallen petals
+  { const D = ['pond', 'orchid', 'stone', 'lingzhi', 'petals', 'rocks', 'orchid', 'shoots', 'pond', 'petals', 'orchid', 'stone', 'lingzhi', 'petals', 'shoots', 'rocks', 'orchid', 'petals', 'stone', 'orchid', 'lingzhi', 'petals']; let n = 0;
+    for (let k = 0; k < 400 && n < D.length; k++) { const c = SC(D[n], season === 'winter' && /pond|stone|rocks|orchid/.test(D[n]) ? season : ''), x = 110 + hash(k, 41) * (V2W - 220), y = 190 + hash(41, k) * (V2H - 270), r = c.width * .6 + 8; if (SD(x, y) < 1.7 || !free(x, y, r)) continue; at(c, x, y, D[n] === 'rocks' ? [48, 8] : D[n] === 'stone' ? [20, 6] : undefined); claim(x, y, r); n++; } }
   // trees: cherries through the village, woods and bamboo thick along the edges, the high ground wooded
   for (let x = -10; x < V2W + 20; x += 22) { const y = V2_CLIFF(x) - 2 - hash(x, 2) * 8; if (Math.abs(x - V2_FALL[0]) > 44 && Math.abs(x - V2_CHERRY[0]) > 70 && ![236, 700, 1200].some(s => Math.abs(x - s) < 24)) atT(tree(season, hash(x, 7) > .5 ? 'pine' : 'oak', .66 + hash(x, 5) * .16, 1), x, y); }
   { const [x, y] = V2_CHERRY; atT(unpackPic(LINHTHU.tree), x, y, [24, 8]); claim(x, y - 4, 24); } // Cây Linh Lực, the biggest tree, its crystal glowing in the trunk
@@ -253,12 +250,9 @@ function village2Build(season) {
   return { cv, block, wd, P, solid, T, labels };
 }
 
-// farm animals, side on, facing right (Ahn: thú vật cho đúng dáng): frames 0 and 1 walk, 2 grazes (head down) or pecks.
-// Drawn with four tones and a dark outline: a water buffalo with swept-back horns, a brown and white cow, a pink pig with a
-// curled tail, hens and a rooster
+// farm animals, side on, facing right (Ahn: thú vật cho đúng dáng): frame 0 stands, 1 to 3 walk, 4 grazes or pecks, at the people's fineness (tall.js tallQ).
 const ANI_C = {};
-// the farm beasts, drawn offline after Ahn's farm picture (farm.js): stand, step, head down
-function animalSprite(kind, fr) { const key = kind + fr; return ANI_C[key] || (ANI_C[key] = unpackPic(FARM[key])); }
+function animalSprite(kind, fr) { const key = kind + fr; let c = ANI_C[key]; if (!c) { c = ANI_C[key] = unpackPic(FARM[key]); c.foot = [c.width / 2 | 0, c.height - 1]; } return c; }
 // a standing person is never left on a road (Ahn: người mẹ chắn đường): the nearest spot beside it, off the water and the lots
 function v2OffRoad(x, y) { const ok = (a, b) => V2_ROADS.every(c => curveDist(c, a, b)[0] > c.w + 5) && curveDist(V2_STREAM, a, b)[0] > V2_STREAM.w + 8 && !V2_LAYOUT.rects.some(r => a > r[0] && a < r[2] && b > r[1] && b < r[3] - 24); // a yard in front of a house is fine, the house is not
   for (let r = 0; r < 90; r += 4) for (let k = 0, n = r ? 12 : 1; k < n; k++) { const a = x + Math.cos(k / n * 6.283) * r, b = y + Math.sin(k / n * 6.283) * r; if (ok(a, b)) return [Math.round(a), Math.round(b)]; } return [x, y]; }
