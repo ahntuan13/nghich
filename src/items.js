@@ -15,46 +15,41 @@ const PASSIVES = [
 ];
 // materials dropped by beasts and bosses: key, name, icon shape, colour, use
 const MATS = [
-  ['dasoi', 'Da sói', 'hide', '#8a8a92', 'Rơi từ sói gió. Đan sư Huyệt Phù và Trưởng lão Âm Phiến cần lúc mới nhập môn.'], ['ngugiac', 'Ngưu giác', 'horn', '#e8dcc0', 'Sừng yêu ngưu, luyện Kim Cang đan.'],
-  ['xadam', 'Xà đảm', 'gall', '#3aa86a', 'Mật rắn xanh, luyện giải độc đan.'], ['bucdu', 'Bức dực', 'wing', '#5a3a4a', 'Cánh dơi máu, làm bùa ẩn thân.'],
-  ['huyettinh', 'Huyết tinh', 'gem', '#e0303a', 'Tinh thể máu của yêu thú đầu đàn. Luyện vũ khí Huyết Văn.'], ['langnha', 'Lang vương nha', 'fang', '#f4ecd8', 'Nanh sói vương, cực bền. Rèn Hàn Ảnh kiếm.'],
-  ['thietkhoang', 'Thiết khoáng', 'ore', '#8a96a6', 'Quặng sắt có linh khí, rèn vũ khí phàm phẩm.'], ['trumao', 'Trư mao cương', 'hide', '#3a3030', 'Lông cứng của heo yêu, làm bút phù.'],
-  ['daho', 'Da bạch hổ', 'hide', '#e4e8ee', 'Da hổ trắng vằn đen, may giáp nhẹ chịu đòn.'], ['tonhen', 'Tơ bạch chu', 'gem', '#d8f4ec', 'Tơ nhện bạch dai như dây cung, dệt bùa trói.'],
-  ['nganmao', 'Ngân mao', 'hide', '#b8b0d0', 'Lông bờm bạc của Ngân Mao Hống, làm chổi phù.'], ['madu', 'Ma báo dực', 'wing', '#5a3088', 'Cánh Song Dực Ma Báo, làm bùa phi hành.'],
+  ['dasoi', 'Da sói', 'hide', '#8a8a92', 'Rơi từ sói gió. Đan sư Huyệt Phù và Trưởng lão Âm Phiến cần lúc mới nhập môn.'],
 ];
 // bosses of chapter 1: key, beast art, name, level, map, x, y, scale, drops [item, chance][], tier (BOSS_TIER)
 const BOSSES = [
-  ['b_tru', 'boar', 'Hắc Mao Trư Vương', 4, 'heo', 0, 0, 2, [['trumao', 1], ['yeudan1', .6], ['thietkhoang', .5]], 0],
-  ['b_nguu', 'bull', 'Man Ngưu Vương', 11, 'dong', 0, 0, 1, [['ngugiac', 1], ['tp_kimcang', .1], ['yeudan1', 1], ['robe_bach', 0.06]], 1],
-  ['b_lang', 'blood', 'Huyết Lang Vương', 11, 'dong', 0, 0, 2, [['langnha', 1], ['huyettinh', .4], ['robe_bach', 0.06]], 1],
+  ['b_tru', 'boar', 'Hắc Mao Trư Vương', 4, 'heo', 0, 0, 2, [['thanhdiep', .6], ['yeudan1', .6], ['tuyetnam', .25]], 0],
+  ['b_nguu', 'bull', 'Man Ngưu Vương', 11, 'dong', 0, 0, 1, [['thanhdiep', .6], ['tp_kimcang', .1], ['yeudan1', 1], ['robe_bach', .06]], 1],
+  ['b_lang', 'blood', 'Huyết Lang Vương', 11, 'dong', 0, 0, 2, [['thanhdiep', .6], ['tuyetnam', .2], ['robe_bach', .06]], 1],
   // each beast ground has its own king, on the same map as its beasts (region = the ground's id; x, y are picked when the map is made)
   ['b_soi', 'grey', 'Phong Lang Vương', 2, 'soi', 0, 0, 2, [['nanhsoi', 1], ['dasoi', 1]], 0],
-  ['b_gau', 'bear', 'Thạch Giáp Hùng Vương', 7, 'gau', 0, 0, 2, [['dagau', 1], ['yeudan1', .6], ['hungqua', .4], ['robe_hac', 0.08]], 1],
-  ['b_xa', 'snake', 'Độc Nhãn Xà Vương', 9, 'ran', 0, 0, 2, [['xadam', 1], ['yeudan1', .6], ['xalinh', .4], ['robe_hac', 0.08]], 1],
-  ['b_suong', 'frost', 'Hàn Sương Lang Vương', 6, 'song', 0, 0, 2, [['langnha', 1], ['yeudan1', .6], ['hungqua', .4], ['robe_tulan', .05], ['robe_hac', 0.08]], 1],
+  ['b_gau', 'bear', 'Thạch Giáp Hùng Vương', 7, 'gau', 0, 0, 2, [['huyetsam', .3], ['yeudan1', .6], ['hungqua', .4], ['robe_hac', .08]], 1],
+  ['b_xa', 'snake', 'Độc Nhãn Xà Vương', 9, 'ran', 0, 0, 2, [['thanhdiep', .6], ['yeudan1', .6], ['xalinh', .4], ['robe_hac', .08]], 1],
+  ['b_suong', 'frost', 'Hàn Sương Lang Vương', 6, 'song', 0, 0, 2, [['thanhdiep', .6], ['yeudan1', .6], ['hungqua', .4], ['robe_tulan', .05], ['robe_hac', .08]], 1],
   // Huyệt Phù's red toad king guards the valley; the flood dragon sleeps at its far end, the valley's strongest
-  ['b_thiem', 'toad_v', 'Kim Thiềm Vương', 7, 'thucoc', 0, 0, 1, [['yeudan1', 1], ['huyettinh', .5]], 1],
-  ['b_giao', 'thuonggiao', 'Thương Giao', 8, 'thucoc', 0, 0, 1, [['yeudan1', 1], ['huyettinh', 1], ['ngugiac', .6], ['robe_lukim', .05]], 2],
+  ['b_thiem', 'toad_v', 'Kim Thiềm Vương', 7, 'thucoc', 0, 0, 1, [['yeudan1', 1], ['tuyetnam', .25]], 1],
+  ['b_giao', 'thuonggiao', 'Thương Giao', 8, 'thucoc', 0, 0, 1, [['yeudan1', 1], ['tuyetnam', .5], ['thanhdiep', .36], ['robe_lukim', .05]], 2],
   // Hằng Hà's back mountain: a red sword spirit king among the sword spirits
   // the beasts Ahn added: a white tiger king on the scree, a spider mother in the boar wood, a winged demon panther leading the howlers
-  ['b_ho', 'hovuong', 'Hổ Vương', 7, 'gau', 0, 0, 2, [['daho', 1], ['yeudan1', .6], ['chuty', .4], ['robe_tulan', .06]], 1],
-  ['b_chu', 'nhenbach', 'Bạch Chu Mẫu', 10, 'hangnhen', 0, 0, 2, [['tonhen', 1], ['yeudan1', .6], ['chuty', .4]], 1],
-  ['b_bao', 'songduc', 'Song Dực Ma Báo', 11, 'dong', 0, 0, 1.5, [['madu', 1], ['huyettinh', .4], ['robe_kimgiap', .04], ['robe_bach', 0.06]], 1],
-  ['b_kiem', 'kiemlinh_v', 'Huyết Kiếm Linh Vương', 3, 'rungcui', 0, 0, 1, [['yeudan1', 1], ['thietkhoang', .8]], 1],
-  ['b_buc', 'bat', 'Huyết Bức Vương', 11, 'bucdoi', 0, 0, 2, [['bucdu', 1], ['huyettinh', .3], ['robe_bach', 0.06]], 1],
+  ['b_ho', 'hovuong', 'Hổ Vương', 7, 'gau', 0, 0, 2, [['huyetsam', .3], ['yeudan1', .6], ['chuty', .4], ['robe_tulan', .06]], 1],
+  ['b_chu', 'nhenbach', 'Bạch Chu Mẫu', 10, 'hangnhen', 0, 0, 2, [['huyetsam', .3], ['yeudan1', .6], ['chuty', .4]], 1],
+  ['b_bao', 'songduc', 'Song Dực Ma Báo', 11, 'dong', 0, 0, 1.5, [['thanhdiep', .6], ['tuyetnam', .2], ['robe_kimgiap', .04], ['robe_bach', .06]], 1],
+  ['b_kiem', 'kiemlinh_v', 'Huyết Kiếm Linh Vương', 3, 'rungcui', 0, 0, 1, [['yeudan1', 1], ['tuyetnam', .4]], 1],
+  ['b_buc', 'bat', 'Huyết Bức Vương', 11, 'bucdoi', 0, 0, 2, [['thanhdiep', .6], ['tuyetnam', .15], ['robe_bach', .06]], 1],
   // Ahn's black hell-hound: horns, a collar of gold bells, a tail of fire, loose among the graves
-  ['b_cau', 'hacacau', 'Hắc A Cẩu', 9, 'modia', 0, 0, 1.5, [['yeudan1', 1], ['huyettinh', .6], ['xalinh', .4], ['robe_lukim', .05], ['robe_hac', 0.08]], 1],
-  ['b_mang', 'snake', 'Thanh Lân Mãng', 11, 'hangnhac', 2060, 1880, 2, [['xadam', 1], ['yeudan1', 1], ['robe_kimgiap', .04]], 2],
+  ['b_cau', 'hacacau', 'Hắc A Cẩu', 9, 'modia', 0, 0, 1.5, [['yeudan1', 1], ['tuyetnam', .3], ['xalinh', .4], ['robe_lukim', .05], ['robe_hac', .08]], 1],
+  ['b_mang', 'snake', 'Thanh Lân Mãng', 11, 'hangnhac', 2060, 1880, 2, [['thanhdiep', .6], ['yeudan1', 1], ['robe_kimgiap', .04]], 2],
   // hunt bosses and the sect masters can drop a Ngũ Hành Châu (orbDrop in index.html): a random one the player lacks, at ORB_DROP
   // hunt bosses (tier 3, 'săn'): one or two a chapter, far above their ground, left alone until struck, back after 15 minutes;
   // the realm each is meant for: Ngưng Khí late · Trúc Cơ ×3 · Kết Đan ×2 · Nguyên Anh (the hardest content this build has)
-  ['b_oanhon', 'oanhon', 'Oán Hồn Nữ', 10, 'modia', 0, 0, 2, [['yeudan1', 1], ['huyettinh', 1], ['robe_tulan', .15]], 3],
-  ['b_khoiloi', 'khoiloi', 'Khôi Lỗi Sư', 12, 'hangnhen', 0, 0, 2, [['yeudan1', 1], ['tonhen', 1], ['robe_lukim', .15], ['robe_xich', 0.06]], 3],
-  ['b_hinhthien', 'hinhthien', 'Hình Thiên', 13, 'dong', 0, 0, 2.2, [['yeudan1', 1], ['huyettinh', 1], ['robe_kimgiap', .12], ['robe_xich', 0.06]], 3],
-  ['b_daxoa', 'daxoa', 'Dạ Xoa', 14, 'bucdoi', 0, 0, 2, [['yeudan3', .6], ['huyettinh', 1], ['robe_xichlong', .1], ['robe_xich', 0.06]], 3],
-  ['b_baohao', 'baohao', 'Bào Hào', 15, 'hoadong', 0, 0, 1.8, [['yeudan3', 1], ['huyettinh', 1], ['robe_xichlong', .12], ['robe_tu', 0.05]], 3],
-  ['b_tamdien', 'tamdien', 'Tam Diện Quỷ Tướng', 16, 'song', 0, 0, 2.2, [['yeudan3', 1], ['robe_kimgiap', .15], ['robe_xichlong', .1], ['robe_tu', 0.05]], 3],
-  ['b_tuonglieu', 'tuonglieu', 'Tương Liễu', 18, 'ran', 0, 0, 1.4, [['yeudan4', .5], ['yeudan3', 1], ['robe_xichlong', .2], ['robe_tu', 0.05]], 3],
+  ['b_oanhon', 'oanhon', 'Oán Hồn Nữ', 10, 'modia', 0, 0, 2, [['yeudan1', 1], ['tuyetnam', .5], ['robe_tulan', .15]], 3],
+  ['b_khoiloi', 'khoiloi', 'Khôi Lỗi Sư', 12, 'hangnhen', 0, 0, 2, [['yeudan1', 1], ['huyetsam', .3], ['robe_lukim', .15], ['robe_xich', .06]], 3],
+  ['b_hinhthien', 'hinhthien', 'Hình Thiên', 13, 'dong', 0, 0, 2.2, [['yeudan1', 1], ['tuyetnam', .5], ['robe_kimgiap', .12], ['robe_xich', .06]], 3],
+  ['b_daxoa', 'daxoa', 'Dạ Xoa', 14, 'bucdoi', 0, 0, 2, [['yeudan3', .6], ['tuyetnam', .5], ['robe_xichlong', .1], ['robe_xich', .06]], 3],
+  ['b_baohao', 'baohao', 'Bào Hào', 15, 'hoadong', 0, 0, 1.8, [['yeudan3', 1], ['tuyetnam', .5], ['robe_xichlong', .12], ['robe_tu', .05]], 3],
+  ['b_tamdien', 'tamdien', 'Tam Diện Quỷ Tướng', 16, 'song', 0, 0, 2.2, [['yeudan3', 1], ['robe_kimgiap', .15], ['robe_xichlong', .1], ['robe_tu', .05]], 3],
+  ['b_tuonglieu', 'tuonglieu', 'Tương Liễu', 18, 'ran', 0, 0, 1.4, [['yeudan4', .5], ['yeudan3', 1], ['robe_xichlong', .2], ['robe_tu', .05]], 3],
 ];
 const BOSS_RESPAWN = 180;
 const ORB_DROP = { hunt: .3, cm: .1 }; // a hunt boss about one kill in three; a sect master, fought again every 15 minutes, one win in ten
@@ -66,7 +61,7 @@ const beastHp = lv => Math.round(80 * Math.pow(2.1, lv - 1));
 const bossHp = (lv, tier) => Math.round(1373 * Math.pow(1.36, lv - 2) * [1, 1.3, 1.6, 3][tier]);
 console.assert(bossHp(4, 1) > 3000 && bossHp(4, 1) < 3600, 'boss hp');
 // what every beast leaves behind
-const DROPS = { baho: [['daho', .4], ['yeudan1', .2]], nhenbach: [['tonhen', .4], ['yeudan1', .2]], nganmao: [['nganmao', .5], ['nanhsoi', .3]], songduc: [['madu', .5]], uminh: [['vay', .5], ['xadam', .4], ['yeudan1', .2]], grey: [['nanhsoi', .6], ['dasoi', .4]], frost: [['nanhsoi', .5], ['dasoi', .4]], blood: [['yeudan1', .35], ['dasoi', .5]], boar: [['thit', .6], ['trumao', .3]], bear: [['dagau', .5]], snake: [['vay', .5], ['xadam', .2]], mosquito: [['yeudan1', .15]], bat: [['yeudan1', .2], ['bucdu', .3]], spider: [['yeudan1', .2]], scorpion: [['yeudan1', .25], ['thietkhoang', .2]], bull: [['ngugiac', .4], ['yeudan1', .5]] };
+const DROPS = { baho: [['huyetsam', .12], ['yeudan1', .2]], nhenbach: [['huyetsam', .12], ['yeudan1', .2]], nganmao: [['linhchi', .48]], songduc: [['thanhdiep', .3]], uminh: [['huyetsam', .15], ['thanhdiep', .24], ['yeudan1', .2]], grey: [['nanhsoi', .6], ['dasoi', .4]], frost: [['linhchi', .3], ['thanhdiep', .24]], blood: [['yeudan1', .35], ['thanhdiep', .3]], boar: [['linhchi', .36], ['thanhdiep', .18]], bear: [['huyetsam', .15]], snake: [['huyetsam', .15], ['thanhdiep', .12]], mosquito: [['yeudan1', .15]], bat: [['yeudan1', .2], ['thanhdiep', .18]], spider: [['yeudan1', .2]], scorpion: [['yeudan1', .25], ['tuyetnam', .1]], bull: [['thanhdiep', .24], ['yeudan1', .5]] };
 // beasts of every realm: art key, name, level, where, tint (null = as drawn)
 const BEAST_TIERS = [
   ['Phàm Nhân', [['grey', 'Sói gió', 1, 'Thôn dưới núi'], ['boar', 'Thiết bối trư', 1, 'Bãi heo rừng'], ['bat', 'Huyết bức', 11, 'Khe Huyết Bức'], ['spider', 'Độc chu', 2, 'Hang viên châu'], ['snake', 'Thanh lân xà', 2, 'Hốc rắn, rừng củi Hằng Hà']]],
@@ -126,9 +121,8 @@ for (const [k, n, sh, col, d] of MATS) ITEM[k] = [n, `m:${sh}:${col}`, d];
 
 // ---------- encyclopedia pages ----------
 function CODEX_EXTRA(add) {
-  for (const [k, art, n, lv, map, , , sc, drops, tier] of BOSSES) add('boss', n, `Boss · ${{ village: 'Thôn dưới núi', cave: 'Hang viên châu', hangnhac: 'Hằng Hà Phái' }[map] || (typeof FIELD !== 'undefined' && FIELD[map] ? FIELD[map].n : map)}`, () => W_BEAST(art), `Yêu thú đầu đàn cấp ${lv}, to gấp ${sc === 2 ? 'đôi' : 'rưỡi'} đồng loại. Hiện lại sau ${BOSS_RESPAWN / 60} phút.`, [['Cấp', 'Yêu thú cấp ' + lv], ['Bậc', `Boss ${BOSS_TIER[tier][0]} · ${bossHp(lv, tier).toLocaleString('vi-VN')} khí huyết`], ['Nơi gặp', { village: 'Thôn dưới núi', cave: 'Hang viên châu', hangnhac: 'Rừng củi Hằng Hà' }[map]], ['Rơi đồ', drops.map(([i, c]) => `${ITEM[i] ? ITEM[i][0].replace('Bí tịch ', '') : i} ${Math.round(c * 100)}%`).join(', ')]], 'Đánh bại để nhặt đồ rơi. Có thể đánh lại.');
+  for (const [k, art, n, lv, map, , , sc, drops, tier] of BOSSES) add('boss', n, `Boss · ${{ village: 'Thôn dưới núi', cave: 'Hang viên châu', hangnhac: 'Hằng Hà Phái' }[map] || (typeof FIELD !== 'undefined' && FIELD[map] ? FIELD[map].n : map)}`, () => W_BEAST(art), `Yêu thú đầu đàn cấp ${lv}, to gấp ${sc === 2 ? 'đôi' : 'rưỡi'} đồng loại. Hiện lại sau ${BOSS_RESPAWN / 60} phút.`, [['Cấp', 'Yêu thú cấp ' + lv], ['Bậc', `Boss ${BOSS_TIER[tier][0]} · ${bossHp(lv, tier).toLocaleString('vi-VN')} khí huyết`], ['Nơi gặp', { village: 'Thôn dưới núi', cave: 'Hang viên châu', hangnhac: 'Rừng củi Hằng Hà' }[map] || (typeof FIELD !== 'undefined' && FIELD[map] ? FIELD[map].n : map)], ['Rơi đồ', drops.map(([i, c]) => `${ITEM[i] ? ITEM[i][0].replace('Bí tịch ', '') : i} ${Math.round(c * 100)}%`).join(', ')]], 'Đánh bại để nhặt đồ rơi. Có thể đánh lại.');
   BEAST_TIERS.forEach(([realm, list]) => list.forEach(([art, n, lv, where, tint]) => add('beast', n, `Quái · ${realm}`, () => tint ? W_BEAST(art, tint) : W_BEAST(art), `Yêu thú cấp ${lv}, hợp tu sĩ ${realm}.`, [['Cấp', 'Yêu thú cấp ' + lv], ['Cảnh giới hợp', realm], ['Nơi gặp', where], ['Rơi đồ', (DROPS[art] || []).map(([i]) => ITEM[i] ? ITEM[i][0] : i).join(', ') || 'Linh thạch']], lv <= 5 ? 'Có trong bản này.' : 'Mở ở chương sau.')));
-  for (const [k, n, sh, col, d] of MATS) add('item', n, 'Nguyên liệu', () => matIcon(sh, col), d, [['Loại', 'Nguyên liệu'], ['Công dụng', d]], 'Rơi từ yêu thú.');
 }
 // self-check: every drop names a known item, every boss uses a known beast drawing
 (() => { for (const b of BOSSES) { for (const [i] of b[8]) console.assert(ITEM[i], 'boss drop', i); console.assert(BOSS_TIER[b[9]], 'boss tier', b[0]); } for (const k in DROPS) for (const [i] of DROPS[k]) console.assert(ITEM[i], 'drop', i); })();

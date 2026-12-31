@@ -249,11 +249,11 @@ for (const sk in DUEL) for (const kind in DUEL[sk]) { const [look, name] = DUEL[
 const duelSprite = (look, f) => { const c = person(look, f < 4 ? 'walk' : 'stand', f < 4 ? f : 0, 'side'); return c; };
 { const beast1 = beast; beast = (kind, f = 4) => B4[kind] ? B4[kind](f) : kind.startsWith('duel_') ? duelSprite(DUEL[kind.split('_')[1]][kind.split('_')[2]][0], f) : beast1(kind, f); }
 
-Object.assign(DROPS, { thima: [['xadam', .3], ['yeudan1', .2]], lamthi: [['huyettinh', .2], ['yeudan1', .2]], hacquy: [['bucdu', .4]], tuthan: [['thietkhoang', .4], ['yeudan1', .2]], hoama: [['huyettinh', .3], ['yeudan3', .12]], hoatinh: [['huyettinh', .3], ['yeudan3', .12]], hoanguyen: [['thietkhoang', .5], ['yeudan3', .12]], tamkhuyen: [['nanhsoi', .5], ['yeudan3', .12]] });
+Object.assign(DROPS, { thima: [['thanhdiep', .18], ['yeudan1', .2]], lamthi: [['tuyetnam', .1], ['yeudan1', .2]], hacquy: [['thanhdiep', .24]], tuthan: [['tuyetnam', .2], ['yeudan1', .2]], hoama: [['tuyetnam', .15], ['yeudan3', .12]], hoatinh: [['tuyetnam', .15], ['yeudan3', .12]], hoanguyen: [['tuyetnam', .25], ['yeudan3', .12]], tamkhuyen: [['linhchi', .3], ['yeudan3', .12]] });
 CX_BEAST.push(['thima', 'Thi ma', 7, 'Mộ Địa Âm Phiến', 'Xà đảm'], ['lamthi', 'Lam thi', 7, 'Mộ Địa Âm Phiến', 'Huyết tinh'], ['hacquy', 'Hắc quỷ', 7, 'Mộ Địa Âm Phiến', 'Bức dực'], ['tuthan', 'Tử thần', 7, 'Mộ Địa Âm Phiến', 'Thiết khoáng'], ['thigiao', 'Thi Giao Ma', 8, 'Mộ Địa Âm Phiến', ''],
-  ['hoama', 'Hỏa ma', 12, 'Động Hỏa Thú', 'Huyết tinh'], ['hoatinh', 'Hỏa tinh', 12, 'Động Hỏa Thú', 'Huyết tinh'], ['hoanguyen', 'Hỏa nguyên', 12, 'Động Hỏa Thú', 'Thiết khoáng'], ['tamkhuyen', 'Tam đầu khuyển', 12, 'Động Hỏa Thú', 'Nanh sói'], ['hoathu', 'Hỏa Thú', 15, 'Động Hỏa Thú', 'Kết Kim Thảo']);
-BOSSES.push(['b_malang', 'thigiao', 'Thi Giao Ma', 8, 'modia', 0, 0, 1.2, [['yeudan1', 1], ['huyettinh', .5]], 1],
-  ['b_hoathu', 'hoathu', 'Hỏa Thú', 15, 'hoadong', 0, 0, 1.15, [['ketkim', 1], ['yeudan3', 1], ['huyettinh', 1]], 2]);
+  ['hoama', 'Hỏa ma', 12, 'Động Hỏa Thú', 'Huyết tinh'], ['hoatinh', 'Hỏa tinh', 12, 'Động Hỏa Thú', 'Huyết tinh'], ['hoanguyen', 'Hỏa nguyên', 12, 'Động Hỏa Thú', 'Thiết khoáng'], ['tamkhuyen', 'Tam đầu khuyển', 12, 'Động Hỏa Thú', 'Nanh sói'], ['hoathu', 'Hỏa Thú', 15, 'Động Hỏa Thú', 'Yêu đan cấp 2']);
+BOSSES.push(['b_malang', 'thigiao', 'Thi Giao Ma', 8, 'modia', 0, 0, 1.2, [['yeudan1', 1], ['tuyetnam', .25]], 1],
+  ['b_hoathu', 'hoathu', 'Hỏa Thú', 15, 'hoadong', 0, 0, 1.15, [['yeudan3', 1], ['tuyetnam', .5]], 2]);
 
 // ---- arena furniture ----
 function arenaProp(k, season) {
