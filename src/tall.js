@@ -28,7 +28,9 @@ function tallRange(map) {
 }
 function tallRamps(L) {
   const ink = [20, 14, 18], dk = (r, k) => r.map(v => v * k);
-  return { 1: HAIR[L.hair] || HAIR.black, 3: L.robe, 4: [ink, ...(L.trim || L.robe.slice(0, 3).map(c => dk(c, .6)))], 5: L.inner || L.robe.slice(2), 6: L.sash || L.trim || L.robe.slice(0, 3), 7: (typeof lowerOf === 'function' ? lowerOf(L) : L.lower) || L.robe.slice(0, 3) };
+  let low = (typeof lowerOf === 'function' ? lowerOf(L) : L.lower) || L.robe.slice(0, 3); const lum = r => r[r.length >> 1].reduce((a, b) => a + b, 0);
+  if (tallBody(L) === BODY.robe && lum(low) > lum(L.robe) + 60) low = L.robe.slice(0, 3).map(c => dk(c, .8)); // a pale under-robe flashed white between the legs at every step
+  return { 1: HAIR[L.hair] || HAIR.black, 3: L.robe, 4: [ink, ...(L.trim || L.robe.slice(0, 3).map(c => dk(c, .6)))], 5: L.inner || L.robe.slice(2), 6: L.sash || L.trim || L.robe.slice(0, 3), 7: low };
 }
 // one recoloured cell of a sheet; from behind, the breast of the robe and the sash's ends are plain cloth
 function tallCut(sheet, map, sx, sy, w, h, L, back) {
@@ -87,7 +89,7 @@ function tallSprite(L, pose, f, view) {
   const k = back + ',' + col; if (m[k]) return m[k];
   const sx = col * TALL.FW, sy = b * TALL.FH, c = tallCut('tall', 'tall_map', sx, sy, TALL.FW, TALL.FH, L, back), [nx, ny] = TALL_HEAD[b][col]; c.b = b;
   if (L.gear && col < 24) tallGear(c, L.gear, sx, sy, back);
-  c.getContext('2d').drawImage(tallHeadCv(L, back), nx - 30, ny - 50); PL.figure(c);
+  c.getContext('2d').drawImage(tallHeadCv(L, back), nx - 30, ny - 50 + back * 2); PL.figure(c);
   return m[k] = L.tool && col < 16 ? tallTool(c, L.tool, 2, col, 0) : c;
 }
 // the detailed bust for the HUD, the slots and the talk box: the portrait the head was cut from, in the wearer's colours
@@ -115,7 +117,6 @@ const TALL_HAND = [[[6.1,-33.8],[6.1,-33.8],[6.1,-33.8],[6.1,-33.8],[-5.2,-31.2]
 const TALL_HEAD = [[[47,29],[49,29],[49,29],[49,29],[52,29],[54,30],[54,32],[54,30],[51,30],[50,30],[49,32],[49,30],[49,29],[50,29],[51,28],[52,28],[54,38],[55,36],[55,36],[50,30],[49,29],[56,30],[55,36],[58,40],[47,53],[47,54]],[[52,30],[52,30],[52,30],[51,29],[43,32],[43,32],[43,30],[49,29],[51,32],[51,33],[52,32],[51,32],[51,30],[47,29],[41,30],[43,32],[54,37],[66,45],[68,44],[51,30],[58,36],[60,34],[63,41],[66,45],[52,54],[52,55]],[[51,28],[50,28],[49,28],[49,29],[47,30],[46,30],[47,29],[47,28],[49,28],[55,28],[58,30],[55,29],[50,28],[47,27],[45,28],[45,27],[50,36],[66,49],[59,38],[50,36],[54,38],[66,49],[66,49],[66,49],[51,52],[51,53]],[[51,30],[51,29],[51,30],[51,29],[55,34],[59,37],[56,38],[54,37],[49,34],[52,34],[59,36],[63,38],[62,38],[55,36],[49,33],[52,32],[58,38],[64,38],[64,38],[58,38],[49,32],[64,38],[64,38],[64,38],[51,54],[51,55]],[[49,29],[47,30],[47,30],[47,30],[52,32],[56,32],[58,32],[55,30],[54,30],[51,33],[50,28],[50,29],[51,29],[52,32],[54,34],[54,32],[54,37],[52,36],[56,44],[54,41],[50,33],[52,36],[52,36],[52,36],[49,53],[49,54]]];
 const tallPalm = (b, col) => { const h = TALL_HAND[b][col]; return [Math.round(TALL_FOOT[0] + h[0] * TALL_K), Math.round(TALL_FOOT[1] + h[1] * TALL_K)]; };
 const tallHand = (L, pose, f) => TALL_HAND[L ? tallBody(L) : 0][pose === 'walk' ? 4 + f % 12 : pose === 'strike' ? 16 + f : pose === 'cast' ? 20 + f : f % 4];
-const TALL_CUT = [-2.3, -.1, 1, -2.19]; // the blade's slant through a strike
 const TQ = [];
 // o: a beast, with how it leans and stretches (rot, kx, ky) and how solid it is (al)
 function tallQ(g, c, sx, sy, f, VW, VH, under, o) {
@@ -153,6 +154,7 @@ function tallCover(g, a, paint, x, y, w, h) {
 // the scene under each tall figure after the water ripples, which change every frame and are not in front of anyone: the light of the
 // hour and the spell-light test are measured against it (Ahn 27/12: mất người khi qua cầu)
 function tallPost(d8, VW) { for (const q of TQ) { if (!q.c) continue; const a = new Uint8ClampedArray(q.w * q.h * 4); for (let y = 0; y < q.h; y++) a.set(d8.subarray(((q.y0 + y) * VW + q.x0) * 4, ((q.y0 + y) * VW + q.x0 + q.w) * 4), y * q.w * 4); q.lit = a; } }
+// outd: the lit scene, or null when ink.js does the light
 function tallFlush(pc, outd, VW) {
   const t0 = performance.now(); TALL.ms = (TALL.ms || 0); TALL.n = (TALL.n || 0) + 1; // cost of the people layer, read by the speed test
   const pg = pc.getContext('2d'); pg.imageSmoothingEnabled = false; pg.clearRect(0, 0, pc.width, pc.height);
@@ -161,16 +163,19 @@ function tallFlush(pc, outd, VW) {
     const q = list[n];
     if (!q.c) { const m = q.m; pg.save(); pg.globalCompositeOperation = 'destination-out'; pg.globalAlpha = q.a; pg.fillStyle = pg.strokeStyle = '#000';
       pg.setTransform(m.a * TALL_K, m.b * TALL_K, m.c * TALL_K, m.d * TALL_K, m.e * TALL_K, m.f * TALL_K); q.paint(pg); pg.restore(); continue; } // cut away what stands in front
-    const { x0, y0, w, h, lit } = q; let rs = 0, gs = 0, bs = 0, rb = 1, gb = 1, bb = 1;
+    const { x0, y0, w, h, lit } = q; let lr = 1, lg = 1, lb = 1, any = 0, sc;
+    if (outd) { // not in ink: the light round the figure falls on it too
+    let rs = 0, gs = 0, bs = 0, rb = 1, gb = 1, bb = 1;
     for (let y = 0; y < h; y += q.o ? 3 : 1) for (let x = 0; x < w; x += q.o ? 2 : 1) { const i = ((y0 + y) * VW + x0 + x) * 4, j = (y * w + x) * 4; rs += outd[i]; gs += outd[i + 1]; bs += outd[i + 2]; rb += lit[j]; gb += lit[j + 1]; bb += lit[j + 2]; }
-    const lr = Math.min(1, rs / rb), lg = Math.min(1, gs / gb), lb = Math.min(1, bs / bb);
+    lr = Math.min(1, rs / rb); lg = Math.min(1, gs / gb); lb = Math.min(1, bs / bb);
     // in front of the figure: spell light that the compositor added beyond the general tint.
     // One scratch canvas and one buffer serve every figure (a village has twenty or thirty on screen)
-    const sc = TALL.scr || (TALL.scr = document.createElement('canvas')); if (!TALL.sb || w > sc.width || h > sc.height) { sc.width = Math.max(48, w, TALL.sb ? sc.width : 0); sc.height = Math.max(72, h, TALL.sb ? sc.height : 0); TALL.sg = sc.getContext('2d'); TALL.sb = TALL.sg.createImageData(sc.width, sc.height); }
-    const od = TALL.sb.data, SW = sc.width; od.fill(0, 0, h * SW * 4); let any = 0;
+    sc = TALL.scr || (TALL.scr = document.createElement('canvas')); if (!TALL.sb || w > sc.width || h > sc.height) { sc.width = Math.max(48, w, TALL.sb ? sc.width : 0); sc.height = Math.max(72, h, TALL.sb ? sc.height : 0); TALL.sg = sc.getContext('2d'); TALL.sb = TALL.sg.createImageData(sc.width, sc.height); }
+    const od = TALL.sb.data, SW = sc.width; od.fill(0, 0, h * SW * 4);
     if (!q.nofx) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const i = ((y0 + y) * VW + x0 + x) * 4, j = (y * SW + x) * 4, k = (y * w + x) * 4;
       if (Math.abs(outd[i] - lit[k] * lr) + Math.abs(outd[i + 1] - lit[k + 1] * lg) + Math.abs(outd[i + 2] - lit[k + 2] * lb) > 60) { od[j] = outd[i]; od[j + 1] = outd[i + 1]; od[j + 2] = outd[i + 2]; od[j + 3] = 255; any = 1; }
+    }
     }
     // the figure, in the light around it (a tint only when it is darker than day)
     let fig = q.c;

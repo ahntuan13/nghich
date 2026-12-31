@@ -98,7 +98,7 @@ const PL = (() => {
   }
 
   // qi rising round a body: beasts by their element, cultivators more the higher their realm
-  function qi(g, x, y, col, T, n, tall, a) {
+  function qi(g, x, y, col, T, n, tall, a) { if (MUC.on) a *= .4; /* in ink full strength would blot the robe */
     g.save(); g.globalCompositeOperation = 'lighter';
     for (let i = 0; i < n; i++) { const u = (T * (.35 + i % 3 * .08) + i / n) % 1, s = Math.sin(i * 2.4 + T * 1.3) * (17 + i % 4 * 3), X = Math.round(x + s), Y = Math.round(y - 2 - u * tall), k = a * Math.sin(u * 3.14); g.fillStyle = col; g.globalAlpha = k * .6; g.fillRect(X - 1, Y - 1, 4, 4); g.fillRect(X, Y + 3, 2, 5); g.globalAlpha = k; g.fillStyle = '#ffffff'; g.fillRect(X, Y, 2, 2); } // a mote, its halo, its tail
     g.restore();

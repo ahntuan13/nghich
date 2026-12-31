@@ -15,7 +15,7 @@ main{max-width:1480px;margin:0 auto;padding:14px 12px 40px}
 .sub{color:#bfae8a;margin:8px 0 10px}
 .frame{max-width:1448px;position:relative;border:4px solid var(--wood2);outline:2px solid #000;background:#000;box-shadow:inset 0 0 0 2px #8a6038;cursor:pointer}
 canvas.px{display:block;width:100%;image-rendering:pixelated;image-rendering:crisp-edges}#ppl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges}
-#over{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#over,#inkCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .hud{position:absolute;left:10px;top:10px;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
 .ava{width:66px;height:66px;border-radius:50%;overflow:hidden;background:#2a2118;box-shadow:0 0 0 3px var(--frame,#8a6038),0 0 0 5px #000,0 0 0 8px var(--frame2,#5c3c24)}
 .ava canvas{width:100%;image-rendering:pixelated}
@@ -282,6 +282,8 @@ body.play .kban,body.play main>.sub,body.play details.dev{display:none}
 body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;outline:0;box-shadow:none}
 .wmflag{float:right;width:40px;height:100px;image-rendering:pixelated;margin:0 0 4px 8px}
 #mPlum{position:absolute;left:0;top:0;display:none;pointer-events:none;z-index:2}#menu.chars #mPlum{display:block}
+.ink canvas,.ink img{image-rendering:auto!important}.ink .hud{background:linear-gradient(90deg,#0e0a08e0 0,#0e0a08c0 88%,#0e0a0800)}.ink #miniCap{background:#0e0a08a8;border-radius:8px;padding:3px 6px}
+.ink .eq,.ink .slot,.ink .sk,.ink .act,.ink .ava,.ink .av canvas,.ink #talkP,.ink .htFig .hero,.ink .cell canvas,.ink .robe{background:radial-gradient(#f4ecd6,#d8c8a2)}.ink .eq small{color:#3a2a18;text-shadow:none}.ink .eq.off{background:#cdbd9833}.ink .eq.off small{color:#b8a888}
 </style>
 </head>
 <body>
@@ -293,7 +295,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
   <canvas id="ppl" width="1440" height="810"></canvas>
   <div class="tilt" id="tiltT"></div><div class="tilt b" id="tiltB"></div><div id="haze"></div>
   <canvas id="over" width="1440" height="810"></canvas>
-  <div class="hud"><div class="ava" id="avaBox"><canvas id="ava" width="80" height="80"></canvas></div>
+  <div class="hud"><div class="ava" id="avaBox"><canvas id="ava" class="live" width="240" height="240"></canvas></div>
     <div><div class="plate"><span id="nm">Vô Danh</span><small id="rl">Phàm Nhân</small></div>
       <div class="bar hpb"><em>Khí huyết</em><i id="hpI" style="width:100%"></i><span id="hpT">100/100</span></div>
       <div class="bar mpb"><em>Linh lực</em><i id="mpI" style="width:100%"></i><span id="mpT">40/40</span></div>
@@ -323,7 +325,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
   </div>
   <div id="ascP" hidden></div>
   <button id="updB" hidden style="position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99;padding:6px 14px;font:700 14px 'Be Vietnam Pro',sans-serif;background:#7a1a14;color:#fff2dc;border:1px solid #f0c040;border-radius:16px;cursor:pointer">Có bản mới · bấm để tải lại (game đã tự lưu)</button>
-  <div id="talk" hidden><canvas id="talkP" width="144" height="128"></canvas><div><b id="talkN"></b><p id="talkT"></p></div></div>
+  <div id="talk" hidden><canvas id="talkP" class="live" width="432" height="384" style="width:144px;height:128px"></canvas><div><b id="talkN"></b><p id="talkT"></p></div></div>
   <div id="bossBar" hidden><b id="bbN"></b><div class="bb"><i id="bbF"></i><span id="bbT"></span></div></div>
   <div class="skillbar" id="skills"></div>
   <div class="acts" id="acts">
@@ -368,6 +370,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 <script src="art.js"></script>
 <script src="art2.js"></script>
 <script src="polish.js"></script>
+<script src="ink.js"></script>
 <script src="skillicons.js"></script>
 <script src="chars.js"></script>
 <script src="create.js"></script>
@@ -430,8 +433,11 @@ const { createFrame, clearFrame, createFx, composite, painterFor, hex } = X;
   for (const b of BOSSES) { const lv = b[3], t = b[9]; if (t === 3 && lv <= 14) b[8].push(['tiloi2', .1], ['huyenvu2', .1], ['tp_tunguyen', .08]); else if (t === 3) b[8].push(['tiloi3', .08], ['huyenvu3', .08]); else if (lv >= 2 && lv <= 11) b[8].push(['tiloi1', .1], ['huyenvu1', .1]); } // no longer sold: a little likelier from the kings
   for (const b of BOSSES) if (b[8].some(([it]) => it === 'yeudan3')) b[8] = b[8].map(([it, ch]) => [it, it === 'yeudan3' ? .3 : ch]).concat([['yeudan1', 1]]); // and every hunt boss of chapter I the same (Ahn 27/12)
   console.assert(Object.values(DROPS).every(l => l.every(([it]) => ITEM[it])) && !DROPS.bear.some(([it]) => it === 'dagau'), 'drops are herbs'); }
-let VW = 960, VH = 540; const cv = document.getElementById('scene'), g = cv.getContext('2d', { willReadFrequently: true });
-const ov = document.getElementById('over'), og = ov.getContext('2d'); let K = ov.width / VW; const pplCv = document.getElementById('ppl');
+let VW = 960, VH = 540; const cv = document.getElementById('scene'); let g = cv.getContext('2d', { willReadFrequently: true });
+const ov = document.getElementById('over'), og = ov.getContext('2d'); let K = ov.width / VW; const pplCv = document.getElementById('ppl'); MUC.init(document.getElementById('tiltT'));
+// blows, qi and lamps go on a sheet of their own when the frame is painted in ink: light cannot be told from land once they are mixed
+const fxCv = document.createElement('canvas'), fxg = fxCv.getContext('2d'), fxPx = document.createElement('canvas'); let fxIm = null;
+const onFx = f => { const o = g; if (MUC.on) g = fxg; try { f(); } finally { g = o; } };
 const toastEl = document.getElementById('toast'); let toastT = 0;
 const logEl = document.getElementById('log');
 // chat with the players on the same map: Enter opens the box; the line rides on the presence record, so no new database path is needed (Ahn 27/12)
@@ -440,11 +446,11 @@ const openChat = () => { chatIn.hidden = false; chatIn.value = ''; chatIn.focus(
 chatIn.onkeydown = e => { e.stopPropagation(); if (e.key === 'Escape') { chatIn.hidden = true; chatIn.blur(); } if (e.key !== 'Enter') return; const t = chatIn.value.replace(/\s+/g, ' ').trim().slice(0, 80); chatIn.hidden = true; chatIn.blur(); if (!t || !S) return; chatM = { i: (chatM ? chatM.i : 0) + 1, t, mt: Date.now() }; hero.bub = { t, T: T + 6 }; say(S.name, t); };
 // every message also goes to the log in the corner, the last five kept, older ones fading
 const talkEl = document.getElementById('talk'); let talkT = 0;
-document.documentElement.style.setProperty('--frame', `url(${frameArt('#1c2a44').toDataURL()})`); document.documentElement.style.setProperty('--frame2', `url(${frameArt('#1a140e').toDataURL()})`);
+document.documentElement.style.setProperty('--frame', `url(${frameArt('#17130f').toDataURL()})`); document.documentElement.style.setProperty('--frame2', `url(${frameArt('#1a140e').toDataURL()})`);
 talkEl.onclick = () => { talkEl.hidden = true; };
 function say(who, text) {
   const n = W && W.npc.find(n => n.n === who), g = document.getElementById('talkP').getContext('2d');
-  g.imageSmoothingEnabled = false; g.clearRect(0, 0, 144, 128); const p = n ? !faceDraw(g, n, text) && portrait(n.who) : S && who === S.name && (tallAva(LOOK.player) || portrait('player')); if (p) g.drawImage(p, 8, 0, 128, 128);
+  const f = document.createElement('canvas'); f.width = 144; f.height = 128; const p = n ? faceDraw(f.getContext('2d'), n, text) ? f : portrait(n.who) : S && who === S.name && (tallAva(LOOK.player) || portrait('player')); g.clearRect(0, 0, 432, 384); if (p) p === f ? g.drawImage(MUC.pic(f, 3), 0, 0, 432, 384) : g.drawImage(MUC.pic(p, 3), 24, 0, 384, 384);
   document.getElementById('talkN').textContent = who; document.getElementById('talkT').textContent = text; talkEl.hidden = false; talkT = Math.max(3.5, text.length * .065);
   const d = document.createElement('div'); d.textContent = `${who}: "${text}"`; logEl.append(d); while (logEl.children.length > 5) logEl.firstChild.remove();
 }
@@ -1552,7 +1558,7 @@ function autoFight(dt) {
 // a scene: it moves itself (upd), draws itself (draw) and lands blows when its time comes
 const WFX = [], wfx = o => (WFX.push({ t: 0, dur: 1, ...o }), o);
 const bodyY = w => w.y - 22 - (BEAST[w.k] && BEAST[w.k].fly || 0), alive = (x, y, r) => W.mon.filter(w => !w.dead && Math.hypot(w.x - x, bodyY(w) - y) < r);
-const burstAt = (x, y, col, r) => wfx({ W, dur: .55, draw: (e, cx, cy) => PL.burst(g, x - cx, y - cy, col, Math.min(1, e.t / .55), r) });
+const burstAt = (x, y, col, r) => wfx({ W, dur: .55, draw: (e, cx, cy) => PL.burst(MUC.on ? fxg : g, x - cx, y - cy, col, Math.min(1, e.t / .55), r) });
 function wfxStep(dt) { for (let i = WFX.length - 1; i >= 0; i--) { const e = WFX[i]; e.t += dt; e.upd && e.upd(e, dt); if (e.t >= e.dur || W !== e.W) WFX.splice(i, 1); } }
 function wfxDraw(cx, cy) { g.save(); for (const e of WFX) if (e.W === W) e.draw(e, cx, cy); g.restore(); }
 const glowAt = (x, y, r, col, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${col},${a})`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
@@ -1852,7 +1858,7 @@ function openSectPick() {
   m.querySelector('#spX').onclick = () => m.hidden = true; m.hidden = false;
 }
 // ---------- cultivation panel, breakthrough, tribulation ----------
-const icoURL = {}; const icoOf = k => icoURL[k] || (icoURL[k] = itemIcon(k).toDataURL());
+const icoURL = {}; const icoOf = k => icoURL[k] || (icoURL[k] = MUC.pic(itemIcon(k), 3).toDataURL());
 // against the tribulation (Ahn, 25/12): up to two treasures (Tị Lôi Châu cuts the lightning, Huyền Vũ Thuẫn a shield of max HP,
 // Dẫn Lôi Trâm swallows one bolt, kept for the last) and one pill slot (Bổ Thiên Đan below 40% HP heals 35%, 4 s apart)
 const KIEP_T = { tiloi3: ['cut', .45], tiloi2: ['cut', .32], tiloi1: ['cut', .2], huyenvu3: ['shield', 1.2], huyenvu2: ['shield', .9], huyenvu1: ['shield', .6], danloi: ['rod', 1] };
@@ -2119,7 +2125,7 @@ let storyOn = false; const COVER = ['img/cover1.jpg', 'img/cover2.jpg'].map(u =>
 function playIntro(done) {
   const box = $('story'), bg = $('stBg'), tx = $('stT'); let i = -1, typing = 0, full = '';
   storyOn = true; box.hidden = false; closeModals();
-  const paint = k => { const g = bg.getContext('2d'), BW = bg.width, BH = bg.height; g.imageSmoothingEnabled = false; if (k === 'scene') { g.drawImage($('scene'), 0, 0, BW, BH); g.fillStyle = 'rgba(10,8,6,.35)'; g.fillRect(0, 0, BW, BH); return; } const im = COVER[k === 'login' ? 0 : 1], q = Math.max(BW / im.width, BH / im.height); g.fillStyle = '#f1e6d2'; g.fillRect(0, 0, BW, BH); g.drawImage(im, (BW - im.width * q) / 2, (BH - im.height * q) / 2, im.width * q, im.height * q); };
+  const paint = k => { const g = bg.getContext('2d'), BW = bg.width, BH = bg.height; g.imageSmoothingEnabled = false; if (k === 'scene') { g.drawImage(MUC.land($('scene'), 1.5), 0, 0, BW, BH); g.fillStyle = 'rgba(10,8,6,.35)'; g.fillRect(0, 0, BW, BH); return; } const im = COVER[k === 'login' ? 0 : 1]; im.ink ||= im.complete && im.naturalWidth && MUC.land(im); const q = Math.max(BW / im.width, BH / im.height); g.fillStyle = '#f1e6d2'; g.fillRect(0, 0, BW, BH); g.drawImage(im.ink || im, (BW - im.width * q) / 2, (BH - im.height * q) / 2, im.width * q, im.height * q); };
   const end = () => { clearInterval(typing); box.hidden = true; storyOn = false; done(); };
   const next = () => { if (tx.textContent.length < full.length) { clearInterval(typing); tx.textContent = full; return; } if (++i >= INTRO.length) return end();
     const [k, t] = INTRO[i]; paint(k); full = t.replaceAll('{n}', S.name); tx.textContent = ''; let n = 0; clearInterval(typing); typing = setInterval(() => { tx.textContent = full.slice(0, ++n); if (n >= full.length) clearInterval(typing); }, 28);
@@ -2313,8 +2319,8 @@ function htEquip(mid, show) {
   { LOOK.pv = buildLook({ ...S.look }); cells[1][1] = person('pv', 'stand', 0, 'front'); }
   const pos = [[1, 1], [1, 3], [2, 1], [3, 1], [2, 3], [3, 3]];
   cells.forEach(([n, cv, t, f, r], i) => { const d = eqSlot(n, cv, t, f, r); d.style.gridRow = pos[i][0]; d.style.gridColumn = pos[i][1]; d.onmouseenter = d.onfocus = () => show(n, t); fig.append(d); });
-  const h = document.createElement('div'); h.className = 'hero'; const c = document.createElement('canvas'); c.width = 56; c.height = TALL.FH; h.append(c); fig.append(h);
-  let f = 0; const draw = () => { const g = c.getContext('2d'), t = tallSprite(LOOK.player, 'stand', f % 4, 'front'); g.clearRect(0, 0, c.width, c.height); t ? g.drawImage(t, -13, 0) : g.drawImage(person('player', 'stand', f % 2, 'front'), 0, 0); f++; };
+  const h = document.createElement('div'); h.className = 'hero'; const c = document.createElement('canvas'); c.className = 'live'; c.width = 168; c.height = TALL.FH * 3; h.append(c); fig.append(h);
+  let f = 0; const draw = () => { const g = c.getContext('2d'), t = tallSprite(LOOK.player, 'stand', f % 4, 'front'); g.clearRect(0, 0, c.width, c.height); t ? g.drawImage(MUC.pic(t, 3), -39, 0, t.width * 3, t.height * 3) : g.drawImage(person('player', 'stand', f % 2, 'front'), 0, 0); f++; };
   draw(); clearInterval(HT.anim); HT.anim = setInterval(() => document.getElementById('bagPanel').hidden || HT.tab !== 'equip' ? clearInterval(HT.anim) : draw(), 600); // breathing
   const st = document.createElement('div'); st.className = 'htStats';
   st.innerHTML = [['Cảnh giới', rname(S.r, S.s | 0)], ['Khí huyết', hpMax()], ['Linh lực', mpMax()], ['Sát thương', 'x' + dmgMul().toFixed(2)], ['Tu vi', Math.floor(S.tv || 0) + '/' + needTv(S.r, S.s)], ['Linh căn', hes.map(e => NH[e][0]).join(', ') || '—']].map(([a, b]) => `<div>${a}<b>${b}</b></div>`).join('');
@@ -2384,7 +2390,7 @@ let COURT = null;
 function creation() {
   document.getElementById('frame').classList.add('creating');
   const C = document.getElementById('create'), L = { g: 'nam', hs: 0, hc: 0, robe: 1 }; let view = 'front'; // everyone starts in a commoner's plain cloth; robes come later
-  C.innerHTML = `<canvas id="crC" width="720" height="405"></canvas>
+  C.innerHTML = `<canvas id="crC" width="1440" height="810"></canvas>
   <div class="crTop"><button data-g="nam">♂ Nam</button><button data-g="nu">♀ Nữ</button></div>
   <div class="crName"><b id="crNm">Vô Danh</b><small>Phàm Nhân</small></div>
   <div class="crOut" id="crOut">Bố y phàm nhân</div>
@@ -2392,7 +2398,7 @@ function creation() {
   <input id="cName" maxlength="16" placeholder="Nhập đạo hiệu" aria-label="Đạo hiệu"><div class="msg" id="cMsg"></div><button class="go" id="cGo">Bước Vào Tiên Đồ</button>
   <div class="crHint">Bấm vào nhân vật để xoay</div>`;
   if (!COURT) { COURT = new Image(); COURT.src = (window.XP_IMG && XP_IMG.crbg) || 'img/xp/crbg.png'; } // Ahn's 'Từ Phàm Nhân' scene, cleaned: no title, slots, sword or painted figure
-  const cv2 = C.querySelector('#crC'), g2 = cv2.getContext('2d'); g2.imageSmoothingEnabled = false;
+  const cv2 = C.querySelector('#crC'), g2 = cv2.getContext('2d'); g2.scale(2, 2);
   const hcEl = C.querySelector('#crHc');
   HCOL.forEach(([n, k], i) => { const b = document.createElement('button'); b.title = n; b.setAttribute('aria-label', 'Màu tóc ' + n); b.style.background = `rgb(${HAIR[k][3].map(Math.round)})`; b.onclick = () => { L.hc = i; upd(); }; hcEl.append(b); });
   let me = null;
@@ -2419,7 +2425,7 @@ function creation() {
     for (let k = 0; k < 14; k++) { const ph = (T2 * .18 + k * .37) % 1, x = 360 + Math.sin(k * 7.3 + T2 * .6) * 52; g2.globalAlpha = Math.sin(ph * Math.PI) * .8; g2.fillStyle = k % 3 ? '#e8fff8' : '#9af0e0'; g2.fillRect(x | 0, (350 - ph * 330) | 0, 2, 2); } g2.globalAlpha = 1; // motes rising in the light
     const gr = g2.createRadialGradient(360, 357, 4, 360, 357, 74); gr.addColorStop(0, '#7ae8d855'); gr.addColorStop(1, '#7ae8d800'); g2.fillStyle = gr; g2.fillRect(286, 332, 148, 50);
     const tl = tallSprite(LOOK.player, 'stand', (T2 * 3 | 0) % 4, view);
-    if (tl) g2.drawImage(tl, 360 - 92, 362 - 204, 208, 212); else if (me) g2.drawImage(me, 360 - 72, 357 - 252, 144, 256);
+    if (tl) g2.drawImage(MUC.pic(tl, 3), 360 - 92, 362 - 204, 208, 212); else if (me) g2.drawImage(me, 360 - 72, 357 - 252, 144, 256);
     requestAnimationFrame(frame2);
   };
   upd(); C.hidden = false; requestAnimationFrame(frame2); setTimeout(() => inp.focus(), 50);
@@ -2822,13 +2828,13 @@ const closeWorld = () => { document.getElementById('worldMap').hidden = true; ar
 // ---------- the map of the place the hero is in (Ahn 28/12): M once for this, M again for the world, M or Esc to close ----------
 const areaEl = document.getElementById('areaMap'), amC = document.getElementById('amC');
 let amBase = null, amT = 0; // the place drawn once, small: its ground and everything standing on it
-function amPaint() {
-  const k = Math.min(1631 / W.w, 843 / W.h), cv = document.createElement('canvas'); cv.width = Math.round(W.w * k); cv.height = Math.round(W.h * k);
+function amPaint(k = Math.min(1631 / W.w, 843 / W.h)) {
+  const cv = document.createElement('canvas'); cv.width = Math.round(W.w * k); cv.height = Math.round(W.h * k);
   const q = cv.getContext('2d'); q.drawImage(W.cv, 0, 0, W.cv.width * k, W.cv.height * k);
   if (W.T.bridge) { const [b, x, y] = W.T.bridge; q.drawImage(b, x * k, y * k, b.width * k, b.height * k); }
   const props = W.bins ? [...W.bins.values()].flat() : W.P || [];
   for (const [c, x, y] of props.sort((a, b) => a[2] - b[2])) q.drawImage(c, (x - c.width / 2) * k, (y - c.height) * k, c.width * k, c.height * k);
-  return { W, k, cv };
+  return { W, k, cv: MUC.land(cv) };
 }
 function amDraw() {
   if (!amBase || amBase.W !== W) amBase = amPaint();
@@ -2909,26 +2915,12 @@ const skc = {}; function skullOf(e) { if (skc[e]) return skc[e]; const c = docum
   q.fillStyle = '#1a1210'; q.fillRect(5, 5, 2, 2); q.fillRect(9, 5, 2, 2); q.fillRect(7, 8, 2, 1); q.fillRect(6, 11, 1, 1); q.fillRect(9, 11, 1, 1); q.fillStyle = '#ffffff'; q.fillRect(5, 5, 1, 1); q.fillRect(9, 5, 1, 1);
   return skc[e] = c; }
 const isSwordW = k => window.isKiem ? isKiem(k) : false; // a blade that can fly; talismans and banners stay in the hand
-const HELD_K = .7; // Ahn 28/12: in the hand they were too big for the figure
-function inHand(k, x, y, f, a, cx, cy) { const H = heldWeapon(k), wv = H ? H.img : WV(k), grip = H ? H.grip : k.startsWith('phien') ? 18 : 6; g.save(); g.translate(Math.round(x - cx), Math.round(y - cy)); g.scale(f * HELD_K, HELD_K); g.rotate(a + Math.PI / 2); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-  if (H && H.grade > 1) heldLight(H, wv.height - grip);
-  g.drawImage(wv, -wv.width / 2 | 0, -(wv.height - grip)); g.restore(); }
-// light about a weapon of some grade, and sparks climbing it; len is how far it reaches above the hand
-function heldLight(H, len) {
-  const n = parseInt(H.col[1].slice(1), 16), rgb = `${n >> 16},${(n >> 8) & 255},${n & 255}`, pulse = 1 + .12 * Math.sin(T * 5);
-  g.save(); g.globalCompositeOperation = 'lighter';
-  for (const t of [.45, .7, .92]) { const y = -len * t, r = (5 + H.grade * 2.2) * pulse, gr = g.createRadialGradient(0, y, 0, 0, y, r); gr.addColorStop(0, `rgba(${rgb},${.1 + H.grade * .06})`); gr.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = gr; g.fillRect(-r, y - r, r * 2, r * 2); }
-  if (H.grade > 2) { g.fillStyle = H.col[2]; for (let i = 0; i < H.grade + 1; i++) { const u = (T * .9 + i / (H.grade + 1)) % 1; g.globalAlpha = 1 - u; g.fillRect(Math.round(Math.sin(i * 2.4 + T * 3) * 7), Math.round(-len * (.2 + u * .85)), 1, u < .5 ? 2 : 1); } }
-  g.restore();
-}
-const STRIKE_HAND = [[-5.5, -44.5, -2.3], [12.5, -30.5, -.05], [8, -22, 1], [12.5, -30.5, -.45]];
-// at rest or walking: the hand at the side, the blade hanging point down (a banner held upright); y is the feet
-function holdAt(k, x, y, f, view, pose, fr, cx, cy, L) { const wk = pose === 'walk', sw = wk ? Math.sin(fr / 6 * Math.PI) : 0, H = heldWeapon(k), kind = H ? H.kind : k.startsWith('phien') ? 'phien' : 'kiem';
-  const tl = TALL.ready() && !TALL.off, sh = tl && tallHand(L, pose, fr); if (tl) view = 'side'; // tall: one figure for every direction, and where the sheet holds its hand, less the foot
-  const hx = sh ? sh[0] : view === 'side' ? 3 + sw * 4.5 : view === 'back' ? 8 + sw * 2 : -8 - sw * 2.4, hy = sh ? sh[1] : -20 + (wk && fr % 2 ? 1 : 0);
-  const up = -Math.PI / 2, a = kind === 'thuong' ? up + (view === 'side' ? .1 : 0) + sw * .05 : kind === 'quat' ? up + (view === 'back' ? .5 : -.5) + sw * .08 : kind === 'riu' ? up + (view === 'side' ? -.45 : view === 'back' ? .38 : -.38) + sw * .06 : kind === 'phien' ? up + sw * .08 : kind === 'phu' ? up + (view === 'back' ? .55 : view === 'side' ? .5 : -.55) + sw * .1 : up + (view === 'side' ? -.62 : view === 'back' ? .42 : -.42) + sw * .06;
-  const out = kind === 'thuong' ? (view === 'side' ? 3 : hx * .3) : kind === 'riu' ? (view === 'side' ? 3 : hx * .2) : kind === 'phien' ? (view !== 'side' ? hx * .2 : 0) : kind === 'phu' ? (view === 'side' ? 9 : view === 'back' ? 5 : -5) : 0; // a banner and a talisman are held clear of the face
-  inHand(k, x + f * (hx + out), y + hy, f, a, cx, cy); }
+const HELD_K = .7; // Ahn 28/12: beside the figure they were too big
+// a cultivator's weapon hangs in the air beside its owner and strikes by itself (Ahn 31/12: vũ khí bay lơ lửng bên người, không cầm).
+// x, y: the owner's feet; a: 0 points up, turning forward. It is laid on the people layer, so it is as fine as they are
+function floatAt(k, x, y, f, a, cx, cy, z = 1) { const H = heldWeapon(k), im = H ? H.img : WV(k), s = HELD_K * TALL_K * z; im.foot = [im.width / 2, im.height / 2]; tallQ(g, im, Math.round(x - cx), Math.round(y - cy), f, VW, VH, null, { rot: a, kx: s, ky: s, al: 1 }); }
+// at rest: behind the shoulder, point up and leaning back, rising and sinking a little
+function holdAt(k, x, y, f, view, pose, fr, cx, cy, L, t = T + x * .01) { const back = view === 'back' ? -1 : 1; floatAt(k, x - f * (19 + Math.sin(t * 1.3) * 1.5), y - 40 + Math.sin(t * 2.1) * 3, f, -.32 * back + Math.sin(t * 1.7) * .05, cx, cy); }
 // a villager's hoe or hammer in the right hand: raised high, or brought down to the ground or the anvil (Ahn: nông dân cầm cuốc)
 function tool(o, f, up, cx, cy) { const ham = o.act === 'hammer', hy = o.y - (LOOK[o.who] && LOOK[o.who].hat ? 25 : 28) - (up ? 7 : 0);
   g.save(); g.translate(Math.round(o.x + f * 7.6 - cx), Math.round(hy - cy)); g.scale(f, 1); g.rotate(up ? (ham ? -1.9 : -2.3) : (ham ? .55 : .95));
@@ -3088,6 +3080,7 @@ function pixiShow(on) { if (!PX) return; if (PX.on === on) return; PX.on = on; P
 function render() {
   TQ.length = 0; pixiShow(pxOn());
   setView(W.arena ? 1.75 : W.village ? 1.3 : 1);
+  if (fxCv.width !== VW) { fxCv.width = VW; fxCv.height = VH; } else fxg.clearRect(0, 0, VW, VH);
   let [tint, night] = sky(hour); const sh = shake > 0 ? 3 : 0, cx = Math.round(cam.x + (Math.random() - .5) * sh * 2), cy = Math.round(cam.y + (Math.random() - .5) * sh * 2);
   const inView = (x, y) => x > cx - 60 && x < cx + VW + 60 && y > cy - 20 && y < cy + VH + 70;
   scene: { if (pxOn()) { pixiFrame(cx, cy, tint); break scene; } // the Pixi trial draws the village itself (?pixi=1)
@@ -3118,7 +3111,7 @@ function render() {
   if (W.sect) sectDraw(D, inView, cx, cy);
   if (vil()) for (const f of FIELDS) if (inView(f.x, f.y)) D.push([f.y - 50, () => g.drawImage(FS(f.stage), Math.round(f.x - 40 - cx), Math.round(f.y - 52 - cy))]);
   if (vil()) for (const b of BIRDS) if (b.fly < 2 && inView(b.x, b.y)) D.push([b.fly ? b.y + 200 : b.y, () => draw(bc[b.fly ? 2 + (((T * 14) | 0) % 2) : ((b.t * 2) | 0) % 3 === 0 ? 1 : 0], b.x, b.y - b.alt, b.f)]);
-  for (const n of W.npc) if (inView(n.x, n.y)) D.push([n.y, () => { shadow(n.x, n.y, 6); const wk = LOOK[n.who] && LOOK[n.who].wep, nf = n.crowd ? n.f : n.mv ? n.f : n.x > hero.x ? -1 : 1, nv = n.crowd ? 'side' : n.mv ? n.view : n.pose ? n.view || 'front' : 'front', nfr = n.mv ? ((T * 14) | 0) % 12 : 0; drawP(folk(n), ...(n.crowd ? [W.cheer ? 'cheer' : 'stand', ((T * (W.cheer ? 5 : 1.6) + n.x * .37) | 0) % 2, 'side'] : n.mv ? ['walk', ((T * 14) | 0) % 12, n.view] : n.pose ? [n.pose, 0, n.view || 'front'] : ['stand', ((T * 3 + n.x) | 0) % 4, 'front']), n.x, n.y + 2, nf); if (n.fw) inHand(n.fw, n.x - nf * 15, n.y - 44 + Math.sin(T * 2.2 + n.x) * 2.5, nf, -Math.PI / 2 - nf * .18 + Math.sin(T * 1.7 + n.x) * .06, cx, cy); else if (wk && !isPhu(wk) && !n.pose) holdAt(wk, n.x, n.y, nf, nv, n.mv ? 'walk' : 'stand', nfr, cx, cy, LOOK[folk(n)]); if (n.hoe) { const f = n.mv ? n.f : 1, a = -.9 + Math.abs(Math.sin(T * 3.2 + n.x)) * 1.5; g.save(); g.translate(Math.round(n.x + f * 9 - cx), Math.round(n.y - 22 - cy)); g.scale(f, 1); g.rotate(a); g.drawImage(HOE, -2, -18); g.restore(); } }]); // a servant swinging a hoe as he works the field
+  for (const n of W.npc) if (inView(n.x, n.y)) D.push([n.y, () => { shadow(n.x, n.y, 6); const wk = LOOK[n.who] && LOOK[n.who].wep, nf = n.crowd ? n.f : n.mv ? n.f : n.x > hero.x ? -1 : 1, nv = n.crowd ? 'side' : n.mv ? n.view : n.pose ? n.view || 'front' : 'front', nfr = n.mv ? ((T * 14) | 0) % 12 : 0; drawP(folk(n), ...(n.crowd ? [W.cheer ? 'cheer' : 'stand', ((T * (W.cheer ? 5 : 1.6) + n.x * .37) | 0) % 2, 'side'] : n.mv ? ['walk', ((T * 14) | 0) % 12, n.view] : n.pose ? [n.pose, 0, n.view || 'front'] : ['stand', ((T * 3 + n.x) | 0) % 4, 'front']), n.x, n.y + 2, nf); if (n.fw) holdAt(n.fw, n.x, n.y, nf, nv, 'stand', 0, cx, cy); else if (wk && !isPhu(wk) && !n.pose) holdAt(wk, n.x, n.y, nf, nv, n.mv ? 'walk' : 'stand', nfr, cx, cy, LOOK[folk(n)]); if (n.hoe) { const f = n.mv ? n.f : 1, a = -.9 + Math.abs(Math.sin(T * 3.2 + n.x)) * 1.5; g.save(); g.translate(Math.round(n.x + f * 9 - cx), Math.round(n.y - 22 - cy)); g.scale(f, 1); g.rotate(a); g.drawImage(HOE, -2, -18); g.restore(); } }]); // a servant swinging a hoe as he works the field
   for (const o of W.amb || []) {
     if (o.prop && inView(o.px, o.py)) { const pr = ambProp(o.prop); D.push([o.py, () => { g.drawImage(pr, Math.round(o.px - pr.width / 2 - cx), Math.round(o.py - pr.height - cy)); if (o.prop === 'forge') { g.fillStyle = `rgba(255,140,40,${.25 + .15 * Math.sin(T * 7)})`; g.beginPath(); g.ellipse(Math.round(o.px - 9 - cx), Math.round(o.py - 16 - cy), 12, 6, 0, 0, 7); g.fill(); } }]); }
     if (o.beast && inView(o.bx, o.by)) D.push([o.by, () => { const hit = o.act === 'fight' && ((o.t + .35) % 1.3) < .16, s = W_(o.beast, 4 + (((o.t * 1.5) | 0) % 2)); shadow(o.bx, o.by, 18); draw(hit ? tinted(s, '#ffffff', 1) : s, o.bx + (hit ? 4 * Math.sign(o.bx - o.x) : 0), o.by + 2, o.bx < o.x ? 1 : -1); }]);
@@ -3139,7 +3132,7 @@ function render() {
       if (pose !== 'strike' && (o.act === 'train' || o.act === 'fight')) holdAt('kiemthuong', o.x, o.y, f, 'side', 'stand', 0, cx, cy, LOOK[folk(o)]); // resting on the shoulder, behind the head
       drawP(folk(o), tw ? o.act : pose, fr, tw ? 'side' : v, o.x, o.y + 2 + (o.act === 'bow' ? Math.max(0, Math.sin(o.t * 1.4)) * 2 : 0), f);
       if (pose === 'train' && !tw) tool(o, f, fr === 0, cx, cy);
-      if (pose === 'strike') { const [hx, hy, a] = tallSprite(LOOK[folk(o)], 'strike', fr, 'side') ? [...tallHand(LOOK[folk(o)], 'strike', fr), TALL_CUT[fr]] : STRIKE_HAND[fr]; inHand('kiemthuong', o.x + f * hx, o.y + 2 + hy, f, a, cx, cy); }
+      if (pose === 'strike') { const u = Math.min(1, fr / 2), a = -1 + 3 * u; floatAt('kiemthuong', o.x + f * (8 + Math.sin(a) * 30), o.y - 32 - Math.cos(a) * 30, f, a, cx, cy); }
     }]);
   }
   for (const w of W.mon) if (!w.dead && w.sk && w.sk.ph === 'wind' && (w.sk.kind === 'lunge' || w.sk.kind === 'charge') && inView(w.x, w.y)) { const K = w.sk, x0 = w.x - cx, y0 = w.y - cy, a = .25 + .2 * Math.sin(T * 20); /* the red mark of a leap or a charge, on the ground */
@@ -3160,11 +3153,11 @@ function render() {
     const tone = s => w.hit > 0 ? tinted(s, '#ffffff', 1) : w.ice > 0 ? tinted(s, '#8ad8ff') : w.burn > 0 ? tinted(s, '#ff6a2a') : s;
     if (full) { const own = full[2] > 6, still = w.ice > 0 ? 0 : 1, k = own ? .4 : 1, c = tone(s); c.foot = s.foot;
       tallQ(g, c, Math.round(px + w.kx), Math.round(py + 2 - fly - (w.jz || 0) + bob * still), w.f, VW, VH, null, { rot: mv ? (.04 + Math.sin(ph) * .025) * still : (wind * -.13 + hitting * .1) * k, kx: 1 - wind * .08 * k + hitting * .09 * k + (mv || wind || hitting ? 0 : -Math.sin(ph) * .012 * still), ky: 1 - wind * .1 * k - hitting * .04 * k + (mv ? Math.sin(ph * 2) * .025 : wind || hitting ? 0 : Math.sin(ph) * .03) * still, al: 1 });
-      if (w.he && NH[w.he]) PL.qi(g, px, py - fly, NH[w.he][1], T + (w.hx || 0), w.boss ? 14 : 5, w.boss ? 60 * sc : 34, .8); return; }
+      if (w.he && NH[w.he]) PL.qi(MUC.on ? fxg : g, px, py - fly, NH[w.he][1], T + (w.hx || 0), w.boss ? 14 : 5, w.boss ? 60 * sc : 34, .8); return; }
     if (xb) { g.save(); g.translate(px, py); g.rotate((w.f || 1) * (mv ? .05 + Math.sin(ph) * .03 : wind * -.13 + hitting * .1)); g.scale(mv ? 1 : 1 - Math.sin(ph) * .015 - wind * .08 + hitting * .09, mv ? 1 + Math.sin(ph * 2) * .03 : 1 + Math.sin(ph) * .035); g.translate(-px, -py); }
     draw(tone(s), w.x + w.kx, w.y + 2 - fly - (w.jz || 0) + bob, w.f);
     if (xb) g.restore();
-    if (w.he && NH[w.he]) PL.qi(g, px, py - fly, NH[w.he][1], T + (w.hx || 0), w.boss ? 14 : 5, w.boss ? 60 * sc : 34, .8);
+    if (w.he && NH[w.he]) PL.qi(MUC.on ? fxg : g, px, py - fly, NH[w.he][1], T + (w.hx || 0), w.boss ? 14 : 5, w.boss ? 60 * sc : 34, .8);
   }]);
   for (const [uid, o] of Cloud.others) { // other players online on this map, eased toward where they last said they were
     const d = o.d, w = 'pl_' + uid; if (d !== o.seen) { o.seen = d; const lk = JSON.stringify([d.l, d.sk, d.rk]); if (lk !== o.lk) { o.lk = lk; try { LOOK[w] = lookOf(d.l, d.sk, d.rk); o.bad = 0; } catch (e) { o.bad = 1; } for (const k in pc) if (k.startsWith(w)) delete pc[k]; } }
@@ -3174,7 +3167,7 @@ function render() {
     if (o.bad || !inView(o.x, o.y)) continue;
     D.push([o.y, () => { try { const fly = d.p === 'fly', hit = T < (o.atkT || 0) && !fly, pose = hit ? 'cast' : fly ? 'fly' : d.p === 'sit' ? 'sit' : o.mv ? 'walk' : 'stand', fr = pose === 'walk' ? ((T * 19) | 0) % 12 : pose === 'fly' ? ((T * 4) | 0) % 6 : pose === 'stand' ? ((T * 3) | 0) % 4 : 0;
       const v = hit ? 'side' : fly || pose === 'sit' ? 'front' : ['front', 'back', 'side'].includes(d.v) ? d.v : 'front', y = o.y - (fly ? 14 : 0);
-      shadow(o.x, o.y, fly ? 5 : 6); if (d.r >= 2 && d.r < 8) PL.qi(g, o.x - cx, y - cy, (NH[d.he] || ['', '#f0e0a0'])[1], T, 3 + d.r * 2, 58, .75); if (fly) draw(BIG, o.x, y + 6, d.f); drawP(w, pose, hit ? Math.min(3, (3 - (o.atkT - T) / .1) | 0) : fr, v, o.x, y + 2, hit ? o.atF : d.f < 0 ? -1 : 1); } catch (e) { o.bad = 1; } }]);
+      shadow(o.x, o.y, fly ? 5 : 6); if (d.r >= 2 && d.r < 8) PL.qi(MUC.on ? fxg : g, o.x - cx, y - cy, (NH[d.he] || ['', '#f0e0a0'])[1], T, 3 + d.r * 2, 58, .75); if (fly) draw(BIG, o.x, y + 6, d.f); drawP(w, pose, hit ? Math.min(3, (3 - (o.atkT - T) / .1) | 0) : fr, v, o.x, y + 2, hit ? o.atF : d.f < 0 ? -1 : 1); } catch (e) { o.bad = 1; } }]);
   }
   for (let i = OSHOTS.length; i--;) { const q = OSHOTS[i], p = (T - q.t0) / .22; if (p >= 1 || p < 0) { if (p >= 1) sheet('impacts-hit-spark', q.tx, q.ty); OSHOTS.splice(i, 1); continue; }
     const X = q.x + (q.tx - q.x) * p, Y = q.y + (q.ty - q.y) * p; D.push([Y + 30, () => { g.strokeStyle = q.c; g.globalAlpha = .55; g.lineWidth = 2; g.beginPath(); g.moveTo(Math.round(X - (q.tx - q.x) * .18 - cx), Math.round(Y - (q.ty - q.y) * .18 - cy)); g.lineTo(Math.round(X - cx), Math.round(Y - cy)); g.stroke(); g.globalAlpha = 1; g.fillStyle = '#fff'; g.fillRect(Math.round(X - cx) - 1, Math.round(Y - cy) - 1, 3, 3); }]); }
@@ -3184,7 +3177,7 @@ function render() {
     { const X = Math.round(hero.x - cx), Y = Math.round(hero.y - cy), p = Math.sin(T * 3.5); g.save(); // whose feet these are (Ahn: không biết nhân vật đang đứng đâu): a gold ring that turns, only the hero has it
       const ring = (w, col, dash) => { g.lineWidth = w; g.strokeStyle = col; g.setLineDash(dash); g.beginPath(); g.ellipse(X, Y, 17 + p, 8 + p * .4, 0, 0, 7); g.stroke(); };
       ring(4, 'rgba(30,18,4,.6)', []); ring(2, '#ffd24a', []); g.lineDashOffset = -T * 14; ring(1, '#fffbe0', [6, 12]); g.restore(); }
-    if (S && S.r >= 2) PL.qi(g, hero.x - cx, y - cy, NH[heMain()] ? NH[heMain()][1] : '#f0e0a0', T, 3 + S.r * 2, 58, .75); // qi rises off the body from Trúc Cơ on
+    if (S && S.r >= 2) PL.qi(MUC.on ? fxg : g, hero.x - cx, y - cy, NH[heMain()] ? NH[heMain()][1] : '#f0e0a0', T, 3 + S.r * 2, 58, .75); // qi rises off the body from Trúc Cơ on
     if (kiep && kiep.shield > 0) { const k = kiep.shield / kiep.shield0; g.save(); g.globalAlpha = .18 + .3 * k; g.strokeStyle = '#5ae0b0'; g.lineWidth = 2; g.beginPath(); g.ellipse(Math.round(hero.x - cx), Math.round(hero.y - 28 - cy), 22, 34, 0, 0, 7); g.stroke(); g.globalAlpha = .08 + .12 * k; g.fillStyle = '#5ae0b0'; g.fill(); g.restore(); } // Huyền Vũ Thuẫn's shell of light
     if (hero.ring > 0 && !hero.fly) { const k = hero.ring / .6, col = NH[heMain()] ? NH[heMain()][1] : '#f0e0a0', r = 13 + (1 - k) * 5; // a soft ring of light at the feet while striking (Ahn: dưới chân có vòng tròn phát sáng)
       g.save(); g.globalAlpha = .55 * k; g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.ellipse(Math.round(hero.x - cx), Math.round(hero.y - cy), r, r * .42, 0, 0, 7); g.stroke();
@@ -3201,24 +3194,24 @@ function render() {
     if (tl) { const n0 = TQ.length; tallQ(g, tl, Math.round(hero.x - cx), Math.round(y + 2 - cy), hero.f, VW, VH, S && orbHave().length === 5 && !hero.fly ? vanTuong : null); if (TQ.length > n0) TQ[n0].ghost = 1; } else draw(P_(hero.look, pose, fr, hv), hero.x, y + 2, hero.f);
     if (held && !behind) holdAt(hero.weapon, hero.x, y, hero.f, hv, pose, fr, cx, cy, LOOK[hero.look]);
     if (isPhu(hero.weapon) && !hero.fly && !hero.med && (pose === 'strike' || pose === 'cast' || hero.atk > 0)) { const wv = WV(hero.weapon); g.save(); g.translate(Math.round(hero.x + hero.f * 15 - cx), Math.round(y - 30 - cy)); g.rotate(hero.f * (.35 + Math.sin(T * 9) * .08)); g.drawImage(wv, -wv.width / 2 | 0, -wv.height / 2 | 0); g.restore(); }
-    if (aim) { const [hx, hy] = tallSprite(LOOK[hero.look], 'cast', fr, 'side') ? tallHand(LOOK[hero.look], 'cast', fr) : [8, -30]; inHand(hero.weapon, hero.x + hero.f * hx, y + 2 + hy, hero.f, hero.weapon.startsWith('phien') || hero.weapon === 'amthi' ? -1.15 : -.5, cx, cy); }
-    if (pose === 'strike' && !isPhu(hero.weapon)) { // the blade follows the arm, and a pale crescent trails the cut
-      if (hero.weapon) { const [hx, hy, a] = tallSprite(LOOK[hero.look], 'strike', fr, 'side') ? [...tallHand(LOOK[hero.look], 'strike', fr), TALL_CUT[fr]] : STRIKE_HAND[fr]; inHand(hero.weapon, hero.x + hero.f * hx, y + 2 + hy, hero.f, a, cx, cy); }
-      if (fr === 1 || fr === 2) { const H = hero.weapon && heldWeapon(hero.weapon), R = (H ? 30 + H.grade * 3 : 20) * HELD_K; g.save(); g.translate(Math.round(hero.x + hero.f * 6 - cx), Math.round(y - 30 - cy)); g.scale(hero.f, 1); g.globalAlpha = fr === 1 ? .9 : .45;
+    if (aim) floatAt(hero.weapon, hero.x + hero.f * (24 + Math.sin(T * 9)), y - 46, hero.f, hero.weapon.startsWith('phien') || hero.weapon === 'amthi' ? .25 : 1.35, cx, cy); // out in front, pointing at the foe
+    if (pose === 'strike' && !isPhu(hero.weapon)) { // the blade sweeps by itself, and a pale crescent trails the cut
+      if (hero.weapon) { const u = Math.min(1, pt / .2), a = -1 + 3 * u * u * (3 - 2 * u), r = 30; floatAt(hero.weapon, hero.x + hero.f * (8 + Math.sin(a) * r), y - 32 - Math.cos(a) * r, hero.f, a, cx, cy, 1.1); } // one sweep over the head and down before the figure
+      if (fr === 1 || fr === 2) onFx(() => { const H = hero.weapon && heldWeapon(hero.weapon), R = (H ? 30 + H.grade * 3 : 20) * HELD_K; g.save(); g.translate(Math.round(hero.x + hero.f * 6 - cx), Math.round(y - 30 - cy)); g.scale(hero.f, 1); g.globalAlpha = fr === 1 ? .9 : .45;
         const arc = (r, w, col, a0, a1) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, a0, a1); g.stroke(); };
-        arc(R - 4, 8, H ? H.col[1] : '#c8e6ff', -1.5, fr === 1 ? .35 : 1.15); arc(R, 3, H ? H.col[2] : '#f0f8ff', -1.7, fr === 1 ? .4 : 1.2); arc(R + 1, 1, '#ffffff', -1.3, fr === 1 ? .3 : 1); g.restore(); } }
+        arc(R - 4, 8, H ? H.col[1] : '#c8e6ff', -1.5, fr === 1 ? .35 : 1.15); arc(R, 3, H ? H.col[2] : '#f0f8ff', -1.7, fr === 1 ? .4 : 1.2); arc(R + 1, 1, '#ffffff', -1.3, fr === 1 ? .3 : 1); g.restore(); }); }
   }]);
   if (pvp && pvp.W === W) { g.save(); g.strokeStyle = `rgba(240,90,60,${.55 + .2 * Math.sin(T * 4)})`; g.lineWidth = 3; g.setLineDash([10, 6]); g.beginPath(); g.ellipse(pvp.cx - cx, pvp.cy - cy, PVP_RING, PVP_RING * .6, 0, 0, 7); g.stroke(); g.restore(); }
   for (const F of [].concat(W.T.fall || [])) if (F.mine && F.options.v2 && inView(F.options.x, F.options.y - F.options.height / 2)) D.push([F.options.y - 2, () => fallSoft(F.options, cx, cy)]); // in the depth order: what stands in front of the pool (the old cherry) covers it
   D.sort((a, b) => a[0] - b[0]).forEach(d => d[1]());
   for (const [x, y, ph] of W.T.glint || []) { if (!inView(x, y)) continue; const a = Math.sin(T * 2.3 + ph); if (a < .55) continue; const al = (a - .55) / .45, X = Math.round(x - cx), Y = Math.round(y - cy); // light catching the water
     g.fillStyle = `rgba(255,255,255,${al.toFixed(2)})`; g.fillRect(X, Y, 1, 1); if (al > .5) { g.fillStyle = `rgba(220,245,255,${(al * .6).toFixed(2)})`; g.fillRect(X - 1, Y, 3, 1); g.fillRect(X, Y - 1, 1, 3); } }
-  if (W.T.glows) { g.globalCompositeOperation = 'lighter'; for (const [x, y, c, rr] of W.T.glows) if (inView(x, y + 40)) glowAt(x - cx, y - cy, rr * (1 + .18 * Math.sin(T * 2.6)), c, .55 + .15 * Math.sin(T * 3.1)); g.globalCompositeOperation = 'source-over'; }
-  naFx(cx, cy, night); sheetDraw(cx, cy); wfxDraw(cx, cy);
-  for (const s of shots) if (s.delay <= 0 && (s.kind === 'fly' || s.kind === 'blade')) { const L = 64, ex = Math.cos(s.a), ey = Math.sin(s.a), X = s.x - cx, Y = s.y - cy, gr = g.createLinearGradient(X - ex * L, Y - ey * L, X, Y); // a streak of light behind each flying sword
+  if (W.T.glows) onFx(() => { g.globalCompositeOperation = 'lighter'; for (const [x, y, c, rr] of W.T.glows) if (inView(x, y + 40)) glowAt(x - cx, y - cy, rr * (1 + .18 * Math.sin(T * 2.6)), c, .55 + .15 * Math.sin(T * 3.1)); g.globalCompositeOperation = 'source-over'; });
+  onFx(() => { naFx(cx, cy, night); sheetDraw(cx, cy); wfxDraw(cx, cy); });
+  onFx(() => { for (const s of shots) if (s.delay <= 0 && (s.kind === 'fly' || s.kind === 'blade')) { const L = 64, ex = Math.cos(s.a), ey = Math.sin(s.a), X = s.x - cx, Y = s.y - cy, gr = g.createLinearGradient(X - ex * L, Y - ey * L, X, Y); // a streak of light behind each flying sword
     gr.addColorStop(0, 'rgba(150,235,255,0)'); gr.addColorStop(1, 'rgba(210,250,255,.75)'); g.strokeStyle = gr; g.lineCap = 'round'; g.lineWidth = 5; g.beginPath(); g.moveTo(X - ex * L, Y - ey * L); g.lineTo(X, Y); g.stroke(); g.lineWidth = 1.5; g.strokeStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.moveTo(X - ex * L * .5, Y - ey * L * .5); g.lineTo(X, Y); g.stroke(); g.lineCap = 'butt'; }
   for (const s of shots) if (s.delay <= 0 && s.kind === 'fly') { const sk = s.wep && (s.wep.startsWith('phien') || s.wep === 'amthi'), c = sk ? skullOf(heMain() || 'kim') : elShot(s.wep, heMain()); const SK = 1.7; /* flying swords, talismans and skulls drawn larger (Ahn 27/12: kiếm bắn ra quá nhỏ) */ if (sk) { g.drawImage(c, Math.round(s.x - c.width * SK / 2 - cx), Math.round(s.y - c.height * SK / 2 - cy), Math.round(c.width * SK), Math.round(c.height * SK)); continue; } g.save(); g.translate(Math.round(s.x - cx), Math.round(s.y - cy)); g.rotate(s.a + Math.PI / 2); g.scale(SK, SK); g.drawImage(c, -c.width / 2 | 0, -c.height / 2 | 0); g.restore(); }
-  for (const s of shots) if (s.delay <= 0 && s.kind !== 'fire' && s.kind !== 'fly') { const c = s.kind === 'ice' ? ICE : BLADE; g.save(); g.translate(Math.round(s.x - cx), Math.round(s.y - cy)); g.rotate(s.a); g.drawImage(c, -c.width / 2 | 0, -c.height / 2 | 0); g.restore(); }
+  for (const s of shots) if (s.delay <= 0 && s.kind !== 'fire' && s.kind !== 'fly') { const c = s.kind === 'ice' ? ICE : BLADE; g.save(); g.translate(Math.round(s.x - cx), Math.round(s.y - cy)); g.rotate(s.a); g.drawImage(c, -c.width / 2 | 0, -c.height / 2 | 0); g.restore(); } });
   for (const m of motes) {
     m.y += (season === 'winter' ? 14 : season === 'summer' ? -3 : 10) * m.v / 60; m.x += Math.sin(T + m.p) * .15 + (season === 'autumn' ? .1 : 0);
     if (m.y > VH) m.y = 0; if (m.y < 0) m.y = VH; if (m.x > VW) m.x = 0;
@@ -3254,7 +3247,7 @@ function render() {
         let c; if (season === 'winter') { const q = WN[((wy * .7 & 63) << 6) | (wx * .7 & 63)]; c = Math.abs(q - .5) < .025 ? [150, 182, 208] : q > .55 ? [226, 240, 250] : [196, 218, 236]; }
         else { c = WATER[clamp(Math.floor(e * 1.6 + (v - .5) * 3.4 + 1.3 + (BAYER[(wy & 3) * 4 + (wx & 3)] / 16 - .5) * .8), 0, 4)]; if (v > .72 && a > .7) c = (T * 3 + wx * .13 + wy * .07) % 1 < .5 ? [255, 255, 255] : WATER[5]; if (e > .82 + (b - .5) * .4) c = a > .58 ? [168, 208, 226] : WATER[3]; }
         d8[j] = c[0]; d8[j + 1] = c[1]; d8[j + 2] = c[2]; } } }
-  tallPost(d8, VW);
+  if (!MUC.on) tallPost(d8, VW);
   if (W.cave) { tint = [.72, .76, .92]; night = 1; }
   if (W.T.dark) { tint = [.9, .88, 1]; night = .72; } // the spider hole: dim, lit by torches and crystals
   if (!W.cave) [tint, night] = wxTint(tint, night);
@@ -3288,7 +3281,7 @@ function render() {
   playFx(p, cx, cy, night);
   if (!W.cave) wxDraw(p, hex, cx, cy, VW, VH, night, season);
   if (W.T.portal) { const [px, py] = W.T.portal; if (Math.abs(px - cx - VW / 2) < VW && Math.abs(py - cy - VH / 2) < VH) { const gc = hex(GATE_TH[W.T.portalTh || ''].glow); for (let k = 0; k < 12; k++) { const a = T * .9 + k * Math.PI / 6; p.glow(px + Math.cos(a) * 52, py + Math.sin(a) * 28, 3, gc, .55); } p.glow(px, py, 16 + Math.sin(T * 3) * 3, gc, .25); (W.T.portalFire || []).forEach(([dx, dy], i) => p.glow(px + dx, py + dy, 8 + Math.sin(T * 9 + i * 2) * 2, gc, .5 + .15 * Math.sin(T * 13 + i))); } }
-  if (hero.weapon && !hero.fly && !hero.med) { const x = hero.fsx != null ? hero.fsx : hero.x - hero.f * 11, y = hero.fsy != null ? hero.fsy - 10 : hero.y - hero.alt - 16 + Math.sin(T * 2) * 2; /* round the blade in the hand, not beside the body */ p.glow(x, y, 26, hex(hero.wglow), .5); for (let k = 0; k < 5; k++) { const a = (T * .8 + k * .2) % 1; p.dot(x + Math.sin(k * 9 + T) * 7, y + 20 - a * 44, hex(hero.wglow), 1 - a); } }
+  if (hero.weapon && !MUC.on && !hero.fly && !hero.med) { const x = hero.x - hero.f * 19, y = hero.y - hero.alt - 40; p.glow(x, y, 26, hex(hero.wglow), .5); for (let k = 0; k < 5; k++) { const a = (T * .8 + k * .2) % 1; p.dot(x + Math.sin(k * 9 + T) * 7, y + 20 - a * 44, hex(hero.wglow), 1 - a); } }
   // the beasts' eyes glow, brighter in the dark
   for (const w of W.mon) if (!w.dead && !w.pvp && inView(w.x, w.y)) {
     const B = BEAST[w.k], fly = B && B.fly ? B.fly + Math.round(Math.sin(w.t * 3) * 3) : 0, sw = B ? B.w : 70, sh = B ? B.h : 46;
@@ -3301,11 +3294,14 @@ function render() {
   for (const s of shots) if (s.fx && s.delay <= 0) { const o = s.fx.options, ox = o.x, oy = o.y; o.x = ox - cx; o.y = oy - cy; s.fx.draw(frame); o.x = ox; o.y = oy; }
   const q = painterFor(frame); q.place(-cx, -cy, false, 0); q.fade = 1; q.lightK = 1;
   for (const n of nums) if (typeof n.v === 'number') q.text(String(n.v), n.x, n.y - n.t * 18, hex(n.v > 100 ? '#ffe26b' : '#ffffff'), { font: 'big', align: 'center', outline: hex('#1b1320'), a: Math.min(1, 2.4 - n.t * 2) });
-  composite(frame, out.data, bgv, 1, tintOn ? tint : null); g.putImageData(out, 0, 0); tallFlush(pplCv, out.data, VW);
+  if (MUC.on) { // the land as it is, the people over it, the lights over both; ink.js lays them on paper
+    if (!fxIm || fxIm.width !== VW) { fxIm = fxg.createImageData(VW, VH); fxPx.width = VW; fxPx.height = VH; }
+    composite(frame, fxIm.data); fxPx.getContext('2d').putImageData(fxIm, 0, 0); fxg.drawImage(fxPx, 0, 0); tallFlush(pplCv, null, VW); MUC.draw(base, pplCv, fxCv, cx, cy, tint, sndSet.lite);
+  } else { composite(frame, out.data, bgv, 1, tintOn ? tint : null); g.putImageData(out, 0, 0); tallFlush(pplCv, out.data, VW); }
 
   } // end of the scene block
   // names, bars, the talk hint, the minimap
-  og.clearRect(0, 0, ov.width, ov.height); PL.sky(og, cx, cy, K, T, night, !W.cave && !W.T.dark && !sndSet.lite);
+  og.clearRect(0, 0, ov.width, ov.height); if (!MUC.on) PL.sky(og, cx, cy, K, T, night, !W.cave && !W.T.dark && !sndSet.lite);
   for (const [x0, y0] of W.T.smoke || []) if (inView(x0, y0)) { const ppl = [hero, ...W.npc, ...Cloud.others.values()].filter(p => Math.abs(p.x - x0) < 150 && Math.abs(p.y - y0) < 200);
     for (let k = 0; k < 9; k++) { const u = (T * .22 + k / 9) % 1, x = x0 + Math.sin(u * 5 + k * 1.7 + T * .6) * 16 * u, y = y0 - u * 130, r = 5 + u * 20; // a slow plume from the censers; a puff over somebody thins to almost nothing, so no one is hidden in it (Ahn 27/12: khói che người)
     const over = ppl.some(p => Math.abs(x - p.x) < 14 + r && y > p.y - 84 - r && y < p.y + 6 + r);
@@ -3330,7 +3326,7 @@ function render() {
   if (nn) { og.font = '600 14px "Be Vietnam Pro",system-ui'; const t = nn.t, w = og.measureText(t).width + 20, x = (nn.x - cx) * K, y = (nn.y - cy) * K; og.fillStyle = 'rgba(20,14,8,.85)'; og.fillRect(x - w / 2, y - 14, w, 22); og.strokeStyle = '#c8a060'; og.strokeRect(x - w / 2, y - 14, w, 22); og.fillStyle = '#fff3d6'; og.fillText(t, x, y + 2); og.strokeStyle = '#120c08'; }
   const mm = document.getElementById('mini').getContext('2d'); mm.save(); mm.clearRect(0, 0, 200, 200);
   const sc = 240 / W.w, ox = 100 - hero.x * sc * 2.4, oy = 100 - hero.y * sc * 2.4;
-  mm.fillStyle = '#0a080c'; mm.fillRect(0, 0, 200, 200); mm.imageSmoothingEnabled = false; mm.drawImage(W.mini, ox, oy, W.mini.width * 2.4, W.mini.height * 2.4); mm.fillStyle = 'rgba(10,14,30,' + (night * .5) + ')'; mm.fillRect(0, 0, 200, 200);
+  mm.fillStyle = MUC.on ? '#d8c8a2' : '#0a080c'; mm.fillRect(0, 0, 200, 200); mm.imageSmoothingEnabled = false; mm.drawImage(MUC.on ? W.miniInk ||= amPaint(W.mini.width * 2.4 / W.w).cv : W.mini, ox, oy, W.mini.width * 2.4, W.mini.height * 2.4); mm.fillStyle = 'rgba(10,14,30,' + (night * .5) + ')'; mm.fillRect(0, 0, 200, 200);
   for (const w of W.mon) { if (w.dead || w.pvp) continue; mm.fillStyle = '#ff5040'; mm.fillRect(ox + w.x * sc * 2.4 - 2, oy + w.y * sc * 2.4 - 2, 4, 4); }
   for (const n of W.npc) { mm.fillStyle = n.q ? '#ffd040' : '#e0e0c0'; mm.fillRect(ox + n.x * sc * 2.4 - 1.5, oy + n.y * sc * 2.4 - 1.5, 3, 3); }
   mm.fillStyle = '#ffffff'; mm.beginPath(); mm.arc(100, 100, 3.5, 0, 7); mm.fill();
@@ -3359,19 +3355,19 @@ Coop.init({ S: () => S, W: () => W, T: () => T, hero, MON, NH, walkable, mapKey,
 document.getElementById('ptB').onclick = () => S && Coop.open();
 window.dbg = { WFX, enter: id => enterField(id), duel: k => { duelKind = k; }, brew: () => brew(), refine: () => openRefine(), wepName: () => wepName(hero.weapon), walkable: (x, y) => walkable(x, y), qTarget: () => qTarget(), needTv: (r, s) => needTv(r, s), ff: sec => { for (let t = 0; t < sec; t += .05) { T += .05; hero.t += .05; step(.05); } }, cost: (r, s) => cost(r, s), kiep: () => kiep, autoOn: () => autoOn, W_, P_, WV, BLADE: () => BLADE, fid: () => fieldId, pvp: () => pvp, nearAct, near: r => near(r), shots: () => shots.length, atk: () => [hero.atk, hero.cast, hero.pose], rankUp, openShop, duelAsk, fieldW: () => FIELDW, enterField, leaveField, joinSect, openWepShop, openMed, drinkPot, FIELD, asc: () => asc, view: () => [VW, VH], buildLook, teleport, say, goTo, setAuto, auto: () => autoOn, hero, cam, setSeason, W: () => W, enterCave, leaveCave, FIELDS, interact, prof: () => PROF, travel, openWorld, sectWorld: () => sectWorld(season), today: () => today(), S: () => S, Q: () => Q(), npcAct, kill, openCult, doBreak, startKiep, HERBS, NPC, toggleMed, demoOff: () => { demo = false; hero.tx = hero.path = null; } };
 let PROF = 0;
-let rAcc = 0, slowT = 0;
-function tick(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt; hero.t += dt; step(dt); rAcc += dt;
+let rAcc = 0, slowT = 0, GAP = 0; // GAP: s between frames, which also shows a graphics card that cannot keep up
+function tick(now) { const dt = Math.min(.05, (now - last) / 1000); GAP = GAP * .95 + Math.min(.25, (now - last) / 1000) * .05; last = now; T += dt; hero.t += dt; step(dt); rAcc += dt;
   /* light graphics: draw at most 30 frames a second, steadier on a weak laptop (Ahn 27/12: lag in crowded places) */
   if (!sndSet.lite || rAcc >= 1 / 31) { rAcc = 0; const t0 = performance.now(); render(); PROF = PROF * .95 + (performance.now() - t0) * .05; }
   /* a frame that takes longer than 60 a second allows, for 6 s straight: switch to light graphics once, unless the player chose */
-  if (!sndSet.lite && !sndSet.liteSet && S && !menuOn) { slowT = PROF > 17 ? slowT + dt : 0; if (slowT > 6) { sndSet.lite = 1; sndUI(); toast('Máy đang chậm: đã chuyển Đồ họa nhẹ (30 hình/giây). Đổi lại trong Hướng dẫn (H).'); } }
+  if (!sndSet.lite && !sndSet.liteSet && S && !menuOn) { slowT = PROF > 17 || GAP > .04 ? slowT + dt : 0; if (slowT > 6) { sndSet.lite = 1; sndUI(); toast('Máy đang chậm: đã chuyển Đồ họa nhẹ (30 hình/giây). Đổi lại trong Hướng dẫn (H).'); } }
   requestAnimationFrame(tick); }
 
 // ---------- panels: avatars, frames, items, gallery ----------
 const AV = [['hero', 'Vô Danh'], ['scholar', 'Thư sinh'], ['disciple', 'Hiệp khách'], ['elder', 'Lão giả'], ['hunter', 'Thợ săn'], ['maiden', 'Tiểu thư'], ['nun', 'Đạo cô'], ['mother', 'Phụ nhân']];
 document.getElementById('avaBox').onclick = openInfo; document.getElementById('avaBox').style.cursor = 'pointer'; document.getElementById('avaBox').title = 'Thông tin nhân vật';
-const avaCv = document.getElementById('ava').getContext('2d'), drawAva = () => { avaCv.clearRect(0, 0, 80, 80); const a = tallAva(LOOK.player); if (a) avaCv.drawImage(a, 0, 0); else avaCv.drawImage(portrait('player'), 0, 0, 80, 80); }, avas = document.getElementById('avas'), btns = [];
-const setAva = (k, n) => { avaCv.clearRect(0, 0, 80, 80); avaCv.drawImage(portrait(k), 0, 0, 80, 80); btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); };
+const avaCv = document.getElementById('ava').getContext('2d'), drawAva = () => { avaCv.clearRect(0, 0, 240, 240); avaCv.drawImage(MUC.pic(tallAva(LOOK.player) || portrait('player'), 3), 0, 0, 240, 240); }, avas = document.getElementById('avas'), btns = [];
+const setAva = (k, n) => { avaCv.clearRect(0, 0, 240, 240); avaCv.drawImage(MUC.pic(portrait(k), 3), 0, 0, 240, 240); btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); };
 for (const [k, n] of AV) { const b = document.createElement('button'); b.className = 'av'; b.dataset.k = k; const c = document.createElement('canvas'); c.width = c.height = 48; c.getContext('2d').drawImage(portrait(k), 0, 0); b.append(c, document.createElement('br'), n); b.onclick = () => setAva(k, n); btns.push(b); avas.append(b); }
 const FR = [['Gỗ mộc', '#8a6038', '#5c3c24'], ['Huy chương', '#d8b25a', '#7a5a1a'], ['Sen trắng', '#f0f0e8', '#c8c0d0']], frames = document.getElementById('frames');
 for (const [n, a, b2] of FR) { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { const s = document.getElementById('avaBox').style; s.setProperty('--frame', a); s.setProperty('--frame2', b2); document.querySelectorAll('.av canvas').forEach(c => c.style.setProperty('--frame', a)); }; frames.append(b); }

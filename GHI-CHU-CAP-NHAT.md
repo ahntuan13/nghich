@@ -90,6 +90,13 @@ File thiếu hình Huyết Kích, Linh Tiên, Phá Giới Đao (đang vẽ tạm
 - Vũ khí mới mạnh tới x5.5: xem quái, boss có chết quá nhanh không.
 - Chưa thử: điện thoại, đấu người chơi, mua vũ khí ở tiệm.
 
+## Thủy mặc (31/12)
+- `src/ink.js` (biến toàn cục `MUC`): game vẫn vẽ các khung hình nhỏ như trước, card đồ họa vẽ lại cả khung thành nét mực trên giấy. Đất, người và quái, hiệu ứng là ba lớp riêng (`base`, `#ppl`, `fxCv`). Đổi màu mực, độ đậm: sửa trong shader `FS`.
+- Vẽ hiệu ứng mới: vẽ trong `onFx(() => …)` hoặc lên `fxg` để nó thành mực màu; vẽ lên `g` thì nó bị coi là đất.
+- Hình nhỏ trong bảng được tô mực khi canvas được gắn vào trang; canvas nào tự vẽ lại liên tục thì thêm lớp `live` và tự gọi `MUC.pic`.
+- Máy không có WebGL2 hoặc tắt tăng tốc phần cứng: tự quay về hình cũ.
+- Vũ khí bay cạnh người: `holdAt`, `floatAt`. Cỡ đầu nhân vật: `HS` trong `tools/tall/pose.py`.
+
 ## Cách làm tiếp
 - Sửa trong `src/`, không sửa tay `index.html` ở gốc.
 - Làm trên nhánh riêng; chơi thử và đồng ý rồi mới đưa lên `main`.
