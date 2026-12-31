@@ -1540,13 +1540,20 @@ const btLv = k => (S.bt || {})[k] | 0, wskCost = k => Math.round(mpBase() * wskP
 function btPut(i, k) { const on = btSet(), j = k ? on.indexOf(k) : -1; if (j >= 0) on[j] = on[i]; on[i] = k; S.bton = on; save(); renderBag(); toast(k ? `Phím ${3 + i}: ${WSK[k][0]}.` : `Phím ${3 + i} để trống.`); }
 const btOk = k => (S.btold || []).includes(k) || S.r > WSK[k][10][0] || (S.r === WSK[k][10][0] && (S.s | 0) >= WSK[k][10][1]); // btold: known before the books, so kept whatever the realm
 const wb = k => hero.wb && hero.wb[k] && hero.wb[k][1] > T ? hero.wb[k][0] : 0; // what the last skills lent the hero: up, dodge, shield, guard, hot, sure
-// a book found: learnt at once, a tầng up when known, bạc when there is no more to learn
+// a book found goes into the bag (S.items); a click there reads it, and the book is used up (Ahn 31/12). Bạc instead when there is no more to learn from it
 function dropBook(k, P = 1, w = hero) {
-  const [n, , , , , , , , , q] = WSK[k], L = btLv(k), name = `Bí tịch ${n}`;
-  if (L >= WSK_MAX) { const b = Math.round(P * [3, 5, 8, 20, 50][q]); S.bac = (S.bac || 0) + b; return void floats.push({ x: w.x, y: w.y - 66, s: `${name} (đã đủ tầng)  ⬤${b}`, c: QUAL[q][2], t: 0 }); }
-  S.bt = { ...S.bt, [k]: L + 1 }; showBanner(L ? `${n} tầng ${L + 1}` : name, QUAL[q][2]);
-  if (L) toast(`Nhặt thêm ${name}: lên tầng ${L + 1}, mạnh hơn ${Math.round(WSK_UP * 100)}%.`);
-  else { const on = btSet(), i = on.indexOf(null), put = btOk(k) && i >= 0; if (put) { on[i] = k; S.bton = on; } toast(`Học được ${n} (${QUAL[q][0]}, ${QUAL[q][1]}). ${put ? `Đã gán phím ${3 + i}, bấm L để đổi.` : btOk(k) ? 'Bấm L mở bảng Chiêu Thức để gán phím.' : `Dùng từ ${rname(...WSK[k][10])}.`}`); }
+  const [n, , , , , , , , , q] = WSK[k], name = `Bí tịch ${n}`;
+  if (btLv(k) + (S.items[k] | 0) >= WSK_MAX) { const b = Math.round(P * [3, 5, 8, 20, 50][q]); S.bac = (S.bac || 0) + b; return void floats.push({ x: w.x, y: w.y - 66, s: `${name} (đã đủ tầng)  ⬤${b}`, c: QUAL[q][2], t: 0 }); }
+  S.items[k] = (S.items[k] | 0) + 1; showBanner(name, QUAL[q][2]); toast(`Nhặt được ${name} (${QUAL[q][0]}, ${QUAL[q][1]}). Mở Túi đồ (I), mục Vật Phẩm, bấm vào cuốn sách để học.`);
+  renderBag(); save();
+}
+function readBook(k) {
+  const [n, , , , , , , , , q] = WSK[k], L = btLv(k); if (!(S.items[k] > 0)) return;
+  if (!btOk(k)) return toast(`${n}: cần ${rname(...WSK[k][10])} mới học được.`);
+  if (--S.items[k] <= 0) delete S.items[k];
+  S.bt = { ...S.bt, [k]: L + 1 }; showBanner(L ? `${n} tầng ${L + 1}` : n, QUAL[q][2]);
+  if (L) toast(`Học thêm ${n}: lên tầng ${L + 1}, mạnh hơn ${Math.round(WSK_UP * 100)}%.`);
+  else { const on = btSet(), i = on.indexOf(null); if (i >= 0) { on[i] = k; S.bton = on; } toast(`Học được ${n}. ${i >= 0 ? `Đã gán phím ${3 + i}, bấm L để đổi.` : 'Bấm L mở bảng Chiêu Thức để gán phím.'}`); }
   renderBag(); save();
 }
 const TL = 'xf-tamlong';
@@ -2418,11 +2425,10 @@ function renderBag() {
   const add = (cv, n, name, text, onclick, q) => { const d = slot(cv, n, name), nm = q == null ? name : qName(q, name); if (q) d.style.borderColor = QUAL[q][2]; d.tabIndex = 0; d.onmouseenter = d.onfocus = () => show(nm, text); d.onclick = () => { show(nm, text); if (onclick) onclick(); }; bag.append(d); };
   let n = 0;
   if (HT.grid === 'items') {
-    for (const k of Object.keys(S.bt || {}).filter(k => WSK[k]).sort((a, b) => wskQ(b) - wskQ(a))) { n++; add(itemIcon(k), btLv(k), ITEM[k][0], `Đã học, tầng ${btLv(k)}/${WSK_MAX}. ${ITEM[k][2]} Bấm để mở bảng Chiêu Thức.`, () => { HT.tab = 'skill'; HT.grid = 'bt'; renderBag(); }, wskQ(k)); }
     n++; add(itemIcon('lt0'), S.stone | 0, ITEM.lt0[0], ITEM.lt0[2]); if (S.stone2) { n++; add(itemIcon('lt1'), S.stone2 | 0, ITEM.lt1[0], ITEM.lt1[2]); }
     for (const [k, c] of Object.entries(S.items)) if (c > 0 && ITEM[k]) { n++;
-      const kiepIt = KIEP_ITEMS.includes(k);
-      add(itemIcon(k), c, ITEM[k][0], ITEM[k][2] + (itemSrc(k) ? ` <i>${itemSrc(k)}</i>` : '') + (kiepIt ? ' <i>Bấm để lắp vào ô Pháp Bảo / Hộ Thân.</i>' : ''), kiepIt ? () => { const set = (S.kiepSet || []).filter(q => q !== k); S.kiepSet = [k, ...set].slice(0, 2); save(); renderBag(); toast('Lắp ' + ITEM[k][0] + '.'); } : null); }
+      const kiepIt = KIEP_ITEMS.includes(k), book = !!WSK[k];
+      add(itemIcon(k), c, ITEM[k][0], ITEM[k][2] + (itemSrc(k) ? ` <i>${itemSrc(k)}</i>` : '') + (kiepIt ? ' <i>Bấm để lắp vào ô Pháp Bảo / Hộ Thân.</i>' : '') + (book ? (btOk(k) ? ` <b>Bấm để học${btLv(k) ? `, lên tầng ${btLv(k) + 1}` : ''}.</b>` : ` <b>Cần ${rname(...WSK[k][10])} mới học được.</b>`) : ''), book ? () => readBook(k) : kiepIt ? () => { const set = (S.kiepSet || []).filter(q => q !== k); S.kiepSet = [k, ...set].slice(0, 2); save(); renderBag(); toast('Lắp ' + ITEM[k][0] + '.'); } : null, book ? wskQ(k) : null); }
   } else if (HT.grid === 'bt') {
     const on = btSet(); for (const k of Object.keys(S.bt || {}).filter(k => WSK[k]).sort((a, b) => wskQ(b) - wskQ(a))) { n++; const i = on.indexOf(k), q = wskQ(k);
       const key = HT.tab === 'skill' ? HT.sk | 0 : Math.max(0, on.indexOf(null)); // the board: the key picked there; elsewhere the first empty one

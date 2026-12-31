@@ -92,7 +92,7 @@ function wskFan(L, w, h) {
 
 // ---------- where the books fall ----------
 const wskQ = k => WSK[k][9], wskLvAt = k => heroLvOf(...WSK[k][10]), wskSoon = k => WSK[k][10][0] > GEAR_OPEN; // the rest waits, ready, with its chapter
-const BT_MOB = [.012, .006, .002], BT_KING = [.08, .14], BT_ELITE = [[.03, .06], [.10, .16]]; // a common beast's white, green, blue book; a king's purple; an elite's gold, then purple
+const BT_MOB = [.012, .006, .002], BT_KING = [.08, .14], BT_KING_GOLD = [.01, .02], BT_ELITE = [[.03, .06], [.10, .16]]; // a common beast's white, green, blue book; a king's purple; an elite's gold, then purple
 // have: { id: tầng }. A book of colour q for a beast of level L: one not yet at its last tầng if there is any. null: none of that colour at that level
 function wskPick(L, q, have, rnd = Math.random) {
   const P = Object.keys(WSK).filter(k => wskQ(k) === q && !wskSoon(k) && wskLvAt(k) <= L + 2), T = P.filter(k => (have[k] | 0) < WSK_MAX), N = T.length ? T : P; return N.length ? N[rnd() * N.length | 0] : null;
@@ -100,10 +100,10 @@ function wskPick(L, q, have, rnd = Math.random) {
 function wskRoll(rank, L, have, rnd = Math.random) {
   let r = rnd(), q; const best = q => { for (; q >= 0; q--) { const k = wskPick(L, q, have, rnd); if (k) return k; } return null; };
   if (!rank) { for (q = 0; q < 3; q++) { if (r < BT_MOB[q]) return wskPick(L, q, have, rnd); r -= BT_MOB[q]; } return null; }
-  if (rank === 1) return r < byLv(...BT_KING, L) ? best(3) : null;
+  if (rank === 1) { const g = byLv(...BT_KING_GOLD, L); if (r < g) return wskPick(L, 4, have, rnd); r -= g; return r < byLv(...BT_KING, L) ? best(3) : null; }
   const gold = byLv(...BT_ELITE[0], L); return r < gold ? best(4) : r < gold + byLv(...BT_ELITE[1], L) ? best(3) : null;
 }
-const wskFrom = k => wskSoon(k) ? 'Mở ở chương sau.' : `Rơi từ ${[...BT_MOB.map((p, q) => `quái thường (${QUAL[q][1]} ${String(p * 100).replace('.', ',')}%)`), 'Quái Vương (8–14%)', 'Tinh Anh, boss SĂN, boss theo giờ (3–6%)'][wskQ(k)]}${wskQ(k) === 3 ? ', Tinh Anh và boss SĂN (10–16%)' : ''}, bãi từ cấp ${Math.max(1, wskLvAt(k) - 2)}.`;
+const wskFrom = k => wskSoon(k) ? 'Mở ở chương sau.' : `Rơi từ ${[...BT_MOB.map((p, q) => `quái thường (${QUAL[q][1]} ${String(p * 100).replace('.', ',')}%)`), 'Quái Vương (8–14%)', 'Tinh Anh, boss SĂN, boss theo giờ (3–6%), Quái Vương (1–2%)'][wskQ(k)]}${wskQ(k) === 3 ? ', Tinh Anh và boss SĂN (10–16%)' : ''}, bãi từ cấp ${Math.max(1, wskLvAt(k) - 2)}.`;
 for (const k in WSK) { const [n, , he, , , , , , , q, at] = WSK[k], bk = { thuy: 'bang', ma: 'kiem', tinh: 'phong' }[he] || he; ITEM[k] = [`Bí tịch ${n}`, `bk:${bk}:${Math.min(3, q)}`, `${qText(q)}, dùng từ ${rname(...at)}. ${wskText(k)} ${wskFrom(k)}`]; }
 { const i0 = itemIcon; itemIcon = k => { if (!WSK[k]) return i0(k); if (window.btIcon) return btIcon(WSK[k][2], WSK[k][9]); const c = document.createElement('canvas'), q = c.getContext('2d'); c.width = c.height = 40; q.imageSmoothingEnabled = false; q.drawImage(i0(k), 0, 0, 40, 40); return c; }; } // the bamboo scroll: btIcon(element, colour) draws it, the old manuals' picture stands in where there is none
 

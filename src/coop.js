@@ -28,7 +28,7 @@ function coRead(it) {
   if (!it || !Object.hasOwn(CO, it.g) || !/^(v|t[0-4])$/.test(it.m) || !Number.isFinite(it.s)) return null;
   const key = it.g + it.m + it.s; if (CO_MEMO.has(key)) return CO_MEMO.get(key);
   const P = CO[it.g], king = it.m === 'v', roll = n => { let h = Math.imul((it.s % 4294967296) ^ (n * 0x9e3779b9), 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
-  const now = it.s >= CO_NEW, luck = roll(1), gold = king ? byLv(...ELITE_Q[0], P.lv) : 0, pur = byLv(...(king ? ELITE_Q[1] : KING_CH), P.lv), mats = P.mat[1] * (now && king ? 3 : 1);
+  const now = it.s >= CO_NEW, luck = roll(1), gold = byLv(...(king ? ELITE_Q[0] : KING_GOLD), P.lv), pur = byLv(...(king ? ELITE_Q[1] : KING_CH), P.lv), mats = P.mat[1] * (now && king ? 3 : 1);
   let o; if (now ? luck >= gold + pur : !king && luck >= .2) o = { mat: P.mat[0], n: mats, name: ITEM[P.mat[0]][0] + (mats > 1 ? ' ×' + mats : '') };
   else {
     const i = now ? P.two[luck < gold ? 1 : 0] : P.pool[roll(2) * P.pool.length | 0], q = king ? (roll(3) < .4 ? 2 : 1) : roll(3) < .3 ? 1 : 0, wep = roll(4) < .5, G = GEAR14[i], up = v => Array.isArray(v) ? [v[0], up(v[1])] : Math.round(v * (1 + q * CO_UP) * 1e4) / 1e4;
@@ -42,7 +42,7 @@ function coRead(it) {
 const coItem = it => { const o = coRead(it); return o && !o.mat && it.s < RECALL_AT ? null : o; }; // weapons and robes from before the recall (loot.js) are gone
 // what each of n members finds besides the server's one drop: { gear: place in GEAR14 or -1, items, st2, book: a bí tịch or null }
 function coExtra(w, n, rnd, bt = {}) {
-  const P = Object.values(CO).find(c => c.lv === w.lv), el = w.m === 'v', each = PT_DROP[n] / n, more = (PT_DROP[n] - 1) / n, r = rnd(), gold = el ? byLv(...ELITE_Q[0], w.lv) * more : 0, pur = byLv(...(el ? ELITE_Q[1] : KING_CH), w.lv) * more;
+  const P = Object.values(CO).find(c => c.lv === w.lv), el = w.m === 'v', each = PT_DROP[n] / n, more = (PT_DROP[n] - 1) / n, r = rnd(), gold = byLv(...(el ? ELITE_Q[0] : KING_GOLD), w.lv) * more, pur = byLv(...(el ? ELITE_Q[1] : KING_CH), w.lv) * more;
   return { book: rnd() < each ? wskRoll(el ? 2 : 1, P.lv, bt, rnd) : null, gear: r < gold ? P.two[1] : r < gold + pur ? P.two[0] : -1, items: kiepRow([], el ? 1 : 0, w.lv).filter(([, ch]) => rnd() < ch * each).map(([it]) => [it, 1]), st2: rnd() < byLv(...KING_CH, w.lv) * each ? Math.round(lvPow(w.lv) / 2) * (el ? 4 : 1) : 0 };
 }
 { let gear = 0, king = 0; for (let s = 1798e9; s < 1798e9 + 4000; s++) { const a = coRead({ g: 'co_ket', m: 't1', s }), b = coRead({ g: 'co_ket', m: 'v', s }); if (!a.mat) gear++; if (b.q === 2) king++; if (b.mat) console.assert(0, 'the big one always dropped gear'); } CO_MEMO.clear();
