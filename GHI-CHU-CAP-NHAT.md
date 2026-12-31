@@ -26,6 +26,15 @@
 - Hiệu ứng chiêu tô theo hệ (`tools/xpack/make.py` ra `src/img/fx/xf-*.png`): Kim mưa kiếm, Mộc hoa sen, Thủy băng, Hỏa phượng hoàng, Thổ gai đá (`SKF`); Ngũ Hành Châu có thái cực, đột phá có cột sáng, thiên kiếp có sét mới, quái cào có vết vuốt.
 - Chạy lại tool cần bộ pack đã giải nén: `XPACK=<thư mục pack> python3 tools/beastgen/full.py src/img/xp`, `python3 -I tools/tall/pose.py <pack> src/img/xp`, `python3 -I tools/xpack/make.py <pack> src`.
 
+## Bãi săn chung, tổ đội, giao dịch, 31/12 (`src/coop.js`, `firebase/`)
+- **Phải dán luật vào Firebase trước khi đưa bản này lên**: Console, Realtime Database, Rules, chép các mục trong `firebase/coop.rules.json` vào trong `"rules"` đang có, giữ nguyên mục cũ. Thiếu luật thì ba bãi săn chung, tổ đội và giao dịch không chạy, phần còn lại của game vẫn chạy.
+- Ba bãi (Trúc Cơ, Kết Đan, Nguyên Anh): 5 tinh anh, 1 boss vương, máu chung cho mọi người. Số liệu ở `CO_ROWS`, tỉ lệ rơi ở `coItem`.
+- Tổ đội tối đa 5 người (phím O), chia đều tu vi cho người cùng bãi. Đồ chỉ thuộc về người kết liễu.
+- Vũ khí và y phục Trúc Cơ tới Nguyên Anh (`HUNTED`) chỉ còn rơi ở đây. Vũ khí giữ tính năng tấn công, y phục giữ tính năng sống sót (`src/gear.js`). Người đã có thì giữ.
+- Giao dịch: chỉ đồ rơi ở bãi săn chung, vì chỉ loại này có sổ trên máy chủ. Linh thạch, đan dược nằm trong bản lưu của từng người nên máy chủ không xác minh được.
+- Luật sinh bằng `python3 firebase/gen.py`; thử gian lận bằng `node firebase/test.mjs` (cần máy giả lập Realtime Database ở cổng 9000).
+- Sửa lỗi cũ: áo môn phái và áo boss rơi bị mất sau khi tải lại trang, do `outfits.js` không thấy bản lưu `S`.
+
 ## Chưa làm (theo file `Tong_Hop_20_..._v7_CoSkill.xlsx`)
 - [ ] Đồ và vũ khí 15–20. Game mới tới Vấn Đỉnh: bậc Đại Thừa, Đạp Thiên cần thêm cảnh giới.
 - [ ] Bộ Ngũ Hành: phiên, phù, Ngũ Hành Châu (10 món) và trượng mẫu gốc.

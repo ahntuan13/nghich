@@ -4,6 +4,8 @@
 'use strict';
 {
   const R = R5;
+  // Which gift goes where (Ahn 31/12): all that strikes (sát thương, hút máu, lên boss) is the weapon's; all that keeps one standing
+  // (khí huyết, giảm sát thương, né, phản đòn, linh lực) is the robe's. What the robes gave up in sát thương went into the weapon of the same step.
   // [name, look, opens at [r, s], line, colours and marks, [khí huyết, element resisted, share], other gifts]
   const ROBES_N = [
     ['Thanh Mộc Phàm Y', 'g1', [1, 0], 'Áo vải xanh thẫm đai nâu của đệ tử ngoại môn.',
@@ -23,31 +25,31 @@
       { plate: ['#5a4008', '#a07810', '#e0b428', '#fff088'], chest: 2, hem: '#e8c040', belt: '#fff088', ribbon: ['#a07810', '#f0c830'], gem: '#40e090' }, [.18], { def: .1 }],
     ['U Minh Quỷ Bào', 'g6', [3, 1], 'Bào đỏ đen của Thi Âm Tông, gai xương trên vai.',
       { robe: R('#1c0608', '#330a0e', '#4e1016', '#6e181e', '#92242a'), inner: R('#1a1014', '#2a1a20', '#40262e'), trim: R('#0a0406', '#14080a', '#200c10', '#301218'), sash: R('#14080a', '#2a0c10', '#4a1418'), lower: R('#14060a', '#240a0e', '#360e14', '#4a141a'), collar: '#a8303a', tassel: '#e04a4a' },
-      { plate: ['#2a2024', '#5a4a4e', '#8a7a7c', '#d8ccc4'], spikes: 1, hem: '#8a1820', belt: '#c8b8b0', tails: '#6a1018', wisps: '#e0303a' }, [.2], { def: .08, kill: .03, atk: .06 }],
+      { plate: ['#2a2024', '#5a4a4e', '#8a7a7c', '#d8ccc4'], spikes: 1, hem: '#8a1820', belt: '#c8b8b0', tails: '#6a1018', wisps: '#e0303a' }, [.2], { def: .1, kill: .04, mpr: .2 }],
     ['Thiên Cương Chiến Giáp', 'g7', [3, 3], 'Chiến giáp đồng nâu cổ lông thú, ngọc lục trước ngực.',
       { robe: R('#2a1a0e', '#442c18', '#604022', '#7e562e', '#9c6e3c'), inner: R('#14402c', '#1e6044', '#2c845c'), trim: R('#1a1008', '#2c1c0e', '#402a14', '#563a1c'), sash: R('#14402c', '#1e6044', '#2c845c'), lower: R('#0e2a1e', '#163e2c', '#1e523a', '#28684a'), collar: '#d8c8a8', tassel: '#2c845c' },
-      { plate: ['#3a240c', '#6e4818', '#a87428', '#e0ac50'], big: 1, chest: 2, hem: '#a87428', belt: '#e0ac50', fur: ['#8a7a64', '#d8ccb4'], gem: '#3ae0a0' }, [.22], { def: .14, atk: .08, reflect: .12 }],
+      { plate: ['#3a240c', '#6e4818', '#a87428', '#e0ac50'], big: 1, chest: 2, hem: '#a87428', belt: '#e0ac50', fur: ['#8a7a64', '#d8ccb4'], gem: '#3ae0a0' }, [.22], { def: .16, reflect: .15 }],
     ['Tử Tiêu Lôi Bào', 'g8', [4, 0], 'Bào tím của lôi tu, điện quang quấn quanh người.',
       { robe: R('#1e0e3a', '#301a5a', '#46287e', '#603aa4', '#8258cc'), inner: R('#8a80b0', '#bcb4e0', '#eeeaff'), trim: R('#100820', '#1c1036', '#2a1a50', '#3a266a'), sash: R('#5a4a8a', '#8a7ac0', '#c4b8f0'), lower: R('#180a30', '#28144a', '#3a2068', '#4e2e88'), collar: '#e0d4ff', tassel: '#b080ff' },
       { plate: ['#2c2448', '#5a4c8c', '#9484c8', '#e4dcff'], spikes: 1, hem: '#b488ff', belt: '#e0d4ff', tails: '#7a48c8', bolts: ['#d8b8ff', '#ffffff'] }, [.25], { def: .1, mpr: .3, reflect: .1, run: .2 }],
     ['Thanh Liên Kiếm Y', 'g9', [4, 1], 'Kiếm y trắng ngọc viền sen xanh.',
       { robe: R('#3a7a6a', '#70ac98', '#a8d8c4', '#d4f2e4', '#f8fff8'), inner: R('#2a8a68', '#48b490', '#80dcb8'), trim: R('#0c4a38', '#146a4e', '#209068', '#38b888'), sash: R('#0c5a40', '#188a60', '#34bc88'), lower: R('#2a6a58', '#4a9280', '#78bca8', '#a8e0cc'), collar: '#f0d878', tassel: '#f0c850' },
-      { petals: ['#1a7a58', '#40c090', '#c0ffe0'], hem: '#e8c858', belt: '#f0d878', ribbon: ['#1a8a64', '#60e0a8'], gem: '#60ffc0' }, [.27], { atk: .12, dodge: .1, def: .1 }],
+      { petals: ['#1a7a58', '#40c090', '#c0ffe0'], hem: '#e8c858', belt: '#f0d878', ribbon: ['#1a8a64', '#60e0a8'], gem: '#60ffc0' }, [.27], { dodge: .15, def: .12, mpr: .2 }],
     ['Huyết Sát Ma Bào', 'g10', [4, 2], 'Ma bào đỏ đen của Huyết Luyện Tông.',
       { robe: R('#0e0406', '#1e070a', '#320a0e', '#4a0e12', '#681418'), inner: R('#5a0a0e', '#8a1418', '#c02428'), trim: R('#4a060a', '#780c10', '#a81a1c', '#d83428'), sash: R('#5a0608', '#960e10', '#d02018'), lower: R('#0a0204', '#160506', '#24080a', '#360c10'), collar: '#d83428', tassel: '#ff4a30' },
-      { plate: ['#1a0406', '#480c10', '#881a1c', '#e05040'], big: 1, spikes: 1, chest: 1, hem: '#c01c20', belt: '#e03828', tails: '#90101a', wisps: '#ff3030', gem: '#ff5040' }, [.29], { atk: .1, def: .1, leech: .003 }],
+      { plate: ['#1a0406', '#480c10', '#881a1c', '#e05040'], big: 1, spikes: 1, chest: 1, hem: '#c01c20', belt: '#e03828', tails: '#90101a', wisps: '#ff3030', gem: '#ff5040' }, [.29], { def: .15, kill: .05 }],
     ['Cực Cảnh Huyết Y', 'g11', [5, 0], 'Huyết y đỏ thắm, lụa máu bay quanh thân.',
       { robe: R('#3a0408', '#68080e', '#981016', '#c81c20', '#f04038'), inner: R('#2a0a0c', '#481014', '#6a1a1e'), trim: R('#1a0204', '#2e0608', '#480a0e', '#661014'), sash: R('#14080a', '#2a1014', '#44181c'), lower: R('#2a0306', '#4a060a', '#700a10', '#980e14'), collar: '#f0c860', tassel: '#ffd870' },
-      { hem: '#f0b848', belt: '#f0c860', tails: '#d01a20', ribbon: ['#90060c', '#f03030'], wisps: '#ff6050', gem: '#ffd060', cuff: '#2a1014' }, [.31], { atk: .12, def: .14, leech: .003 }],
+      { hem: '#f0b848', belt: '#f0c860', tails: '#d01a20', ribbon: ['#90060c', '#f03030'], wisps: '#ff6050', gem: '#ffd060', cuff: '#2a1014' }, [.33], { def: .18, reflect: .15 }],
     ['Vạn Thú Linh Y', 'g12', [5, 1], 'Áo da linh thú cổ lông dày của Linh Thú Sơn.',
       { robe: R('#16240e', '#263a16', '#3a5422', '#527030', '#6e8e42'), inner: R('#6a4a22', '#9a7036', '#c89a50'), trim: R('#2a1a0a', '#442c12', '#60401c', '#805a2a'), sash: R('#4a2c10', '#744818', '#a46a26'), lower: R('#2a1c0e', '#402c16', '#5a3e20', '#76542c'), collar: '#f0e0b8', tassel: '#e09040' },
       { plate: ['#2e2010', '#6a5030', '#a88a58', '#f0e0b8'], spikes: 1, chest: 1, fur: ['#7a5a36', '#c8a46c'], hem: '#c89a50', belt: '#f0e0b8', tails: '#8a5a20', gem: '#a0ff50' }, [.32], { def: .15, kill: .04, mpr: .2 }],
     ['Tinh Thần Pháp Bào', 'g13', [5, 3], 'Pháp bào xanh đêm thêu sao, vòng tinh quang sau đầu.',
       { robe: R('#0a0c30', '#141a50', '#202a74', '#30409a', '#4a5cc0'), inner: R('#a88a40', '#d8b858', '#fff0a0'), trim: R('#4a3808', '#7a5c14', '#b08a24', '#e8c448'), sash: R('#6a5010', '#a88018', '#e0b430'), lower: R('#080a24', '#10143c', '#1a2058', '#262e76'), collar: '#fff0a0', tassel: '#ffe060' },
-      { halo: ['#e8c448', '#fff8c0'], frost: '#fff4a0', hem: '#e8c448', belt: '#fff0a0', ribbon: ['#202a74', '#e8c448'], gem: '#80e0ff' }, [.33], { mp: .2, def: .16, atk: .18, dodge: .1 }],
+      { halo: ['#e8c448', '#fff8c0'], frost: '#fff4a0', hem: '#e8c448', belt: '#fff0a0', ribbon: ['#202a74', '#e8c448'], gem: '#80e0ff' }, [.33], { mp: .3, def: .18, dodge: .12, mpr: .3 }],
     ['Hư Không Đạo Bào', 'g14', [6, 0], 'Đạo bào hư không, hai vành nguyệt xanh sau lưng.',
       { robe: R('#061018', '#0e2034', '#183452', '#244c74', '#346a98'), inner: R('#2a6a8a', '#48a0c0', '#88e0f0'), trim: R('#04202c', '#083848', '#105868', '#1c8090'), sash: R('#0a4a60', '#147890', '#2cb0c8'), lower: R('#040a12', '#081422', '#102238', '#183250'), collar: '#a0f4ff', tassel: '#40e0f0' },
-      { moon: ['#1c8090', '#80f0ff'], plate: ['#0c2838', '#1c5068', '#3c8ca8', '#b0f0ff'], frost: '#c8f8ff', hem: '#48d0e8', belt: '#a0f4ff', tails: '#1c7088', gem: '#c0ffff' }, [.34], { dodge: .15, def: .18, atk: .2, boss: .25 }],
+      { moon: ['#1c8090', '#80f0ff'], plate: ['#0c2838', '#1c5068', '#3c8ca8', '#b0f0ff'], frost: '#c8f8ff', hem: '#48d0e8', belt: '#a0f4ff', tails: '#1c7088', gem: '#c0ffff' }, [.34], { dodge: .18, def: .22, reflect: .15 }],
   ];
   // where each goes in OUTFITS: the seven of the first batch over the old realm robes; of the second, three over the next
   // realm robes and four after the sect uniforms (new places, so nobody's saved choice moves)
@@ -72,20 +74,22 @@
     ['g_huyen', 'Huyền Thiết Trọng Kiếm', 'Linh phẩm', 'Trọng kiếm', 'Trọng kiếm đen khắc phù văn, nặng mà phá giáp.', [2, 0], 1500, 'kiem', 11, 74, { mul: 2.1, spd: .9, pen: .08 }, '#b4c4d8'],
     ['g_bang', 'Băng Tinh Hàn Phiến', 'Linh phẩm', 'Quạt', 'Quạt băng, quạt đâu chậm đấy.', [2, 2], 2600, 'quat', 7, 40, { mul: 2.2, spd: 1.15, el: ['thuy', .12], slow: 2 }, '#c0f0ff'],
     ['g_lan', 'Kim Lân Thương', 'Địa phẩm', 'Trường thương', 'Trường thương vàng, mũi vảy kim lân.', [3, 0], 4500, 'thuong', 34, 92, { mul: 2.6, spd: 1.05, pen: .12, beast: .15 }, '#ffe080'],
-    ['g_uminh', 'U Minh Quỷ Phiên', 'Địa phẩm', 'Quỷ phiên', 'Phiên đầu lâu lửa ma, hút hồn trả linh lực.', [3, 1], 7000, 'thuong', 30, 88, { mul: 2.9, spd: .95, pen: .1, mp: .004 }, '#6affb0'],
-    ['g_cuong', 'Thiên Cương Cự Phủ', 'Địa phẩm', 'Cự phủ', 'Cự phủ hai lưỡi, bổ một nhát chấn cả đất.', [3, 3], 11000, 'riu', 18, 74, { mul: 3.3, spd: .85, pen: .15, stun: .5, full: .1 }, '#f0c060'],
+    ['g_uminh', 'U Minh Quỷ Phiên', 'Địa phẩm', 'Quỷ phiên', 'Phiên đầu lâu lửa ma, hút hồn trả linh lực.', [3, 1], 7000, 'thuong', 30, 88, { mul: 3.05, spd: .95, pen: .1, mp: .004 }, '#6affb0'],
+    ['g_cuong', 'Thiên Cương Cự Phủ', 'Địa phẩm', 'Cự phủ', 'Cự phủ hai lưỡi, bổ một nhát chấn cả đất.', [3, 3], 11000, 'riu', 18, 74, { mul: 3.55, spd: .85, pen: .15, stun: .5, full: .1 }, '#f0c060'],
     ['g_loi', 'Tử Tiêu Lôi Kiếm', 'Thiên phẩm', 'Lôi kiếm', 'Kiếm tím quấn lôi điện, đánh trúng dễ tê liệt.', [4, 0], 16000, 'kiem', 14, 72, { mul: 3.6, spd: 1.2, stun: .5, pen: .08 }, '#c090ff'],
-    ['g_lien', 'Thanh Liên Kiếm', 'Thiên phẩm', 'Liên kiếm', 'Kiếm ngọc xanh đài sen, chém liên hồi.', [4, 1], 23000, 'kiem', 13, 70, { mul: 3.9, spd: 1.25, mp: .003 }, '#60f0c0'],
-    ['g_sat', 'Huyết Sát Ma Đao', 'Thiên phẩm', 'Ma đao', 'Ma đao đỏ sẫm, uống máu trả chủ.', [4, 2], 32000, 'kiem', 12, 76, { mul: 4.2, spd: 1.1, pen: .15, leech: .004 }, '#ff3838'],
-    ['g_kich', 'Cực Cảnh Huyết Kích', 'Thiên phẩm', 'Trường kích', 'Huyết kích một ngạnh trăng, khắc tinh của boss.', [5, 0], 44000, 'thuong', 36, 96, { mul: 4.5, pen: .2, leech: .003, boss: .25 }, '#ff5040'],
-    ['g_roi', 'Vạn Thú Linh Tiên', 'Tiên phẩm', 'Linh tiên', 'Roi linh cuộn như mãng, trói chân con mồi.', [5, 1], 58000, 'quat', 8, 58, { mul: 4.8, spd: 1.2, slow: 2.5 }, '#80f080'],
-    ['g_truong', 'Tinh Thần Trượng', 'Tiên phẩm', 'Pháp trượng', 'Trượng đầu tinh tú, linh lực cuộn về theo từng đòn.', [5, 3], 75000, 'thuong', 32, 90, { mul: 5.1, spd: 1.05, mp: .005, slow: 1.5 }, '#90d8ff'],
-    ['g_dao', 'Hư Không Phá Giới Đao', 'Tiên phẩm', 'Đại đao', 'Đại đao xẻ hư không, phá giáp cực mạnh.', [6, 0], 100000, 'kiem', 14, 84, { mul: 5.5, spd: 1.1, pen: .25, boss: .2 }, '#80f0ff'],
+    ['g_lien', 'Thanh Liên Kiếm', 'Thiên phẩm', 'Liên kiếm', 'Kiếm ngọc xanh đài sen, chém liên hồi.', [4, 1], 23000, 'kiem', 13, 70, { mul: 4.35, spd: 1.25, mp: .003 }, '#60f0c0'],
+    ['g_sat', 'Huyết Sát Ma Đao', 'Thiên phẩm', 'Ma đao', 'Ma đao đỏ sẫm, uống máu trả chủ.', [4, 2], 32000, 'kiem', 12, 76, { mul: 4.6, spd: 1.1, pen: .15, leech: .007 }, '#ff3838'],
+    ['g_kich', 'Cực Cảnh Huyết Kích', 'Thiên phẩm', 'Trường kích', 'Huyết kích một ngạnh trăng, khắc tinh của boss.', [5, 0], 44000, 'thuong', 36, 96, { mul: 5, pen: .2, leech: .006, boss: .25 }, '#ff5040'],
+    ['g_roi', 'Vạn Thú Linh Tiên', 'Tiên phẩm', 'Linh tiên', 'Roi linh cuộn như mãng, trói chân con mồi.', [5, 1], 58000, 'quat', 8, 58, { mul: 5.1, spd: 1.2, slow: 2.5 }, '#80f080'],
+    ['g_truong', 'Tinh Thần Trượng', 'Tiên phẩm', 'Pháp trượng', 'Trượng đầu tinh tú, linh lực cuộn về theo từng đòn.', [5, 3], 75000, 'thuong', 32, 90, { mul: 6, spd: 1.05, mp: .005, slow: 1.5 }, '#90d8ff'],
+    ['g_dao', 'Hư Không Phá Giới Đao', 'Tiên phẩm', 'Đại đao', 'Đại đao xẻ hư không, phá giáp cực mạnh.', [6, 0], 100000, 'kiem', 14, 84, { mul: 6.6, spd: 1.1, pen: .25, boss: .45 }, '#80f0ff'],
   ];
   const W = Object.fromEntries(WEPS7.map((w, i) => [w[0], { i, at: w[5], price: w[6], kind: w[7], grip: w[8], h: w[9], g: w[10], col: w[11] }]));
   window.GEAR_WEP = W;
+  window.GEAR14 = WEPS7.map((w, i) => ({ wep: w[0], out: SLOT[i], at: ROBES_N[i][2] })); // step by step: the weapon, the robe's place in OUTFITS, the realm of both
+  console.assert(WEPS7.every((w, i) => w[5].join() === ROBES_N[i][2].join()) && ROBES_N.every(r => !r[7].atk && !r[7].leech && !r[7].boss), 'gear steps');
   const pct = x => Math.round(x * 100) + '%';
-  window.gearText = k => { const w = W[k]; if (!w) return ''; const g = w.g;
+  window.gearText = (k, g = W[k] && W[k].g) => { if (!g) return '';
     return [g.spd ? `tốc đánh ${g.spd > 1 ? '+' : ''}${pct(g.spd - 1)}` : '', g.el ? `+${pct(g.el[1])} sát thương hệ ${({ moc: 'Mộc', hoa: 'Hỏa', thuy: 'Thủy' })[g.el[0]]}` : '', g.burn ? 'thiêu đốt' : '', g.pen ? `phá giáp +${pct(g.pen)}` : '', g.leech ? 'hút máu' : '', g.boss ? `+${pct(g.boss)} lên boss` : '', g.slow ? 'làm chậm' : '', g.beast ? `+${pct(g.beast)} lên yêu thú` : '', g.mp ? 'đánh trúng hồi linh lực' : '', g.stun ? 'làm choáng' : '', g.full ? `+${pct(g.full)} khi đầy máu` : ''].filter(Boolean).join(' · '); };
   for (const [k, n, grade, kind, line, at, price, , , , g, col] of WEPS7) CX_WEP.push([k, n, grade, kind, 200, `x${g.mul} sát thương`, line, `Binh Khí Các của phái, ${price} bạc.`, col]);
 

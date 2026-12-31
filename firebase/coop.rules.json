@@ -1,0 +1,131 @@
+{
+  "rules": {
+    "hunt": {
+      "$g": {
+        ".read": "auth != null",
+        "$m": {
+          ".write": "(auth != null) && ($g.matches(/^co_(truc|ket|anh)$/)) && ($m.matches(/^(v|t[0-4])$/)) && (newData.child('hp').isNumber()) && (newData.child('hp').val() >= 0) && (newData.child('h').child(auth.uid).val() === now) && (!data.child('h').child(auth.uid).exists() || data.child('h').child(auth.uid).val() + 400 <= now) && (data.child('dead').exists() ? (data.child('dead').val() + ($m === 'v' ? 600000 : 120000) < now && newData.child('hp').val() < 1000 && newData.child('hp').val() >= 1000 - ($m === 'v' ? 10 : 60)) : (data.exists() ? (newData.child('hp').val() < data.child('hp').val() && newData.child('hp').val() >= data.child('hp').val() - ($m === 'v' ? 10 : 60)) : (newData.child('hp').val() < 1000 && newData.child('hp').val() >= 1000 - ($m === 'v' ? 10 : 60)))) && (newData.child('hp').val() === 0 ? (newData.child('dead').val() === now && newData.child('k').val() === auth.uid) : (!newData.child('dead').exists() && !newData.child('k').exists()))",
+          "hp": {
+            ".validate": true
+          },
+          "dead": {
+            ".validate": true
+          },
+          "k": {
+            ".validate": true
+          },
+          "kn": {
+            ".validate": "newData.isString() && newData.val().length <= 16"
+          },
+          "p": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "h": {
+            "$u": {
+              ".validate": "newData.val() === data.val() || ($u === auth.uid && newData.val() === now)"
+            }
+          },
+          "$x": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "loot": {
+      "$g": {
+        "$m": {
+          ".write": "(auth != null) && (newData.child('id').isString()) && (root.child('hunt/' + $g + '/' + $m).child('k').val() === auth.uid) && (newData.child('s').val() === root.child('hunt/' + $g + '/' + $m).child('dead').val()) && (data.child('s').val() !== newData.child('s').val()) && (newData.parent().parent().parent().child('gear/' + newData.child('id').val() + '/s').val() === newData.child('s').val())"
+        }
+      }
+    },
+    "gear": {
+      ".read": "auth != null && query.orderByChild === 'o' && query.equalTo === auth.uid",
+      ".indexOn": [
+        "o"
+      ],
+      "$id": {
+        ".read": "auth != null",
+        ".write": "auth != null && (((!data.exists()) && (newData.child('o').val() === auth.uid) && (!newData.child('lk').exists()) && (newData.child('g').isString() && newData.child('m').isString()) && (root.child('hunt/' + newData.child('g').val() + '/' + newData.child('m').val()).child('k').val() === auth.uid) && (root.child('hunt/' + newData.child('g').val() + '/' + newData.child('m').val()).child('dead').val() === newData.child('s').val()) && (root.child('loot/' + newData.child('g').val() + '/' + newData.child('m').val() + '/s').val() !== newData.child('s').val()) && (newData.parent().parent().child('loot/' + newData.child('g').val() + '/' + newData.child('m').val() + '/id').val() === $id)) || ((data.exists()) && (data.child('o').val() === auth.uid) && (newData.child('o').val() === data.child('o').val() && newData.child('g').val() === data.child('g').val() && newData.child('m').val() === data.child('m').val() && newData.child('s').val() === data.child('s').val()) && (newData.child('lk').isString()) && (!data.child('lk').exists() || root.child('trade/' + data.child('lk').val() + '/st').val() === 'no') && (newData.parent().parent().child('trade/' + newData.child('lk').val()).child('st').val() === 'open') && (newData.parent().parent().child('trade/' + newData.child('lk').val()).child('a').val() === auth.uid || newData.parent().parent().child('trade/' + newData.child('lk').val()).child('b').val() === auth.uid) && (!newData.parent().parent().child('trade/' + newData.child('lk').val()).child('oa').exists() && !newData.parent().parent().child('trade/' + newData.child('lk').val()).child('ob').exists())) || ((data.child('lk').exists()) && (!newData.child('lk').exists()) && (newData.child('g').val() === data.child('g').val() && newData.child('m').val() === data.child('m').val() && newData.child('s').val() === data.child('s').val()) && (root.child('trade/' + data.child('lk').val()).child('st').val() === 'open') && (root.child('trade/' + data.child('lk').val()).child('oa').val() === true && root.child('trade/' + data.child('lk').val()).child('ob').val() === true) && (root.child('trade/' + data.child('lk').val()).child('a').val() === auth.uid || root.child('trade/' + data.child('lk').val()).child('b').val() === auth.uid) && (newData.child('o').val() === (data.child('o').val() === root.child('trade/' + data.child('lk').val()).child('a').val() ? root.child('trade/' + data.child('lk').val()).child('b').val() : root.child('trade/' + data.child('lk').val()).child('a').val()))) || ((data.exists()) && (!newData.exists()) && (data.child('o').val() === auth.uid) && (!data.child('lk').exists() || root.child('trade/' + data.child('lk').val() + '/st').val() === 'no')))",
+        "o": {
+          ".validate": true
+        },
+        "g": {
+          ".validate": true
+        },
+        "m": {
+          ".validate": true
+        },
+        "s": {
+          ".validate": true
+        },
+        "lk": {
+          ".validate": "newData.val().length <= 40"
+        },
+        "$x": {
+          ".validate": false
+        }
+      }
+    },
+    "trade": {
+      "$t": {
+        ".read": "auth != null && (!data.exists() || data.child('a').val() === auth.uid || data.child('b').val() === auth.uid)",
+        ".write": "(auth != null) && (!data.exists()) && (newData.child('a').val() === auth.uid) && (newData.child('b').isString() && newData.child('b').val() !== auth.uid) && (newData.child('st').val() === 'ask') && (!newData.child('oa').exists() && !newData.child('ob').exists() && !newData.child('ao').exists() && !newData.child('bo').exists())",
+        "an": {
+          ".validate": "newData.isString() && newData.val().length <= 16"
+        },
+        "bn": {
+          ".validate": "newData.isString() && newData.val().length <= 16"
+        },
+        "st": {
+          ".write": "(auth != null) && ((data.parent().child('a').val() === auth.uid || data.parent().child('b').val() === auth.uid)) && ((data.val() === 'ask' && newData.val() === 'open' && data.parent().child('b').val() === auth.uid) || (newData.val() === 'no' && !(newData.parent().child('oa').val() === true && newData.parent().child('ob').val() === true)))"
+        },
+        "oa": {
+          ".write": "(auth != null) && (data.parent().child('a').val() === auth.uid) && (newData.val() === true) && (data.parent().child('st').val() === 'open') && (newData.parent().child('st').val() === 'open')"
+        },
+        "ob": {
+          ".write": "(auth != null) && (data.parent().child('b').val() === auth.uid) && (newData.val() === true) && (data.parent().child('st').val() === 'open') && (newData.parent().child('st').val() === 'open')"
+        },
+        "ao": {
+          "$id": {
+            ".write": "(auth != null) && (data.parent().parent().child('a').val() === auth.uid) && (newData.val() === true) && (newData.parent().parent().child('st').val() === 'open') && (!newData.parent().parent().child('oa').exists() && !newData.parent().parent().child('ob').exists()) && (newData.parent().parent().parent().parent().child('gear/' + $id).child('lk').val() === $t) && (newData.parent().parent().parent().parent().child('gear/' + $id).child('o').val() === auth.uid)"
+          }
+        },
+        "bo": {
+          "$id": {
+            ".write": "(auth != null) && (data.parent().parent().child('b').val() === auth.uid) && (newData.val() === true) && (newData.parent().parent().child('st').val() === 'open') && (!newData.parent().parent().child('oa').exists() && !newData.parent().parent().child('ob').exists()) && (newData.parent().parent().parent().parent().child('gear/' + $id).child('lk').val() === $t) && (newData.parent().parent().parent().parent().child('gear/' + $id).child('o').val() === auth.uid)"
+          }
+        }
+      }
+    },
+    "mv": {
+      "$g": {
+        ".read": "auth != null",
+        "$m": {
+          ".write": "(auth != null) && ($g.matches(/^co_(truc|ket|anh)$/)) && ($m.matches(/^(v|t[0-4])$/)) && (newData.child('u').val() === auth.uid) && (newData.child('t').val() === now) && (newData.child('x').isNumber() && newData.child('y').isNumber()) && (!data.exists() || data.child('u').val() === auth.uid || data.child('t').val() + 2500 < now)"
+        }
+      }
+    },
+    "pt": {
+      "$p": {
+        ".read": "auth != null && (data.child('m/' + auth.uid).exists() || data.child('i/' + auth.uid).exists())",
+        "m": {
+          "$u": {
+            ".write": "(auth != null) && ($u === auth.uid) && (!newData.exists() || data.exists() || !data.parent().exists() || data.parent().parent().child('i/' + auth.uid).exists())",
+            ".validate": "newData.child('n').isString() && newData.child('n').val().length <= 16"
+          }
+        },
+        "i": {
+          "$u": {
+            ".write": "auth != null && data.parent().parent().child('m/' + auth.uid).exists() && newData.val() === true"
+          }
+        }
+      }
+    },
+    "mail": {
+      "$u": {
+        ".read": "auth != null && auth.uid === $u",
+        ".write": "auth != null && ((auth.uid === $u && !newData.exists()) || (newData.child('f').val() === auth.uid) && (newData.child('t').val() === now) && (newData.child('k').isString() && newData.child('id').isString() && newData.child('id').val().length <= 40) && (newData.child('n').isString() && newData.child('n').val().length <= 16) && (!data.exists() || data.child('t').val() + 30000 < now))"
+      }
+    }
+  }
+}
