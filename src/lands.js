@@ -107,7 +107,7 @@ const LAND = (() => {
   }
   // mountains far behind a sect: three ranges, each paler than the one before it, mist lying between
   function range(x, y, dead) {
-    const C = dead ? [[178, 194, 188], [112, 134, 130], [62, 84, 82]] : [[206, 206, 232], [140, 142, 186], [84, 86, 134]], sky = dead ? [206, 214, 204] : [240, 232, 244];
+    const C = dead ? [[178, 194, 188], [112, 134, 130], [62, 84, 82]] : [[190, 222, 204], [118, 176, 138], [62, 126, 88]], sky = dead ? [206, 214, 204] : [232, 244, 246]; // Huyệt Phù: green peaks under a clear sky (Ahn 31/12: tông môn núi xanh)
     const line = (k, b, a) => b - Math.abs(noise(x / (74 - k * 14) + k * 30, k)) * a - Math.abs(noise(x / 19 + k * 9, k)) * a * .22;
     for (let k = 2; k >= 0; k--) { const t = line(k, [70, 118, 176][k], [58, 62, 60][k]); if (y < t) continue; const v = (y - t) / 60, lit2 = noise(x / 13 + k * 5, (y + x * .5) / 17); let c = near(C[k], sky, Math.min(.75, v * .75)); c = near(c, lit2 > 0 ? [255, 250, 240] : [40, 40, 70], Math.abs(lit2) * .3 * Math.max(0, 1 - v)); return y - t < 5 + noise(x / 9, k) * 4 && k < 2 ? near(c, [255, 255, 255], .65) : c; }
     return near(sky, [196, 206, 232], Math.max(0, .6 - y / 90));
