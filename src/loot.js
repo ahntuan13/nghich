@@ -46,3 +46,16 @@ const gearFrom = i => { const q = GEAR_Q[i], c = `chương ${['', 'I', 'II', 'II
   for (const ch of [1, 2]) console.assert(new Set(GEAR_Q.filter((q, i) => GEAR_CHAP[i] === ch)).size === 5, 'every colour in chapter', ch);
   console.assert(gearRoll(1, 0, 1, 0) === 0 && gearRoll(1, 0, 1, .2) === -1 && gearRoll(1, 1, 14, 0) === 3 && gearRoll(1, 2, 13, 0) === 14 && gearRoll(2, 1, 16, 0) === 6 && gearRoll(2, 2, 20, .99, GOLD_SURE - 1) === 9 && gearRoll(2, 2, 17, .99, 40) === -1 && gearRoll(2, 1, 16, .5) === -1 && gearRoll(1, 1, 2, 0) === 0, 'gear roll');
   console.assert(Math.abs(herbRow([['yeudan1', .2], ['linhchi', .3], ['thanhdiep', .24]], 1).reduce((a, h) => a + h[1], 0) - .36) < .002, 'herbs'); }
+
+// ---------- the recall (Ahn 31/12): once for every character, what was picked up under the old odds goes back: the sheet's robes, Ngũ Hành Châu, bí tịch, Tị Lôi Châu, Dẫn Lôi Trâm.
+// Kept: weapons, what was won in the sects' arena (S.bitich, S.vd), money, herbs, pills. Nothing is destroyed: it lies in S.thuhoi, to be given back by hand if need be ----------
+const RECALL_AT = Date.UTC(2026, 11, 31, 12); // robes that fell on a shared ground before this are no longer read from the server's book (coItem)
+const RECALL_IT = /^(chau_|tiloi|danloi$)/;
+function recall(S) {
+  if (S.thuhoi) return 0; const R = new Set(GEAR14.map(G => G.out)), out = { robes: (S.robes || []).filter(i => R.has(i)), items: {}, bt: S.bt || {}, bton: S.bton || [], btold: S.btold || [], set: S.kiepSet || [] };
+  for (const k in S.items) if (RECALL_IT.test(k) && S.items[k] > 0) { out.items[k] = S.items[k]; delete S.items[k]; }
+  S.robes = (S.robes || []).filter(i => !R.has(i)); S.kiepSet = out.set.filter(k => S.items[k] > 0); S.bt = {}; S.bton = []; S.btold = []; S.thuhoi = out;
+  return out.robes.length + Object.keys(out.items).length + Object.keys(out.bt).length;
+}
+{ const s = { weps: ['g_sat'], robes: [13, GEAR14[1].out], items: { chau_moc: 1, tiloi2: 1, linhchi: 3, bothien: 1 }, bt: { bt1: 2 }, bton: ['bt1'], kiepSet: ['tiloi2', 'huyenvu1'], bitich: { tulong: 1 } }; s.items.huyenvu1 = 1;
+  console.assert(recall(s) === 4 && s.robes.join() === '13' && s.weps.length === 1 && s.bitich.tulong && Object.keys(s.items).join() === 'linhchi,bothien,huyenvu1' && !s.bton.length && s.kiepSet.join() === 'huyenvu1' && s.thuhoi.bt.bt1 === 2 && recall(s) === 0, 'recall'); }
