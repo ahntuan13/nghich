@@ -1,6 +1,6 @@
 // The ink painting (Ahn 31/12: thủy mặc hết, không dùng pixel nữa). The game goes on drawing its small canvases as before; the graphics
-// card lays them on rice paper once a frame: what is darker than its surroundings becomes a wash, edges become brush lines, and strong
-// colour stays as a thin pigment, so elements, robes and kings can still be told apart. One shader does the land, the people and beasts,
+// card repaints them once a frame: flats run together into washes that pool and pale, edges become ink lines, on a paper grain. The colours
+// stay full and clear (Ahn 31/12: the first, pale version was wrong). One shader does the land, the people and beasts,
 // the blows and (through MUC.pic) the pictures in the panels. Without WebGL2, or where it would run without a graphics card (many seconds a frame), the old picture is shown.
 'use strict';
 const MUC = (() => {
@@ -12,63 +12,50 @@ const MUC = (() => {
   const vec3 LM = vec3(.3, .59, .11), INKC = vec3(.095, .1, .125);
   float lum(vec3 c){ return dot(c, LM); }
   float nz(vec2 p, float s){ return texture(N, p / (s * 64.)).r; }          // brush noise, one grain every s px of the land
-  vec3 pigment(vec3 c, float keep){                                           // a thin mineral colour of the same hue; greens and browns go grey
-    float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b)), ch = hi - lo; if (ch < .02) return vec3(1.);
-    vec3 h = (c - lo) / ch; float leaf = h.g * (1. - h.b) * smoothstep(1., .5, h.r) + smoothstep(.5, .95, h.g) * h.r * (1. - h.b) * .55;
-    vec3 m = mix(vec3(.62, .2, .15), vec3(1.), h); m = mix(m, vec3(lum(m)), .18);
-    return mix(vec3(1.), m, clamp(smoothstep(.1, .62, ch) * (1. - .75 * leaf) * keep, 0., 1.)); }
+  // one dab of the brush: of four small squares round the point the calmest gives its colour, so flats run together and edges stay (Kuwahara)
+  vec4 daub(sampler2D t, vec2 p, vec2 d){ vec4 best = vec4(0.); float low = 1e9;
+    for (int q = 0; q < 4; q++) { vec2 s = vec2(q % 2 == 0 ? -1. : 1., q < 2 ? -1. : 1.); vec4 m = vec4(0.); float e = 0.;
+      for (int i = 0; i < 4; i++) { vec4 c = texture(t, p + s * d * (vec2(float(i % 2), float(i / 2)) * 1.7 + .35)); m += c * .25; float l = lum(c.rgb); e += l * l * .25; }
+      float r = e - lum(m.rgb) * lum(m.rgb); if (r < low) { low = r; best = m; } }
+    return best; }
+  // the colour of the old picture laid on as mineral paint: lifted a little, full in hue, pooling darker and paler with the wet
+  vec3 paint(vec3 c, float pool){ c = pow(c, vec3(.84)); float l = lum(c); c = max(mix(vec3(l), c, 1.14), 0.); c = c * (1. - pool * .55); return mix(c, vec3(.95, .915, .83), .07 + .1 * max(-pool, 0.)); }
   void main(){
     vec2 w = cam + v * view, px = 1. / view;                                 // w: where on the land, so the brush marks stay with it
     float n1 = nz(w, 5.), n2 = nz(w, 1.6), n3 = nz(w, 26.), grain = nz(w * 1.7, .9);
-    vec3 paper = vec3(.935, .9, .815) * (1. - .055 * (n3 - .4) - .045 * (grain - .5));
+    vec3 paper = vec3(.95, .915, .83) * (1. - .055 * (n3 - .4) - .045 * (grain - .5));
     vec3 col = paper; float al = 1.;
     if (mode < .5) {
       vec2 uv = v + (vec2(nz(w, 3.), nz(w + 91., 3.)) - .5) * 2.2 * px;       // the hand is never quite straight
-      vec3 c = texture(S, uv).rgb * .28, far = vec3(0.);
-      for (int i = 0; i < 6; i++) { float a = float(i) * 1.0472; vec2 d = vec2(cos(a), sin(a)); c += texture(S, uv + d * px * .95).rgb * .12; far += texture(S, uv + d.yx * px * 3.2).rgb / 6.; }
-      vec3 mean = (textureLod(S, uv + px * 9., 5.).rgb + textureLod(S, uv - px * 9., 5.).rgb) * .5;
-      float L = lum(c), Lf = lum(far), Lm = lum(mean) * .75 + .07, r = L / Lm;
-      float water = smoothstep(.1, .22, c.b - c.r) * smoothstep(.02, .1, c.b - c.g) ;
-      float d = 0., q = n1 - .5;
-      d = 1. - (1. - d) * (1. - smoothstep(1.02, .82, r + q * .3) * .17 * (.5 + n1));
-      d = 1. - (1. - d) * (1. - smoothstep(.72, .52, r + q * .22) * .4 * (.55 + .9 * n1));
-      d = 1. - (1. - d) * (1. - smoothstep(.42, .24, r + q * .14) * .52 * (.6 + .7 * n1));
-      float line = smoothstep(.1, .34, (Lf - L) / (Lf + .1) + (n2 - .5) * .1);
-      d = 1. - (1. - d) * (1. - line * .85 * (.55 + .6 * n2));
-      d *= 1. - .6 * water; d *= .8 + .25 * n3;
-      col = paper * mix(vec3(1.), pigment(c, .14 + .6 * smoothstep(.05, .3, distance(c / (L + .05), mean / (lum(mean) + .05)))), 1. - water);
-      col = mix(col, paper * vec3(.6, .72, .77), water * (.42 + .5 * (n1 - .3) + .22 * (1. - r)));
-      col = mix(col, INKC, clamp(d, 0., .93));
-      vec3 hot = max(c - vec3(.8), 0.); col = mix(col, paper * 1.05, clamp(lum(hot) * 3., 0., .8));
+      vec3 c = daub(S, uv, px * 1.1).rgb, far = vec3(0.);
+      for (int i = 0; i < 6; i++) { float a = float(i) * 1.0472; far += texture(S, uv + vec2(sin(a), cos(a)) * px * 3.2).rgb / 6.; }
+      float L = lum(c), Lf = lum(far), pool = (n1 - .5) * .42 + (n3 - .5) * .24;
+      col = paint(c, pool) * (1. - .05 * (grain - .5));
+      float line = smoothstep(.09, .32, (Lf - L) / (Lf + .1) + (n2 - .5) * .1);
+      col = mix(col, INKC, clamp(line * .9 * (.55 + .6 * n2), 0., .92));
     }
-    // people, beasts, or one picture: paper laid under them, drawn darker than the land
+    // people, beasts, or one picture: the same paint, with an ink outline
     { vec2 pp = 1. / psz, uv = v + (vec2(nz(w, 2.4), nz(w + 47., 2.4)) - .5) * (mode < .5 ? 1.1 : .7) * pp;
       vec4 c = texture(P, uv) * .3; vec4 far = vec4(0.); float a0 = c.a / .3, a1 = a0;
       for (int i = 0; i < 6; i++) { float a = float(i) * 1.0472; vec2 d = vec2(cos(a), sin(a)); vec4 s = texture(P, uv + d * pp * .8); c += s * .11666; a0 = min(a0, s.a); a1 = max(a1, s.a); far += texture(P, uv + d.yx * pp * 2.3) / 6.; }
       float A = max(c.a, far.a);
       if (A > .02) {
-        vec3 k = c.rgb / max(c.a, .02), kf = far.rgb / max(far.a, .02); float L = lum(k), Lf = lum(kf), q = n1 - .5, edge = smoothstep(.15, .5, a1 - a0), in0 = mix(c.a, smoothstep(.36, .62, c.a), edge);
-        float d = smoothstep(.86, .66, L + q * .14) * .1;
-        d = 1. - (1. - d) * (1. - smoothstep(.64, .46, L + q * .12) * .24 * (.55 + .9 * n1));
-        d = 1. - (1. - d) * (1. - smoothstep(.42, .26, L + q * .1) * .4 * (.6 + .8 * n1));
-        d = 1. - (1. - d) * (1. - smoothstep(.17, .1, L) * .82);
-        d = 1. - (1. - d) * (1. - smoothstep(.12, .34, (Lf - L) / (Lf + .12)) * smoothstep(.75, .98, far.a) * .7 * (.6 + .5 * n2));
+        vec3 k = c.rgb / max(c.a, .02), kf = far.rgb / max(far.a, .02); float L = lum(k), Lf = lum(kf), edge = smoothstep(.15, .5, a1 - a0), in0 = mix(c.a, smoothstep(.36, .62, c.a), edge);
+        float d = smoothstep(.12, .36, (Lf - L) / (Lf + .12)) * smoothstep(.75, .98, far.a) * .6 * (.6 + .5 * n2);
         float rim = smoothstep(.42, .1, abs(c.a - .52) - .1 * (n1 - .3)) * smoothstep(.18, .34, n2) * edge;
-        vec3 body = mix(paper * 1.045 * mix(vec3(1.), pigment(k, 1.), .85), INKC, clamp(d, 0., .95));
+        vec3 body = mix(paint(k, (n1 - .5) * .2), INKC, d);
         float a = in0; vec3 res = mix(col, body, a); res = mix(res, INKC, rim * .86); col = res; al = max(a, rim * .86);
       } else al = 0.; }
     if (mode > .5) { o = vec4(col * al, al); return; }
-    // blows, spells, rain: light in the old picture, here a loaded brush in the colour of the element, thin at the rim, dry inside
+    // blows, spells, rain: light in the old picture, here a loaded brush in the colour of the element
     { vec2 uv = v + (vec2(nz(w, 2.), nz(w + 33., 2.)) - .5) * 2.4 * px; vec4 c = texture(F, uv) * .3, far = vec4(0.);
       for (int i = 0; i < 6; i++) { float a = float(i) * 1.0472; vec2 d = vec2(cos(a), sin(a)); c += texture(F, uv + d * px * .8) * .11666; far += texture(F, uv + d.yx * px * 3.) / 6.; }
       float a = max(c.a, max(c.r, max(c.g, c.b)));
-      if (a > .015) { vec3 h = far.rgb + c.rgb * .6; float hi = max(h.r, max(h.g, h.b)), lo = min(h.r, min(h.g, h.b)), ch = (hi - lo) / max(hi, .02); h = hi > .02 ? h / hi : vec3(0.);
-        vec3 ink = mix(vec3(.16, .17, .2), pow(clamp((h - (1. - ch)) / max(ch, .05), 0., 1.) * .72 + .1, vec3(1.15)), smoothstep(.1, .42, ch)); ink.g *= 1. - .3 * smoothstep(.55, .95, h.r) * smoothstep(.5, .95, h.g) * (1. - h.b); ink = mix(ink, vec3(lum(ink) * .8), .3) * mix(1., clamp(max(c.r, max(c.g, c.b)) / max(c.a, .05) + .15, .45, 1.), smoothstep(.3, .7, c.a));   // white light turns to grey ink, coloured light to its pigment
-        float edge = clamp(abs(a - max(far.a, max(far.r, max(far.g, far.b)))) * 1.6, 0., 1.), dark = 1. - lum(c.rgb / max(c.a, .05));
-        float k = smoothstep(.04, .75, a) * (.5 + .34 * clamp(dark, 0., 1.)) * (.6 + .75 * n1) + edge * .5 * (.5 + n2);
-        col = mix(col, ink, clamp(k, 0., .92)); } }
-    vec2 e = abs(v - .5) * 2.; col = mix(col, paper, .5 * smoothstep(.72, 1.25, length(e * vec2(.95, .9)) + .12 * (n3 - .5)));  // the edges of the sheet run out into mist
-    vec3 t = mix(vec3(1.), tint, .72); col *= t;                              // dusk and night tone the paper
+      if (a > .015) { vec3 h = c.rgb / a; float k = smoothstep(.02, .6, a) * (.78 + .5 * (n1 - .3));
+        vec3 dab = paint(h, (n1 - .5) * .3); float rim = smoothstep(.12, .4, abs(a - max(far.a, max(far.r, max(far.g, far.b))))) * (.4 + .6 * n2) * (1. - .6 * smoothstep(.55, .95, lum(h)));
+        col = mix(col, dab, clamp(k, 0., .94)); col = mix(col, h * h * .4, rim * .55); } }   // its own full colour, a darker line of the same hue where it ends
+    vec2 e = abs(v - .5) * 2.; col = mix(col, paper, .28 * smoothstep(.8, 1.3, length(e * vec2(.95, .9)) + .12 * (n3 - .5)));  // the edges of the sheet run out into mist
+    vec3 t = mix(vec3(1.), tint, .85); col *= t;                              // dusk and night tone the paper
     o = vec4(col, 1.); }`;
   const mkNoise = () => { // four octaves of value noise in one tile that repeats
     const n = 256, d = new Uint8Array(n * n), R = [4, 2, 1].map(s => Array.from({ length: (n / s) ** 2 }, (_, i) => hash(i, s * 977) * 2));
