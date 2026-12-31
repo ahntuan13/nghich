@@ -17,7 +17,7 @@ const C2_PAY = {
 // chapter I has five sets: 0 and 1 at the smith's and by realm, 2, 3 and 14 on the Ngũ Hành grounds. [common beast's, king's]
 const C1_GEAR = { nh: [2, 3], vm: [3, 14] };
 const GEAR_CH = [.003, .08, .3], C2_ELITE = { ch: .02, stay: 300 }; // chances of a piece from a common beast, a king, an elite; an elite comes after one common kill in fifty and stays five minutes
-const C2_HP = { king: NH_KING_HP, elite: 15, chief: 12 }; // times a common beast's
+const C2_HP = { king: NH_KING_HP, elite: 15, chief: 4 }; // times a common beast's
 const C2_CHIEF = { c2_hoa: { title: 'Cường địch', tp: 60, back: 900 }, c2_ta: { title: 'Cường địch', tp: 120, back: 900 } };
 
 { const c = (...h) => R5(...h);
@@ -50,21 +50,25 @@ for (const id in C2_BEASTS) { const F = C2_FIELDS[id], B = C2_BEASTS[id]; Object
   for (const [k, n, w, h, el, fly] of [...B.mob, B.king, B.elite]) { const W = Math.round(w / 1.5), H = Math.round(h / 1.5);
     XB[k] = [W, H, 3, n, Math.round(W * .3), fly || 0]; XB_FULL[k] = [w, h, 13]; BEAST[k] = { w: W, h: H, sh: XB[k][4], label: H + 6, name: n, fly: fly || 0, eyes: [] };
     const im = new Image(); im.src = (window.XP_IMG && XP_IMG[k]) || 'img/xp/' + k + '.png'; XB_IMG[k] = im; NH_KIND[k] = el; }
-  for (const [k, n] of B.mob) { DROPS[k] = F.core ? [F.core, ['huyettinh', .05]] : [['huyettinh', .08]]; CX_BEAST.push([k, n, F.lv, F.n, F.core ? ITEM[F.core[0]][0] + ', linh thạch trung phẩm' : 'Linh thạch trung phẩm, tu vi']); } }
+  for (const [k, n] of B.mob) { DROPS[k] = F.core ? [F.core, ['tuyetnam', .03]] : [['tuyetnam', .04]]; CX_BEAST.push([k, n, F.lv, F.n, F.core ? ITEM[F.core[0]][0] + ', linh thạch trung phẩm' : 'Linh thạch trung phẩm, tu vi']); } }
 for (const id in C2_FIELDS) { C2_FIELDS[id].ch = 2; C2_FIELDS[id].c2 = 1; C2_FIELDS[id].mon ||= []; }
 // kings: yêu đan, bí tịch now and then; elites: more of each, and the rarest manual. Row as in items.js
 BOSSES.push(
-  ['b_hc', 'hc_v', C2_BEASTS.hoadong2.king[1], 16, 'hoadong2', 0, 0, 1, [['yeudan3', 1], ['huyettinh', .6], ['tp_tunguyen', .08], ['tiloi2', .06]], 2],
-  ['e_hc', 'hc_t', C2_BEASTS.hoadong2.elite[1], 17, 'hoadong2', 0, 0, 1, [['yeudan3', 1], ['huyettinh', 1], ['tp_kimcang', .12], ['tp_thaihu', .06], ['huyenvu2', .12]], 3],
-  ['b_lt', 'lt_v', C2_BEASTS.loantinh.king[1], 19, 'loantinh', 0, 0, 1, [['yeudan4', 1], ['huyettinh', .6], ['tp_kimcang', .08], ['tiloi3', .05]], 2],
-  ['e_lt', 'lt_t', C2_BEASTS.loantinh.elite[1], 20, 'loantinh', 0, 0, 1, [['yeudan4', 1], ['huyettinh', 1], ['tp_thaihu', .1], ['tiloi3', .1]], 3],
-  ['b_ct', 'ct_v', C2_BEASTS.cothan.king[1], 21, 'cothan', 0, 0, 1, [['huyettinh', 1], ['tp_kimcang', .08], ['huyenvu3', .05]], 2],
-  ['e_ct', 'ct_t', C2_BEASTS.cothan.elite[1], 22, 'cothan', 0, 0, 1, [['huyettinh', 1], ['tp_thaihu', .12], ['huyenvu3', .1], ['robe_tu', .1]], 3],
+  ['b_hc', 'hc_v', C2_BEASTS.hoadong2.king[1], 16, 'hoadong2', 0, 0, 1, [['yeudan3', 1], ['tuyetnam', .3], ['tp_tunguyen', .08], ['tiloi2', .06]], 2],
+  ['e_hc', 'hc_t', C2_BEASTS.hoadong2.elite[1], 17, 'hoadong2', 0, 0, 1, [['yeudan3', 1], ['tuyetnam', .5], ['tp_kimcang', .12], ['tp_thaihu', .06], ['huyenvu2', .12]], 3],
+  ['b_lt', 'lt_v', C2_BEASTS.loantinh.king[1], 19, 'loantinh', 0, 0, 1, [['yeudan4', 1], ['tuyetnam', .3], ['tp_kimcang', .08], ['tiloi3', .05]], 2],
+  ['e_lt', 'lt_t', C2_BEASTS.loantinh.elite[1], 20, 'loantinh', 0, 0, 1, [['yeudan4', 1], ['tuyetnam', .5], ['tp_thaihu', .1], ['tiloi3', .1]], 3],
+  ['b_ct', 'ct_v', C2_BEASTS.cothan.king[1], 21, 'cothan', 0, 0, 1, [['tuyetnam', .5], ['tp_kimcang', .08], ['huyenvu3', .05]], 2],
+  ['e_ct', 'ct_t', C2_BEASTS.cothan.elite[1], 22, 'cothan', 0, 0, 1, [['tuyetnam', .5], ['tp_thaihu', .12], ['huyenvu3', .1], ['robe_tu', .1]], 3],
   ['b_hoaquoc', 'c2_hoa', 'Chưởng môn Hỏa Quốc', 17, 'hoaquoc', 0, 0, 1, [['anhnguyen', 1], ['tp_tunguyen', .1]], 2],
   ['b_dauta', 'c2_ta', 'Chưởng môn Đấu Tà', 21, 'dauta', 0, 0, 1, [['hoathanlenh', 1], ['tp_thaihu', .1]], 2]);
 
 // what the merchant pays, in linh thạch hạ phẩm; in bạc three times that. Nothing here can be bought or brewed for less (rules.js, brew)
-const C2_SELL = { yeudan1: 3, yeudan3: 40, yeudan4: 150, ketkim: 100, anhnguyen: 500, hoathanlenh: 1500, huyettinh: 8, langnha: 6, ngugiac: 6, daho: 6, tonhen: 6, nganmao: 6, madu: 8, thietkhoang: 3, trumao: 3, bucdu: 3, xadam: 3, vay: 2, dagau: 2, dasoi: 1, nanhsoi: 1, thit: 1 }, C2_BAC = 3;
+const C2_SELL = { yeudan1: 3, yeudan3: 40, yeudan4: 150, anhnguyen: 500, hoathanlenh: 1500, tuyetnam: 4, huyetsam: 3, dasoi: 1, nanhsoi: 1 }, C2_BAC = 3;
+// things that left the game with nothing to do (Ahn 31/12): what is still in an old bag turns into linh thạch at the merchant's old price
+const C2_GONE = { ketkim: 100, huyettinh: 8, madu: 8, langnha: 6, ngugiac: 6, daho: 6, tonhen: 6, nganmao: 6, thietkhoang: 3, trumao: 3, bucdu: 3, xadam: 3, vay: 2, dagau: 2, thit: 1 };
+const c2Clean = items => { let v = 0; for (const k in C2_GONE) { v += (items[k] || 0) * C2_GONE[k]; delete items[k]; } return v; };
+{ const it = { ketkim: 2, thit: 1, yeudan1: 3 }; console.assert(c2Clean(it) === 201 && Object.keys(it).join() === 'yeudan1' && Object.keys(C2_GONE).every(k => !ITEM[k]), 'old items'); }
 console.assert(C2_SELL.yeudan3 < 5 * C2_SELL.yeudan1 + 50 && Object.keys(C2_SELL).every(k => ITEM[k]), 'merchant');
 
 // which piece a fallen beast leaves: a place in GEAR14, or -1. rank: 0 common, 1 king, 2 elite

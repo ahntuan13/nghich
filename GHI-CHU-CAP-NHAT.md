@@ -56,12 +56,20 @@
 ## Chương II: Đại Chiến Nhị Phái, 31/12 (`src/ch2.js`, `tools/ch2/`)
 - Năm map: Động Hỏa Thú tầng 2 (cấp 15), Hỏa Quốc, Loạn Tinh (18), Cổ Thần Chi Địa (20), Đấu Tà phái. Hình dạng map ở `C2_MAPS`, 15 quái ở `C2_BEASTS`, linh thạch và yêu đan ở `C2_PAY`. Hình tự vẽ bằng `tools/ch2/beasts.py`, `marks.py`; không dùng ảnh trong file RAR.
 - Mỗi bãi có Quái Vương (3 phút hiện lại) và Tinh Anh: 2% mỗi lần hạ quái thường, ở lại 5 phút (`C2_ELITE`). Hai Chưởng môn 15 phút hiện lại, chắc chắn rơi Anh Nguyên Quả, Hóa Thần Lệnh (`C2_CHIEF`).
-- Giá đột phá từ Trúc Cơ Viên Mãn tính theo bậc sắp lên, đúng bảng GDD (`cost` trong `src/rules.js`). Kết Kim Thảo không còn cần, chỉ để bán.
+- Giá đột phá từ Trúc Cơ Viên Mãn tính theo bậc sắp lên, đúng bảng GDD (`cost` trong `src/rules.js`). Kết Kim Thảo đã bỏ khỏi game.
 - Vũ khí và y phục chia theo chương: chương I 5 cặp (thêm Trấn Nhạc Đồng Chùy, Trấn Nhạc Thổ Linh Bào), chương II 6 cặp. Tỉ lệ `GEAR_CH`: quái thường 0,3%, Quái Vương 8%, Tinh Anh 30%. Đồ từ bậc Hóa Thần vẫn mua ở tiệm vì chưa có map chương III.
 - Bãi săn chung giữ nguyên bảng rơi và luật Firebase; Tinh phẩm, Vương phẩm và đồ giao dịch được chỉ có ở đó.
 - Thương nhân ở Thành Triệu Quốc và Hỏa Quốc thu đồ săn, giá ở `C2_SELL`.
 - Nhiệm vụ chương II nằm cuối `QUESTS`; bản lưu nhớ vị trí theo số thứ tự nên không chèn giữa.
-- Chưa có: bí tịch và chiêu thức riêng cho từng vũ khí (game chưa có hệ này).
+
+## Chiêu vũ khí, dọn vật phẩm, sửa lag, 31/12 (`src/wskill.js`)
+- Mỗi vũ khí có hệ hoặc vũ khí săn được (24 món) có một chiêu riêng, phím 3, có hồi chiêu; tự đánh cũng dùng. Bảng `WSK` là số liệu TẠM, thay bằng bảng 32 chiêu trong file `v7_CoSkill` khi có. Nhặt trùng vũ khí thì chiêu lên tầng, tối đa 3. Ba vũ khí phái vẫn dùng chiêu theo bí tịch.
+- `GEAR_OPEN` trong `src/gear.js`: chương cao nhất đã mở. Đồ của chương sau không bán, không rơi; xây chương III xong thì tăng số này.
+- Bỏ Kết Kim Thảo và các vật phẩm không còn dùng. Còn trong túi thì đổi thành linh thạch lúc vào game (`C2_GONE`, `c2Clean` trong `src/ch2.js`). Hình cũ còn nằm trong `src/items2.js`.
+- Hai Chưởng môn còn 1/3 máu (`C2_HP.chief`), hạ mất khoảng 85 giây với đồ thường. Boss đi xa chỗ đứng quá 240 bước từng bỏ trận và không mất máu nữa; nay là 600.
+- Vua chương II rơi yêu đan cấp 2 chắc chắn (trước đó luật chương I cắt còn 30%). Tuyệt kỹ (phím 1) và linh châu (phím 2) bấm tay giờ đánh được đối thủ trên võ đài.
+- Đấu người chơi: mỗi giây mất tối đa 35% máu. Nhập file lưu: bỏ dấu `<` `>`.
+- Gợn suối trong thôn tách thành `streamRipple`, tốn nửa công so với trước.
 
 ## Nhiệm vụ chiến phái khác, 31/12
 - Thêm `chienpho`, `chiencm` ở cuối `QUESTS` (`src/rules.js`). Luôn thêm nhiệm vụ mới vào cuối: bản lưu nhớ vị trí theo số thứ tự.
@@ -72,7 +80,7 @@
 ## Chưa làm (theo file `Tong_Hop_20_..._v7_CoSkill.xlsx`)
 - [ ] Đồ và vũ khí 15–20. Game mới tới Vấn Đỉnh: bậc Đại Thừa, Đạp Thiên cần thêm cảnh giới.
 - [ ] Bộ Ngũ Hành: phiên, phù, Ngũ Hành Châu (10 món) và trượng mẫu gốc.
-- [ ] 32 chiêu thức theo vũ khí (hiệu ứng, mana).
+- [ ] Thay bảng `WSK` tạm bằng 32 chiêu thức theo vũ khí trong file.
 - [ ] 5 kỹ năng linh châu.
 - [ ] Bạo kích, đòn đánh lan, hỗ trợ linh sủng, tỉ lệ luyện đan, trừ độc, đẩy lùi.
 
@@ -81,10 +89,7 @@ File thiếu hình Huyết Kích, Linh Tiên, Phá Giới Đao (đang vẽ tạm
 ## Việc khác còn lại
 - [ ] Đệ tử ba phái còn giống nhân vật chính.
 - [ ] Hai gói hình binh đoàn (thư mục `NGHICH` trên máy) chưa đưa vào.
-- [ ] Đấu người chơi chưa giới hạn tốc độ đánh.
 - [ ] Lưu đám mây có thể bị ghi đè giữa các máy.
-- [ ] Nhập file lưu (`importSave`) có thể bị chèn mã.
-- [ ] Sổ tra cứu ghi "Nơi gặp: undefined" ở vài boss.
 
 ## Cần theo dõi
 - Vũ khí mới mạnh tới x5.5: xem quái, boss có chết quá nhanh không.
