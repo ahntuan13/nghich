@@ -416,7 +416,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 <script src="story.js"></script>
 <script src="items2.js"></script>
 <script src="lands.js"></script>
-<script src="paint.js"></script><script src="figure.js"></script><script src="strokes.js"></script>
+<script src="paint.js"></script><script src="figure.js"></script><script src="strokes.js"></script><script src="arena.js"></script>
 <script src="brute.js"></script><script src="things.js"></script><script src="earth.js"></script>
 <script src="hd.js"></script>
 <script src="icons.js"></script><script src="face.js"></script><script src="film.js"></script>
@@ -932,44 +932,13 @@ function makeField(id) {
 // Âm Phiến: a purple stepped circle floating in cloud, graves round its rim, two black towers; Huyệt Phù: a hall, a carved disc, lions, braziers, a throne
 function makeArena(id) {
   const F = FIELD[id], sk = F.arena, s = season, FW = F.w, FH = F.h; SEED = 70 + sk.length;
-  const cv = document.createElement('canvas'); cv.width = FW; cv.height = FH; const g2 = cv.getContext('2d'), im = g2.createImageData(FW, FH), d = im.data, block = new Uint8Array((FW >> 2) * (FH >> 2));
-  const el = (x, y, cx, cy, rx, ry) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2, GOLD = [[120, 84, 24], [176, 130, 44], [220, 178, 72], [250, 220, 130]];
-  const HN = sk === 'hangnhac', TA = sk === 'thiam';
-  // after Ahn's picture: a great round stone floor hanging over cloud, a stone terrace each side joined to it by a few steps, the sect's statue in the cloud behind
-  const CX = FW / 2, CY = 780, RX = 400, RY = 230, DROP = 64, LED = [[90, CX - RX + 80], [CX + RX - 80, FW - 90]], LY = [CY - 110, CY + 90], LDROP = 40; // low enough to leave the statue room above
-  const TINT = HN ? [0, 0, 0] : TA ? [8, -14, 26] : [14, 8, -4], tn = c => c.map((v, i) => Math.max(0, Math.min(255, v + TINT[i])));
-  const top = (x, y, e) => { const r = Math.sqrt(e), a = Math.atan2((y - CY) / RY, (x - CX) / RX), h = hash(x, y), n = noise(x / 40, y / 40);
-    const ei = el(x, y, CX, CY, 96, 56); if (ei < 1) { // the medallion in the middle, in the sect's colour
-      if (ei > .86) return HN ? GOLD[1] : TA ? [70, 200, 140] : [40, 150, 140]; const u = (x - CX) / 96, v = (y - CY) / 56;
-      if (HN) { const tp = u * u + (v + .5) ** 2 < .25, bt = u * u + (v - .5) ** 2 < .25, dot = u * u + (v + .5) ** 2 < .02 || u * u + (v - .5) ** 2 < .02; let yang = tp || (u < 0 && !bt); if (dot) yang = !yang; return yang ? GOLD[3] : GOLD[1]; }
-      const rr = Math.hypot(u, v), aa = Math.atan2(v, u); return TA ? (Math.abs(rr - .5) < .06 || ((aa + 7) * 4 / 3.1416) % 1 < .08 ? [90, 230, 160] : [60, 52, 74]) : (Math.abs(rr - .55) < .07 || Math.abs(rr - .2) < .06 ? [40, 170, 150] : [190, 150, 80]); }
-    if (Math.abs(r - .5) < .012 || Math.abs(r - .82) < .01) return tn([86, 84, 80]); // carved rings
-    const ring = Math.floor(r * 7), sa = (a + Math.PI) / 6.2832 * (14 + ring * 6), seam = (r * 7) % 1 < .04 || sa % 1 < .035 * (1 + ring * .3);
-    if (r > .93) return tn(((a + 7) * 40) % 1 < .5 ? [150, 148, 140] : [120, 118, 112]); // a patterned rim
-    return tn(seam ? [104, 102, 96] : mixv([150, 148, 140], [186, 184, 176], hash(ring, sa | 0) * .6 + h * .15 + n * .1)); };
-  const cloud = (x, y) => { const cl = noise(x / 160, y / 90) * .7 + noise(x / 40, y / 30) * .3; return tn(mixv([176, 178, 182], [246, 247, 248], cl)); }; // pale ink-wash cloud
-  const cliffs = (x, y) => [[295, LY[1] + LDROP, 190], [FW - 295, LY[1] + LDROP, 190], [CX, CY + RY + DROP - 30, 230]].some(([cx, y0, w0]) => y > y0 && Math.abs(x - cx) < w0 * (1 - (y - y0) / 300) ** 1.6 + (noise(y / 14, cx) - .5) * 40); // the rock each piece hangs from, tapering and ragged
-  const paint = (x, y) => { const h = hash(x, y), e = el(x, y, CX, CY, RX, RY);
-    if (e < 1) return [top(x, y, e), 0];
-    const inLed = (LED.some(([a, b]) => x >= a && x <= b) && y >= LY[0] && y <= LY[1]);
-    if (inLed) { const edge = y < LY[0] + 10; return [edge ? tn([110, 108, 102]) : tn(brick(x, y, 28, 16, [[110, 108, 100], [140, 138, 130], [164, 162, 154], [172, 170, 162], [196, 194, 186]])), edge ? 1 : 0]; } // terrace, its back rail
-    if (y > CY && el(x, y - DROP, CX, CY, RX, RY) < 1) { const v = y - CY - RY * Math.sqrt(Math.max(0, 1 - ((x - CX) / RX) ** 2)); return [tn(mixv([120, 118, 112], [56, 56, 54], Math.min(1, v / DROP)).map((c, i) => c - (((x >> 3) + (v > 10 ? 1 : 0)) % 7 === 0 ? 20 : 0))), 1]; } // the floor's stone side
-    if (LED.some(([a, b]) => x >= a && x <= b) && y > LY[1] && y < LY[1] + LDROP) return [tn(mixv([120, 118, 112], [60, 60, 58], (y - LY[1]) / LDROP)), 1];
-    if (cliffs(x, y)) { const depth = Math.min(1, Math.max(0, (y - LY[1]) / 320)); return [mixv(tn(mixv([58, 60, 62], [116, 118, 122], noise(x / 16, y / 22))), cloud(x, y), depth * .75), 1]; } // rocks hanging below, fading into the cloud
-    return [cloud(x, y), 1, 1]; }; // the third value marks open cloud, which the statue shows through
-  const P = [], EXIT = [150, CY], T = { lamps: [], windows: [], exit: EXIT, herbs: [] }, blk = (x, y) => block[(y >> 2) * (FW >> 2) + (x >> 2)];
-  const fg = g2.createImageData(FW, FH), fd = fg.data; // the floor, terraces and rocks; the cloud goes in the back layer with the statue
-  for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) { const [c, k, sky] = paint(x, y), i = (y * FW + x) * 4, cl = sky ? c : cloud(x, y); d[i] = cl[0]; d[i + 1] = cl[1]; d[i + 2] = cl[2]; d[i + 3] = 255;
-    if (!sky) { fd[i] = c[0]; fd[i + 1] = c[1]; fd[i + 2] = c[2]; fd[i + 3] = 255; } if (k) { const bi = (y >> 2) * (FW >> 2) + (x >> 2); block[bi] = Math.max(block[bi], k); } }
-  g2.putImageData(im, 0, 0);
-  { // the sect's sign far off in the cloud behind the floor, big, hazed by distance, its foot lost in mist
-    const st = arenaProp('statue_' + sk, s), z = 1.55, w = Math.round(st.width * z), h = Math.round(st.height * z), x0 = Math.round(CX - w / 2), y0 = CY - RY + 96 - h;
-    const sc = document.createElement('canvas'); sc.width = w; sc.height = h; const q = sc.getContext('2d'); q.imageSmoothingEnabled = false; q.drawImage(st, 0, 0, w, h);
-    const c1 = cloud(CX, CY - RY); q.globalCompositeOperation = 'source-atop'; q.fillStyle = `rgba(${c1},.22)`; q.fillRect(0, 0, w, h); // distance pales it to the colour of the cloud
-    q.globalCompositeOperation = 'destination-out'; const fade = q.createLinearGradient(0, h * .55, 0, h); fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, 'rgba(0,0,0,1)'); q.fillStyle = fade; q.fillRect(0, 0, w, h); // its foot lost in mist
-    g2.globalAlpha = .85; g2.drawImage(sc, x0, y0); g2.globalAlpha = 1;
-    const at = { hangnhac: [.5 + .17, .12], thiam: [.44, .21], huyendao: [.5, .04] }[sk]; for (const [fx, fy] of sk === 'thiam' ? [[.44, .21], [.56, .21]] : [at]) T.lamps.push([x0 + fx * w, y0 + fy * h, { hangnhac: '#7ad8ff', thiam: '#c878ff', huyendao: '#ffd070' }[sk], 80]); }
-  { const c2 = document.createElement('canvas'); c2.width = FW; c2.height = FH; c2.getContext('2d').putImageData(fg, 0, 0); g2.drawImage(c2, 0, 0); }
+  const cv = document.createElement('canvas'); cv.width = FW; cv.height = FH; const g2 = cv.getContext('2d'), block = new Uint8Array((FW >> 2) * (FH >> 2)), HN = sk === 'hangnhac', TA = sk === 'thiam';
+  // after Ahn's picture: a great round stone floor hanging over cloud, a stone way from each side of the map to it, the sect's statue in the cloud behind (arena.js)
+  const CX = FW / 2, CY = 780, RX = 400, RY = 230, DROP = 64, LED = [[0, CX - RX + 80], [CX + RX - 80, FW]], LY = [CY - 110, CY + 90], LDROP = 40; // low enough to leave the statue room above
+  for (let y = 2; y < FH; y += 4) for (let x = 2; x < FW; x += 4) if (((x - CX) / RX) ** 2 + ((y - CY) / RY) ** 2 > .97 && !(y > LY[0] + 12 && y < LY[1] - 2 && LED.some(([a, b]) => x >= a && x <= b))) block[(y >> 2) * (FW >> 2) + (x >> 2)] = 1;
+  const P = [], EXIT = [150, CY], T = { lamps: [], windows: [], exit: EXIT, herbs: [] }, st = arenaProp('statue_' + sk, s), hdOps = ARENA.ops(sk, st, { W: FW, H: FH, CX, CY, RX, RY, DROP, LED, LY, LDROP });
+  for (const [, , , , f] of hdOps) { g2.save(); f(g2); g2.restore(); }
+  { const w = st.width * 1.55, h = st.height * 1.55, x0 = CX - w / 2, y0 = CY - RY + 96 - h, at = { hangnhac: [.5 + .17, .12], huyendao: [.5, .04] }[sk]; for (const [fx, fy] of TA ? [[.44, .21], [.56, .21]] : [at]) T.lamps.push([x0 + fx * w, y0 + fy * h, { hangnhac: '#7ad8ff', thiam: '#c878ff', huyendao: '#ffd070' }[sk], 80]); }
   const putB = (spr, x, y, fw, fh = 6) => { P.push([spr, x, y]); if (fw) for (let yy = y - fh; yy <= y; yy += 2) for (let xx = x - fw / 2; xx <= x + fw / 2; xx += 2) if (xx > 0 && yy > 0 && xx < FW && yy < FH) block[(yy >> 2) * (FW >> 2) + (xx >> 2)] = 1; };
   putB(arenaProp('orb', s), EXIT[0], EXIT[1] - 18, 16, 6); T.lamps.push([EXIT[0], EXIT[1] - 50, '#ffd070', 40]); // where you come and go
   for (const x of [LED[0][1] - 20, LED[1][0] + 20]) for (const y of [LY[0] + 26, LY[1] - 6]) { putB(stoneLantern(s), x, y, 8); T.lamps.push([x, y - 20, TA ? '#5affb0' : '#ffb060', 26]); }
@@ -979,7 +948,7 @@ function makeArena(id) {
     npc.push({ who: looks[(i + row * 2 + side) % looks.length], x, y, f: side ? -1 : 1, n: name, crowd: 1, line: 'Võ đài này mỗi tháng đều có người tới thách đấu.' }); }
   const bins = new Map(); for (const p of P) { const k = (p[1] >> 8) + ',' + (p[2] >> 8); (bins.get(k) || bins.set(k, []).get(k)).push(p); }
   const mini = document.createElement('canvas'); mini.width = 240; mini.height = Math.round(240 * FH / FW); mini.getContext('2d').drawImage(cv, 0, 0, mini.width, mini.height);
-  return { cv, block, bins, T, mini, w: FW, h: FH, field: id, name: F.n, mon: [], npc, arena: sk, center: [CX, CY], stage: { arrive: [EXIT[0] + 60, CY + 10], wait: [CX + RX - 60, CY], heroTo: [CX - 150, CY + 20], oppTo: [CX + 150, CY - 10] } };
+  return { cv, block, bins, T, mini, w: FW, h: FH, field: id, name: F.n, mon: [], npc, hdOps, arena: sk, center: [CX, CY], stage: { arrive: [EXIT[0] + 60, CY + 10], wait: [CX + RX - 60, CY], heroTo: [CX - 150, CY + 20], oppTo: [CX + 150, CY - 10] } };
 }
 // the men on the arena: the vice master, then the master; a first win adds the sect's element, linh thạch and bạc and counts toward rank; a rematch pays a third
 let duelKind = 'pho';
@@ -1559,8 +1528,8 @@ function dropBook(k, P = 1, w = hero) {
 }
 const TL = 'xf-tamlong';
 // one of the three dragons flying out from (x, y) at angle a; drawn as a streak of white gold until its sheet is there
-const dragon = (x, y, a, col) => wfx({ W, dur: .55, draw: (e, cx, cy) => { const c = MUC.on ? fxg : g, u = Math.min(1, e.t / .55), d = 30 + u * (FAN_LEN - 40); c.save(); c.translate(x - cx + Math.cos(a) * d, y - cy + Math.sin(a) * d * .9); c.rotate(a); if (Math.cos(a) < 0) c.scale(1, -1); c.globalAlpha = u > .75 ? (1 - u) * 4 : 1;
-  const M = FXS[TL], im = FXIMG[TL]; if (FXP.has(TL)) FXP.draw(c, TL, u, 0, 0, 1, col); else if (M && im.complete) { const f = M.f[Math.min(M.f.length - 1, u * M.f.length | 0)]; c.drawImage(im, f[0], f[1], M.w, M.h, -M.px, -M.py, M.w, M.h); }
+const dragon = (x, y, a, col, off = 0) => wfx({ W, dur: .55, draw: (e, cx, cy) => { const c = MUC.on ? fxg : g, u = Math.min(1, e.t / .55), d = 30 + u * (FAN_LEN - 40); c.save(); c.translate(x - cx + Math.cos(a) * d, y - cy + Math.sin(a) * d * .9); c.rotate(a); if (Math.cos(a) < 0) c.scale(1, -1); c.globalAlpha = u > .75 ? (1 - u) * 4 : 1;
+  const M = FXS[TL], im = FXIMG[TL]; if (FXP.has(TL)) FXP.draw(c, TL, (u + off * 1.7 + 1) % 1, 0, 0, off ? .92 : 1.12); else if (M && im.complete) { const f = M.f[Math.min(M.f.length - 1, u * M.f.length | 0)]; c.drawImage(im, f[0], f[1], M.w, M.h, -M.px, -M.py, M.w, M.h); }
   else { const q = c.createLinearGradient(-64, 0, 14, 0); q.addColorStop(0, 'rgba(240,200,90,0)'); q.addColorStop(.6, '#f4d878'); q.addColorStop(1, '#ffffff'); c.fillStyle = q; c.beginPath(); c.moveTo(14, 0); c.quadraticCurveTo(-4, -11, -64, 0); c.quadraticCurveTo(-4, 11, 14, 0); c.fill(); }
   c.restore(); } });
 function castWep(i = 0, auto) {
@@ -1576,7 +1545,7 @@ function castWep(i = 0, auto) {
   if (!pvp) { if (E.heal) hero.hp = Math.min(hpMax(), hero.hp + hpMax() * E.heal); const B = hero.wb = { ...hero.wb }; for (const m of ['up', 'dodge', 'guard', 'hot']) if (E[m]) B[m] = [E[m][0], T + E[m][1]]; if (E.shield) B.shield = [Math.round(hpMax() * E.shield), T + 8]; if (E.sure) B.sure = [1, T + 12]; }
   floats.push({ x: hero.x, y: hero.y - 90, s: name, c: col, t: 0 }); src = name; skMul = wskMul(btLv(k));
   const dmg = pct / 100 * WSK_ATK * (1 + (E.pierce || 0) + (E.high && hp > .8 ? E.high : 0) + (E.low && hp < .5 ? E.low : 0) + (E.lost || 0) * (1 - hp)), dot = E.dot && E.dot[0] / 100 * WSK_ATK * skMul;
-  if (fan) { const a = Math.atan2(w.y - hero.y, w.x - hero.x); for (const d of FAN) dragon(hero.x, hero.y - 18, a + d, col); } else if (shape === 'nova') burstAt(hero.x, hero.y, col, Math.min(200, row[6])); else if (shape !== 'one') burstAt(w.x, w.y, col, 78); if (fan && FXS[TL + '-tu']) sheet(TL + '-tu', hero.x, hero.y + 2); else sheet('arcane-magic-circle', shape === 'nova' || fan ? hero.x : w.x, (shape === 'nova' || fan ? hero.y : w.y) + 2, { tint: col });
+  if (fan) { const a = Math.atan2(w.y - hero.y, w.x - hero.x); for (const d of FAN) dragon(hero.x, hero.y - 18, a + d, col, d); } else if (shape === 'nova') burstAt(hero.x, hero.y, col, Math.min(200, row[6])); else if (shape !== 'one') burstAt(w.x, w.y, col, 78); if (fan && FXS[TL + '-tu']) sheet(TL + '-tu', hero.x, hero.y + 2); else sheet('arcane-magic-circle', shape === 'nova' || fan ? hero.x : w.x, (shape === 'nova' || fan ? hero.y : w.y) + 2, { tint: col });
   if (shape === 'line') for (let i = 1; i < 4; i++) sheet(fx, hero.x + (w.x - hero.x) * i / 4, hero.y + (w.y - hero.y) * i / 4 - 14, { until: performance.now() + 700, ...tint });
   for (const o of L) for (let i = 0; i < n; i++) { const cr = sure || (E.crit && Math.random() < E.crit), all = fan && fan.get(o)[0] === FAN.length, soft = !o.duel && !o.pvp; if (cr && E.haste && o === w) hero.wskT -= E.haste;
     hurt(o, dmg * (fan ? fan.get(o)[1] : 1) * (cr ? 2 + (E.crush || 0) : 1) * (soft ? 1 + (E.beast || 0) + (E.ghost && GHOSTS.test(o.k) ? E.ghost : 0) + (E.vsBoss && o.boss ? E.vsBoss : 0) : 1), fan ? .1 + Math.hypot(o.x - hero.x, o.y - hero.y) / 500 : i * .13, () => { if (W !== W0) return; sheet(fx, o.x, o.y + (/slash|hit|claw/.test(fx) ? -20 : 2), { until: performance.now() + 1100, ...tint });

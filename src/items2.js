@@ -175,11 +175,12 @@
     within(g, cloth, () => { for (const [x, c] of [[-13, d], [-5, mix(m, '#ffffff', .14)], [6, d], [14, d]]) curve(g, [[x, 22], [x + 2.4, 40], [x - 1.4, 56], [x + 1, 74]], c, 2.4); }); line(g, [[-15.4, 22], [-16, 46], [-14.4, 64]], M[1], 1.5); line(g, [[15.4, 22], [16, 46], [14.4, 64]], M[1], 1.5); line(g, [[-15, 24.4], [15, 24.4]], M[2], 1.2); SIGN[sign](g, C);
     g.fillStyle = lin(g, 0, 16, 0, 21, M[2], M[1], M[0]); g.fillRect(-19, 16.6, 38, 3.8); for (const s of [-1, 1]) { curve(g, [[s * 18, 18], [s * 22, 15], [s * 21, 9 - t]], M[1], 2.4); oval(g, s * 18, 22.4, 1.6, 1.6, C[2]); line(g, [[s * 18, 24], [s * 19, 33]], '#d8302a', 2); }
     blade(g, [[0, 0], [4.6 + t * .3, 8], [2, 15]], STEEL); oval(g, 0, 15.6, 2.8, 2.8, M[1]); if (t > 1) oval(g, 0, 15.6, 1.6, 1.6, C[2]); };
-  // the sect's long charms: written in cinnabar, more leaves and fire with the grade
-  const talis = (t, sign) => (g, C) => { const M = t > 1 ? GOLD : SILVER, paper = t === 1 ? '#e0d2a4' : mix('#ffe9a8', C[2], .22), ink = t === 1 ? '#7a3420' : mix(C[1], '#7a0c0c', .35);
-    const sheet = (a, L, p, front) => { g.save(); g.translate(0, 45); g.rotate(a); poly(g, [[-6.4, -L], [6.4, -L], [6.4, 0], [3, -2], [0, 2], [-3, -2], [-6.4, 0]], lin(g, -6, -L, 6, 0, mix(p, '#ffffff', .55), p, mix(p, '#6a3a10', .3))); line(g, [[-4.8, -L + 2], [4.8, -L + 2], [4.8, -4], [-4.8, -4], [-4.8, -L + 2]], ink, 1); if (front) sign(g, C, ink, -L); else line(g, [[0, -L + 6], [0, -8]], ink, 1.6); g.restore(); };
-    if (t > 2) for (const a of [-.95, .95]) sheet(a, 27, mix(paper, '#8a6a30', .4)); if (t > 1) for (const a of [-.5, .5]) sheet(a, 33, mix(paper, '#8a6a30', .2)); sheet(0, 43, paper, 1);
-    guard(g, 45, 5 + t, M, C[2], 1); for (const d of [-1, 1]) line(g, [[d, 49], [d * 2.6, 52]], '#d8281c', 1.8); };
+  // the sect's long charms: one leaf each (Ahn 31/12: three looked like a fan), written in cinnabar, its frame richer with the grade
+  const talis = (t, sign) => (g, C) => { const M = t > 1 ? GOLD : SILVER, paper = t === 1 ? '#e0d2a4' : mix('#ffe9a8', C[2], .16), ink = t === 1 ? '#7a3420' : mix(C[1], '#7a0c0c', .35);
+    const leaf1 = [[-7, 5], [-4, 2.4], [4, 2.4], [7, 5], [7.4, 45], [4, 43.4], [0, 47], [-4, 43.4], [-7.4, 45]]; poly(g, leaf1, lin(g, -7, 3, 7, 46, mix(paper, '#ffffff', .6), paper, mix(paper, '#6a3a10', .3)));
+    within(g, leaf1, () => { g.fillStyle = mix(C[1], '#7a0c0c', .2); g.fillRect(-9, 0, 18, 6.4); g.fillStyle = M[1]; g.fillRect(-9, 6.4, 18, 1.3); }); // its coloured head
+    line(g, [[-5.4, 9.4], [5.4, 9.4], [5.7, 41.4], [-5.7, 41.4], [-5.4, 9.4]], t > 1 ? M[1] : ink, 1.1); if (t > 3) for (const [x, y] of [[-5.4, 9.4], [5.4, 9.4], [-5.7, 41.4], [5.7, 41.4]]) oval(g, x, y, 1.3, 1.3, C[2]);
+    sign(g, C, ink, 5); oval(g, 0, 4.4, 2, 2, M[1]); if (t > 1) oval(g, 0, 4.4, 1, 1, C[2]); for (const d of [-1, 1]) curve(g, [[0, 46], [d * 1.6, 49], [d * .8, 52]], '#d8281c', 1.5); };
   const scrawl = (g, ink, y) => { curve(g, [[0, y + 18], [-4, y + 21], [4, y + 24], [-4, y + 28], [4, y + 31], [0, y + 36]], ink, 1.8); line(g, [[-3, y + 26], [3, y + 26]], ink, 1.2); };
   const TSIGN = {
     phuthuong: (g, C, i, y) => { oval(g, 0, y + 8, 3, 3, i); scrawl(g, i, y + 1); }, thapluc: (g, C, i, y) => { leaf(g, -3, y + 16, -1.1, 13, 3.4, '#3aa84a'); scrawl(g, i, y + 2); },
@@ -213,10 +214,12 @@
   const C_ = {}, mem = (k, f) => C_[k] || (C_[k] = f()), elem = () => (window.heMain && window.heMain()) || '';
   const oldHeld = window.heldWeapon, oldWep = weapon, oldSmall = window.weaponSmall, oldItem = itemIcon, oldRobe = window.gearRobeIcon, col = k => oldHeld(k).col;
   const ink = c => { if (c.hdp) c.hdp.ink = .26; return c; }; // a finer line of ink round weapons
-  const up = (k, z) => mem('u' + k + z + elem(), () => ink(vecSprite(Math.round(48 * z), Math.round(WEP[k][0] * z), g => { g.scale(z, z); g.translate(24, 0); WEP[k][1](g, col(k)); })));
-  const wide = { g_bang: 58, g_roi: 40, g_cuong: 52, g_kich: 42 }; // how much room the picture takes when it is not a slim blade
-  const slot40 = k => mem('w' + k + elem(), () => ink(vecSprite(N, N, g => { const h = WEP[k][0], kind = oldHeld(k).kind, flat = kind === 'phien' || kind === 'phu' || kind === 'quat', lng = kind === 'thuong' || kind === 'phien' ? Math.min(h, 66) : h, z = flat ? 38 / Math.max(lng, wide[k] || 0) : ({ g_nhac: 42, g_cuong: 40, g_uminh: 39, g_truong: 41, g_kich: 44 }[k] || 50) / lng; // wide heads stay inside the slot
-    g.translate(20, 20); if (!flat) g.rotate(Math.PI / 4); g.scale(kind === 'kiem' ? z * 1.25 : z, z); g.translate(0, kind === 'thuong' || kind === 'phien' ? -lng / 2 : -h / 2); WEP[k][1](g, col(k)); }))); // long arms show their heads; the shaft runs out of the slot
+  // how far a weapon's painting reaches ([left, top, right, bottom] round its own middle line, turned by a), so that no picture cuts a tip or a tassel off
+  const reach = (k, a = 0, kx = 1) => mem('b' + k + a, () => { const R = 90, c = document.createElement('canvas'); c.width = c.height = R * 4; const g = c.getContext('2d'); g.lineJoin = g.lineCap = 'round'; g.scale(2, 2); g.translate(R, R); g.rotate(a); g.scale(kx, 1); g.translate(0, -WEP[k][0] / 2); WEP[k][1](g, col(k));
+    const d = g.getImageData(0, 0, R * 4, R * 4).data; let x0 = 1e3, y0 = 1e3, x1 = 0, y1 = 0; for (let y = 0; y < R * 4; y++) for (let x = 0; x < R * 4; x++) if (d[(y * R * 4 + x) * 4 + 3] > 90) { x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); } return [x0, y0, x1, y1].map(v => v / 2 - R); });
+  const fit = (g, k, w, h, a, kx, m) => { const [x0, y0, x1, y1] = reach(k, a, kx), z = Math.min((w - 2 * m) / (x1 - x0), (h - 2 * m) / (y1 - y0)); g.translate(w / 2, h / 2); g.scale(z, z); g.translate(-(x0 + x1) / 2, -(y0 + y1) / 2); g.rotate(a); g.scale(kx, 1); g.translate(0, -WEP[k][0] / 2); WEP[k][1](g, col(k)); };
+  const up = (k, z) => mem('u' + k + z + elem(), () => { const [x0, , x1] = reach(k), h = Math.round(WEP[k][0] * z), w = Math.max(Math.round(48 * z), Math.ceil((x1 - x0) * z) + 6); return ink(vecSprite(w, h, g => fit(g, k, w, h, 0, 1, 2))); });
+  const slot40 = k => mem('w' + k + elem(), () => { const kind = oldHeld(k).kind, flat = kind === 'phien' || kind === 'phu' || kind === 'quat'; return ink(vecSprite(N, N, g => fit(g, k, N, N, flat ? 0 : Math.PI / 4, kind === 'kiem' || kind === 'thuong' ? 1.25 : 1, 2.5))); });
   const SHOT = { kiem: .5, phien: .5, phu: .72 }, has = k => !!WEP[k];
   weapon = (k, vert = false) => vert ? has(k) ? up(k, 1) : oldWep(k, vert) : has(k) ? slot40(k) : oldWep(k);
   window.weaponSmall = k => has(k) ? up(k, k.startsWith('g_') ? .55 : SHOT[oldHeld(k).kind]) : oldSmall(k);
