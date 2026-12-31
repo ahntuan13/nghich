@@ -66,7 +66,7 @@
 
 ## Chương II: Đại Chiến Nhị Phái, 31/12 (`src/ch2.js`, `tools/ch2/`)
 - Năm map: Động Hỏa Thú tầng 2 (cấp 15), Hỏa Quốc, Loạn Tinh (18), Cổ Thần Chi Địa (20), Đấu Tà phái. Hình dạng map ở `C2_MAPS`, 15 quái ở `C2_BEASTS`, linh thạch và yêu đan ở `C2_PAY`. Hình tự vẽ bằng `tools/ch2/beasts.py`, `marks.py`; không dùng ảnh trong file RAR.
-- Mỗi bãi có Quái Vương (3 phút hiện lại) và Tinh Anh: 2% mỗi lần hạ quái thường, ở lại 5 phút (`C2_ELITE`). Hai Chưởng môn 15 phút hiện lại, chắc chắn rơi Anh Nguyên Quả, Hóa Thần Lệnh (`C2_CHIEF`).
+- Mỗi bãi có Quái Vương (3 phút hiện lại) và Tinh Anh: 0,6% mỗi lần hạ quái thường, ở lại 5 phút (`C2_ELITE`). Hai Chưởng môn 15 phút hiện lại, chắc chắn rơi Anh Nguyên Quả, Hóa Thần Lệnh (`C2_CHIEF`).
 - Giá đột phá từ Trúc Cơ Viên Mãn tính theo bậc sắp lên, đúng bảng GDD (`cost` trong `src/rules.js`). Kết Kim Thảo đã bỏ khỏi game.
 - Vũ khí và y phục chia theo chương: chương I 5 cặp (thêm Trấn Nhạc Đồng Chùy, Trấn Nhạc Thổ Linh Bào), chương II 6 cặp. Tỉ lệ rơi: xem mục Phẩm chất và tỉ lệ rơi. Đồ từ bậc Hóa Thần vẫn mua ở tiệm vì chưa có map chương III.
 - Bãi săn chung giữ nguyên bảng rơi và luật Firebase; Tinh phẩm, Vương phẩm và đồ giao dịch được chỉ có ở đó.
@@ -74,10 +74,10 @@
 - Nhiệm vụ chương II nằm cuối `QUESTS`; bản lưu nhớ vị trí theo số thứ tự nên không chèn giữa.
 
 ## Bí tịch, dọn vật phẩm, sửa lag, 31/12 (`src/wskill.js`)
-- **Bí tịch** (Ahn đổi 31/12: vũ khí không kèm chiêu). 40 chiêu trong `WSK`, mã `bt1`..`bt32` theo số dòng trong sheet "Skill (32 Chiêu Thức)", `bt33` là Bạch Kim Tam Long Phá, `bt34`..`bt40` là 7 chiêu game tự đặt trước đó. Nhặt là học, trùng thì lên tầng (tối đa 3), đủ tầng thì đổi bạc (`dropBook`). Bản lưu: `S.bt` = { mã: tầng }, `S.bton` = chiêu ở phím 3, 4, 5; ba phím hồi chung 4 giây (`WSK_CD`).
+- **Bí tịch** (Ahn đổi 31/12: vũ khí không kèm chiêu). 40 chiêu trong `WSK`, mã `bt1`..`bt32` theo số dòng trong sheet "Skill (32 Chiêu Thức)", `bt33` là Bạch Kim Tam Long Phá, `bt34`..`bt40` là 7 chiêu game tự đặt trước đó. Nhặt là học, trùng thì lên tầng (tối đa 3), đủ tầng thì đổi bạc (`dropBook`). Bản lưu: `S.bt` = { mã: tầng }, `S.bton` = chiêu ở phím 3, 4, 5, ô trống là `null` (đọc qua `btSet`, gán qua `btPut`). Bảng Chiêu Thức (phím L, `htSkill`) để người chơi tự gán; cuốn đã học vẫn hiện trong Vật Phẩm; ba phím hồi chung 4 giây (`WSK_CD`).
 - Bản lưu cũ: chiêu của mọi vũ khí đang có được đổi thành bí tịch, giữ tầng (`wskOfOld`), dùng được bất kể cảnh giới (`S.btold`).
 - Linh lực tính bằng công thức `wskPct` (sát thương, số mục tiêu, số tính năng, phần hồi), không gõ tay. Chiêu hồi linh lực luôn tốn nhiều hơn phần nó hồi, có assert canh.
-- Hạng: tới Kết Đan có đủ trắng, xanh lá, xanh dương, tím; từ Nguyên Anh chỉ tím và vàng, vàng khi có từ 3 tính năng hoặc từ 400% ATK. Tỉ lệ rơi: `BT_MOB`, `BT_KING`, `BT_ELITE`. Chiêu bậc Hóa Thần trở lên đã làm sẵn, chờ `GEAR_OPEN`.
+- Hạng: theo số tính năng (`wskFeat`, cũng là dòng chữ người chơi đọc), không gõ tay. Thêm dấu mới vào chiêu thì phải thêm chữ vào `WSK_SAY`. Từ Nguyên Anh trở lên chiêu nào cũng có ít nhất 4. Tỉ lệ rơi: `BT_MOB`, `BT_KING`, `BT_ELITE`. Chiêu bậc Hóa Thần trở lên đã làm sẵn, chờ `GEAR_OPEN`.
 - Hình: `window.btIcon(hệ, hạng)` vẽ cuộn sách tre, sheet `xf-tamlong` vẽ rồng; chưa có thì dùng hình thay thế.
 - 100% ATK = một loạt phi kiếm (`WSK_ATK`). Tự đánh chỉ trúng mục tiêu đang đánh. Ba vũ khí phái ban vẫn có chiêu riêng theo bí tịch của Chưởng môn.
 - `GEAR_OPEN` trong `src/gear.js`: chương cao nhất đã mở. Đồ của chương sau không bán, không rơi; xây chương III xong thì tăng số này.
@@ -94,8 +94,8 @@
 - Vũ khí phái đánh kẻ bị khắc hệ: đòn đầu mỗi 4 giây từng bị mất vì lỗi, đã sửa trong `hurt`.
 
 ## Phẩm chất và tỉ lệ rơi, 31/12 (`src/loot.js`, theo sheet "phân bổ" của Ahn)
-- Mọi số nằm trong `src/loot.js`. Màu từng cặp đồ ở `GEAR_Q` (0 trắng, 1 xanh lá, 2 xanh dương, 3 tím, 4 vàng); chương I, II đủ năm màu, từ Nguyên Anh trở lên chỉ tím và vàng theo số tính năng.
-- Quái thường: trắng 8%, xanh lá 5,5%, xanh dương 4,5% (Ahn giảm một nửa 31/12); bạc và linh thạch 18–25% (mỗi lần nhiều hơn, trung bình như cũ); thảo dược 16–20%. Quái Vương: tím 25–35%, trung phẩm 25–35%. Tinh Anh, boss SĂN, boss theo giờ: vàng 3–7%, tím 6–10%, Tị Lôi Châu và Dẫn Lôi Trâm 12%; con thứ 15 liền không ra vàng thì chắc ra (`S.dry`).
+- Mọi số nằm trong `src/loot.js`. **Màu = số tính năng** (Ahn 31/12): 1 trắng, 2 xanh lá, 3 xanh dương, 4 tím, từ 5 là vàng. `byN` tự tính từ `gear.js`, `outfits.js`; máu, sát thương, tốc đánh không tính. Số tính năng trong game khớp cột "Số tính năng" của file Excel. Hệ quả: chương I không có tím và vàng ngoài cặp Trấn Nhạc (tím), chương II không có trắng và xanh lá, chương III trở đi gần như toàn vàng. Tinh phẩm, Vương phẩm làm tính năng mạnh thêm 12% mỗi bậc chứ không thêm tính năng.
+- Quái thường: trắng 4%, xanh lá 2%, xanh dương 0,8% (Ahn chê dễ rớt hai lần trong 31/12); bạc và linh thạch 18–25% (mỗi lần nhiều hơn, trung bình như cũ); thảo dược 16–20%. Quái Vương: tím 25–35%, trung phẩm 25–35%. Tinh Anh, boss SĂN, boss theo giờ: vàng 3–7%, tím 6–10%, Tị Lôi Châu và Dẫn Lôi Trâm 12%; con thứ 15 liền không ra vàng thì chắc ra (`S.dry`).
 - Đồ trùng đổi ra bạc.
 - Bãi săn chung: đồ đọc từ thời điểm quái chết, nên tỉ lệ mới chỉ áp dụng từ `CO_NEW` (0 giờ 1/1/2027 giờ Việt Nam); đồ rơi trước đó giữ nguyên. Không đổi luật Firebase.
 - Tổ đội: `PT_XP`, `PT_DROP`. Một mình 2.00x trong file chính là `KILL_TV = 2` đã có sẵn; hệ số tổ đội nhân lên trên mức đó.

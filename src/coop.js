@@ -7,7 +7,7 @@
 // [id, name, cấp, opens at realm, the five kings' [art, name, scale], the one elite's, their health, places in GEAR14 that dropped before CO_NEW, [other drop, how many], look, [purple, gold] piece since]
 // health: about 25 seconds and 5 minutes for one player of that realm with its weapon
 const CO_ROWS = [
-  ['co_truc', 'Vạn Thú Nguyên', 13, 2, ['haclang', 'Hắc Phong Vương', 1.3], ['baohao', 'Bào Hào Tinh Anh', 1.8], 32000, 390000, [2, 3], ['yeudan1', 3], { ...NH_LOOK.moc }, [3, 14]],
+  ['co_truc', 'Vạn Thú Nguyên', 13, 2, ['haclang', 'Hắc Phong Vương', 1.3], ['baohao', 'Bào Hào Tinh Anh', 1.8], 32000, 390000, [2, 3], ['yeudan1', 3], { ...NH_LOOK.moc }, [14, 14]],
   ['co_ket', 'Huyết Nguyệt Nguyên', 17, 3, ['tamkhuyen', 'Tam Khuyển Vương', 1.3], ['hinhthien', 'Hình Thiên Tinh Anh', 2.2], 55000, 650000, [4, 5, 6], ['yeudan3', 1], { ...NH_LOOK.moc, tint: [150, 80, 50, .32], patch: 'red', trees: ['pine', 'maple'], plants: ['twigs', 'pebbles'], rocks: 30, dry: 1 }, [7, 9]],
   ['co_anh', 'Thương Long Uyên', 21, 4, ['daxoa', 'Dạ Xoa Vương', 1.5], ['thuonggiao', 'Thương Long Tinh Anh', 1.4], 90000, 1100000, [7, 8, 9], ['yeudan4', 1], { ...NH_LOOK.thuy }, [8, 9]],
 ];
@@ -21,7 +21,7 @@ for (const i of HUNTED) { const { out, at } = GEAR14[i]; OUTFITS[out][2] = 'drop
 { let i = OUT_ST.length; while (i--) if (OUTFITS[i][2] === 'drop' && !DROP_NEED[i]) console.warn('no realm for robe', i); }
 
 // ---------- what a drop is: read from its seed, so everyone sees the same thing and nobody can choose ----------
-const CO_Q = ['', 'Tinh phẩm', 'Vương phẩm'], CO_LINE = { wep: [['boss', .08], ['pen', .05], ['beast', .1], ['leech', .002]], robe: [['def', .04], ['dodge', .05], ['mpr', .15], ['reflect', .08]] };
+const CO_Q = ['', 'Tinh phẩm', 'Vương phẩm'], CO_UP = .12; // each grade of make strengthens every gift by this much; it adds none, so the colour still tells how many there are
 const CO_MEMO = new Map();
 // shortcut: the seed is the moment of death, so a patched client could wait for a lucky one; the rolls need a Cloud Function (paid plan) if that ever matters
 function coRead(it) {
@@ -31,9 +31,8 @@ function coRead(it) {
   const now = it.s >= CO_NEW, luck = roll(1), gold = king ? byLv(...ELITE_Q[0], P.lv) : 0, pur = byLv(...(king ? ELITE_Q[1] : KING_CH), P.lv), mats = P.mat[1] * (now && king ? 3 : 1);
   let o; if (now ? luck >= gold + pur : !king && luck >= .2) o = { mat: P.mat[0], n: mats, name: ITEM[P.mat[0]][0] + (mats > 1 ? ' ×' + mats : '') };
   else {
-    const i = now ? P.two[luck < gold ? 1 : 0] : P.pool[roll(2) * P.pool.length | 0], q = king ? (roll(3) < .4 ? 2 : 1) : roll(3) < .3 ? 1 : 0, wep = roll(4) < .5, G = GEAR14[i], more = {};
-    const lines = CO_LINE[wep ? 'wep' : 'robe'].slice(); for (let k = 0; k < q; k++) { const [a, v] = lines.splice(roll(5 + k) * lines.length | 0, 1)[0]; more[a] = v; }
-    const plus = g => { const r = { ...g }; for (const a in more) r[a] = (r[a] || 0) + more[a]; return r; }, tag = CO_Q[q] && ` · ${CO_Q[q]}`;
+    const i = now ? P.two[luck < gold ? 1 : 0] : P.pool[roll(2) * P.pool.length | 0], q = king ? (roll(3) < .4 ? 2 : 1) : roll(3) < .3 ? 1 : 0, wep = roll(4) < .5, G = GEAR14[i], up = v => Array.isArray(v) ? [v[0], up(v[1])] : Math.round(v * (1 + q * CO_UP) * 1e4) / 1e4;
+    const plus = g => Object.fromEntries(Object.entries(g || {}).map(([a, v]) => [a, a === 'mul' || a === 'spd' ? v : up(v)])), tag = CO_Q[q] && ` · ${CO_Q[q]}`;
     if (wep) { const g = plus(GEAR_WEP[G.wep].g); g.mul = Math.round(g.mul * (1 + q * .06) * 100) / 100; o = { wep: G.wep, q, g, name: CX_WEP.find(r => r[0] === G.wep)[1] + tag }; }
     else { const [hp, el, sh, g] = OUT_ST[G.out]; o = { robe: G.out, q, st: [Math.round((hp + q * .02) * 100) / 100, el, sh, plus(g)], name: OUTFITS[G.out][0] + tag }; }
     o.at = G.at; o.c = GEAR_Q[i]; o.bac = Math.round(GEAR_WEP[G.wep].price * .05 * (1 + q));
