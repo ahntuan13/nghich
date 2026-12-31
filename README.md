@@ -19,6 +19,7 @@ Hình, nhạc và phông chữ dùng trong game, cùng giấy phép của chúng
   - `index.html`: khung trang, giao diện và vòng chơi chính. `pxfx.js`: bộ hiệu ứng điểm ảnh.
   - `chars.js`, `tall.js`, `outfits.js`: người (dáng chibi của NPC, nhân vật cao của người chơi), trang phục theo bậc.
   - `beasts*.js`, `xbeasts.js`: quái và boss. `items.js`, `rules.js`: vật phẩm, boss, luật chơi, cấp và cảnh giới.
+  - `items2.js`: hình vật phẩm, vũ khí, trang phục. `lands.js`: cây, đá, vách núi, mái ngói, núi xa.
   - `village2.js`, `city2.js`, `sect.js`, `sect2.js`, `world.js`, `worldmap.js`: thôn, Thành Triệu Quốc, môn phái, bản đồ thế giới.
   - `polish.js`: lớp làm đẹp chung: bóng đổ, cỏ hoa, ánh sáng viền, linh khí, mây.
   - `farm.js`, `linhthu.js`: hình vật nuôi và cây Linh Lực vẽ sẵn. `cloud.js`: lưu lên mây (Firebase).

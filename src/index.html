@@ -404,6 +404,8 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 <script src="weather.js"></script>
 <script src="audio.js"></script>
 <script src="story.js"></script>
+<script src="items2.js"></script>
+<script src="lands.js"></script>
 <script type="module">
 import * as X from './pxfx.js';
 import { skillFx } from './pixelfx/skills.js';
@@ -709,7 +711,8 @@ function makeField(id) {
   const inPlaza = (x, y) => zAt(x, y) > 1 || street(x, y);
   const RPOOL = hdt ? [[600, 780, 915, 985], [1020, 1200, 915, 985]] : [], inR = (x, y, m = 0) => RPOOL.some(([a, b, c, e]) => x > a - m && x < b + m && y > c - m && y < e + m);
   const WATER = snow ? [190, 214, 232] : hdt ? [22, 52, 60] : F.ponds ? [34, 60, 52] : [30, 74, 106], HB = F_PAL.HB;
-  for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) { const i = (y * FW + x) * 4, gl = glade(x, y), nz = noise(x / 40, y / 40);
+  const GM = F.wall && new Uint8Array(FW * FH); // the open ground, for the cliffs round it (lands.js)
+  for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) { const i = (y * FW + x) * 4, gl = glade(x, y), nz = noise(x / 40, y / 40); if (GM && gl) GM[i >> 2] = 1;
     let c = S0.grass[1 + band(grassV(x, y), 3, x, y)], k = gl ? 0 : 1;
     if (!hdt && !city && !F.cave && gl) { const G = S0.grass, cx5 = x / 5 | 0, cy6 = y / 6 | 0, hh = hash(cx5 * 3 + 1, cy6 * 5 + 2), bx = cx5 * 5 + (hh * 4 | 0), by = cy6 * 6 + ((hh * 37 % 1) * 3 | 0); // the beast grounds' grass:
       if (hh > .4 && x === bx && y >= by && y < by + 3) c = mixv(c, y === by ? G[G.length - 1] : G[0], y === by ? .45 : .5); else if (hh > .4 && x === bx + 1 && y === by + 2) c = mixv(c, G[0], .3); // blades, lit at the tip
@@ -744,15 +747,16 @@ function makeField(id) {
     if (inR(x, y)) { c = mixv(TA ? [24, 60, 58] : [34, 70, 96], TA ? [8, 26, 26] : [14, 34, 56], Math.min(1, [4, 8, 12, 16].filter(m => inR(x, y, -m)).length / 3)); k = 2;
       if (!inR(x, y - 5)) c = mixv(c, [4, 8, 10], .5); else if (y % 9 === 0 && (x + ((noise(x / 30, y / 9) * 40) | 0)) % 26 < 7) c = mixv(c, [170, 220, 230], .35); }
     else if (inR(x, y, 7)) c = inR(x, y + 3, 7) && !inR(x, y - 3, 7) ? CP[4] : slab(x, y, 10, 7, CP);
-    if (inE(MUD, x, y)) c = mixv(DIRT[0], [40, 28, 18], .4 + .2 * hash(x >> 1, y >> 1));
+    for (const [a, b, rx, ry] of MUD) { const r2 = ((x - a) / rx) ** 2 + ((y - b) / ry) ** 2; if (r2 < 1.5) c = LAND.mud(x, y, r2) || c; }
     if (inE(PONDS, x, y)) { c = WATER; k = 2; } else if (inE(PONDS, x, y, 1.25)) c = hdt ? HB[3] : WSTN[2 + (hash(x >> 2, y >> 2) * 2 | 0)];
     if (F.river) { const dy = Math.abs(y - riverY(x)); if (dy < 40) { c = WATER; k = 2; } else if (dy < 47) c = WSTN[2 + (hash(x >> 2, y >> 2) * 2 | 0)]; }
-    if (peaks(x, y)) { const top = y < 110 + noise(x / 70, 9) * 60, sh = noise(x / 22, y / 30); c = top ? mixv([236, 232, 246], [200, 190, 226], sh) : mixv([150, 128, 178], [96, 80, 128], sh); if ((x + y * 2) % 17 === 0) c = mixv(c, [255, 255, 255], .3); k = 1; }
+    if (peaks(x, y)) { c = LAND.range(x, y, TA); k = 1; }
     if (F.cave) { const n2 = noise(x / 16, y / 12), hs = hash(x >> 1, y >> 1); if (!gl) { c = glade(x, y + 6) ? mixv([86, 78, 88], [128, 118, 126], n2) : mixv([20, 18, 26], [56, 50, 62], n2 * .8 + hs * .2); k = 1; }
       else { c = mixv([62, 54, 50], [104, 92, 80], noise(x / 8, y / 8) * .7 + hs * .25); if ((x * 7 + y * 13) % 97 === 0) c = [130, 116, 100]; if (Math.abs(x - pathX(y)) < 16 && y > gy0 + gry * .4) c = mixv(c, [96, 84, 66], .3); }
       if (F.lava) { c = mixv(c, [110, 28, 22], .5); if (gl && inE(LAVA, x, y)) { const lv2 = noise(x / 11, y / 8) + hs * .15; c = lv2 > .62 ? [255, 214, 90] : lv2 > .46 ? [255, 128, 34] : [196, 46, 18]; k = 2; } else if (gl && inE(LAVA, x, y, 1.35)) c = mixv([34, 16, 14], [70, 30, 20], hs); } } // dark red rock round pools of lava
     if (snow && k !== 2 && !F.cave && hash(x, y) > .3) c = mixv(c, [236, 242, 248], .55);
     d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; if (k) { const bi = (y >> 2) * (FW >> 2) + (x >> 2); block[bi] = Math.max(block[bi], k); } }
+  if (GM) LAND.specks(d, GM, block, FW, FH), LAND.cliffs(d, GM, FW, FH, F.wall[0].slice(-1), S0.grass.map(c => F.tint ? mixv(c, F.tint.slice(0, 3), F.tint[3]) : c), snow);
   g2.putImageData(im, 0, 0);
   const P = [], T = { lamps: [], windows: [], exit: EX.slice() }, TRF = {}, trf = (k, z, v = 0) => { z = Math.round(z * 10) / 10; return TRF[k + z + v] || (TRF[k + z + v] = tree(s, k, z, v)); };
   const VALLEY = hdt ? [40, 236, 800, 1140] : null, inValley = (x, y) => VALLEY && x > VALLEY[0] && x < VALLEY[1] && y > VALLEY[2] && y < VALLEY[3];
@@ -802,7 +806,7 @@ function makeField(id) {
     { const tp = BLD.templeOf(s, F.sect); putB(tp, 320, 250, tp.width - 20, 34); T.names.push([320, 250, 'Chùa ' + (TA ? 'U Minh' : 'Linh Thú'), tp.height + 6]); putB(burner(), 320, 290, 28, 8);
       for (let x = 500, i = 0; x <= 580; x += 40, i++) for (const y of [284, 344]) { const kind = TA ? (i % 2 ? 'maple' : 'pine') : 'sakura', sea = TA && i % 2 ? 'winter' : s; P.push([tree(sea, kind, .7), x, y]); for (let yy = y - 6; yy <= y; yy += 2) for (let xx = x - 6; xx <= x + 6; xx += 2) block[(yy >> 2) * (FW >> 2) + (xx >> 2)] = 1; } }
     // up to the east: Huyệt Phù's Hậu Sơn, a rock face with two cultivation caves and the place of seclusion; Âm Phiến's spring and its keeper
-    if (!TA) { for (let x = 1130; x < 1612; x += 6) { const h = 52 + Math.sin(x * .05) * 10 + (x % 18); g2.fillStyle = '#4a4458'; g2.fillRect(x, 40, 6, h); g2.fillStyle = '#6a6478'; g2.fillRect(x, 40 + h - 8, 6, 8); for (let yy = 40; yy < 40 + h; yy += 4) block[(yy >> 2) * (FW >> 2) + (x >> 2)] = 1; }
+    if (!TA) { for (let x = 1130; x < 1612; x += 6) { const h = 52 + Math.sin(x * .05) * 10 + (x % 18); for (let i = x; i < x + 6; i++) { const top = 26 + noise(i / 13, 2) * 9 | 0, end = 40 + h + noise(i / 3, 5) * 3 | 0; for (let yy = top; yy < end; yy++) { const v = (end - yy) / (end - top); g2.fillStyle = `rgb(${yy < top + 2 ? '170,164,190' : yy > end - 4 ? '24,20,32' : LAND.crag(i, yy, v)})`; g2.fillRect(i, yy, 1, 1); } } for (let yy = 40; yy < 40 + h; yy += 4) block[(yy >> 2) * (FW >> 2) + (x >> 2)] = 1; }
       for (const x of [1300, 1500]) putB(caveDoor(), x, 112, 30, 10); for (const [x, y] of [[1340, 160], [1460, 160], [1240, 150]]) putB(medRock(), x, y, 24, 6);
       const pd = medPad(GATE_TH[F.sect].glow); g2.drawImage(pd, 1400 - pd.width / 2, 160 - pd.height / 2); T.seclude = { x: 1400, y: 160, n: 'Động tu luyện Hậu Sơn', mul: 1.5 }; T.lamps.push([1400, 150, GATE_TH[F.sect].glow, 30]);
       T.names.push([1400, 120, 'Hậu Sơn', 30], [1500, 112, 'Huyền Cốc', 40]); }
@@ -854,7 +858,8 @@ function makeField(id) {
   for (let y = -10, row = 0; y < FH + 90; y += 32, row++) for (let x = (row % 2) * 19; x < FW + 30; x += 38) { const jx = x + (hash(x, y) - .5) * 18 | 0, jy = y + (hash(y, x) - .5) * 12 | 0;
     if (F.cave || glade(jx, jy) || peaks(jx, jy) || byFlag(jx, jy) || (jy > gy0 + gry * .4 && Math.abs(jx - pathX(jy)) < 60)) continue;
     if (hdt && (Math.hypot(jx - 1090, jy - 1300) < 140 || WD[jy * FW + jx] <= WH + 8 || [[0, 12], [0, 34], [-30, 0], [30, 0], [-26, -50], [26, -50], [0, -96], [-30, -80], [30, -80]].some(([dx, dy]) => zAt(jx + dx, jy + dy)))) continue; // no crown over a terrace or its cliff
-    if (F.wall && hash(jx >> 3, jy >> 3) < .7) { P.push([pcEnv(F.wall[(hash(jx, jy >> 2) * F.wall.length) | 0]), jx, jy]); continue; } // boulders close these grounds in
+    if (F.wall) { if ([12, 30, 48, 62].some(q => glade(jx, jy + q)) || glade(jx - 24, jy) || glade(jx + 24, jy)) continue; // the cliffs close these grounds in; on their tops a boulder or a tree here and there
+      const q = hash(jx >> 3, jy >> 3); if (q < .16) { P.push([pcEnv(F.wall[(hash(jx, jy >> 2) * F.wall.length) | 0]), jx, jy]); continue; } if (q > .46) continue; }
     const k = F.trees[(hash(jx >> 4, jy >> 4) * F.trees.length) | 0];
     P.push([trf(k, (k === 'pine' ? .9 : .78) + hash(jx, jy) * .26, (hash(jx >> 5, jy >> 5) * 3) | 0), jx, jy]); { const t = P[P.length - 1]; t[0] = PL.tone(t[0], (hash(jx >> 6, jy + 5) * 3) | 0); } }
   if (hdt) { const BS = [5, 6, 7].map(r => bush(s, r)); for (let n = 0; n < 1400; n++) { const x = 20 + rnd() * (FW - 40) | 0, y = 30 + rnd() * (FH - 40) | 0; if (zAt(x, y) || WD[y * FW + x] <= WH + 4 || peaks(x, y) || zAt(x, y - 26) || zAt(x - 12, y - 20) || zAt(x + 12, y - 20) || zAt(x, y + 8)) continue; P.push([n % 6 ? BS[n % 3] : pcEnv(n % 12 ? 'rockG' : 'pebG'), x, y]); } }
@@ -2607,7 +2612,7 @@ const sellWepPrice = k => { const sw = SHOP_WEP.find(r => r[0] === k); return sw
 function openSell() {
   const m = document.getElementById('cult'), weps = (S.weps || []).filter(k => k !== hero.weapon && sellWepPrice(k) > 0), robes = Object.entries(S.spare || {}).filter(([k, n]) => n > 0 && SELL_ROBE[k]);
   const row = (img, name, sub, price, attr) => `<li>${img}<span style="flex:1">${name}<br><small>${sub}</small></span><button ${attr}>Đổi ${stoneHTML(price)}</button></li>`;
-  m.innerHTML = `<h3>Sư huynh thu đồ</h3><p style="margin:0;font-size:13px">Vũ khí không cầm và y phục boss rơi trùng thì đổi lấy linh thạch hạ phẩm. Vũ khí đang cầm và vũ khí phái không đổi.</p><ul>${weps.map(k => row(`<canvas data-w="${k}" width="34" height="34" style="image-rendering:pixelated"></canvas>`, wepName(k), 'Vũ khí', sellWepPrice(k), `data-sw="${k}"`)).join('')}${robes.map(([k, n]) => row('', OUTFITS[ROBE_DROP[k]][0], `Y phục dư · có ${n}`, SELL_ROBE[k], `data-sr="${k}"`)).join('')}${weps.length || robes.length ? '' : '<li><span>Không có đồ dư.</span></li>'}</ul><div class="row2"><button id="cuX">Đóng</button></div>`;
+  m.innerHTML = `<h3>Sư huynh thu đồ</h3><p style="margin:0;font-size:13px">Vũ khí không cầm và y phục boss rơi trùng thì đổi lấy linh thạch hạ phẩm. Vũ khí đang cầm và vũ khí phái không đổi.</p><ul>${weps.map(k => row(`<canvas data-w="${k}" width="40" height="40" style="image-rendering:pixelated"></canvas>`, wepName(k), 'Vũ khí', sellWepPrice(k), `data-sw="${k}"`)).join('')}${robes.map(([k, n]) => row('', OUTFITS[ROBE_DROP[k]][0], `Y phục dư · có ${n}`, SELL_ROBE[k], `data-sr="${k}"`)).join('')}${weps.length || robes.length ? '' : '<li><span>Không có đồ dư.</span></li>'}</ul><div class="row2"><button id="cuX">Đóng</button></div>`;
   m.querySelectorAll('canvas[data-w]').forEach(c => c.getContext('2d').drawImage(weapon(c.dataset.w), 0, 0));
   m.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => { const k = b.dataset.sw; S.weps = S.weps.filter(x => x !== k); S.stone += sellWepPrice(k); toast(`Đổi ${wepName(k)} lấy ${sellWepPrice(k)} linh thạch.`); renderBag(); save(); openSell(); });
   m.querySelectorAll('[data-sr]').forEach(b => b.onclick = () => { const k = b.dataset.sr; S.spare[k]--; S.stone += SELL_ROBE[k]; toast(`Đổi ${OUTFITS[ROBE_DROP[k]][0]} lấy ${SELL_ROBE[k]} linh thạch.`); save(); openSell(); });
@@ -2619,7 +2624,7 @@ function openWepShop(sk) {
   const m = document.getElementById('cult'), own = S.weps || [];
   const rows = [...own.filter(k => !SHOP_WEP.some(r => r[0] === k)).map(k => [k, 0, wepMul(k)]), ...SECT_SHOP[sk], ...GEAR_SHOP];
   m.innerHTML = `<h3>Binh khí ${SECTS[sk].n}</h3><p style="margin:0;font-size:13px">Có ${bacHTML(S.bac)}. Bạc rơi từ mọi yêu thú. Vũ khí đắt hơn thì mọi đòn và chiêu đều mạnh hơn: đồ của phái giá 300, 500, 700 bạc; mười bốn món đại bậc từ 200 tới 100.000 bạc, mở dần tới Anh Biến. Vũ khí mua chỉ tăng sát thương; phóng phi kiếm, linh phù, đầu lâu thì học ở Đại đệ tử. Vũ khí dư đem đổi linh thạch ở Sư huynh thu đồ.</p><ul>${rows.map(([k, c, mul]) => { const has = own.includes(k), on = hero.weapon === k;
-    return `<li><canvas data-w="${k}" width="34" height="34" style="image-rendering:pixelated"></canvas><span style="flex:1">${wepName(k)}<br><small>sát thương x${mul.toFixed(2).replace(/\.?0+$/, '')}${gearText(k) ? ' · ' + gearText(k) : ''} · ${has ? 'đã có' : 'giá ' + c + ' bạc'}${wepReq(k) ? ' · dùng từ ' + wepReqTxt(k) : ''}</small></span><button data-k="${k}" ${on || !wepOk(k) || (!has && (S.bac || 0) < c) ? 'disabled' : ''}>${on ? 'Đang dùng' : !wepOk(k) ? 'Chưa đủ tầng' : has ? 'Dùng' : 'Mua'}</button></li>`; }).join('')}</ul><div class="row2"><button id="cuX">Đóng</button></div>`;
+    return `<li><canvas data-w="${k}" width="40" height="40" style="image-rendering:pixelated"></canvas><span style="flex:1">${wepName(k)}<br><small>sát thương x${mul.toFixed(2).replace(/\.?0+$/, '')}${gearText(k) ? ' · ' + gearText(k) : ''} · ${has ? 'đã có' : 'giá ' + c + ' bạc'}${wepReq(k) ? ' · dùng từ ' + wepReqTxt(k) : ''}</small></span><button data-k="${k}" ${on || !wepOk(k) || (!has && (S.bac || 0) < c) ? 'disabled' : ''}>${on ? 'Đang dùng' : !wepOk(k) ? 'Chưa đủ tầng' : has ? 'Dùng' : 'Mua'}</button></li>`; }).join('')}</ul><div class="row2"><button id="cuX">Đóng</button></div>`;
   m.querySelectorAll('canvas[data-w]').forEach(c => c.getContext('2d').drawImage(weapon(c.dataset.w), 0, 0));
   m.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k, sw = SHOP_WEP.find(r => r[0] === k); if (!own.includes(k)) { if (!sw || (S.bac || 0) < sw[1]) return; S.bac -= sw[1]; toast(`Mua ${wepName(k)}.`); } ownWep(k); save(); openWepShop(sk); });
   m.querySelector('#cuX').onclick = () => m.hidden = true; m.hidden = false; stopMed();

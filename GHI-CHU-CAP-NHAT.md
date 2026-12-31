@@ -26,6 +26,11 @@
 - Hiệu ứng chiêu tô theo hệ (`tools/xpack/make.py` ra `src/img/fx/xf-*.png`): Kim mưa kiếm, Mộc hoa sen, Thủy băng, Hỏa phượng hoàng, Thổ gai đá (`SKF`); Ngũ Hành Châu có thái cực, đột phá có cột sáng, thiên kiếp có sét mới, quái cào có vết vuốt.
 - Chạy lại tool cần bộ pack đã giải nén: `XPACK=<thư mục pack> python3 tools/beastgen/full.py src/img/xp`, `python3 -I tools/tall/pose.py <pack> src/img/xp`, `python3 -I tools/xpack/make.py <pack> src`.
 
+## Hình vật phẩm, vũ khí, trang phục và bản đồ, 31/12 (tự vẽ bằng mã, không dùng ảnh ngoài)
+- `src/items2.js`: hình 40px riêng cho từng vật phẩm, vũ khí, trang phục; hình cầm tay vẽ cùng bảng `WEP`. Chỉ số không đổi.
+- `src/lands.js`: cây, bụi, đá, mái ngói, vũng bùn, núi xa. Bãi có `wall` được khép bằng vách đá (`LAND.cliffs`) thay cho hàng đá xếp ô; mảnh chắn quá nhỏ thì mở ra (`LAND.specks`).
+- Hai file nạp sau cùng và ghi đè hàm cũ (`itemIcon`, `weapon`, `tree`, `roof`, `pcEnv`...); mỗi file tự kiểm bằng `console.assert` lúc nạp.
+
 ## Chưa làm (theo file `Tong_Hop_20_..._v7_CoSkill.xlsx`)
 - [ ] Đồ và vũ khí 15–20. Game mới tới Vấn Đỉnh: bậc Đại Thừa, Đạp Thiên cần thêm cảnh giới.
 - [ ] Bộ Ngũ Hành: phiên, phù, Ngũ Hành Châu (10 món) và trượng mẫu gốc.
