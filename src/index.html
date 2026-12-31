@@ -1282,7 +1282,7 @@ const btPic = k => FXP.icon(WSK[k][7]) || itemIcon(k); // the button of a skill:
 function barIcons() {
   const armed = !!S && S.r >= 1 && !!hero.weapon, w = armed ? hero.weapon : !S || S.r < 1 ? 'fist' : 'sword', e = (S && S.r >= 1 && heMain()) || 'none';
   if (w !== barWep) { barWep = w; setIcon(spaceBtn, armed ? MUC.pic(weapon(hero.weapon), 3) : drawnIcon(w === 'fist' ? 'fist' : 'basic')); }
-  btSet().forEach((k, i) => { const b = btBtns[i]; if (!k || S.r < 1) k = ''; if (b.k === k) return; b.k = k; b.hidden = !k; if (k) { setIcon(b, btPic(k)); b.querySelector('.tip').textContent = `${WSK[k][0]}: tốn ${wskPct(k)}% linh lực`; } });
+  btSet().forEach((k, i) => { const b = btBtns[i]; if (!k || S.r < 1) k = ''; if (b.k === k) return; b.k = k; b.hidden = !k; if (k) { setIcon(b, btPic(k)); b.querySelector('.tip').textContent = `${WSK[k][0]}: tốn ${wskMp(k)} linh lực`; } });
   if (e !== barEl) { barEl = e; setIcon(skBtn, drawnIcon(e)); skBtn.querySelector('.tip').textContent = e === 'none' ? 'Tuyệt kỹ ngũ hành: vào môn phái, có linh căn mới dùng được' : `${SKN[e]} (hệ ${NH[e][0]}): tốn linh lực, không chờ hồi chiêu`; }
 }
 document.querySelectorAll('canvas[data-ic]').forEach(c => { c.width = c.height = 128; c.getContext('2d').drawImage(drawnIcon(c.dataset.ic), 0, 0); });
@@ -1534,7 +1534,7 @@ function castSkill(auto) {
   return true;
 }
 // bí tịch: the skills carried on keys 3, 4, 5 (S.bton), their tầng in S.bt; the table is in wskill.js
-const btLv = k => (S.bt || {})[k] | 0, wskCost = k => Math.round(mpBase() * wskPct(k) / 100), btSet = () => Array.from({ length: WSK_KEYS }, (_, i) => { const k = (S && S.bton || [])[i]; return WSK[k] ? k : null; }); // one place for each key, null where it is empty
+const btLv = k => (S.bt || {})[k] | 0, wskCost = k => wskMp(k), btSet = () => Array.from({ length: WSK_KEYS }, (_, i) => { const k = (S && S.bton || [])[i]; return WSK[k] ? k : null; }); // one place for each key, null where it is empty
 // put a skill (null: nothing) on key 3 + i; when it was on another key the two change places
 function btPut(i, k) { const on = btSet(), j = k ? on.indexOf(k) : -1; if (j >= 0) on[j] = on[i]; on[i] = k; S.bton = on; save(); renderBag(); toast(k ? `Phím ${3 + i}: ${WSK[k][0]}.` : `Phím ${3 + i} để trống.`); }
 const btOk = k => (S.btold || []).includes(k) || S.r > WSK[k][10][0] || (S.r === WSK[k][10][0] && (S.s | 0) >= WSK[k][10][1]); // btold: known before the books, so kept whatever the realm
@@ -1598,7 +1598,7 @@ function castWep(i = 0, auto) {
   const [name, , he, shape, pct, n, , , E] = row, col = WSK_COL[he], W0 = W, foes = auto ? [w] : W.mon.filter(o => !o.dead && (o === w || !o.duel)); // on its own it strikes only the foe it is fighting
   if (E.blink && !pvp) { const d = Math.hypot(w.x - hero.x, w.y - hero.y) || 1, x = w.x - (w.x - hero.x) / d * 30, y = w.y - (w.y - hero.y) / d * 30; if (d > 40 && walkable(x | 0, y | 0)) { sheet('arcane-teleport-in', hero.x, hero.y + 2); hero.x = x; hero.y = y; hero.tx = hero.path = null; } }
   const L = wskHits(k, foes, w, hero), fan = shape === 'fan' && wskFan(foes, w, hero), s0 = src, m0 = skMul, hp = hero.hp / hpMax(), sure = wb('sure');
-  hero.mp = Math.min(mpMax(), hero.mp - c + ((E.mp || 0) + (E.mpHit || 0) * Math.min(5, L.length)) * mpMax()); stopMed(); face(w); hero.cast = .4; hero.pose = wepPose(hero.weapon); hero.ring = .8; Snd.play('sword'); tell(k, [w, ...L.filter(o => o !== w)]);
+  hero.mp = Math.min(mpMax(), hero.mp - c + Math.min(c / 2, ((E.mp || 0) + (E.mpHit || 0) * Math.min(5, L.length)) * mpMax())); // points are cheap next to a big pool: what comes back never passes half the price stopMed(); face(w); hero.cast = .4; hero.pose = wepPose(hero.weapon); hero.ring = .8; Snd.play('sword'); tell(k, [w, ...L.filter(o => o !== w)]);
   if (sure) hero.wb.sure = 0;
   if (!pvp) { if (E.heal) hero.hp = Math.min(hpMax(), hero.hp + hpMax() * E.heal); const B = hero.wb = { ...hero.wb }; for (const m of ['up', 'dodge', 'guard', 'hot']) if (E[m]) B[m] = [E[m][0], T + E[m][1]]; if (E.shield) B.shield = [Math.round(hpMax() * E.shield), T + 8]; if (E.sure) B.sure = [1, T + 12]; }
   wskShow(k, hero, w); src = name; skMul = wskMul(btLv(k));
@@ -1616,14 +1616,13 @@ function castWep(i = 0, auto) {
 }
 // a burst on those near o, pct % ATK each
 const splash = (o, R, pct, col) => { burstAt(o.x, o.y, col, R); for (const q of W.mon) if (q !== o && !q.dead && !q.duel && Math.hypot(q.x - o.x, q.y - o.y) < R) hurt(q, WSK_ATK * pct / 100); };
-// the strongest skill there is linh lực for; common beasts are not worth the last of it
-const btBest = w => btSet().map((k, i) => k && [i, WSK[k][4] * WSK[k][5] * wskMul(btLv(k)) * (WSK[k][3] === 'fan' ? 3 : 1), wskCost(k)]).filter(b => b && (hero.mp || 0) >= b[2] * (w.boss ? 1 : 4)).sort((a, b) => b[1] - a[1])[0];
+// self-fight (Ahn 31/12): plain blows, and between two of them the next skill in key order 1, 2, 3, 4, 5 that there is linh lực for; common beasts are not worth the last of it
+const autoRot = w => { const k = w.boss ? 1 : 4, L = [[skCost(), () => castSkill(true)], [orbCost(), () => castOrb(true)], ...btSet().map((b, i) => b && [wskCost(b), () => castWep(i, true)])];
+  for (let j = 0; j < L.length; j++) { const s = L[(hero.rot | 0) % L.length]; hero.rot = ((hero.rot | 0) + 1) % L.length; if (s && (hero.mp || 0) >= s[0] * k && s[1]()) return true; } return false; };
 function autoFight(dt) {
   const R = reachOf(), w = focus(R); if (!w || Math.hypot(w.x - hero.x, w.y - hero.y) > R + 10) return;
-  if (w.boss && hero.cast <= 0 && castOrb(true)) return; // the orb streak on a boss whenever it is ready
-  if (hero.cast <= 0) { const b = btBest(w); if (b && castWep(b[0], true)) return; } // a skill from the books, whenever one is ready
-  if (hero.cast <= 0 && (hero.mp || 0) >= skCost() * (w.boss ? 1 : 4) && castSkill(true)) return; // the skill when there is mana to spare, at once on a boss
-  if (hero.atk <= 0) basic();
+  if (hero.cast <= 0 && hero.rotOk && autoRot(w)) { hero.rotOk = 0; return; }
+  if (hero.atk <= 0) { basic(); hero.rotOk = 1; }
 }
 // ---------- little scenes in world space ----------
 // a scene: it moves itself (upd), draws itself (draw) and lands blows when its time comes
