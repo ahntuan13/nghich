@@ -27,6 +27,6 @@ for (const k in XB) { const [w, h, , name, sh, fly] = XB[k]; BEAST[k] = { w, h, 
 function xbeast(k, f) {
   const [w0, h0, n] = XB[k], z = XB_HD[k] || 1, w = Math.round(w0 * z), h = Math.round(h0 * z), im = XB_IMG[k], key = k + f; if (XB_C[key]) return XB_C[key];
   const c = document.createElement('canvas'); c.width = w; c.height = h; if (!im.complete || !im.naturalWidth) return c;
-  const i = f < 4 ? n + (f % n) : (f - 4) % n; c.getContext('2d').drawImage(im, i * w, 0, w, h, 0, 0, w, h); return XB_C[key] = c;
+  const i = f < 4 ? n + (f % n) : (f - 4) % n; c.getContext('2d').drawImage(im, i * w, 0, w, h, 0, 0, w, h); return XB_C[key] = PL.figure(c);
 }
 console.assert(Object.keys(XB).every(k => BEAST[k] && BEAST[k].w > 0), 'xianxia beasts');

@@ -13,6 +13,12 @@
 5. **14 bộ đồ, 14 vũ khí** từ Ngưng Khí tới Anh Biến: toàn bộ tên, bậc, giá, chỉ số, màu nằm trong `src/gear.js`;
    hình cắt bằng `tools/gear/cut.py` ra `src/img/xp/gear.png`.
 
+## Làm đẹp hình ảnh, 31/12 (`src/polish.js`)
+- Mặt đất (`PL.ground`): bóng đổ dưới cây, nhà; mảng cỏ sáng tối, cỏ cao, hoa và lá rụng theo mùa. Vẽ một lần lúc dựng bản đồ, không đụng màu nước vì sóng dò theo màu đó.
+- Người, quái (`PL.figure`): ánh sáng viền từ trái trên. Quái Vương tô đỏ giữ nét (`PL.king`). Linh khí theo hệ và cảnh giới (`PL.qi`).
+- Chiêu (`PL.burst`, `PL.lightOf`): vòng chấn động, ánh sáng hắt xuống đất, vòng phép theo màu hệ.
+- Trời (`PL.sky`): bóng mây ban ngày (tắt ở đồ họa nhẹ), bốn góc tối; đêm xanh hơn.
+
 ## Chưa làm (theo file `Tong_Hop_20_..._v7_CoSkill.xlsx`)
 - [ ] Đồ và vũ khí 15–20. Game mới tới Vấn Đỉnh: bậc Đại Thừa, Đạp Thiên cần thêm cảnh giới.
 - [ ] Bộ Ngũ Hành: phiên, phù, Ngũ Hành Châu (10 món) và trượng mẫu gốc.

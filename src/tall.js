@@ -22,7 +22,7 @@ function npcSprite(who, pose, f, view) {
   if (NPC_C[k]) return NPC_C[k];
   const c = document.createElement('canvas'); c.width = NPC_FW; c.height = NPC_FH; c.foot = NPC_FOOT;
   c.getContext('2d').drawImage(TALL.src.npc, col * NPC_FW, who * NPC_FH, NPC_FW, NPC_FH, 0, -bob, NPC_FW, NPC_FH);
-  return NPC_C[k] = c;
+  return NPC_C[k] = PL.figure(c);
 }
 TALL.ready = () => Object.values(TALL.src).every(i => i.complete && i.naturalWidth);
 TALL.px = {}; // decoded pixels of each sheet, read once
@@ -59,7 +59,7 @@ function tallCut(sheet, map, sx, sy, w, h, L, sit) {
     if (col) { o[j] = col[0]; o[j + 1] = col[1]; o[j + 2] = col[2]; } else { o[j] = S.d[i]; o[j + 1] = S.d[i + 1]; o[j + 2] = S.d[i + 2]; }
     o[j + 3] = 255;
   }
-  q.putImageData(out, 0, 0); return c;
+  q.putImageData(out, 0, 0); return PL.figure(c);
 }
 // a beard that leaves the face its mouth: two thin moustaches, the lips between them, and a tuft that starts at the chin
 // and narrows to a point (a solid block from the nose down read as a cloth mask). Rows are [first column, width] from the chin.
