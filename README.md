@@ -20,6 +20,7 @@ Hình, nhạc và phông chữ dùng trong game, cùng giấy phép của chúng
   - `chars.js`, `tall.js`, `outfits.js`: người (dáng chibi của NPC, nhân vật cao của người chơi), trang phục theo bậc.
   - `beasts*.js`, `xbeasts.js`: quái và boss. `items.js`, `rules.js`: vật phẩm, boss, luật chơi, cấp và cảnh giới.
   - `village2.js`, `city2.js`, `sect.js`, `sect2.js`, `world.js`, `worldmap.js`: thôn, Thành Triệu Quốc, môn phái, bản đồ thế giới.
+  - `polish.js`: lớp làm đẹp chung: bóng đổ, cỏ hoa, ánh sáng viền, linh khí, mây.
   - `farm.js`, `linhthu.js`: hình vật nuôi và cây Linh Lực vẽ sẵn. `cloud.js`: lưu lên mây (Firebase).
   - `img/`, `audio/`, `fonts/`, `music.js`: hình, âm thanh, phông chữ.
   - Mở `src/index.html` qua một máy chủ web (ví dụ `python3 -m http.server` trong thư mục `src`) là chơi được bản chia file, có thêm công cụ thử.
