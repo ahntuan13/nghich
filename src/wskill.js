@@ -1,52 +1,110 @@
-// The skill of each weapon (key 3; Ahn 31/12: chiêu thức riêng cho từng vũ khí). Rows marked with a number are that row of the sheet
-// "Skill (32 Chiêu Thức)" in Ahn's Tong_Hop_20..._v7_CoSkill.xlsx: name, % ATK, linh lực and marks. The unnumbered seven have no row there
-// and are ours. The other fifteen rows wait for weapons the game does not have yet. The three sect weapons keep theirs (bí tịch, giftHit).
-// key: [name, line, shape, % ATK a hit, hits, reach, linh lực, sheet (fxsheets.js), marks]
-// linh lực: the sheet's "Tốn mana", as a share of the pool (4 = 4%), so it weighs the same at every realm (Ahn: lượng linh lực, không phải hồi chiêu)
-// 100% ATK = one plain volley (WSK_ATK). shape: one = the foe alone; ring = all within reach of the foe; nova = of the hero; line = all on the way, reach wide
-// marks on the foe: slow, stun (seconds; half on a boss), dot [% ATK a second, seconds], weak [share more it takes, seconds], push (px, minus pulls in), max (foes struck)
-// marks on the blow: pierce, beast, high (over 80% khí huyết), lost (up to that much more as khí huyết runs out), crit (chance to double), burst (a kill bursts on those near)
-// marks on the hero: heal, shield (shares of khí huyết), mp (share of linh lực), mpHit (the same for each foe struck), up [share, seconds], dodge [chance, seconds], blink, thrift (cost times)
-// The game has no armour, so xuyên giáp and phá giáp are that much more damage.
+// Bí tịch (Ahn 31/12: vũ khí không đi kèm chiêu, chiêu là học): the forty skills, each a book of its own that beasts and bosses leave behind.
+// bt1..bt32 are the rows of Ahn's table, bt33 Bạch Kim Tam Long Phá, bt34..bt40 the seven of ours that weapons used to carry.
+// id: [name, line, element, shape, % ATK a hit, hits, reach, sheet (fxsheets.js), marks, colour (QUAL in loot.js), realm that can use it, the weapon that carried it]
+// 100% ATK = one plain volley (WSK_ATK). shape: one = the foe alone; ring = all within reach of the foe; nova = of the hero; line = all on the way, reach wide; fan = three lanes (wskFan)
+// colour: up to Kết Đan by strength; from Nguyên Anh on only tím and vàng, vàng for three gifts or more, or 400% ATK and up (Ahn: hiếm và siêu hiếm, theo số tính năng)
+// marks on the foe: slow, stun (seconds; half on a boss), dot [% ATK a second, seconds], pile (the dot adds up, three times at most), weak [share more it takes, seconds], push (px, minus pulls in), max (foes struck),
+//   purge (a boss stops healing), noheal (its healing a third less, seconds)
+// marks on the blow: pierce, beast, ghost, vsBoss, high (over 80% khí huyết), low (under half), lost (up to that much more as khí huyết runs out), crit (chance to double), haste (a crit takes seconds off the wait), burst (a kill bursts on those near)
+// marks on the hero: heal, shield (shares of khí huyết), hot [share a second, seconds], mp (share of linh lực), mpHit (the same for each foe struck), up [share, seconds], dodge, guard [share, seconds], sure (the next blow crits), blink, thrift (cost times)
+// The game has no armour, so xuyên giáp and phá giáp are that much more damage; nothing pushes, freezes or shields but the hero, so miễn đẩy lùi, miễn băng giá and phá khiên have nothing to act on yet.
 'use strict';
 const WSK = {
-  thanhcuong: ['Liên Hoàn Tam Trảm', 'Ba nhát kiếm nối nhau.', 'one', 45, 3, 0, 5, 'melee-x-slash', {}],
-  xichdong: ['Xích Đồng Phá Quân', 'Kiếm quang xẻ một đường thẳng, để lại vết cháy.', 'line', 150, 1, 26, 6, 'melee-blade-beam-slash', { dot: [10, 2] }],
-  huyenthiet: ['Huyền Thiết Đoạn Nhạc', 'Kiếm nặng bổ xuống, đất quanh mục tiêu nứt ra.', 'ring', 165, 1, 60, 7, 'nature-earth-spike', { stun: .8 }],
-  thapluc: ['Mộc Phược Hồn Phù', 'Dán phù dây leo trói 2 giây, độc cộng dồn và hút lại khí huyết.', 'one', 180, 1, 0, 7, 'nature-vine-snare', { stun: 2, dot: [15, 3], heal: .03 }], // 28
-  thaplam: ['Huyền Thủy Băng Ấn', 'Mảnh băng nảy thêm 2 mục tiêu, làm chậm, tốn ít linh lực hơn 10%.', 'ring', 200, 1, 90, 6, 'ice-frost-nova', { slow: 2.5, max: 3, thrift: .9 }], // 29
-  thaptim: ['Tử Lôi Liên Phù', 'Ba lá lôi phù gọi sét đánh lan.', 'ring', 58, 3, 60, 7, 'lightning-lightning-strike', { stun: .4 }],
-  phienluc: ['Âm Phong Quét Hồn', 'Gió âm quanh mình thổi bật kẻ địch.', 'nova', 140, 1, 110, 7, 'wind-tornado', { push: 34, slow: 2 }],
-  phienlam: ['Huyền Minh Hàn Triều', 'Sóng hàn triều quanh mình, đóng băng 1.5 giây rồi làm chậm.', 'nova', 240, 1, 110, 9, 'ice-frost-nova', { stun: 1.5, slow: 3.5 }], // 24
-  phientim: ['Vạn Quỷ Dạ Hành', 'Bầy quỷ tràn qua, hút khí huyết về.', 'ring', 100, 2, 66, 8, 'impacts-death-poof', { heal: .05 }],
-  g_moc: ['Thanh Mộc Trảm', 'Vòng cung mộc khí, hồi nhẹ linh lực, +8% sát thương trong 3 giây.', 'ring', 140, 1, 44, 4, 'melee-blade-beam-slash', { mp: .02, up: [.08, 3] }], // 1
-  g_hoa: ['Xích Hỏa Liêm Đao', 'Quét lửa hình bán nguyệt, thiêu đốt 20% ATK mỗi giây trong 3 giây.', 'ring', 165, 1, 56, 5, 'fire-fire-pillar', { dot: [20, 3] }], // 2
-  g_huyen: ['Huyền Thiết Phá Sơn', 'Đập xuống đất, phá giáp 10% và đẩy lùi quái thường.', 'ring', 190, 1, 64, 6, 'xf-stone_spike', { weak: [.1, 3], push: 34 }], // 3
-  g_bang: ['Hàn Băng Phiến Vũ', 'Quạt luồng tinh thể băng, làm chậm 2.5 giây.', 'line', 175, 1, 44, 6, 'xf-frost_shard', { slow: 2.5 }], // 4
-  g_nhac: ['Chấn Nhạc Nhất Kích', 'Nện chùy, đất quanh mình rung lên, làm choáng cả đám.', 'nova', 180, 1, 100, 7, 'nature-earth-spike', { stun: 1 }],
-  g_lan: ['Kim Lân Phá Giáp', 'Đâm thẳng xuyên thấu, xuyên giáp 15%, +20% sát thương lên yêu thú.', 'line', 210, 1, 26, 5, 'melee-blade-beam-slash', { pierce: .15, beast: .2 }], // 5
-  g_uminh: ['U Minh Phệ Hồn', 'Xoáy hồn phách hút địch lại, giảm 12% phòng thủ, hồi linh lực theo số mục tiêu trúng.', 'ring', 185, 1, 80, 7, 'wind-tornado', { push: -30, weak: [.12, 4], mpHit: .01 }], // 6
-  g_cuong: ['Thiên Cương Khai Địa', 'Bổ rìu chấn động quanh mình, choáng 1.2 giây, +10% sát thương khi khí huyết trên 80%.', 'nova', 240, 1, 110, 8, 'nature-earth-spike', { stun: 1.2, high: .1 }], // 7
-  g_loi: ['Tử Tiêu Lôi Ngục', 'Trận lôi đánh lan 5 mục tiêu, tê liệt 1 giây. Chí mạng thì hồi chiêu nhanh hơn 1 giây.', 'ring', 250, 1, 90, 8, 'lightning-lightning-strike', { stun: 1, max: 5, crit: .18, haste: 1 }], // 8
-  g_lien: ['Thanh Liên Song Trảm', 'Hai đạo kiếm khí hoa sen đan chéo, +15% né trong 2 giây.', 'line', 145, 2, 28, 6, 'xf-lotus', { dodge: [.15, 2] }], // 9
-  g_sat: ['Huyết Sát Đoạt Mệnh', 'Hút 10% khí huyết, xuất huyết 3 giây, càng mất máu đánh càng đau.', 'one', 270, 1, 0, 7, 'melee-x-slash', { heal: .1, dot: [20, 3], lost: .3 }], // 10
-  g_kich: ['Cực Cảnh Diệt Hồn', 'Bộc phát Huyết Thiêu, xuyên giáp 22%, nổ máu lan khi hạ gục.', 'one', 310, 1, 0, 9, 'impacts-crit-hit', { pierce: .22, dot: [20, 3], burst: 60 }], // 11
-  g_roi: ['Vạn Thú Triệu Lai', 'Linh ảnh yêu thú cắn xé, trói chân 2 giây, hồi 8% khí huyết.', 'ring', 280, 1, 70, 10, 'xf-tiger_claw', { stun: 2, heal: .08 }], // 12
-  g_truong: ['Tinh Thần Vẫn Lạc', 'Mưa sao băng diện rộng, khiên Tinh Quang bằng 10% khí huyết.', 'ring', 80, 4, 90, 10, 'xf-tribulation', { shield: .1 }], // 13
-  g_dao: ['Hư Không Đoạn Nhai', 'Dịch chuyển tới chém rách không gian, xuyên giáp 25%.', 'line', 350, 1, 40, 9, 'melee-blade-beam-slash', { pierce: .25, blink: 1 }], // 14
+  bt1: ['Thanh Mộc Trảm', 'Vòng cung mộc khí, hồi 2% linh lực, +8% sát thương trong 3 giây.', 'moc', 'ring', 140, 1, 44, 'melee-blade-beam-slash', { mp: .02, up: [.08, 3] }, 0, [1, 0], 'g_moc'],
+  bt2: ['Xích Hỏa Liêm Đao', 'Quét lửa hình bán nguyệt, thiêu đốt 20% ATK mỗi giây trong 3 giây.', 'hoa', 'ring', 165, 1, 56, 'fire-fire-pillar', { dot: [20, 3] }, 1, [1, 6], 'g_hoa'],
+  bt3: ['Huyền Thiết Phá Sơn', 'Đập xuống đất, phá giáp 10% và đẩy lùi quái thường.', 'tho', 'ring', 190, 1, 64, 'xf-stone_spike', { weak: [.1, 3], push: 34 }, 2, [2, 0], 'g_huyen'],
+  bt4: ['Hàn Băng Phiến Vũ', 'Quạt luồng tinh thể băng, làm chậm 2,5 giây.', 'thuy', 'line', 175, 1, 44, 'xf-frost_shard', { slow: 2.5 }, 1, [2, 2], 'g_bang'],
+  bt5: ['Kim Lân Phá Giáp', 'Đâm thẳng xuyên thấu, xuyên giáp 15%, +20% sát thương lên yêu thú.', 'kim', 'line', 210, 1, 26, 'melee-blade-beam-slash', { pierce: .15, beast: .2 }, 2, [3, 0], 'g_lan'],
+  bt6: ['U Minh Phệ Hồn', 'Xoáy hồn phách hút địch lại, giảm 12% phòng thủ, hồi 1% linh lực mỗi mục tiêu trúng đòn.', 'ma', 'ring', 185, 1, 80, 'wind-tornado', { push: -30, weak: [.12, 4], mpHit: .01 }, 2, [3, 1], 'g_uminh'],
+  bt7: ['Thiên Cương Khai Địa', 'Bổ rìu chấn động quanh mình, choáng 1,2 giây, +10% sát thương khi khí huyết trên 80%.', 'tho', 'nova', 240, 1, 110, 'nature-earth-spike', { stun: 1.2, high: .1 }, 2, [3, 3], 'g_cuong'],
+  bt8: ['Tử Tiêu Lôi Ngục', 'Trận lôi đánh lan 5 mục tiêu, tê liệt 1 giây. Chí mạng thì hồi chiêu nhanh hơn 1 giây.', 'loi', 'ring', 250, 1, 90, 'lightning-lightning-strike', { stun: 1, max: 5, crit: .18, haste: 1 }, 3, [4, 0], 'g_loi'],
+  bt9: ['Thanh Liên Song Trảm', 'Hai đạo kiếm khí hoa sen đan chéo, +15% né trong 2 giây.', 'moc', 'line', 145, 2, 28, 'xf-lotus', { dodge: [.15, 2] }, 3, [4, 1], 'g_lien'],
+  bt10: ['Huyết Sát Đoạt Mệnh', 'Hút 10% khí huyết, xuất huyết 3 giây, càng mất máu đánh càng đau.', 'ma', 'one', 270, 1, 0, 'melee-x-slash', { heal: .1, dot: [20, 3], lost: .3 }, 4, [4, 2], 'g_sat'],
+  bt11: ['Cực Cảnh Diệt Hồn', 'Bộc phát Huyết Thiêu, xuyên giáp 22%, nổ máu lan khi hạ gục.', 'ma', 'one', 310, 1, 0, 'impacts-crit-hit', { pierce: .22, burst: 60 }, 3, [5, 0], 'g_kich'],
+  bt12: ['Vạn Thú Triệu Lai', 'Linh ảnh yêu thú cắn xé, trói chân 2 giây, hồi 8% khí huyết.', 'moc', 'ring', 280, 1, 70, 'xf-tiger_claw', { stun: 2, heal: .08 }, 3, [5, 1], 'g_roi'],
+  bt13: ['Tinh Thần Vẫn Lạc', 'Mưa sao băng diện rộng, khiên Tinh Quang bằng 10% khí huyết.', 'tinh', 'ring', 80, 4, 90, 'xf-tribulation', { shield: .1 }, 3, [5, 3], 'g_truong'],
+  bt14: ['Hư Không Đoạn Nhai', 'Dịch chuyển tới chém rách không gian, xuyên giáp 25%, giảm 35% hồi máu của địch.', 'tinh', 'line', 350, 1, 40, 'melee-blade-beam-slash', { pierce: .25, blink: 1, noheal: 5 }, 4, [6, 0], 'g_dao'],
+  bt15: ['Thái Dương Chân Hỏa', 'Nổ vòng sáng thái dương quanh mình, +40% sát thương lên Ma và Quỷ.', 'hoa', 'nova', 380, 1, 130, 'fire-fire-pillar', { ghost: .4 }, 3, [6, 1]],
+  bt16: ['Cửu U Hắc Diễm', 'Sóng hắc diễm xuyên 30% giáp, hút 10% khí huyết, giảm 20% phòng thủ.', 'ma', 'line', 410, 1, 48, 'impacts-death-poof', { pierce: .3, heal: .1, weak: [.2, 4] }, 4, [6, 3]],
+  bt17: ['Hỗn Độn Khai Thiên', 'Kiếm khí hỗn độn xóa phép hồi máu của địch, giảm 20% sát thương nhận trong 3 giây.', 'tinh', 'line', 460, 1, 48, 'melee-blade-beam-slash', { purge: 1, guard: [.2, 3] }, 4, [7, 0]],
+  bt18: ['Cổ Thần Phá Tinh', 'Địa chấn khắp màn hình, choáng 1,8 giây, +40% sát thương lên boss.', 'tho', 'nova', 500, 1, 480, 'nature-earth-spike', { stun: 1.8, vsBoss: .4 }, 4, [7, 0]],
+  bt19: ['Vô Cực Kiếm Trận', 'Kiếm trận tự động trảm kích, hồi 20% linh lực, đòn kế tiếp chắc chắn chí mạng.', 'tinh', 'ring', 110, 5, 90, 'xf-sword_rain', { mp: .2, sure: 1 }, 4, [7, 2]],
+  bt20: ['Đạp Thiên Nhất Kiếm', 'Kiếm khí xuyên cả bản đồ, xuyên giáp 50%.', 'kim', 'line', 680, 1, 60, 'melee-blade-beam-slash', { pierce: .5, far: 2000 }, 4, [7, 3]],
+  bt21: ['Tinh Vân Xuyên Phá', 'Giáo tinh vân xoáy xuyên thấu, vệt sao để lại làm chậm địch.', 'tinh', 'line', 340, 1, 34, 'xf-tribulation', { slow: 3 }, 3, [5, 3]],
+  bt22: ['Thái Bạch Kiếm Trận', 'Bốn phi kiếm hộ thân chém kẻ lại gần, xuyên giáp 18%.', 'kim', 'nova', 65, 4, 110, 'xf-sword_rain', { pierce: .18 }, 3, [4, 0]],
+  bt23: ['Vạn Mộc Trường Sinh', 'Hào quang sinh mệnh hồi 2,5% khí huyết mỗi giây trong 4 giây, trói chân địch.', 'moc', 'nova', 190, 1, 110, 'nature-vine-snare', { hot: [.025, 4], stun: 1.5 }, 3, [4, 1]],
+  bt24: ['Huyền Minh Hàn Triều', 'Sóng hàn triều quanh mình, đóng băng 1,5 giây rồi làm chậm.', 'thuy', 'nova', 240, 1, 110, 'ice-frost-nova', { stun: 1.5, slow: 3.5 }, 3, [4, 0], 'phienlam'],
+  bt25: ['Phần Thiên Hỏa Hải', 'Biển lửa quanh mình thiêu đốt 4 giây, +15% sát thương khi khí huyết dưới một nửa.', 'hoa', 'nova', 290, 1, 120, 'fire-fire-pillar', { dot: [20, 4], low: .15 }, 3, [4, 2]],
+  bt26: ['Hậu Thổ Bất Động', 'Khiên đá bằng 18% khí huyết, chấn động làm choáng 0,6 giây.', 'tho', 'nova', 220, 1, 110, 'nature-earth-spike', { shield: .18, stun: .6 }, 3, [4, 2]],
+  bt27: ['Canh Kim Phù Kiếm', 'Ba đạo phù kiếm xuyên thấu, 20% chí mạng.', 'kim', 'line', 73, 3, 28, 'melee-blade-beam-slash', { crit: .2 }, 3, [3, 0]],
+  bt28: ['Mộc Phược Hồn Phù', 'Dán phù dây leo trói 2 giây, độc cộng dồn và hút lại khí huyết.', 'moc', 'one', 180, 1, 0, 'nature-vine-snare', { stun: 2, dot: [15, 3], pile: 1, heal: .03 }, 3, [3, 1], 'thapluc'],
+  bt29: ['Huyền Thủy Băng Ấn', 'Mảnh băng nảy thêm 2 mục tiêu, làm chậm, tốn ít linh lực hơn 10%.', 'thuy', 'ring', 200, 1, 90, 'ice-frost-nova', { slow: 2.5, max: 3, thrift: .9 }, 3, [3, 0], 'thaplam'],
+  bt30: ['Xích Viêm Bạo Phù', 'Trận phù lửa nổ lan, thiêu đốt 4 giây, giảm 10% phòng thủ.', 'hoa', 'ring', 245, 1, 70, 'fire-fire-pillar', { dot: [20, 4], weak: [.1, 4] }, 3, [3, 2]],
+  bt31: ['Trấn Nhạc Thạch Ấn', 'Ấn đá từ trên cao đè xuống, choáng 1 giây, bớt 15% sát thương nhận trong 3 giây.', 'tho', 'ring', 210, 1, 64, 'xf-stone_spike', { stun: 1, guard: [.15, 3] }, 3, [3, 3]],
+  bt32: ['Vạn Tượng Đồng Quy', 'Năm linh châu hợp nhất nổ đa hệ, hồi 5% khí huyết và linh lực, bớt 25% sát thương nhận trong 3 giây.', 'tinh', 'ring', 84, 5, 100, 'xf-taiji', { heal: .05, mp: .05, guard: [.25, 3] }, 4, [6, 0]],
+  bt33: ['Bạch Kim Tam Long Phá', 'Ba luồng chưởng hình rồng bạch kim lao theo hình quạt hẹp, xuyên qua mục tiêu, mỗi mục tiêu sau yếu đi 30%. Toái Giáp: địch chịu thêm 15% sát thương trong 4 giây; chí mạng xuyên thêm giáp. Cả ba rồng trúng một mục tiêu thì nó bị khựng, đẩy lùi và nổ kiếm khí ra xung quanh.', 'kim', 'fan', 110, 1, 24, 'melee-blade-beam-slash', { weak: [.15, 4], crit: .2, crush: .3, stun: .6, push: 26, blast: [60, 56] }, 4, [4, 0]],
+  bt34: ['Liên Hoàn Tam Trảm', 'Ba nhát kiếm nối nhau.', 'kim', 'one', 45, 3, 0, 'melee-x-slash', {}, 0, [1, 1], 'thanhcuong'],
+  bt35: ['Xích Đồng Phá Quân', 'Kiếm quang xẻ một đường thẳng, để lại vết cháy.', 'hoa', 'line', 150, 1, 26, 'melee-blade-beam-slash', { dot: [10, 2] }, 1, [1, 3], 'xichdong'],
+  bt36: ['Huyền Thiết Đoạn Nhạc', 'Kiếm khí nặng bổ xuống, đất quanh mục tiêu nứt ra.', 'tho', 'ring', 165, 1, 60, 'nature-earth-spike', { stun: .8 }, 1, [1, 6], 'huyenthiet'],
+  bt37: ['Tử Lôi Liên Phù', 'Ba lá lôi phù gọi sét đánh lan.', 'loi', 'ring', 58, 3, 60, 'lightning-lightning-strike', { stun: .4 }, 2, [1, 6], 'thaptim'],
+  bt38: ['Âm Phong Quét Hồn', 'Gió âm quanh mình thổi bật kẻ địch.', 'ma', 'nova', 140, 1, 110, 'wind-tornado', { push: 34, slow: 2 }, 0, [1, 1], 'phienluc'],
+  bt39: ['Vạn Quỷ Dạ Hành', 'Bầy quỷ tràn qua, hút khí huyết về.', 'ma', 'ring', 100, 2, 66, 'impacts-death-poof', { heal: .05 }, 2, [1, 6], 'phientim'],
+  bt40: ['Chấn Nhạc Nhất Kích', 'Đất quanh mình rung lên, làm choáng cả đám.', 'tho', 'nova', 180, 1, 100, 'nature-earth-spike', { stun: 1 }, 1, [2, 3], 'g_nhac'],
 };
-const WSK_CD = 4; // seconds between two casts, the same for all: the sheet gives none, and with none a 2 s root would hold a foe for good
+const WSK_CD = 4; // seconds between two casts, the same for all and shared by the three keys: Ahn's table gives none, and with none a 2 s root would hold a foe for good
 const WSK_ATK = 32; // four flying swords of 8
-const WSK_MAX = 3, WSK_UP = .2; // the weapon falls again: the skill climbs a tầng, a fifth stronger each
+const WSK_MAX = 3, WSK_UP = .2; // the same book again: the skill climbs a tầng, a fifth stronger each
+const WSK_KEYS = 3; // skills carried at once: keys 3, 4, 5
+const WSK_COL = { kim: '#ffe9a0', moc: '#7ae8a0', thuy: '#a8e4ff', hoa: '#ff8a40', tho: '#ffc060', loi: '#c090ff', ma: '#ff5a6a', tinh: '#a8c0ff' };
+const GHOSTS = /^(thima|lamthi|hacquy|tuthan|oanhon|daxoa|hoama|jiangshi|hc_|ct_|c2_ta|tamdien)/; // the dead, demons and devils
 const wskMul = t => 1 + WSK_UP * (Math.min(WSK_MAX, Math.max(1, t | 0)) - 1);
-const wskText = k => { const r = WSK[k]; return r ? `Chiêu (phím 3) ${r[0]}: ${r[4] > 1 ? r[4] + '×' : ''}${r[3]}% ATK, tốn ${r[6]}% linh lực, hồi ${WSK_CD} giây. ${r[1]}` : ''; };
+// linh lực, in % of the pool so it weighs the same at every realm: by what the skill does (its damage, reaching many, each gift, what it heals), and whatever linh lực it gives back is paid for,
+// so no skill fills the pool it drinks from (the table's 13 for a skill that returns 20 would have)
+function wskPct(k) {
+  const [, , , shape, pct, n, , , E] = WSK[k], gifts = Object.keys(E).filter(m => !['max', 'far', 'thrift', 'mp', 'mpHit', 'pile', 'haste'].includes(m)).length;
+  return Math.max(3, Math.round((pct * n * (shape === 'fan' ? 3 : 1) / 60 + (shape === 'one' ? 0 : 1) + gifts * .5 + ((E.heal || 0) + (E.shield || 0) + (E.hot ? E.hot[0] * E.hot[1] : 0)) * 10 + (E.mp || 0) * 100 + (E.mpHit || 0) * 200) * (E.thrift || 1)));
+}
+const wskText = k => { const r = WSK[k]; return `${r[3] === 'fan' ? '3 rồng, mỗi rồng ' : r[5] > 1 ? r[5] + '×' : ''}${r[4]}% ATK, tốn ${wskPct(k)}% linh lực, hồi ${WSK_CD} giây. ${r[1]}`; };
 // who is struck: L foes, w the one aimed at, h the hero
 function wskHits(k, L, w, h) {
-  const [, , shape, , , R, , , E] = WSK[k], near = (o, c) => Math.hypot(o.x - c.x, o.y - c.y) <= R; if (shape === 'one') return [w];
-  const dx = w.x - h.x, dy = w.y - h.y, D = Math.hypot(dx, dy) || 1, len = Math.max(D, 200);
+  const [, , , shape, , , R, , E] = WSK[k], near = (o, c) => Math.hypot(o.x - c.x, o.y - c.y) <= R; if (shape === 'one') return [w]; if (shape === 'fan') return [...wskFan(L, w, h).keys()];
+  const dx = w.x - h.x, dy = w.y - h.y, D = Math.hypot(dx, dy) || 1, len = Math.max(D, E.far || 200);
   const hit = L.filter(o => o === w || (shape === 'ring' ? near(o, w) : shape === 'nova' ? near(o, h) : (() => { const px = o.x - h.x, py = o.y - h.y, a = (px * dx + py * dy) / D; return a > 0 && a <= len && Math.abs(px * dy - py * dx) / D <= R; })()));
   return E.max && hit.length > E.max ? hit.sort((a, b) => (b === w) - (a === w) || Math.hypot(a.x - w.x, a.y - w.y) - Math.hypot(b.x - w.x, b.y - w.y)).slice(0, E.max) : hit;
 }
-{ const o = (x, y) => ({ x, y }), h = o(0, 0), a = o(100, 0), b = o(150, 10), c = o(-50, 0), d = o(100, 50), n = (k, w) => wskHits(k, [a, b, c, d], w, h).length;
-  console.assert(n('g_lan', a) === 2 && n('g_sat', a) === 1 && n('g_uminh', a) === 3 && wskHits('thaplam', [d, c, b, o(110, 0), a], a, h)[0] === a && wskHits('thaplam', [d, c, b, o(110, 0), a], a, h).length === 3 && n('g_nhac', a) === 2 && wskMul(0) === 1 && wskMul(9) === 1.4, 'weapon skills');
-  console.assert(Object.entries(WSK).every(([k, r]) => CX_WEP.some(w => w[0] === k) && FXS[r[7]] && !FXS[r[7]].loop === (r[7] !== 'wind-tornado')) && Object.keys(GEAR_WEP).every(k => WSK[k]), 'weapon skill rows'); }
+// the three dragons: lanes a little apart, each going through whoever is on it, .7 of its strength left after each. foe -> [dragons that struck it, their strength together]
+const FAN = [-.2, 0, .2], FAN_LEN = 260, FAN_KEEP = .7;
+function wskFan(L, w, h) {
+  const M = new Map(), a0 = Math.atan2(w.y - h.y, w.x - h.x), R = WSK.bt33[6];
+  for (const da of FAN) { const c = Math.cos(a0 + da), s = Math.sin(a0 + da), at = o => (o.x - h.x) * c + (o.y - h.y) * s;
+    L.filter(o => { const a = at(o); return (a > 0 && a <= FAN_LEN && Math.abs((o.x - h.x) * s - (o.y - h.y) * c) <= R) || (o === w && !da); }).sort((p, q) => at(p) - at(q)).forEach((o, i) => { const v = M.get(o) || [0, 0]; M.set(o, [v[0] + 1, v[1] + FAN_KEEP ** i]); }); }
+  return M;
+}
+
+// ---------- where the books fall ----------
+const wskQ = k => WSK[k][9], wskLvAt = k => heroLvOf(...WSK[k][10]), wskSoon = k => WSK[k][10][0] > GEAR_OPEN; // the rest waits, ready, with its chapter
+const BT_MOB = [.02, .012, .008], BT_KING = [.08, .14], BT_ELITE = [[.03, .06], [.10, .16]]; // a common beast's white, green, blue book; a king's purple; an elite's gold, then purple
+// have: { id: tầng }. A book of colour q for a beast of level L: one not yet at its last tầng if there is any. null: none of that colour at that level
+function wskPick(L, q, have, rnd = Math.random) {
+  const P = Object.keys(WSK).filter(k => wskQ(k) === q && !wskSoon(k) && wskLvAt(k) <= L + 2), T = P.filter(k => (have[k] | 0) < WSK_MAX), N = T.length ? T : P; return N.length ? N[rnd() * N.length | 0] : null;
+}
+function wskRoll(rank, L, have, rnd = Math.random) {
+  let r = rnd(), q; const best = q => { for (; q >= 0; q--) { const k = wskPick(L, q, have, rnd); if (k) return k; } return null; };
+  if (!rank) { for (q = 0; q < 3; q++) { if (r < BT_MOB[q]) return wskPick(L, q, have, rnd); r -= BT_MOB[q]; } return null; }
+  if (rank === 1) return r < byLv(...BT_KING, L) ? best(3) : null;
+  const gold = byLv(...BT_ELITE[0], L); return r < gold ? best(4) : r < gold + byLv(...BT_ELITE[1], L) ? best(3) : null;
+}
+const wskFrom = k => wskSoon(k) ? 'Mở ở chương sau.' : `Rơi từ ${[...BT_MOB.map((p, q) => `quái thường (${QUAL[q][1]} ${String(p * 100).replace('.', ',')}%)`), 'Quái Vương (8–14%)', 'Tinh Anh, boss SĂN, boss theo giờ (3–6%)'][wskQ(k)]}${wskQ(k) === 3 ? ', Tinh Anh và boss SĂN (10–16%)' : ''}, bãi từ cấp ${Math.max(1, wskLvAt(k) - 2)}.`;
+for (const k in WSK) { const [n, , he, , , , , , , q, at] = WSK[k], bk = { thuy: 'bang', ma: 'kiem', tinh: 'phong' }[he] || he; ITEM[k] = [`Bí tịch ${n}`, `bk:${bk}:${Math.min(3, q)}`, `Phẩm chất ${QUAL[q][0]} (${QUAL[q][1]}), dùng từ ${rname(...at)}. ${wskText(k)} ${wskFrom(k)}`]; }
+{ const i0 = itemIcon; itemIcon = k => { if (!WSK[k]) return i0(k); if (window.btIcon) return btIcon(WSK[k][2], WSK[k][9]); const c = document.createElement('canvas'), q = c.getContext('2d'); c.width = c.height = 40; q.imageSmoothingEnabled = false; q.drawImage(i0(k), 0, 0, 40, 40); return c; }; } // the bamboo scroll: btIcon(element, colour) draws it, the old manuals' picture stands in where there is none
+
+// what an old save knew by its weapons, it knows by the book: { id: tầng } from the weapons held and their old tầng
+const wskOfOld = (weps, lv) => { const o = {}; for (const k in WSK) if (WSK[k][11] && weps.includes(WSK[k][11])) o[k] = Math.max(1, (lv || {})[WSK[k][11]] | 0); return o; };
+
+{ const o = (x, y) => ({ x, y }), h = o(0, 0), a = o(100, 0), b = o(150, 10), c = o(-50, 0), d = o(100, 50), n = (k, w) => wskHits(k, [a, b, c, d], w, h).length, F = wskFan([a, b, c, d], a, h);
+  console.assert(n('bt5', a) === 2 && n('bt10', a) === 1 && n('bt6', a) === 3 && wskHits('bt29', [d, c, b, o(110, 0), a], a, h)[0] === a && wskHits('bt29', [d, c, b, o(110, 0), a], a, h).length === 3 && n('bt40', a) === 2 && wskMul(0) === 1 && wskMul(9) === 1.4, 'skills');
+  console.assert(F.get(a)[0] === 3 && F.get(a)[1] === 3 && F.get(b)[1] < F.get(b)[0] && !F.has(c), 'three dragons');
+  console.assert(Object.keys(WSK).length === 40 && Object.values(WSK).every(r => FXS[r[7]] && WSK_COL[r[2]]) && Object.keys(WSK).every(k => wskPct(k) <= 34 && wskPct(k) / 100 > (WSK[k][8].mp || 0) + 5 * (WSK[k][8].mpHit || 0)), 'skill rows and prices');
+  console.assert(Object.values(WSK).every(r => r[10][0] < 4 || r[9] >= 3), 'from Nguyên Anh on: hiếm and siêu hiếm'); const old = wskOfOld(['g_moc', 'thapluc'], { g_moc: 3 }); console.assert(old.bt1 === 3 && old.bt28 === 1 && Object.keys(old).length === 2, 'old skills kept');
+  const seen = new Set(); for (const L of [1, 8, 14, 15, 18, 22]) for (const rk of [0, 1, 2]) for (let i = 0; i < 40; i++) for (const lo of [.001, .021, .035, .07]) { let t = 0; const k = wskRoll(rk, L, {}, () => t++ ? (i + .5) / 40 : lo); if (k) seen.add(k); }
+  console.assert(seen.size === Object.keys(WSK).filter(k => !wskSoon(k)).length, 'every open book falls somewhere', seen.size); }
