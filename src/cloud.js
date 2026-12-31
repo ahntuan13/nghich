@@ -71,14 +71,15 @@ const Cloud = (() => {
       meRef = r; sentMe = { ...me };
       const q = rt.d.ref(rt.db, 'pres/' + map);
       offs = [rt.d.onChildAdded(q, put), rt.d.onChildChanged(q, put), rt.d.onChildRemoved(q, s => others.delete(s.key))];
+      let lost = false; offs.push(rt.d.onValue(rt.d.ref(rt.db, '.info/connected'), s => { if (!s.val()) lost = true; else if (lost) here = ''; })); // the line dropped, so the server took us off the map: enter it again
       if (!inboxOff) inbox();
-    } catch (e) { console.warn('cloud presence', e); }
+    } catch (e) { console.warn('cloud presence', e); setTimeout(() => { if (g === gen) here = ''; }, 15000); } // try again in a while
   }
-  // called every frame by the game: changes room when the map changes, sends only what changed, at most 3 times a second
+  // called every frame by the game: changes room when the map changes, sends only what changed, at most 3 times a second (a skill, me.c, at once)
   function pres(map, me) {
     if (!user || !FIREBASE_CONFIG.databaseURL || document.hidden || !me) map = null;
     if (map !== here) { room(map, me); return; }
-    if (!meRef || performance.now() - lastT < 330) return;
+    if (!meRef || (performance.now() - lastT < 330 && JSON.stringify(me.c) === JSON.stringify(sentMe.c))) return;
     const up = {}; for (const k in me) if (JSON.stringify(me[k]) !== JSON.stringify(sentMe[k])) up[k] = me[k];
     if (!Object.keys(up).length) return;
     lastT = performance.now(); Object.assign(sentMe, up); rt.d.update(meRef, up).catch(e => console.warn('cloud presence', e));
