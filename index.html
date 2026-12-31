@@ -367,7 +367,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
   <div class="modal ht" id="bagPanel" hidden><div class="htTop"><h3>Hành Trang</h3><span id="htMoney"></span><button class="htX" data-close aria-label="Đóng (I)">✕</button></div>
     <div class="htBody"><nav class="htTabs" id="htTabs"><button data-ht="equip">Trang Bị</button><button data-ht="attr">Thuộc Tính</button><button data-ht="skill">Chiêu Thức</button><button data-ht="cult">Đột Phá</button><button data-ht="auto">Tự Động</button></nav>
       <section class="htMid" id="htMid"></section>
-      <section class="htRight"><div class="htGT" id="htGT"><button data-g="equip">Trang Bị</button><button data-g="bt">Bí Tịch</button><button data-g="items">Vật Phẩm</button><button data-g="co">Đồ Săn</button></div><div class="bag" id="bag"></div><div id="coBag" hidden></div><p id="bagInfo"></p></section></div></div>
+      <section class="htRight"><div class="htGT" id="htGT"><button data-g="equip">Trang Bị</button><button data-g="items">Vật Phẩm</button><button data-g="co">Đồ Săn</button></div><div class="bag" id="bag"></div><div id="coBag" hidden></div><p id="bagInfo"></p></section></div></div>
   <div class="modal wide" id="codexPanel" hidden><h3>Bách khoa</h3><div class="codex" id="codex"></div><div class="row2"><button data-close>Đóng (K)</button></div></div>
   <div id="toast" role="status" aria-live="polite"></div>
   <div id="chap" aria-live="polite"><small></small><b></b><p></p></div>
@@ -3772,7 +3772,7 @@ function buildCodex(root, { beastSprite, toast, equip, outfit }) {
   if (outfit) { OUTFITS.forEach(([n, , at, line], i) => { const w = Array.isArray(at) ? 'Mở khi lên ' + rname(...at) : at === 'drop' ? 'Rơi từ boss' + (DROP_NEED[i] ? ', mặc từ ' + rname(...DROP_NEED[i]) : '') : 'Áo môn phái'; add('armor', n, 'Trang phục · ' + w, () => outfit(i), line, [['Có từ', w], ['Đổi ở', 'Túi đồ (I) · Y phục']], w + '.'); });
     [['Hắc Bào', 'Boss bãi quái cấp 6–9 rơi (8%). Khí huyết +8%, kháng Thủy 15%. Mặc từ Ngưng Khí tầng 5.', 1], ['Bạch Bào', 'Boss cấp 11 rơi (6%). Khí huyết +12%, kháng Kim 20%. Mặc từ Trúc Cơ.', 2], ['Xích Bào', 'Boss săn cấp 12–14 rơi (6%). Khí huyết +15%, kháng Hỏa 20%. Mặc từ Trúc Cơ tầng 3.', 3], ['Tử Bào', 'Boss săn cấp 15–18 rơi (5%). Khí huyết +18%, kháng Thổ 25%. Mặc từ Kết Đan.', 4]]
       .forEach(([n, need, k]) => add('armor', n, 'Trang phục · boss rơi', () => outfit(null, k), need, [['Cách có', need]], 'Nhặt được là có trong Hành Trang.')); }
-  for (const k in WSK) { const [n, line, he, , , , , , , q, at] = WSK[k]; add('book', n, 'Bí tịch · ' + QUAL[q][0], () => itemIcon(k), line, [['Phẩm chất', `${QUAL[q][0]} (${QUAL[q][1]})`], ['Hệ', { kim: 'Kim', moc: 'Mộc', thuy: 'Thủy', hoa: 'Hỏa', tho: 'Thổ', loi: 'Lôi', ma: 'Ma', tinh: 'Ngũ Hành' }[he]], ['Sát thương', wskText(k).split(', tốn')[0]], ['Linh lực', wskPct(k) + '%'], ['Dùng từ', rname(...at)]], wskFrom(k)); }
+  for (const k in WSK) { const [n, line, he, , , , , , , q, at] = WSK[k]; add('book', n, 'Bí tịch · ' + QUAL[q][0], () => itemIcon(k), line, [['Phẩm chất', `${QUAL[q][0]} (${QUAL[q][1]})`], ['Hệ', { kim: 'Kim', moc: 'Mộc', thuy: 'Thủy', hoa: 'Hỏa', tho: 'Thổ', loi: 'Lôi', ma: 'Ma', tinh: 'Ngũ Hành' }[he]], ['Sát thương', wskText(k).split(', tốn')[0]], ['Linh lực', wskMp(k) + ' điểm'], ['Dùng từ', rname(...at)]], wskFrom(k)); }
   for (const k in ITEM) if (!k.startsWith('tp_') && !WSK[k]) add('item', ITEM[k][0], 'Vật phẩm', () => itemIcon(k), ITEM[k][2], [['Loại', 'Vật phẩm']], ITEM[k][2]);
   if (typeof CODEX_EXTRA === 'function') CODEX_EXTRA(add);
   const CATS = [['all', '✦', 'Tất cả'], ['map', '⌖', 'Bản đồ'], ['boss', '☠', 'Boss'], ['beast', '♞', 'Quái'], ['weapon', '⚔', 'Vũ khí'], ['armor', '衣', 'Giáp'], ['book', '卷', 'Bí tịch'], ['item', '◆', 'Vật phẩm']];
@@ -6558,7 +6558,10 @@ const byN = n => Math.max(0, Math.min(4, n - 1)), robeN = st => (st[1] ? 1 : 0) 
 const GEAR_Q = GEAR14.map(G => byN(wepN(GEAR_WEP[G.wep].g)));
 const GEAR_CHAP = GEAR14.map(({ at }) => at[0] <= 2 ? 1 : at[0] <= 4 ? 2 : at[0] === 5 ? 3 : 4), GEAR_LV = GEAR14.map(({ at }) => heroLvOf(...at));
 const ROBE_Q = OUT_ST.map(st => byN(robeN(st))); for (const i of [0, 1]) { const { out, at } = GEAR14[i]; OUTFITS[out][2] = 'drop'; DROP_NEED[out] = at; } /* the first two robes fall from beasts as well now; whoever had them keeps them (S.gv in index.html) */
-const wepQ = k => GEAR_WEP[k] ? GEAR_Q[GEAR_WEP[k].i] : Object.values(SECTS).some(s => s.wep === k) ? 4 : 0; // a sect's shop weapons have strength but no gift; its treasure has five skills
+// the three sect weapons won from the Phó chưởng môn: two gifts of their own besides +30% on the element one overcomes and their skill from the Chưởng môn's book, so four: purple, like the best of chapter I (Ahn 31/12: they were gold with almost nothing)
+const SECT_W = { tulong: { g: { pen: .08, boss: .1 } }, phuto: { g: { slow: 1.2, mp: .003 } }, amthi: { g: { leech: .004, beast: .1 } } }, sectN = k => 2 + wepN(SECT_W[k].g);
+const wepQ = k => GEAR_WEP[k] ? GEAR_Q[GEAR_WEP[k].i] : SECT_W[k] ? byN(sectN(k)) : 0; // a sect's shop weapons have strength but no gift
+console.assert(Object.values(SECTS).every(s => SECT_W[s.wep]) && ['tulong', 'phuto', 'amthi'].every(k => wepQ(k) === 3), 'sect weapons');
 const qText = (q, n) => `Phẩm chất ${QUAL[q][0]}, màu ${QUAL[q][1]}${n ? ` (${n} tính năng)` : ''}`;
 const qName = (q, n) => `<span style="color:${QUAL[q][2]}">${n}</span>`;
 
@@ -6606,11 +6609,11 @@ const gearFrom = i => { const q = GEAR_Q[i], c = `chương ${['', 'I', 'II', 'II
 const RECALL_AT = Date.UTC(2026, 11, 31, 12); // gear that fell on a shared ground before this is no longer read from the server's book (coItem)
 function recall(S) { // how many went back
   if (S.thuhoi) return 0; const R = new Set(GEAR14.map(G => G.out)), out = { weps: (S.weps || []).filter(k => GEAR_WEP[k]), robes: (S.robes || []).filter(i => R.has(i)), weapon: S.weapon, robe: S.look.robe, bt: S.bt || {}, bton: S.bton || [], btold: S.btold || [] };
-  S.weps = (S.weps || []).filter(k => !GEAR_WEP[k]); S.robes = (S.robes || []).filter(i => !R.has(i)); S.bt = {}; S.bton = []; S.btold = []; S.thuhoi = out;
+  S.weps = (S.weps || []).filter(k => !GEAR_WEP[k]); S.robes = (S.robes || []).filter(i => !R.has(i)); S.bt = {}; S.bton = (S.bton || []).map(k => /^bt\d/.test(k) ? null : k); S.btold = []; S.thuhoi = out;
   return out.weps.length + out.robes.length + Object.keys(out.bt).length;
 }
 { const s = { weps: ['g_sat', 'tulong', 'thapluc'], weapon: 'g_sat', look: { robe: 0 }, robes: [13, GEAR14[1].out], items: { chau_moc: 1 }, bt: { bt1: 2 }, bton: ['bt1'], bitich: { tulong: 1 } };
-  console.assert(recall(s) === 3 && s.robes.join() === '13' && s.weps.join() === 'tulong,thapluc' && s.bitich.tulong && s.items.chau_moc && !s.bton.length && s.thuhoi.bt.bt1 === 2 && s.thuhoi.weps[0] === 'g_sat' && recall(s) === 0, 'recall'); }
+  console.assert(recall(s) === 3 && s.robes.join() === '13' && s.weps.join() === 'tulong,thapluc' && s.bitich.tulong && s.items.chau_moc && !s.bton.some(Boolean) && s.thuhoi.bt.bt1 === 2 && s.thuhoi.weps[0] === 'g_sat' && recall(s) === 0, 'recall'); }
 </script>
 <script>// Playing together: the shared hunting grounds (elites and a king with one health for everybody), parties, and trades.
 // There is no server of our own: the Realtime Database rules (firebase/coop.rules.json, made by firebase/gen.py) are the referee.
@@ -7060,7 +7063,7 @@ const c2Gone = (mon, now) => { const e = mon.find(w => w.boss && w.boss.lure && 
 // colour: written 0 here and set below from the number of gifts (wskFeat), as for weapons and robes (byN in loot.js): 1 trắng ... 5 and more vàng; whatever asks for Nguyên Anh or more has at least four
 // marks on the foe: slow, stun (seconds; half on a boss), dot [% ATK a second, seconds], pile (the dot adds up, three times at most), weak [share more it takes, seconds], push (px, minus pulls in), max (foes struck),
 //   purge (a boss stops healing), noheal (its healing a third less, seconds)
-// marks on the blow: pierce, beast, ghost, vsBoss, high (over 80% khí huyết), low (under half), lost (up to that much more as khí huyết runs out), crit (chance to double), haste (a crit takes seconds off the wait), burst (a kill bursts on those near)
+// marks on the blow: pierce, beast, ghost, vsBoss, high (over 80% khí huyết), low (under half), lost (up to that much more as khí huyết runs out), crit (chance to double), haste (a crit gives back a quarter of the cost), burst (a kill bursts on those near)
 // marks on the hero: heal, shield (shares of khí huyết), hot [share a second, seconds], mp (share of linh lực), mpHit (the same for each foe struck), up [share, seconds], dodge, guard [share, seconds], sure (the next blow crits), blink, thrift (cost times)
 // The game has no armour, so xuyên giáp and phá giáp are that much more damage; nothing pushes, freezes or shields but the hero, so miễn đẩy lùi, miễn băng giá and phá khiên have nothing to act on yet.
 'use strict';
@@ -7106,29 +7109,32 @@ const WSK = {
   bt39: ['Vạn Quỷ Dạ Hành', 'Bầy quỷ tràn qua, hút khí huyết về.', 'ma', 'ring', 100, 2, 66, 'impacts-death-poof', { heal: .05 }, 0, [1, 6], 'phientim'],
   bt40: ['Chấn Nhạc Nhất Kích', 'Đất quanh mình rung lên, làm choáng cả đám.', 'tho', 'nova', 180, 1, 100, 'nature-earth-spike', { stun: 1 }, 0, [2, 3], 'g_nhac'],
 };
-const WSK_CD = 4; // seconds between two casts, the same for all and shared by the three keys: Ahn's table gives none, and with none a 2 s root would hold a foe for good
+// no wait between casts (Ahn 31/12: linh lực is the price); a foe cannot be held for good because stun and root leave it immune for a while (stunFor in index.html)
 const WSK_ATK = 32; // four flying swords of 8
 const WSK_MAX = 3, WSK_UP = .2; // the same book again: the skill climbs a tầng, a fifth stronger each
-const WSK_KEYS = 3; // skills carried at once: keys 3, 4, 5
+const WSK_KEYS = 5; // key slots 1 to 5, each holding any skill the player picks
 const WSK_COL = { kim: '#ffe9a0', moc: '#7ae8a0', thuy: '#a8e4ff', hoa: '#ff8a40', tho: '#ffc060', loi: '#c090ff', ma: '#ff5a6a', tinh: '#a8c0ff' };
 const GHOSTS = /^(thima|lamthi|hacquy|tuthan|oanhon|daxoa|hoama|jiangshi|hc_|ct_|c2_ta|tamdien)/; // the dead, demons and devils
 const wskMul = t => 1 + WSK_UP * (Math.min(WSK_MAX, Math.max(1, t | 0)) - 1);
-// linh lực, in % of the pool so it weighs the same at every realm: by what the skill does (its damage, reaching many, each gift, what it heals), and whatever linh lực it gives back is paid for,
-// so no skill fills the pool it drinks from (the table's 13 for a skill that returns 20 would have)
+// the price as a share of the pool, by what the skill does (its damage, reaching many, each gift, what it heals); wskMp turns it into points
+// (what a skill gives back is a gift like any: castWep never returns more than half the price)
+// linh lực in fixed points (Ahn 31/12: every skill in points, none in %, balanced by realm): wskPct of the pool a hero has on reaching the skill's own realm, so a skill is dear when new and grows cheap as the pool grows
+const mpAt = (r, s) => 40 + 18 * (r === 0 ? 0 : r === 1 ? 1 + s : 11 + (r - 2) * 4 + s); // the base pool at a realm and stage, as mpBase in index.html has it
+const wskMp = k => Math.max(3, Math.round(wskPct(k) * mpAt(...WSK[k][10]) / 100));
 function wskPct(k) {
-  const [, , , shape, pct, n, , , E] = WSK[k], gifts = Object.keys(E).filter(m => !['max', 'far', 'thrift', 'mp', 'mpHit', 'pile', 'haste'].includes(m)).length;
-  return Math.max(3, Math.round((pct * n * (shape === 'fan' ? 3 : 1) / 60 + (shape === 'one' ? 0 : 1) + gifts * .5 + ((E.heal || 0) + (E.shield || 0) + (E.hot ? E.hot[0] * E.hot[1] : 0)) * 10 + (E.mp || 0) * 100 + (E.mpHit || 0) * 200) * (E.thrift || 1)));
+  const [, , , shape, pct, n, , , E] = WSK[k], gifts = Object.keys(E).filter(m => !['max', 'far', 'thrift', 'pile', 'haste'].includes(m)).length;
+  return Math.max(3, Math.round((pct * n * (shape === 'fan' ? 3 : 1) / 60 + (shape === 'one' ? 0 : 1) + gifts * .5 + ((E.heal || 0) + (E.shield || 0) + (E.hot ? E.hot[0] * E.hot[1] : 0)) * 10) * (E.thrift || 1)));
 }
 // every gift of a skill in words: their number is its colour, and the list is what the player reads
 const pc_ = x => String(Math.round(x * 1000) / 10).replace('.', ',') + '%', sec_ = x => String(x).replace('.', ',') + ' giây';
 const WSK_SAY = { slow: v => `làm chậm ${sec_(v)}`, stun: v => `choáng ${sec_(v)}`, dot: v => `gây thương tích ${v[0]}% ATK mỗi giây trong ${sec_(v[1])}`, pile: () => 'thương tích cộng dồn 3 lần', weak: v => `giảm ${pc_(v[0])} phòng thủ địch trong ${sec_(v[1])}`,
   push: v => v < 0 ? 'hút địch lại gần' : 'đẩy lùi', purge: () => 'xóa phép hồi máu của địch', noheal: () => 'giảm 35% hồi máu của địch', pierce: v => `xuyên giáp ${pc_(v)}`, beast: v => `+${pc_(v)} lên yêu thú`, ghost: v => `+${pc_(v)} lên Ma, Quỷ`, vsBoss: v => `+${pc_(v)} lên boss`,
-  high: v => `+${pc_(v)} khi máu trên 80%`, low: v => `+${pc_(v)} khi máu dưới một nửa`, lost: () => 'càng mất máu đánh càng đau', crit: v => `${pc_(v)} chí mạng`, haste: v => `chí mạng thì hồi chiêu nhanh hơn ${sec_(v)}`, burst: () => 'hạ gục thì nổ lan', crush: () => 'chí mạng xuyên thêm giáp', blast: () => 'nổ kiếm khí ra xung quanh',
-  heal: v => `hồi ${pc_(v)} khí huyết`, shield: v => `khiên ${pc_(v)} khí huyết`, hot: v => `hồi ${pc_(v[0])} khí huyết mỗi giây trong ${sec_(v[1])}`, mp: v => `hồi ${pc_(v)} linh lực`, mpHit: v => `hồi ${pc_(v)} linh lực mỗi mục tiêu`, up: v => `+${pc_(v[0])} sát thương trong ${sec_(v[1])}`,
+  high: v => `+${pc_(v)} khi máu trên 80%`, low: v => `+${pc_(v)} khi máu dưới một nửa`, lost: () => 'càng mất máu đánh càng đau', crit: v => `${pc_(v)} chí mạng`, haste: () => 'chí mạng thì hoàn 25% linh lực', burst: () => 'hạ gục thì nổ lan', crush: () => 'chí mạng xuyên thêm giáp', blast: () => 'nổ kiếm khí ra xung quanh',
+  heal: v => `hồi ${pc_(v)} khí huyết`, shield: v => `khiên ${pc_(v)} khí huyết`, hot: v => `hồi ${pc_(v[0])} khí huyết mỗi giây trong ${sec_(v[1])}`, mp: v => `hồi ${pc_(v)} linh lực (tối đa nửa phần tốn)`, mpHit: v => `hồi ${pc_(v)} linh lực mỗi mục tiêu (tối đa nửa phần tốn)`, up: v => `+${pc_(v[0])} sát thương trong ${sec_(v[1])}`,
   dodge: v => `+${pc_(v[0])} né trong ${sec_(v[1])}`, guard: v => `bớt ${pc_(v[0])} sát thương nhận trong ${sec_(v[1])}`, sure: () => 'chiêu sau chắc chắn chí mạng', blink: () => 'dịch chuyển tới mục tiêu', thrift: v => `tốn ít linh lực hơn ${pc_(1 - v)}` };
 const wskFeat = k => { const [, , , shape, , n, R, , E] = WSK[k]; return [shape === 'one' ? '' : shape === 'line' ? (E.far ? 'xuyên cả bản đồ' : 'xuyên thẳng một hàng') : shape === 'fan' ? 'xuyên qua, yếu dần 30%' : E.max ? `đánh lan ${E.max} mục tiêu` : R > 200 ? 'đánh khắp màn hình' : 'đánh lan', n > 1 ? `${n} nhát liên tiếp` : '', ...Object.keys(E).filter(m => WSK_SAY[m]).map(m => WSK_SAY[m](E[m]))].filter(Boolean); };
 for (const k in WSK) WSK[k][9] = byN(wskFeat(k).length);
-const wskText = k => { const r = WSK[k], F = wskFeat(k); return `${r[3] === 'fan' ? '3 rồng, mỗi rồng ' : r[5] > 1 ? r[5] + '×' : ''}${r[4]}% ATK, tốn ${wskPct(k)}% linh lực, hồi ${WSK_CD} giây. ${F.length} tính năng: ${F.join('; ')}.`; };
+const wskText = k => { const r = WSK[k], F = wskFeat(k); return `${r[3] === 'fan' ? '3 rồng, mỗi rồng ' : r[5] > 1 ? r[5] + '×' : ''}${r[4]}% ATK, tốn ${wskMp(k)} linh lực. ${F.length} tính năng: ${F.join('; ')}.`; };
 // who is struck: L foes, w the one aimed at, h the hero
 function wskHits(k, L, w, h) {
   const [, , , shape, , , R, , E] = WSK[k], near = (o, c) => Math.hypot(o.x - c.x, o.y - c.y) <= R; if (shape === 'one') return [w]; if (shape === 'fan') return [...wskFan(L, w, h).keys()];
@@ -7168,7 +7174,7 @@ const wskOfOld = (weps, lv) => { const o = {}; for (const k in WSK) if (WSK[k][1
 { const o = (x, y) => ({ x, y }), h = o(0, 0), a = o(100, 0), b = o(150, 10), c = o(-50, 0), d = o(100, 50), n = (k, w) => wskHits(k, [a, b, c, d], w, h).length, F = wskFan([a, b, c, d], a, h);
   console.assert(n('bt5', a) === 2 && n('bt10', a) === 1 && n('bt6', a) === 3 && wskHits('bt29', [d, c, b, o(110, 0), a], a, h)[0] === a && wskHits('bt29', [d, c, b, o(110, 0), a], a, h).length === 3 && n('bt40', a) === 2 && wskMul(0) === 1 && wskMul(9) === 1.4, 'skills');
   console.assert(F.get(a)[0] === 3 && F.get(a)[1] === 3 && F.get(b)[1] < F.get(b)[0] && !F.has(c), 'three dragons');
-  console.assert(Object.keys(WSK).length === 40 && Object.values(WSK).every(r => FXS[r[7]] && WSK_COL[r[2]]) && Object.keys(WSK).every(k => wskPct(k) <= 36 && wskPct(k) / 100 > (WSK[k][8].mp || 0) + 5 * (WSK[k][8].mpHit || 0)), 'skill rows and prices');
+  console.assert(Object.keys(WSK).length === 40 && Object.values(WSK).every(r => FXS[r[7]] && WSK_COL[r[2]]) && Object.keys(WSK).every(k => wskMp(k) >= 3 && wskMp(k) <= 120) && mpAt(3, 3) === 364 && wskMp("bt1") === 3, 'skill rows and prices');
   console.assert(Object.values(WSK).every(r => r[10][0] < 4 || r[9] >= 3) && Object.keys(WSK).every(k => Object.keys(WSK[k][8]).every(m => WSK_SAY[m] || m === 'max' || m === 'far')) && new Set(Object.keys(WSK).filter(k => !wskSoon(k)).map(wskQ)).size === 5, 'colours of the skills'); const old = wskOfOld(['g_moc', 'thapluc'], { g_moc: 3 }); console.assert(old.bt1 === 3 && old.bt28 === 1 && Object.keys(old).length === 2, 'old skills kept');
   const seen = new Set(); for (const L of [1, 8, 14, 15, 18, 22]) for (const rk of [0, 1, 2]) for (let i = 0; i < 40; i++) for (const lo of [.001, .015, .019, .035, .07]) { let t = 0; const k = wskRoll(rk, L, {}, () => t++ ? (i + .5) / 40 : lo); if (k) seen.add(k); }
   console.assert(seen.size === Object.keys(WSK).filter(k => !wskSoon(k)).length, 'every open book falls somewhere', seen.size); }
@@ -7476,8 +7482,8 @@ const STORY_Q = {
 const GUIDE = [
   ['Mục tiêu', 'Làm theo bảng <b>Nhiệm vụ</b> ở góc trái, từ thôn tới tận Nguyên Anh Viên Mãn. Bấm vào bảng, hoặc bấm <kbd>G</kbd>, nhân vật tự đi tới chỗ làm. Mũi tên vàng dưới chân cũng chỉ đường.'],
   ['Đi lại', '<kbd>W A S D</kbd> hoặc phím mũi tên để đi, bấm chuột vào đất để tới đó. <kbd>F</kbd> nói chuyện, hái, nhặt, đọc bia. <kbd>V</kbd> ngự kiếm bay qua núi, sông (lên Trúc Cơ, gặp Phó chưởng môn của phái học).'],
-  ['Đánh', '<kbd>Space</kbd> đánh thường: tầng 1 chém gần bằng vũ khí; từ tầng 2 / 4 / 7 gặp Đại đệ tử của phái học phóng 2 / 3 / 4 phi kiếm, linh phù hoặc đầu lâu nhỏ theo màu hệ. Vũ khí mua chỉ tăng sát thương. <kbd>X</kbd> bật tự đánh. <kbd>1</kbd> tuyệt kỹ ngũ hành, tốn linh lực. <kbd>2</kbd> Ngũ Hành Quy Nhất khi đã có Ngũ Hành Châu. <kbd>3</kbd> <kbd>4</kbd> <kbd>5</kbd> chiêu học từ bí tịch. Ra chiêu thì dưới chân có vòng sáng theo màu hệ.'],
-  ['Bí tịch', 'Chiêu thức học từ bí tịch, không đi kèm vũ khí. Nhặt được thì cuốn sách vào Túi đồ, mục Vật Phẩm; bấm vào để học, học xong sách mất. Học thêm cuốn trùng thì lên tầng (tối đa ' + WSK_MAX + ', mỗi tầng mạnh thêm 20%). Mang theo ' + WSK_KEYS + ' chiêu, tự gán vào phím 3, 4, 5 ở bảng Chiêu Thức (<kbd>L</kbd>, hoặc Túi đồ, mục <b>Chiêu Thức</b>). Các chiêu hồi chung ' + WSK_CD + ' giây, chiêu mạnh tốn nhiều linh lực. Màu của bí tịch theo số tính năng của chiêu. Quái thường rơi bí tịch trắng, xanh lá, xanh dương, rất ít; Quái Vương rơi tím, hiếm khi vàng; Tinh Anh, boss SĂN và boss theo giờ rơi vàng và tím.'],
+  ['Đánh', '<kbd>Space</kbd> đánh thường: tầng 1 chém gần bằng vũ khí; từ tầng 2 / 4 / 7 gặp Đại đệ tử của phái học phóng 2 / 3 / 4 phi kiếm, linh phù hoặc đầu lâu nhỏ theo màu hệ. Vũ khí mua chỉ tăng sát thương. <kbd>X</kbd> bật tự đánh (đánh thường, xen giữa là các chiêu lần lượt theo phím 1 tới 5 khi đủ linh lực; vẫn bấm tay được). <kbd>1</kbd> tới <kbd>5</kbd> là năm ô chiêu, tự gán ở bảng Chiêu Thức (<kbd>L</kbd>): tuyệt kỹ ngũ hành, Ngũ Hành Quy Nhất (khi có Ngũ Hành Châu), các chiêu học từ bí tịch. Ra chiêu thì dưới chân có vòng sáng theo màu hệ.'],
+  ['Bí tịch', 'Chiêu thức học từ bí tịch, không đi kèm vũ khí. Nhặt được thì cuốn sách vào Túi đồ, mục Vật Phẩm; bấm vào để học, học xong sách mất. Học thêm cuốn trùng thì lên tầng (tối đa ' + WSK_MAX + ', mỗi tầng mạnh thêm 20%). Mang theo ' + WSK_KEYS + ' chiêu, tự gán vào phím 1 tới 5 ở bảng Chiêu Thức (<kbd>L</kbd>, hoặc Túi đồ, mục <b>Chiêu Thức</b>). Không có hồi chiêu, chỉ tốn linh lực; chiêu mạnh tốn nhiều. Choáng, trói xong thì quái miễn một lúc (boss lâu hơn), nên không khóa mãi được. Màu của bí tịch theo số tính năng của chiêu. Quái thường rơi bí tịch trắng, xanh lá, xanh dương, rất ít; Quái Vương rơi tím, hiếm khi vàng; Tinh Anh, boss SĂN và boss theo giờ rơi vàng và tím.'],
   ['Ngũ hành', 'Đánh hệ mình khắc thì mạnh hơn 20% (vũ khí phái 30%), đánh hệ khắc mình thì yếu đi chừng ấy. Quái ghi hệ trong ngoặc trước tên.'],
   ['Linh lực', 'Thanh lam dưới thanh máu. Tự hồi chậm, ngồi thiền hồi nhanh. <kbd>R</kbd> uống Hồi Linh Đan, <kbd>T</kbd> uống thuốc máu.'],
   ['Tu luyện', 'Ngưng Khí chủ yếu lên bằng săn quái và nhiệm vụ; ngồi thiền (<kbd>Q</kbd>) được rất ít, chỉ ngồi được ở chỗ bế quan. <kbd>B</kbd> mở bảng Tu luyện: đủ tu vi, linh thạch và vật phẩm thì đột phá.'],
@@ -18281,9 +18287,7 @@ const FILM = (() => {
     if (k === "v") flyToggle();
     if (k === "f") interact();
     if (k === "t") drinkPot();
-    if (k === "1") castSkill();
-    if (k === "2") castOrb();
-    if (k === "3" || k === "4" || k === "5") castWep(k - 3);
+    if (/^[1-5]$/.test(k)) castSlot(k - 1);
     if (k === "r") drinkMp();
     if (k === "p") openPhu();
     if (k === "g") setAuto(!autoOn);
@@ -18588,24 +18592,16 @@ const FILM = (() => {
     c.getContext("2d").drawImage(src2, 0, 0);
   }
   var spaceBtn = mkSlot("basic", "Space", "\u0110\xE1nh th\u01B0\u1EDDng", () => basic(), "basic");
-  var skBtn = mkSlot("basic", "1", "Tuy\u1EC7t k\u1EF9 ng\u0169 h\xE0nh: t\u1ED1n linh l\u1EF1c, kh\xF4ng ch\u1EDD h\u1ED3i chi\xEAu", () => castSkill());
   var ORB_K = ["moc", "thuy", "hoa", "kim", "tho"];
   var ORB_SK = "Ng\u0169 H\xE0nh Quy Nh\u1EA5t";
-  var ORB_CD = 6;
-  var orbBtn = mkSlot("basic", "2", ORB_SK + ": v\u1EC7t s\xE1ng ch\u1EDF c\xE1c vi\xEAn ch\xE2u, n\u1ED5 t\u1EA1i m\u1EE5c ti\xEAu", () => castOrb());
-  orbBtn.hidden = true;
-  {
-    const c0 = orbBtn.querySelector("canvas"), im = IT_IM.chau_all, put = () => {
-      const q = c0.getContext("2d");
-      q.clearRect(0, 0, c0.width, c0.height);
-      q.imageSmoothingEnabled = true;
-      q.drawImage(im, 0, 0, c0.width, c0.height);
-    };
-    if (im.complete && im.naturalWidth) put();
-    else im.addEventListener("load", put);
-  }
-  var btBtns = [0, 1, 2].map((i) => {
-    const b = mkSlot("basic", 3 + i, "B\xED t\u1ECBch", () => castWep(i));
+  var orbPic = () => {
+    const im = IT_IM.chau_all, c = document.createElement("canvas");
+    c.width = c.height = 64;
+    if (im.complete && im.naturalWidth) c.getContext("2d").drawImage(im, 0, 0, 64, 64);
+    return c;
+  };
+  var btBtns = [0, 1, 2, 3, 4].map((i) => {
+    const b = mkSlot("basic", 1 + i, "Chi\xEAu", () => castSlot(i));
     b.hidden = true;
     return b;
   });
@@ -18616,7 +18612,6 @@ const FILM = (() => {
   setIcon(mpBtn, drawnIcon("hoilinh"));
   setIcon(phuBtn, drawnIcon("phu"));
   var barWep = "";
-  var barEl = "";
   var btPic = (k) => FXP.icon(WSK[k][7]) || itemIcon(k);
   function barIcons() {
     const armed = !!S && S.r >= 1 && !!hero.weapon, w = armed ? hero.weapon : !S || S.r < 1 ? "fist" : "sword", e = S && S.r >= 1 && heMain() || "none";
@@ -18625,21 +18620,16 @@ const FILM = (() => {
       setIcon(spaceBtn, armed ? MUC.pic(weapon(hero.weapon), 3) : drawnIcon(w === "fist" ? "fist" : "basic"));
     }
     btSet().forEach((k, i) => {
-      const b = btBtns[i];
-      if (!k || S.r < 1) k = "";
-      if (b.k === k) return;
-      b.k = k;
-      b.hidden = !k;
-      if (k) {
-        setIcon(b, btPic(k));
-        b.querySelector(".tip").textContent = `${WSK[k][0]}: t\u1ED1n ${wskPct(k)}% linh l\u1EF1c, h\u1ED3i ${WSK_CD} gi\xE2y`;
+      const b = btBtns[i], id = k && slotOk(k) && S.r >= 1 ? k + (k === "sk" ? e : k === "orb" ? orbHave().length : "") : "";
+      if (b.k === id) return;
+      b.k = id;
+      b.id = id && k;
+      b.hidden = !id;
+      if (id) {
+        setIcon(b, k === "sk" ? drawnIcon(e) : k === "orb" ? orbPic() : btPic(k));
+        b.querySelector(".tip").textContent = `${slotName(k)}: t\u1ED1n ${slotCost(k)} linh l\u1EF1c`;
       }
     });
-    if (e !== barEl) {
-      barEl = e;
-      setIcon(skBtn, drawnIcon(e));
-      skBtn.querySelector(".tip").textContent = e === "none" ? "Tuy\u1EC7t k\u1EF9 ng\u0169 h\xE0nh: v\xE0o m\xF4n ph\xE1i, c\xF3 linh c\u0103n m\u1EDBi d\xF9ng \u0111\u01B0\u1EE3c" : `${SKN[e]} (h\u1EC7 ${NH[e][0]}): t\u1ED1n linh l\u1EF1c, kh\xF4ng ch\u1EDD h\u1ED3i chi\xEAu`;
-    }
   }
   document.querySelectorAll("canvas[data-ic]").forEach((c) => {
     c.width = c.height = 128;
@@ -18675,7 +18665,7 @@ const FILM = (() => {
     return q ? rname(q[0], q[1]) : "";
   };
   var GRADE_MUL = { "Ph\xE0m ph\u1EA9m": 1, "Linh ph\u1EA9m": 1.6, "B\u1EA3o ph\u1EA9m": 1.8, "\u0110\u1ECBa ph\u1EA9m": 2.2, "Thi\xEAn ph\u1EA9m": 2.6, "Ti\xEAn ph\u1EA9m": 3 };
-  var wepGift = () => Coop.wep() || (hero.weapon && GEAR_WEP[hero.weapon] || { g: {} }).g;
+  var wepGift = () => Coop.wep() || (hero.weapon && (GEAR_WEP[hero.weapon] || SECT_W[hero.weapon]) || { g: {} }).g;
   var robeGift = () => outSt()[3] || {};
   var wepMul = (k) => k === hero.weapon && Coop.wep() ? Coop.wep().mul : GEAR_WEP[k] ? GEAR_WEP[k].g.mul : isGift(k) && !ownGift(k) ? 0.8 * wepMul0(k) : wepMul0(k);
   var wepMul0 = (k) => {
@@ -18777,7 +18767,7 @@ const FILM = (() => {
     if (fight) fight.drops[it] = (fight.drops[it] || 0) + 1;
     hero.hp = Math.min(hpMax(), hero.hp);
     showBanner("Nh\u1EB7t \u0111\u01B0\u1EE3c " + ITEM[it][0]);
-    toast(orbHave().length === 1 ? `Nh\u1EB7t \u0111\u01B0\u1EE3c ${ITEM[it][0]}! H\u1ECDc \u0111\u01B0\u1EE3c ${ORB_SK} (ph\xEDm 2).` : orbHave().length === 5 ? `Nh\u1EB7t \u0111\u01B0\u1EE3c ${ITEM[it][0]}: \u0111\u1EE7 n\u0103m vi\xEAn, V\u1EA1n T\u01B0\u1EE3ng \u0110\u1ED3ng Quy!` : `Nh\u1EB7t \u0111\u01B0\u1EE3c ${ITEM[it][0]} (${orbHave().length}/5).`);
+    toast(orbHave().length === 1 ? `Nh\u1EB7t \u0111\u01B0\u1EE3c ${ITEM[it][0]}! H\u1ECDc \u0111\u01B0\u1EE3c ${ORB_SK}, b\u1EA5m L \u0111\u1EC3 g\xE1n ph\xEDm.` : orbHave().length === 5 ? `Nh\u1EB7t \u0111\u01B0\u1EE3c ${ITEM[it][0]}: \u0111\u1EE7 n\u0103m vi\xEAn, V\u1EA1n T\u01B0\u1EE3ng \u0110\u1ED3ng Quy!` : `Nh\u1EB7t \u0111\u01B0\u1EE3c ${ITEM[it][0]} (${orbHave().length}/5).`);
   }
   function dropGear(i, P3 = 1, w = hero) {
     const q = GEAR_Q[i], low = q < 3;
@@ -19151,7 +19141,7 @@ const FILM = (() => {
     } else if (e === "moc") {
       sheet2("nature-vine-snare", w.x, w.y + 2);
       hurt(w, 8, 0, () => {
-        w.ice = Math.max(w.ice, 1.5);
+        stunFor(w, w.boss ? 0.75 : 1.5);
         hero.hp = Math.min(hpMax(), hero.hp + hpMax() * 0.04);
       });
     } else if (e === "thuy") {
@@ -19172,13 +19162,13 @@ const FILM = (() => {
       hurt(w, 8, 0, () => w.burn = 2.5);
     } else if (e === "tho") {
       sheet2("nature-earth-spike", w.x, w.y + 2);
-      hurt(w, w.boss ? 10 : 8, 0, () => w.ice = Math.max(w.ice, 1));
+      hurt(w, w.boss ? 10 : 8, 0, () => stunFor(w, w.boss ? 0.5 : 1));
     }
   }
   var SKN = { kim: "Canh Kim Tr\u1EA3m", moc: "Thanh \u0110\u1EB1ng Ph\u1ECDc", thuy: "Huy\u1EC1n B\u0103ng B\u1EA1o", hoa: "X\xEDch Vi\xEAm Ph\u1EA7n", tho: "H\u1EADu Th\u1ED5 Ch\u1EA5n" };
   var SKF = { kim: "xf-sword_rain", moc: "xf-lotus", thuy: "xf-frost_shard", hoa: "xf-phoenix", tho: "xf-stone_spike" };
-  var skCost = () => Math.round(mpBase() * 0.08);
-  var orbCost = () => Math.ceil(mpBase() * 0.15 - 1e-6);
+  var skCost = () => Math.round(mpAt(S.r, S.s | 0) * 0.08);
+  var orbCost = () => Math.round(mpAt(S.r, S.s | 0) * 0.15);
   function vanTuong(pg, x, y) {
     const cx = x, cy = y - 70, R4 = 40, a0 = T * 0.35;
     pg.save();
@@ -19220,10 +19210,6 @@ const FILM = (() => {
   function castOrb(auto) {
     const has = orbHave();
     if (!S || !has.length || hero.fly || hero.cast > 0) return false;
-    if ((hero.orbT || 0) > T) {
-      if (!auto) toast(`${ORB_SK} c\xF2n h\u1ED3i ${Math.ceil(hero.orbT - T)} gi\xE2y.`);
-      return false;
-    }
     const c = orbCost();
     if ((hero.mp || 0) < c) {
       if (!auto) toast(`Thi\u1EBFu linh l\u1EF1c (c\u1EA7n ${c}). U\u1ED1ng H\u1ED3i Linh \u0110an (R) ho\u1EB7c ng\u1ED3i thi\u1EC1n (Q).`);
@@ -19235,7 +19221,6 @@ const FILM = (() => {
       return false;
     }
     hero.mp -= c;
-    hero.orbT = T + ORB_CD;
     stopMed();
     face(w);
     hero.cast = 0.45;
@@ -19364,11 +19349,22 @@ const FILM = (() => {
     return true;
   }
   var btLv = (k) => (S.bt || {})[k] | 0;
-  var wskCost = (k) => Math.round(mpBase() * wskPct(k) / 100);
+  var wskCost = (k) => wskMp(k);
   var btSet = () => Array.from({ length: WSK_KEYS }, (_, i) => {
     const k = (S && S.bton || [])[i];
-    return WSK[k] ? k : null;
+    return WSK[k] || k === "sk" || k === "orb" ? k : null;
   });
+  var slotOk = (k) => k === "sk" ? !!heMain() : k === "orb" ? orbHave().length > 0 : !!WSK[k];
+  var slotName = (k) => k === "sk" ? SKN[heMain()] || "Tuy\u1EC7t k\u1EF9 ng\u0169 h\xE0nh" : k === "orb" ? ORB_SK : WSK[k][0];
+  var slotCost = (k) => k === "sk" ? skCost() : k === "orb" ? orbCost() : wskCost(k);
+  var castSlot = (i, auto) => {
+    const k = btSet()[i];
+    if (!k) {
+      if (!auto) toast(`Ph\xEDm ${i + 1} ch\u01B0a g\xE1n chi\xEAu. B\u1EA5m L \u0111\u1EC3 g\xE1n.`);
+      return false;
+    }
+    return k === "sk" ? castSkill(auto) : k === "orb" ? castOrb(auto) : castWep(i, auto);
+  };
   function btPut(i, k) {
     const on = btSet(), j = k ? on.indexOf(k) : -1;
     if (j >= 0) on[j] = on[i];
@@ -19376,7 +19372,7 @@ const FILM = (() => {
     S.bton = on;
     save();
     renderBag();
-    toast(k ? `Ph\xEDm ${3 + i}: ${WSK[k][0]}.` : `Ph\xEDm ${3 + i} \u0111\u1EC3 tr\u1ED1ng.`);
+    toast(k ? `Ph\xEDm ${1 + i}: ${slotName(k)}.` : `Ph\xEDm ${1 + i} \u0111\u1EC3 tr\u1ED1ng.`);
   }
   var btOk = (k) => (S.btold || []).includes(k) || S.r > WSK[k][10][0] || S.r === WSK[k][10][0] && (S.s | 0) >= WSK[k][10][1];
   var wb = (k) => hero.wb && hero.wb[k] && hero.wb[k][1] > T ? hero.wb[k][0] : 0;
@@ -19407,7 +19403,7 @@ const FILM = (() => {
         on[i] = k;
         S.bton = on;
       }
-      toast(`H\u1ECDc \u0111\u01B0\u1EE3c ${n}. ${i >= 0 ? `\u0110\xE3 g\xE1n ph\xEDm ${3 + i}, b\u1EA5m L \u0111\u1EC3 \u0111\u1ED5i.` : "B\u1EA5m L m\u1EDF b\u1EA3ng Chi\xEAu Th\u1EE9c \u0111\u1EC3 g\xE1n ph\xEDm."}`);
+      toast(`H\u1ECDc \u0111\u01B0\u1EE3c ${n}. ${i >= 0 ? `\u0110\xE3 g\xE1n ph\xEDm ${1 + i}, b\u1EA5m L \u0111\u1EC3 \u0111\u1ED5i.` : "B\u1EA5m L m\u1EDF b\u1EA3ng Chi\xEAu Th\u1EE9c \u0111\u1EC3 g\xE1n ph\xEDm."}`);
     }
     renderBag();
     save();
@@ -19440,6 +19436,11 @@ const FILM = (() => {
     c.restore();
   } });
   var wskTint = (k) => /^(melee|impacts|wind)/.test(WSK[k][7]) ? { tint: WSK_COL[WSK[k][2]] } : {};
+  var stunFor = (o, s) => {
+    if ((o.ccT || 0) > T) return;
+    o.ice = Math.max(o.ice || 0, s);
+    o.ccT = T + s + (o.boss ? 3 : 1.5);
+  };
   var wskLand = (k, o, h = hero) => sheet2(WSK[k][7], o.x, o.y + (/slash|hit|claw/.test(WSK[k][7]) ? -20 : 2), { until: performance.now() + 1100, fl: h.x > o.x ? -1 : 1, ...wskTint(k) });
   function wskShow(k, h, w) {
     const row = WSK[k], shape = row[3], fx = row[7], col = WSK_COL[row[2]], tint = wskTint(k);
@@ -19510,10 +19511,6 @@ const FILM = (() => {
   function castWep(i = 0, auto) {
     const k = btSet()[i], row = WSK[k];
     if (!S || !row || S.r < 1 || hero.fly || hero.cast > 0) return false;
-    if ((hero.wskT || 0) > T) {
-      if (!auto) toast(`C\xF2n h\u1ED3i chi\xEAu ${Math.ceil(hero.wskT - T)} gi\xE2y.`);
-      return false;
-    }
     const c = wskCost(k);
     if ((hero.mp || 0) < c) {
       if (!auto) toast(`Thi\u1EBFu linh l\u1EF1c (c\u1EA7n ${c}). U\u1ED1ng H\u1ED3i Linh \u0110an (R) ho\u1EB7c ng\u1ED3i thi\u1EC1n (Q).`);
@@ -19535,15 +19532,7 @@ const FILM = (() => {
       }
     }
     const L = wskHits(k, foes, w, hero), fan = shape === "fan" && wskFan(foes, w, hero), s0 = src, m0 = skMul, hp = hero.hp / hpMax(), sure = wb("sure");
-    hero.mp = Math.min(mpMax(), hero.mp - c + ((E.mp || 0) + (E.mpHit || 0) * Math.min(5, L.length)) * mpMax());
-    hero.wskT = T + WSK_CD;
-    stopMed();
-    face(w);
-    hero.cast = 0.4;
-    hero.pose = wepPose(hero.weapon);
-    hero.ring = 0.8;
-    Snd.play("sword");
-    tell(k, [w, ...L.filter((o) => o !== w)]);
+    hero.mp = Math.min(mpMax(), hero.mp - c + Math.min(c / 2, ((E.mp || 0) + (E.mpHit || 0) * Math.min(5, L.length)) * mpMax()));
     if (sure) hero.wb.sure = 0;
     if (!pvp) {
       if (E.heal) hero.hp = Math.min(hpMax(), hero.hp + hpMax() * E.heal);
@@ -19558,7 +19547,7 @@ const FILM = (() => {
     const dmg = pct / 100 * WSK_ATK * (1 + (E.pierce || 0) + (E.high && hp > 0.8 ? E.high : 0) + (E.low && hp < 0.5 ? E.low : 0) + (E.lost || 0) * (1 - hp)), dot3 = E.dot && E.dot[0] / 100 * WSK_ATK * skMul;
     for (const o of L) for (let i2 = 0; i2 < n; i2++) {
       const cr = sure || E.crit && Math.random() < E.crit, all = fan && fan.get(o)[0] === FAN.length, soft2 = !o.duel && !o.pvp;
-      if (cr && E.haste && o === w) hero.wskT -= E.haste;
+      if (cr && E.haste && o === w && !i2) hero.mp = Math.min(mpMax(), hero.mp + c * 0.25);
       hurt(o, dmg * (fan ? fan.get(o)[1] : 1) * (cr ? 2 + (E.crush || 0) : 1) * (soft2 ? 1 + (E.beast || 0) + (E.ghost && GHOSTS.test(o.k) ? E.ghost : 0) + (E.vsBoss && o.boss ? E.vsBoss : 0) : 1), fan ? 0.1 + Math.hypot(o.x - hero.x, o.y - hero.y) / 500 : i2 * 0.13, () => {
         if (W3 !== W0) return;
         wskLand(k, o);
@@ -19568,7 +19557,7 @@ const FILM = (() => {
         if (i2) return;
         const b = o.boss ? 0.5 : 1;
         if (E.slow) o.slow = Math.max(o.slow || 0, E.slow);
-        if (E.stun && (!fan || all)) o.ice = Math.max(o.ice || 0, E.stun * b);
+        if (E.stun && (!fan || all)) stunFor(o, E.stun * b);
         if (E.weak) o.weak = [E.weak[0], T + E.weak[1]];
         if (E.noheal) o.nohealT = T + E.noheal;
         if (E.purge && o.boss) o.boss.regen = false;
@@ -19592,17 +19581,26 @@ const FILM = (() => {
     burstAt(o.x, o.y, col, R4);
     for (const q of W3.mon) if (q !== o && !q.dead && !q.duel && Math.hypot(q.x - o.x, q.y - o.y) < R4) hurt(q, WSK_ATK * pct / 100);
   };
-  var btBest = (w) => btSet().map((k, i) => k && [i, WSK[k][4] * WSK[k][5] * wskMul(btLv(k)) * (WSK[k][3] === "fan" ? 3 : 1), wskCost(k)]).filter((b) => b && (hero.mp || 0) >= b[2] * (w.boss ? 1 : 4)).sort((a, b) => b[1] - a[1])[0];
+  var autoRot = (w) => {
+    const k = w.boss ? 1 : 4, L = btSet();
+    for (let j = 0; j < L.length; j++) {
+      const n = (hero.rot | 0) % L.length, id = L[n];
+      hero.rot = n + 1;
+      if (id && slotOk(id) && (hero.mp || 0) >= slotCost(id) * k && castSlot(n, true)) return true;
+    }
+    return false;
+  };
   function autoFight(dt) {
     const R4 = reachOf(), w = focus(R4);
     if (!w || Math.hypot(w.x - hero.x, w.y - hero.y) > R4 + 10) return;
-    if (w.boss && hero.cast <= 0 && castOrb(true)) return;
-    if (hero.cast <= 0 && (hero.wskT || 0) <= T) {
-      const b = btBest(w);
-      if (b && castWep(b[0], true)) return;
+    if (hero.cast <= 0 && hero.rotOk && autoRot(w)) {
+      hero.rotOk = 0;
+      return;
     }
-    if (hero.cast <= 0 && (hero.mp || 0) >= skCost() * (w.boss ? 1 : 4) && castSkill(true)) return;
-    if (hero.atk <= 0) basic();
+    if (hero.atk <= 0) {
+      basic();
+      hero.rotOk = 1;
+    }
   }
   var WFX = [];
   var wfx = (o) => (WFX.push({ t: 0, dur: 1, ...o }), o);
@@ -21770,23 +21768,8 @@ const FILM = (() => {
     phuBtn.querySelector(".cd").textContent = S ? (S.items.phu_thon || 0) + (S.items.phu_thanh || 0) + (S.items.phu_phai || 0) || "" : "";
     potBtn.querySelector(".cd").textContent = S ? HPPOT.reduce((a, [k]) => a + (S.items[k] || 0), 0) || "" : "";
     mpBtn.querySelector(".cd").textContent = S ? MPPOT.reduce((a, [k]) => a + (S.items[k] || 0), 0) || "" : "";
-    {
-      const n = S ? orbHave().length : 0, left = Math.ceil((hero.orbT || 0) - T);
-      orbBtn.hidden = !n;
-      if (n) {
-        orbBtn.querySelector(".cd").textContent = left > 0 ? left + "s" : "";
-        orbBtn.classList.toggle("lock", left > 0 || (hero.mp || 0) < orbCost());
-      }
-    }
     barIcons();
-    {
-      const left = Math.ceil((hero.wskT || 0) - T);
-      for (const b of btBtns) if (b.k) {
-        b.querySelector(".cd").textContent = left > 0 ? left + "s" : "";
-        b.classList.toggle("lock", left > 0 || (hero.mp || 0) < wskCost(b.k));
-      }
-    }
-    skBtn.classList.toggle("lock", !S || S.r < 1 || !(S.hes && S.hes[0]) || (hero.mp || 0) < skCost());
+    for (const b of btBtns) if (b.id) b.classList.toggle("lock", (hero.mp || 0) < slotCost(b.id));
   }
   var HT = { tab: "equip", grid: "items" };
   var KIEP_ITEMS = Object.keys(KIEP_T);
@@ -21829,7 +21812,7 @@ const FILM = (() => {
       ["Linh L\u1EF1c", (() => {
         const k = MPPOT.map((p) => p[0]).find((q) => (S.items[q] || 0) > 0);
         return k ? itemIcon(k) : null;
-      })(), `Linh l\u1EF1c ${Math.floor(hero.mp || 0)}/${mpMax()}. Tuy\u1EC7t k\u1EF9 (ph\xEDm 1) t\u1ED1n ${skCost()}, kh\xF4ng ch\u1EDD h\u1ED3i chi\xEAu. H\u1ED3i Linh \u0110an (R) h\u1ED3i l\u1EA1i; ng\u1ED3i thi\u1EC1n h\u1ED3i nhanh.`, () => drinkMp(), 1],
+      })(), `Linh l\u1EF1c ${Math.floor(hero.mp || 0)}/${mpMax()}. Tuy\u1EC7t k\u1EF9 t\u1ED1n ${skCost()}, chi\xEAu b\xED t\u1ECBch t\u1ED1n theo \u0111i\u1EC3m ri\xEAng. H\u1ED3i Linh \u0110an (R) h\u1ED3i l\u1EA1i; ng\u1ED3i thi\u1EC1n h\u1ED3i nhanh.`, () => drinkMp(), 1],
       ["Phi H\xE0nh", S.fly && wk ? weapon(wk, true) : null, S.fly ? "Ng\u1EF1 ki\u1EBFm (V)" : S.r >= 2 ? "G\u1EB7p Ph\xF3 ch\u01B0\u1EDFng m\xF4n h\u1ECDc ng\u1EF1 ki\u1EBFm." : "Tr\xFAc C\u01A1, g\u1EB7p Ph\xF3 ch\u01B0\u1EDFng m\xF4n h\u1ECDc ng\u1EF1 ki\u1EBFm.", null, 1],
       ["\u0110an D\u01B0\u1EE3c", pill && itemIcon(pill), pill ? `B\u1ED5 Thi\xEAn \u0110an \xB7 c\xF3 ${S.items.bothien}: t\u1EF1 u\u1ED1ng khi \u0111\u1ED9 ki\u1EBFp, m\xE1u d\u01B0\u1EDBi 40%` : "Ch\u01B0a c\xF3 B\u1ED5 Thi\xEAn \u0110an.", null, 1]
     ];
@@ -21895,19 +21878,18 @@ const FILM = (() => {
       mid.append(d);
     };
     row("Space", null, "\u0110\xE1nh th\u01B0\u1EDDng", "Kh\xF4ng t\u1ED1n linh l\u1EF1c.");
-    row("1", null, heMain() ? SKN[heMain()] : "Tuy\u1EC7t k\u1EF9", heMain() ? `T\u1ED1n ${skCost()} linh l\u1EF1c, kh\xF4ng h\u1ED3i chi\xEAu.` : "V\xE0o m\xF4n ph\xE1i m\u1EDBi h\u1ECDc \u0111\u01B0\u1EE3c.");
-    if (orbHave().length) row("2", null, ORB_SK, `T\u1ED1n ${orbCost()} linh l\u1EF1c, h\u1ED3i ${ORB_CD} gi\xE2y.`);
-    btSet().forEach((k, i) => row(3 + i, k && itemIcon(k), k ? qName(wskQ(k), WSK[k][0]) : "Tr\u1ED1ng", k ? `T\u1EA7ng ${btLv(k)}/${WSK_MAX}, t\u1ED1n ${wskCost(k)} linh l\u1EF1c.` : "Ch\u1ECDn \xF4 n\xE0y r\u1ED3i b\u1EA5m m\u1ED9t cu\u1ED1n b\xED t\u1ECBch.", i));
+    const pic = (k) => k === "sk" ? heMain() && drawnIcon(heMain()) : k === "orb" ? orbPic() : btPic(k);
+    btSet().forEach((k, i) => row(1 + i, k && slotOk(k) && pic(k), !k ? "Tr\u1ED1ng" : !slotOk(k) ? slotName(k) + " (ch\u01B0a c\xF3)" : WSK[k] ? qName(wskQ(k), WSK[k][0]) : slotName(k), k && slotOk(k) ? `${WSK[k] ? `T\u1EA7ng ${btLv(k)}/${WSK_MAX}, t` : "T"}\u1ED1n ${slotCost(k)} linh l\u1EF1c.` : "Ch\u1ECDn \xF4 n\xE0y r\u1ED3i b\u1EA5m m\u1ED9t chi\xEAu b\xEAn ph\u1EA3i.", i));
     const p = document.createElement("p");
     p.className = "skNote";
-    p.textContent = "Ch\u1ECDn ph\xEDm 3, 4 ho\u1EB7c 5, r\u1ED3i b\u1EA5m cu\u1ED1n b\xED t\u1ECBch b\xEAn ph\u1EA3i. Ba ph\xEDm n\xE0y h\u1ED3i chung " + WSK_CD + " gi\xE2y. B\u1EA5m l\u1EA1i \u0111\xFAng cu\u1ED1n \u0111ang g\xE1n \u0111\u1EC3 g\u1EE1.";
+    p.textContent = "Ch\u1ECDn m\u1ED9t ph\xEDm t\u1EEB 1 t\u1EDBi 5, r\u1ED3i b\u1EA5m chi\xEAu b\xEAn ph\u1EA3i. Kh\xF4ng c\xF3 h\u1ED3i chi\xEAu, ch\u1EC9 t\u1ED1n linh l\u1EF1c. B\u1EA5m l\u1EA1i \u0111\xFAng chi\xEAu \u0111ang g\xE1n \u0111\u1EC3 g\u1EE1.";
     mid.append(p);
   }
   function htAttr(mid) {
     const hes = (S.hes || []).filter(Boolean), dot3 = (e) => `<b style="color:${NH[e][1]}">${NH[e][0]}</b>`, by = (e) => NH_K.find((k) => KHAC[k] === e), sect = S.sect && SECTS[S.sect], wk = hero.weapon;
     mid.innerHTML = `<div class="htAttr"><p><b style="font-size:16px">${String(S.name || "").slice(0, 20)}</b><br>${rname(S.r, S.s | 0)} \xB7 c\u1EA5p ${heroLv()}<br>${sect ? `${sect.n} \xB7 b\u1EADc ${rankOf()[1]}` : "Ch\u01B0a v\xE0o m\xF4n ph\xE1i"}</p>
     <p><b>Linh c\u0103n v\xE0 ng\u0169 h\xE0nh</b></p><ul>${hes.length ? hes.map((e) => `<li>${dot3(e)}: \u0111\xE1nh h\u1EC7 ${dot3(KHAC[e])} (m\xECnh kh\u1EAFc n\xF3) +20%, \u0111\xE1nh h\u1EC7 ${dot3(SINH[e])} (m\xECnh sinh ra n\xF3) \u221220%. B\u1ECB h\u1EC7 ${dot3(by(e))} \u0111\xE1nh \u0111au h\u01A1n.</li>`).join("") : "<li>Ch\u01B0a v\xE0o m\xF4n ph\xE1i, ch\u01B0a \u0111\u1ECBnh h\u1EC7.</li>"}</ul>
-    <p><b>Chi\xEAu th\u1EE9c</b></p><ul><li>\u0110\xE1nh th\u01B0\u1EDDng (Space): ${S.r >= 1 && wk && !flyN() ? `ch\xE9m g\u1EA7n b\u1EB1ng v\u0169 kh\xED (${S.r === 1 && S.s < 1 ? "t\u1EEB Ng\u01B0ng Kh\xED t\u1EA7ng 2" : "g\u1EB7p \u0110\u1EA1i \u0111\u1EC7 t\u1EED"} h\u1ECDc ph\xF3ng ${phongKind()})` : S.r >= 1 && wk ? `${flyN()} ${wepKind(wk) === "H\u1ED3n phi\xEAn" ? "\u0111\u1EA7u l\xE2u nh\u1ECF" : wepKind(wk) === "Ph\xF9 l\u1EE5c" ? "linh ph\xF9" : "phi ki\u1EBFm"} bay ra` : "quy\u1EC1n c\u01B0\u1EDBc"}</li>${heMain() ? `<li>Tuy\u1EC7t k\u1EF9 (ph\xEDm 1): <b>${SKN[heMain()]}</b>, t\u1ED1n ${skCost()} linh l\u1EF1c, kh\xF4ng h\u1ED3i chi\xEAu. \u0110\xE1nh qu\xE1i m\u1EE5c ti\xEAu v\xE0 m\u1ECDi qu\xE1i quanh n\xF3 trong 70 b\u01B0\u1EDBc.</li>` : ""}${isGift(wk || "") ? `<li>Chi\xEAu c\u1EE7a ${wepName(wk)}: ${hasBT(wk) ? (GIFT_SK[heMain()] || "") + (ownGift(wk) ? "" : " (80%)") : "ch\u01B0a c\xF3 b\xED t\u1ECBch, \u0111o\u1EA1t t\u1EEB Ch\u01B0\u1EDFng m\xF4n tr\xEAn v\xF5 \u0111\xE0i"}</li>` : ""}${btSet().map((k, i) => k && `<li>B\xED t\u1ECBch (ph\xEDm ${3 + i}): <b>${WSK[k][0]}</b> t\u1EA7ng ${btLv(k)}/${WSK_MAX}, ${wskText(k)} (${wskCost(k)} linh l\u1EF1c)</li>`).filter(Boolean).join("")}${orbHave().length ? `<li>${ORB_SK} (ph\xEDm 2): t\u1ED1n ${orbCost()} linh l\u1EF1c, h\u1ED3i ${ORB_CD} gi\xE2y. V\u1EC7t s\xE1ng ch\u1EDF ${orbHave().length}/5 vi\xEAn ch\xE2u, n\u1ED5 tr\xFAng m\u1EE5c ti\xEAu v\xE0 qu\xE1i quanh 60 b\u01B0\u1EDBc${orbOn("kim") ? ", l\xE0m ch\u1EADm" : ""}${orbOn("hoa") ? ", 20% ch\xED m\u1EA1ng" : ""}.</li>` : ""}</ul></div>`;
+    <p><b>Chi\xEAu th\u1EE9c</b></p><ul><li>\u0110\xE1nh th\u01B0\u1EDDng (Space): ${S.r >= 1 && wk && !flyN() ? `ch\xE9m g\u1EA7n b\u1EB1ng v\u0169 kh\xED (${S.r === 1 && S.s < 1 ? "t\u1EEB Ng\u01B0ng Kh\xED t\u1EA7ng 2" : "g\u1EB7p \u0110\u1EA1i \u0111\u1EC7 t\u1EED"} h\u1ECDc ph\xF3ng ${phongKind()})` : S.r >= 1 && wk ? `${flyN()} ${wepKind(wk) === "H\u1ED3n phi\xEAn" ? "\u0111\u1EA7u l\xE2u nh\u1ECF" : wepKind(wk) === "Ph\xF9 l\u1EE5c" ? "linh ph\xF9" : "phi ki\u1EBFm"} bay ra` : "quy\u1EC1n c\u01B0\u1EDBc"}</li>${heMain() ? `<li>Tuy\u1EC7t k\u1EF9${btSet().includes("sk") ? ` (ph\xEDm ${btSet().indexOf("sk") + 1})` : ""}: <b>${SKN[heMain()]}</b>, t\u1ED1n ${skCost()} linh l\u1EF1c, kh\xF4ng h\u1ED3i chi\xEAu. \u0110\xE1nh qu\xE1i m\u1EE5c ti\xEAu v\xE0 m\u1ECDi qu\xE1i quanh n\xF3 trong 70 b\u01B0\u1EDBc.</li>` : ""}${isGift(wk || "") ? `<li>Chi\xEAu c\u1EE7a ${wepName(wk)}: ${hasBT(wk) ? (GIFT_SK[heMain()] || "") + (ownGift(wk) ? "" : " (80%)") : "ch\u01B0a c\xF3 b\xED t\u1ECBch, \u0111o\u1EA1t t\u1EEB Ch\u01B0\u1EDFng m\xF4n tr\xEAn v\xF5 \u0111\xE0i"}</li>` : ""}${btSet().map((k, i) => WSK[k] && `<li>B\xED t\u1ECBch (ph\xEDm ${1 + i}): <b>${WSK[k][0]}</b> t\u1EA7ng ${btLv(k)}/${WSK_MAX}, ${wskText(k)} (${wskCost(k)} linh l\u1EF1c)</li>`).filter(Boolean).join("")}${orbHave().length ? `<li>${ORB_SK} ${btSet().includes("orb") ? `(ph\xEDm ${btSet().indexOf("orb") + 1})` : "(ch\u01B0a g\xE1n ph\xEDm)"}: t\u1ED1n ${orbCost()} linh l\u1EF1c. V\u1EC7t s\xE1ng ch\u1EDF ${orbHave().length}/5 vi\xEAn ch\xE2u, n\u1ED5 tr\xFAng m\u1EE5c ti\xEAu v\xE0 qu\xE1i quanh 60 b\u01B0\u1EDBc${orbOn("kim") ? ", l\xE0m ch\u1EADm" : ""}${orbOn("hoa") ? ", 20% ch\xED m\u1EA1ng" : ""}.</li>` : ""}</ul></div>`;
   }
   function renderBag() {
     const pnl = document.getElementById("bagPanel"), bag2 = document.getElementById("bag");
@@ -21934,6 +21916,8 @@ const FILM = (() => {
         renderBag();
       };
     });
+    HT.grid = HT.tab === "skill" ? "bt" : HT.grid === "bt" ? "items" : HT.grid;
+    document.getElementById("htGT").hidden = HT.tab === "skill";
     pnl.querySelectorAll("[data-g]").forEach((b) => {
       b.setAttribute("aria-pressed", b.dataset.g === HT.grid);
       b.onclick = () => {
@@ -21978,12 +21962,17 @@ const FILM = (() => {
         } : null, book ? wskQ(k) : null);
       }
     } else if (HT.grid === "bt") {
-      const on = btSet();
+      const on = btSet(), key0 = HT.tab === "skill" ? HT.sk | 0 : Math.max(0, on.indexOf(null));
+      for (const id of ["sk", "orb"].filter(slotOk)) {
+        n++;
+        const i = on.indexOf(id);
+        add4(id === "sk" ? drawnIcon(heMain()) : orbPic(), 1, slotName(id), `${id === "sk" ? "Tuy\u1EC7t k\u1EF9 ng\u0169 h\xE0nh c\u1EE7a linh c\u0103n" : "V\u1EC7t s\xE1ng ch\u1EDF c\xE1c vi\xEAn Ng\u0169 H\xE0nh Ch\xE2u, n\u1ED5 t\u1EA1i m\u1EE5c ti\xEAu"}, t\u1ED1n ${slotCost(id)} linh l\u1EF1c.${i >= 0 ? ` <b>\u0110ang \u1EDF ph\xEDm ${1 + i}.</b>` : ""}${i < 0 || i !== key0 ? ` B\u1EA5m \u0111\u1EC3 g\xE1n v\xE0o ph\xEDm ${1 + key0}.` : " B\u1EA5m \u0111\u1EC3 g\u1EE1 ra."}`, () => i < 0 || i !== key0 ? btPut(key0, id) : btPut(i, null));
+      }
       for (const k of Object.keys(S.bt || {}).filter((k2) => WSK[k2]).sort((a, b) => wskQ(b) - wskQ(a))) {
         n++;
         const i = on.indexOf(k), q = wskQ(k);
         const key = HT.tab === "skill" ? HT.sk | 0 : Math.max(0, on.indexOf(null));
-        add4(itemIcon(k), btLv(k), WSK[k][0], `${qText(q)}, t\u1EA7ng ${btLv(k)}/${WSK_MAX}. ${wskText(k)}${i >= 0 ? ` <b>\u0110ang \u1EDF ph\xEDm ${3 + i}.</b>` : ""}${!btOk(k) ? ` D\xF9ng t\u1EEB ${rname(...WSK[k][10])}.` : i < 0 || HT.tab === "skill" && i !== key ? ` B\u1EA5m \u0111\u1EC3 g\xE1n v\xE0o ph\xEDm ${3 + key}.` : " B\u1EA5m \u0111\u1EC3 g\u1EE1 ra."}`, () => {
+        add4(btPic(k), btLv(k), WSK[k][0], `${qText(q)}, t\u1EA7ng ${btLv(k)}/${WSK_MAX}. ${wskText(k)}${i >= 0 ? ` <b>\u0110ang \u1EDF ph\xEDm ${1 + i}.</b>` : ""}${!btOk(k) ? ` D\xF9ng t\u1EEB ${rname(...WSK[k][10])}.` : i < 0 || HT.tab === "skill" && i !== key ? ` B\u1EA5m \u0111\u1EC3 g\xE1n v\xE0o ph\xEDm ${1 + key}.` : " B\u1EA5m \u0111\u1EC3 g\u1EE1 ra."}`, () => {
           if (i < 0 && !btOk(k)) return toast(`${WSK[k][0]}: d\xF9ng t\u1EEB ${rname(...WSK[k][10])}.`);
           i < 0 || HT.tab === "skill" && i !== key ? btPut(key, k) : btPut(i, null);
         }, q);
@@ -21992,7 +21981,7 @@ const FILM = (() => {
     } else {
       for (const k of S.weps || []) {
         n++;
-        add4(weapon(k), 1, wepName(k), `${qText(wepQ(k), GEAR_WEP[k] && wepN(GEAR_WEP[k].g))}. S\xE1t th\u01B0\u01A1ng x${wepMul(k).toFixed(2).replace(/\.?0+$/, "")}.${gearText(k) ? " " + gearText(k) + "." : ""}${k === hero.weapon ? " \u0110ang c\u1EA7m." : " B\u1EA5m \u0111\u1EC3 c\u1EA7m."}`, () => {
+        add4(weapon(k), 1, wepName(k), `${qText(wepQ(k), GEAR_WEP[k] ? wepN(GEAR_WEP[k].g) : SECT_W[k] && sectN(k))}. S\xE1t th\u01B0\u01A1ng x${wepMul(k).toFixed(2).replace(/\.?0+$/, "")}.${gearText(k) ? " " + gearText(k) + "." : ""}${SECT_W[k] ? ` ${gearText(k, SECT_W[k].g)} \xB7 +30% s\xE1t th\u01B0\u01A1ng l\xEAn h\u1EC7 m\xECnh kh\u1EAFc \xB7 chi\xEAu ri\xEAng khi c\xF3 b\xED t\u1ECBch c\u1EE7a Ch\u01B0\u1EDFng m\xF4n.` : ""}${k === hero.weapon ? " \u0110ang c\u1EA7m." : " B\u1EA5m \u0111\u1EC3 c\u1EA7m."}`, () => {
           ownWep(k);
           save();
           renderBag();
@@ -22021,7 +22010,7 @@ const FILM = (() => {
       d.className = "slot empty";
       bag2.append(d);
     }
-    show2(HT.grid === "items" ? "V\u1EADt ph\u1EA9m" : HT.grid === "bt" ? "B\xED t\u1ECBch" : "Trang b\u1ECB", HT.grid === "bt" ? `\u0110\xE3 h\u1ECDc ${n}/${Object.keys(WSK).filter((k) => !wskSoon(k)).length}. ${HT.tab === "skill" ? `\u0110ang ch\u1ECDn ph\xEDm ${3 + (HT.sk | 0)}, b\u1EA5m m\u1ED9t cu\u1ED1n \u0111\u1EC3 g\xE1n v\xE0o.` : "B\u1EA5m m\u1ED9t cu\u1ED1n \u0111\u1EC3 g\xE1n ho\u1EB7c g\u1EE1 ph\xEDm."} Nh\u1EB7t tr\xF9ng th\xEC l\xEAn t\u1EA7ng.` : HT.grid === "items" ? `${n} lo\u1EA1i. R\xEA chu\u1ED9t ho\u1EB7c b\u1EA5m v\xE0o m\u1ED9t \xF4 \u0111\u1EC3 xem.` : "V\u0169 kh\xED v\xE0 y ph\u1EE5c \u0111\xE3 c\xF3. B\u1EA5m \u0111\u1EC3 c\u1EA7m ho\u1EB7c m\u1EB7c.");
+    show2(HT.grid === "items" ? "V\u1EADt ph\u1EA9m" : HT.grid === "bt" ? "Chi\xEAu \u0111\xE3 h\u1ECDc" : "Trang b\u1ECB", HT.grid === "bt" ? `\u0110\xE3 h\u1ECDc ${Object.keys(S.bt || {}).filter((k) => WSK[k]).length} /${Object.keys(WSK).filter((k) => !wskSoon(k)).length}. ${HT.tab === "skill" ? `\u0110ang ch\u1ECDn ph\xEDm ${1 + (HT.sk | 0)}, b\u1EA5m m\u1ED9t chi\xEAu \u0111\u1EC3 g\xE1n v\xE0o.` : "B\u1EA5m m\u1ED9t chi\xEAu \u0111\u1EC3 g\xE1n ho\u1EB7c g\u1EE1 ph\xEDm."} H\u1ECDc s\xE1ch tr\xF9ng th\xEC l\xEAn t\u1EA7ng.` : HT.grid === "items" ? `${n} lo\u1EA1i. R\xEA chu\u1ED9t ho\u1EB7c b\u1EA5m v\xE0o m\u1ED9t \xF4 \u0111\u1EC3 xem.` : "V\u0169 kh\xED v\xE0 y ph\u1EE5c \u0111\xE3 c\xF3. B\u1EA5m \u0111\u1EC3 c\u1EA7m ho\u1EB7c m\u1EB7c.");
   }
   var TUT = [
     ["B\u1EA3ng nhi\u1EC7m v\u1EE5", "Vi\u1EC7c c\u1EA7n l\xE0m ghi \u1EDF b\u1EA3ng n\xE0y. B\u1EA5m v\xE0o b\u1EA3ng l\xE0 nh\xE2n v\u1EADt t\u1EF1 \u0111i t\u1EDBi ch\u1ED7 l\xE0m; m\u0169i t\xEAn v\xE0ng c\u1EA1nh ch\xE2n c\u0169ng ch\u1EC9 \u0111\u01B0\u1EDDng.", "questBox"],
@@ -22400,6 +22389,7 @@ const FILM = (() => {
       S.gv = 2;
       S.robes = [.../* @__PURE__ */ new Set([...S.robes || [], ...S.sect ? old.map((i) => GEAR14[i]).filter((q) => heroLvOf(S.r, S.s) >= heroLvOf(...q.at)).map((q) => q.out) : []])];
     }
+    if (!S.k5 && (S.k5 = 1)) S.bton = ["sk", "orb", ...[0, 1, 2].map((i) => (S.bton || [])[i] || null)];
     if (!S.bt) {
       const has = [...S.weps || [], S.weapon], old = Object.keys(S.bt = wskOfOld(has, S.wsk));
       S.btold = old;
