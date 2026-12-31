@@ -115,7 +115,7 @@ const Cloud = (() => {
     },
     async signIn() { await load(); return fb.u.signInWithPopup(fb.auth, new fb.u.GoogleAuthProvider()); },
     async signOut() { await push(); await room(null); await fb.u.signOut(fb.auth); },
-    pres, others,
+    pres, others, rt: rtLoad,
     get duel() { return duel; },
     onDuel(f) { onDuel = f; },
     async invite(uid, me, foe, r) { await rtLoad(); const id = rt.d.push(rt.d.ref(rt.db, 'pvp')).key;
