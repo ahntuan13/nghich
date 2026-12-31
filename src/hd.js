@@ -15,28 +15,30 @@ const HD = (() => {
   function painted(c, w, h, p, k) { const o = c.hdp, cv = mkc((w + 2 * p) * k, (h + 2 * p) * k), q = cv.getContext('2d'); if (o.flip) { q.translate(cv.width, 0); q.scale(-1, 1); }
     if (o.of) q.drawImage(painted(o.of, o.of.width, o.of.height, 0, k), p * k, p * k, w * k, h * k);
     else if (o.vec) { const t = mkc(cv.width, cv.height), x = t.getContext('2d'); x.scale(k, k); x.translate(p, p); x.lineJoin = x.lineCap = 'round'; o.vec(x); x.setTransform(1, 0, 0, 1, 0, 0);
-      const b = mkc(cv.width, cv.height), y = b.getContext('2d'), r = .42 * k; for (let i = 0; i < 12; i++) y.drawImage(t, Math.cos(i * .5236) * r, Math.sin(i * .5236) * r); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#1e2026'; y.fillRect(0, 0, b.width, b.height);
-      if (o.glow) { q.save(); q.shadowColor = o.glow; q.shadowBlur = 5.5 * k; q.drawImage(b, 0, 0); q.drawImage(b, 0, 0); q.restore(); } q.drawImage(b, 0, 0); q.drawImage(t, 0, 0); }
+      const b = mkc(cv.width, cv.height), y = b.getContext('2d'), r = (o.ink || .42) * k; for (let i = 0; i < 12; i++) y.drawImage(t, Math.cos(i * .5236) * r, Math.sin(i * .5236) * r); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#1e2026'; y.fillRect(0, 0, b.width, b.height);
+      if (o.glow) { q.save(); q.shadowColor = o.glow; q.shadowBlur = 3.2 * k; q.drawImage(b, 0, 0); q.restore(); } q.drawImage(b, 0, 0); q.drawImage(t, 0, 0); }
     else { q.translate(cv.width / 2, (h + p) * k); q.scale(k / K, k / K); q.lineJoin = 'round'; BR.on(q, o.s || 11 + w * 31 + h * 7); o.f(w * K, h * K, q); }
     if (o.tint) { q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-atop'; q.globalAlpha = o.a; q.fillStyle = o.tint; q.fillRect(0, 0, cv.width, cv.height); }
     return cv; }
   // the panels show the same pictures: a painted one is painted again at the size they ask for
   const pic0 = MUC.pic, big = new WeakMap(); MUC.pic = (c, k = 2) => { if (!MUC.on || !c || !c.hdp) return pic0(c, k); let m = big.get(c); if (!m || m.k !== k) big.set(c, m = { k, cv: painted(c, c.width, c.height, 0, k) }); return m.cv; };
   const still = c => c.width && !c.live && c !== H.cv && (c.nodeName !== 'IMG' || c.complete && c.naturalWidth) && (c.naturalWidth || c.width) * (c.naturalHeight || c.height) < 4e5;
-  H.init = fx => { if (MUC.on) BRUTE.wire(); H.cv = document.createElement('canvas'); const dr = CanvasRenderingContext2D.prototype.drawImage; H.g = H.cv.getContext('2d'); H.raw = (...a) => dr.apply(H.g, a);
+  H.init = fx => { BRUTE.wire(); H.cv = document.createElement('canvas'); H.cv.id = 'inkCv'; fx.canvas.id = 'fxCv'; document.getElementById('haze').before(H.cv, fx.canvas); const dr = CanvasRenderingContext2D.prototype.drawImage; H.g = H.cv.getContext('2d'); H.raw = (...a) => dr.apply(H.g, a);
     for (const g of [H.g, fx]) g.drawImage = (c, ...a) => { if (!still(c)) return dr.call(g, c, ...a); const m = H.of(c), p = m.p, w = c.naturalWidth || c.width, h = c.naturalHeight || c.height, k = m.cv.width / (w + 2 * p);
       if (a.length < 3) dr.call(g, m.cv, a[0] - p, a[1] - p, w + 2 * p, h + 2 * p);
       else if (a.length < 5) { const u = a[2] / w, v = a[3] / h; dr.call(g, m.cv, a[0] - p * u, a[1] - p * v, (w + 2 * p) * u, (h + 2 * p) * v); }
       else dr.call(g, m.cv, (a[0] + p) * k, (a[1] + p) * k, a[2] * k, a[3] * k, a[4], a[5], a[6], a[7]); }; };
   // the scene's canvas for this frame, k times as fine
-  H.begin = (VW, VH, k) => { const w = Math.round(VW * k), h = Math.round(VH * k); if (H.cv.width !== w || H.cv.height !== h) { H.cv.width = w; H.cv.height = h; } H.g.setTransform(w / VW, 0, 0, h / VH, 0, 0); H.g.globalAlpha = 1; H.g.imageSmoothingEnabled = true; H.g.imageSmoothingQuality = 'high'; return H.g; };
+  H.begin = (VW, VH, k) => { const w = Math.round(VW * k), h = Math.round(VH * k); if (H.cv.width !== w || H.cv.height !== h) { H.cv.width = w; H.cv.height = h; } H.g.setTransform(w / VW, 0, 0, h / VH, 0, 0); H.g.globalAlpha = 1; H.g.imageSmoothingEnabled = true; return H.g; };
+  // the hour and the weather tone the land, not the lights that lie on the sheet over it
+  H.end = (VW, VH, tint) => { if (tint.every(v => v > .985)) return; H.g.globalAlpha = 1; H.g.globalCompositeOperation = 'multiply'; H.g.fillStyle = `rgb(${tint.map(v => Math.min(255, (1 + (v - 1) * .85) * 255 | 0))})`; H.g.fillRect(0, 0, VW, VH); H.g.globalCompositeOperation = 'source-over'; };
 
   // ---------- the ground ----------
   const TS = 256;
   H.ground = (W, cx, cy, VW, VH) => { const T = W.hdT || (W.hdT = new Map()), i0 = Math.max(0, cx / TS | 0), i1 = Math.min((W.w - 1) / TS | 0, (cx + VW) / TS | 0), j0 = Math.max(0, cy / TS | 0), j1 = Math.min((W.h - 1) / TS | 0, (cy + VH) / TS | 0); let made = 0; H.n++;
     if (W.w < cx + VW || W.h < cy + VH || cx < 0 || cy < 0) { H.g.fillStyle = W.hdOps ? BR.MIST : '#000'; H.g.fillRect(0, 0, VW, VH); }
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = i + ',' + j; let t = T.get(k); if (!t) { T.set(k, t = { cv: tile(W, i, j) }); made++; } t.n = H.n; H.raw(t.cv, i * TS - cx, j * TS - cy, TS, TS); }
-    if (!made) for (let j = j0 - 1; j <= j1 + 1 && !made; j++) for (let i = i0 - 1; i <= i1 + 1; i++) { const k = i + ',' + j; if (i < 0 || j < 0 || i * TS >= W.w || j * TS >= W.h || T.has(k)) continue; T.set(k, { cv: tile(W, i, j), n: H.n }); made = 1; break; } // one a frame ahead of the walker
+    if (!made && H.n % 4 === 0) for (let j = j0 - 1; j <= j1 + 1 && !made; j++) for (let i = i0 - 1; i <= i1 + 1; i++) { const k = i + ',' + j; if (i < 0 || j < 0 || i * TS >= W.w || j * TS >= W.h || T.has(k)) continue; T.set(k, { cv: tile(W, i, j), n: H.n }); made = 1; break; } // ahead of the walker, one every fourth frame
     if (T.size > 72) { let o = null, n = 1e9; for (const [k, t] of T) if (t.n < n) { n = t.n; o = k; } T.get(o).cv.width = 0; T.delete(o); } };
   H.tileOf = (W, i, j) => { const t = W.hdT && W.hdT.get(i + ',' + j); return t ? t.cv : tile(W, i, j); };
   function tile(W, i, j) { const X = i * TS, Y = j * TS;
