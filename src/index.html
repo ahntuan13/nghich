@@ -780,7 +780,7 @@ function makeField(id) {
     const walk = (x0, y0, x1, y1) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 10); for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n; g2.fillStyle = '#5a5662'; g2.fillRect(x - 11, y - 5, 22, 10); g2.fillStyle = (i % 2) ? '#9a96a4' : '#aeaab8'; g2.fillRect(x - 10, y - 4, 9, 8); g2.fillRect(x + 1, y - 4, 9, 8); for (let yy = y - 6; yy <= y + 6; yy += 4) for (let xx = x - 12; xx <= x + 12; xx += 4) { const bi = (yy >> 2) * (FW >> 2) + (xx >> 2); if (block[bi] === 1 && zAt(xx, yy)) block[bi] = 0; } } };
     const lantern = (x, y) => { putB(stoneLantern(s), x, y, 8); T.lamps.push([x, y - 20, TA ? '#5affb0' : '#ffa850', 26]); };
     // Sơn Môn
-    P.push([paifangArt(s, F.sect), 900, 1214]); for (const dx of [-100, -46, 46, 100]) for (let yy = 1204; yy <= 1214; yy += 2) for (let xx = 900 + dx - 9; xx <= 900 + dx + 9; xx += 2) block[(yy >> 2) * (FW >> 2) + (xx >> 2)] = 1;
+    P.push([paifangArt(s, F.sect), 900, 1214]); T.signs = [gateSign(900, 1214, F.sect)]; for (const dx of [-100, -46, 46, 100]) for (let yy = 1204; yy <= 1214; yy += 2) for (let xx = 900 + dx - 9; xx <= 900 + dx + 9; xx += 2) block[(yy >> 2) * (FW >> 2) + (xx >> 2)] = 1;
     for (const x of [764, 1036]) { putB(flagOf(F.sect), x, 1228, 6); if (TA) T.glows.push([x + 8, 1228 - 46, '190,110,255', 18]); } /* Âm Phiến's banners: the seal on them glows */ lantern(800, 1150); lantern(1000, 1150);
     // Ngoại Môn round the teleport circle: the armoury and a lodging to the west, the supply house and a lodging to the east
     hallAt(400, 920, 96, false, TA ? 'Luyện Thi Phòng' : 'Binh Khí Phòng'); hallAt(430, 1040, 90, false, 'Đệ Tử Xá');
@@ -3339,6 +3339,7 @@ function render() {
     og.fillStyle = `rgba(214,210,200,${(.26 * (1 - u) * Math.min(1, u * 6) * (over ? .08 : 1)).toFixed(3)})`; og.beginPath(); og.arc((x - cx) * K, (y - cy) * K, r * K, 0, 7); og.fill(); } }
   og.textAlign = 'center'; og.lineWidth = 3; og.strokeStyle = '#120c08'; og.font = '600 14px "Be Vietnam Pro",system-ui';
   const label = (t, x, y, c) => { og.fillStyle = c; og.strokeText(t, (x - cx) * K, (y - cy) * K); og.fillText(t, (x - cx) * K, (y - cy) * K); };
+  if (MUC.on) { og.textBaseline = 'middle'; og.fillStyle = '#f4d890'; for (const [x, y, t, px] of W.T.signs || []) if (inView(x, y)) { og.font = `700 ${px * K}px "Noto Serif",Georgia,serif`; og.fillText(t, (x - cx) * K, (y - cy) * K); } og.textBaseline = 'alphabetic'; og.font = '600 14px "Be Vietnam Pro",system-ui'; }
   const lh = TALL.ready() ? 8 : 0; // the tall figures stand a little higher: names go up with them
   for (const [x, y, n, h] of W.T.names || []) if (inView(x, y) && inView(x, y - h)) label(n, x, y - h, '#ffe6a8'); // every building says what it is
   for (const n of W.npc) if (inView(n.x, n.y) && (!(n.crowd || n.quiet) || Math.hypot(n.x - hero.x, n.y - hero.y) < 60)) label(n.n, n.x, n.y - 62 - lh, n.q ? '#f2d070' : '#efe3c6');

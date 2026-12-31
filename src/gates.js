@@ -4,6 +4,8 @@
 'use strict';
 // the board says the sect's name in Vietnamese, drawn with the page's serif font and turned into pixels, two lines when it does not fit on one
 const GATE_VN = { hangnhac: 'HẰNG HÀ', huyendao: 'HUYỆT PHÙ', thiam: 'ÂM PHIẾN' };
+// where the brush would smear them, the letters are written over the ink (T.signs, drawn with the names in index.html)
+const gateSign = (x, y, theme) => [x, y - 109, GATE_VN[theme] || GATE_VN.hangnhac, 14];
 function gateWords(t, w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
   let px = 14; const lines = () => g.measureText(t).width <= w ? [t] : t.split(' '); for (; px > 7; px--) { g.font = `bold ${px}px "Noto Serif", Georgia, serif`; const L = lines(); if (L.every(l => g.measureText(l).width <= w) && L.length * px * 1.05 <= h) break; }
   const L = lines(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; L.forEach((l, i) => g.fillText(l, w / 2, h / 2 + (i - (L.length - 1) / 2) * px * 1.02));
@@ -59,7 +61,7 @@ function paifangArt(season, theme = '') {
   s.rect(bx - 2, by - 2, bw + 4, bh + 4, (x, y) => (x + y) % 4 < 2 ? GGOLD[3] : GGOLD[1]);
   s.rect(bx, by, bw, bh, (x, y) => (x === bx || y === by || x === bx + bw - 1 || y === by + bh - 1) ? GGOLD[2] : mixv(hexv(th.board), [0, 0, 0], y > by + bh * .6 ? .2 : 0));
   const hzr = gateWords(GATE_VN[theme] || GATE_VN.hangnhac, bw - 8, bh - 6), gx = cx - Math.round(hzr[0].length / 2), gy = by + Math.round((bh - hzr.length) / 2);
-  hzr.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === '1') { s.px(gx + i, gy + j, GGOLD[j < hzr.length * .35 ? 4 : 3]); if (row[i + 1] !== '1') s.px(gx + i + 1, gy + j, GGOLD[0]); } });
+  if (!MUC.on) hzr.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === '1') { s.px(gx + i, gy + j, GGOLD[j < hzr.length * .35 ? 4 : 3]); if (row[i + 1] !== '1') s.px(gx + i + 1, gy + j, GGOLD[0]); } });
   s.rect(cx - IN, 82, IN * 2, 10, (x, y) => y === 82 ? GGOLD[3] : y === 91 ? R[0] : P[(x >> 2) % 2 ? 1 : 2]);
   for (let x = cx - IN + 8; x < cx + IN - 6; x += 12) { s.rect(x, 84, 6, 5, GGOLD[2]); s.px(x + 2, 86, P[0]); }
   s.rect(cx - IN + 7, 92, (IN - 7) * 2, 3, GSTONE[1]);

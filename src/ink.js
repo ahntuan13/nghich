@@ -18,8 +18,8 @@ const MUC = (() => {
       for (int i = 0; i < 4; i++) { vec4 c = texture(t, p + s * d * (vec2(float(i % 2), float(i / 2)) * 1.7 + .35)); m += c * .25; float l = lum(c.rgb); e += l * l * .25; }
       float r = e - lum(m.rgb) * lum(m.rgb); if (r < low) { low = r; best = m; } }
     return best; }
-  // the colour of the old picture laid on as mineral paint: lifted a little, full in hue, pooling darker and paler with the wet
-  vec3 paint(vec3 c, float pool){ c = pow(c, vec3(.84)); float l = lum(c); c = max(mix(vec3(l), c, 1.14), 0.); c = c * (1. - pool * .55); return mix(c, vec3(.95, .915, .83), .07 + .1 * max(-pool, 0.)); }
+  // the colour of the old picture laid on as mineral paint: as deep as it was, a little fuller in hue, pooling darker and paler with the wet
+  vec3 paint(vec3 c, float pool){ c = pow(c, vec3(.97)); float l = lum(c); c = max(mix(vec3(l), c, 1.2), 0.); c = c * (1. - pool * .55); return mix(c, vec3(.95, .915, .83), .015 + .08 * max(-pool, 0.)); }
   void main(){
     vec2 w = cam + v * view, px = 1. / view;                                 // w: where on the land, so the brush marks stay with it
     float n1 = nz(w, 5.), n2 = nz(w, 1.6), n3 = nz(w, 26.), grain = nz(w * 1.7, .9);

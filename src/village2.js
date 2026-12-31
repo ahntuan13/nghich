@@ -227,7 +227,7 @@ function village2Build(season) {
     const [x0, y0] = L[i], dx = L[i + 1][0] - L[i - 1][0], dy = L[i + 1][1] - L[i - 1][1], n = Math.hypot(dx, dy) || 1, o = V2_ROADS[r].w + 9, x = Math.round(x0 - dy / n * o * sd), y = Math.round(y0 + dx / n * o * sd);
     if (onLot(x, y, 6) || SD(x, y) < 1.5 || V2_ROADS.some(c => curveDist(c, x, y)[0] < c.w + 3) || taken.some(([a, b, rr]) => Math.hypot(x - a, (y - b) * 1.4) < rr + 8)) continue; at(stoneLantern(season), x, y, [8, 5]); claim(x, y, 12); T.roadLamps.push([x, y - 20, '#ffa850', 26]); }
   { const [gx, gy] = V2_GATE, G = SC('gate', season === 'winter' ? season : ''); at(spr(G.width, G.height, q => { q.drawImage(G, 0, 0); q.fillStyle = '#1c0e08'; q.fillRect(70, 52, 90, 21); q.fillStyle = '#c89a40'; q.fillRect(71, 53, 88, 19); q.fillStyle = '#2a1410'; q.fillRect(73, 55, 84, 15); // the village's name on the board
-      q.fillStyle = '#f4d890'; q.font = 'bold 9px "Be Vietnam Pro", system-ui'; q.textAlign = 'center'; q.fillText('THÔN DƯỚI NÚI', 115, 66); }), gx, gy);
+      q.fillStyle = '#f4d890'; q.font = 'bold 9px "Be Vietnam Pro", system-ui'; q.textAlign = 'center'; if (!MUC.on) q.fillText('THÔN DƯỚI NÚI', 115, 66); }), gx, gy); T.signs = [[gx - G.width / 2 + 115, gy - G.height + 62.5, 'THÔN DƯỚI NÚI', 9]];
     solid.push(...[-91, -41, 39, 89].map(dx => [gx + dx - 7, gy - 8, 14, 8])); claim(gx, gy - 30, 110);
     for (const sd of [-1, 1]) { at(stoneRow(70), gx + sd * 128, gy - 2, [70, 6]); at(bambooFence(season, 70), gx + sd * 200, gy - 4, [70, 6]); } }
   // ornaments of the pack where nothing else stands: a lotus pond, scholar's rocks, orchids, lingzhi, bamboo shoots, fallen petals
