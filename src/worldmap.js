@@ -7,7 +7,7 @@ const WORLD = [
   ['thon', 'Thôn dưới núi', 199, 162, [0, 0], 0, 'village', 'Thôn nhỏ của Triệu Quốc, nơi bạn lớn lên. Có suối chảy từ thác, ruộng lúa, ruộng thuốc; Trưởng thôn giới thiệu ba tông cho người có tu vi.'],
   ['thanh', 'Thành Triệu Quốc', 219, 185, [0, 0], 0, 'thanh', 'Kinh thành Triệu Quốc ở cuối đường nam của thôn: phủ thành chủ, chùa tháp trên đồi, kênh đào, chợ, Dược Đường. Có trận truyền tống riêng giữa quảng trường đá.'],
   ['hangnhac', 'Hằng Hà Phái', 209, 101, [1, 0], 0, 'hangnhac', 'Tông kiếm tu trên núi Hằng Hà. Sơn môn, bậc đá dài, ngoại viện của tạp dịch, năm viện Kim Mộc Thủy Hỏa Thổ, chủ viện và hậu sơn.'],
-  ['huyendao', 'Huyệt Phù Phái', 274, 121, [1, 0], 0, 'huyendao', 'Tông ngự thú, đối thủ lâu năm của Hằng Hà. Chưởng môn Phúc Lãng Khách; thú của tông nuôi trong Thú Cốc phía đông, cuối cốc có Hắc Giao.'],
+  ['huyendao', 'Huyệt Phù Phái', 274, 121, [1, 0], 0, 'huyendao', 'Tông phù lục, đối thủ lâu năm của Hằng Hà: bùa vẽ bằng huyết mực, tung ra là nổ. Chưởng môn Phúc Lãng Khách; Thú Cốc phía tây để đệ tử thử bùa, cuối cốc có Thương Giao.'],
   ['thiam', 'Âm Phiến Phái', 149, 167, [1, 0], 0, 'thiam', 'Chi nhánh của Thi Tông giữa đầm sương tím, chuyên luyện thi khôi. Ba tầng sân mái ngói đen; Mộ Địa phía đông nhốt những xác luyện dở.'],
   ['hoaphan', 'Hỏa Phần Quốc', 65, 115, [3, 0], 1, null, 'Đất núi lửa phía tây, tổng đàn Thi Tông. Mở ở chương 2.'],
   ['tumahai', 'Tu Ma Hải', 382, 173, [3, 0], 1, null, 'Biển của tu sĩ đánh nhau giành linh mạch; ngoại vi nhiều tông nhỏ như Đấu Tà phái. Mở ở chương 2.'],
