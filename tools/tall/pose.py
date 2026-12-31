@@ -136,7 +136,11 @@ def crown(im, p, cx, who):  # the head: everything over the collar, and the hair
 def frame(im, p, l, cx, hand, who, i, z=Z, wear=None):
     on = im[..., 3] > 127; foot = np.where(on.any(1))[0][-1] + 1; head, hx, top = crown(im, p, cx, who)
     rgb = np.zeros((H, W, 4), 'uint8'); mp = np.zeros((H, W, 4), 'uint8'); idx = np.arange(on.size).reshape(on.shape); mask = on & ~head; Y, X = np.mgrid[:on.shape[0], :on.shape[1]]; mask &= nd.binary_opening(mask, np.ones((2, 3))) | (Y > top + NECK + 7) | (X > hx - 6); mask = np.where(mask, biggest(mask), False)
-    p = np.where(p == 1, 4, p); code = np.where(mask, p * 256 + l.astype(int), 0); big = epx(epx(code)); src = epx(epx(np.where(mask, idx, -1)))
+    p = np.where(p == 1, 4, p)
+    # the pale under-robe: where it shows as a sliver along the hem it reads as a white fringe, so it becomes a dark fold of the robe; the wide panel loses its specks
+    lower = p == 7; panel = nd.binary_opening(nd.binary_closing(np.pad(lower, 5), J3)[5:-5, 5:-5] & mask, np.ones((4, 6)))
+    if who == 'robe': thin = lower & ~panel; l = np.where(thin, 30, l); p = np.where(thin, 3, p); inside = panel & nd.binary_erosion(mask, J3) & (p != 2); l = np.where(inside, np.maximum(nd.median_filter(l, 5), 40), l); p = np.where(inside, 7, p)
+    code = np.where(mask, p * 256 + l.astype(int), 0); big = epx(epx(code)); src = epx(epx(np.where(mask, idx, -1)))
     v = (((np.arange(H) + .5 - FY) / z + foot) * 4).astype(int); u = (((np.arange(W) + .5 - FX) / z + cx) * 4).astype(int)
     V, U = np.meshgrid(v, u, indexing='ij'); ok = (V >= 0) & (U >= 0) & (V < big.shape[0]) & (U < big.shape[1]); C = np.where(ok, big[np.where(ok, V, 0), np.where(ok, U, 0)], 0); s = np.where(ok, src[np.where(ok, V, 0), np.where(ok, U, 0)], 0)
     m = C > 0; rgb[m, :3] = im.reshape(-1, 4)[s[m]][:, :3]; rgb[m, 3] = 255; mp[m, 0] = C[m] // 256 * 20; mp[m, 1] = C[m] % 256; mp[m, 3] = 255
@@ -179,13 +183,13 @@ S[S[..., 3] == 0] = 0
 Image.fromarray(S).save(OUT + 'tall.png', optimize=True); Image.fromarray(M).save(OUT + 'tall_map.png', optimize=True)
 
 # ---- heads: [outline of the head in the portrait], where its neck stands, and what the hat is not hair
-HC, HAX, HAY, HS = 64, 30, 50, .43
+HC, HAX, HAY, HS = 64, 30, 50, 24  # HS: rows from the skull's top to the chin, one size of head for everybody (a bun or a hat's peak not counted)
 PORT = {
  'abbot': ([(48,0),(108,0),(108,60),(98,60),(96,74),(78,74),(66,58),(48,54)], (80,64)), 'alchemist': ([(24,0),(64,0),(78,16),(78,50),(70,62),(58,64),(40,48),(33,40),(33,18),(24,18)], (58,62)),
  'beggar': ([(34,0),(96,0),(96,40),(90,70),(76,70),(62,64),(50,58),(34,44)], (70,66)), 'blacksmith': ([(42,0),(102,0),(104,50),(98,64),(84,66),(70,64),(58,52),(42,50)], (78,64)),
  'boatman': ([(22,52),(22,40),(70,0),(84,0),(131,36),(118,45),(102,46),(100,62),(90,72),(76,70),(60,60),(54,48)], (78,68)), 'bookboy': ([(4,0),(68,0),(70,52),(62,64),(44,66),(28,62),(18,48),(8,24)], (44,66)),
- 'child': ([(8,0),(98,0),(98,38),(90,60),(72,72),(50,72),(34,66),(28,60),(10,52)], (58,72)), 'constable': ([(26,62),(26,44),(42,0),(96,0),(96,34),(90,58),(78,66),(62,60),(48,58),(42,50),(40,62)], (68,64)),
- 'demonlord': ([(36,0),(100,0),(98,60),(86,74),(72,74),(56,60),(46,64),(42,90),(22,90),(30,40)], (68,70)), 'doctor': ([(14,0),(94,0),(94,60),(88,78),(72,78),(58,66),(46,68),(40,60),(14,50)], (66,70)),
+ 'child': ([(8,0),(98,0),(98,38),(90,60),(72,72),(50,72),(34,66),(28,60),(10,52)], (58,72)), 'constable': ([(38,50),(38,44),(42,0),(96,0),(96,34),(90,58),(78,66),(62,60),(48,58),(42,50),(40,62)], (68,64)),
+ 'demonlord': ([(36,0),(100,0),(98,60),(86,74),(72,74),(56,60),(46,58),(36,46)], (68,70)), 'doctor': ([(14,0),(94,0),(94,60),(88,78),(72,78),(58,66),(46,68),(40,60),(14,50)], (66,70)),
  'drunkard': ([(32,0),(110,0),(104,54),(90,68),(74,66),(56,54),(32,44)], (76,66)), 'elder': ([(34,0),(100,0),(98,60),(92,108),(76,112),(58,90),(52,66),(38,52)], (66,68)),
  'fairy': ([(28,0),(96,0),(94,60),(84,72),(72,70),(62,62),(54,66),(46,84),(40,80),(42,40),(28,34)], (70,70)), 'fortune': ([(52,0),(112,0),(112,56),(106,84),(92,84),(84,62),(62,58),(54,36)], (82,66)),
  'general': ([(30,0),(88,0),(90,56),(84,86),(64,86),(50,70),(38,60),(30,40)], (66,68)), 'granny': ([(10,0),(90,0),(90,50),(78,64),(62,66),(48,58),(10,56)], (64,64)),
@@ -211,17 +215,25 @@ def headcell(big, ax, ay, z, hat, name=''):  # one head, front and from behind, 
     lab, n = nd.label(hair, J3); sz = nd.sum(hair, lab, range(1, n + 1)); hair = np.isin(lab, [i + 1 for i, v in enumerate(sz) if v > 22])
     # from behind: the face, the beard and all below the hat are hair, in strands
     tone = f[on & ~skin & (y > t0 + (13 if hat else 3)) & (x < HAX)][:, :3]; tone = tone[tone.max(1) > 24] if len(tone) else np.array([[40, 34, 44]]); T = np.percentile(tone, (25, 45, 62, 78), axis=0) if len(tone) else np.array([[20, 16, 22], [40, 34, 44], [58, 50, 62], [76, 68, 80]])
-    B = F.copy(); bald = not hat and not len(tone[tone.max(1) < 235]) or name == 'abbot'; brim = t0 + (15 if hat else 0); face = on & (skin & (y > t0 + (7 if hat else 0)) | (y > max(brim, t0 + 9)) & (x > HAX - 14)); low = y > HAY - 3 - np.maximum(0, abs(x - HAX) - 5) * .9; B[low & face] = 0; face &= ~low; nape = (abs(x - HAX) < 5) & (y > HAY - 8) & (y < HAY + 3) & (B[..., 3] == 0); B[nape] = (188, 132, 100, 255); B[nape & (abs(x - HAX) == 4)] = (112, 70, 54, 255)
-    if len(tone) and np.median(tone.max(1)) < 95: T = np.array([[14, 12, 18], [24, 21, 30], [38, 33, 46], [58, 51, 68]])  # black hair is black behind too
+    B = F.copy(); bald = not hat and not len(tone[tone.max(1) < 235]) or name == 'abbot'; brim = int(np.argmax(on.sum(1))) + 1 if name in ('boatman', 'swordsman') else t0 + (15 if hat else 0); wide = on.sum(1) > 13; s0 = np.where(wide)[0][0]
+    face = on & (skin & (y > t0 + (7 if hat else 0)) | (y > max(brim, s0 + 3)) & (x > HAX - 15)) | on & hair & (y > max(brim, s0 + 3));
+    if name in ('boatman', 'swordsman'): face &= (y > brim) & (abs(x - HAX) < 11); B[(y > brim) & ~face] = 0; s0 = brim - 6
+    xs = np.where((face & (y > s0 + 6) & (y < s0 + 14)).any(0))[0]; mid = (xs[0] + xs[-1]) / 2; rx = (xs[-1] - xs[0]) / 2 + .5; cy = s0 + 10
+    v = (y - cy) / (HAY - 4 - cy); shape = (abs(x - mid) / rx) ** 2.4 + np.maximum(0, v) ** 2.4 < 1; gone = (y > cy) & ~shape & (face | (y > cy + 6)); B[gone] = 0; face = face & ~gone | shape & (y > cy) & (y < HAY)
+    nape = (abs(x - mid) < 4) & (y > HAY - 8) & (y < HAY + 2) & ~face; B[nape] = (188, 132, 100, 255); B[nape & (abs(x - mid) >= 3)] = (112, 70, 54, 255)
+    if len(tone) and np.median(tone.max(1)) < 95: T = np.array([[20, 17, 25], [33, 29, 41], [50, 44, 60], [78, 70, 92]])  # black hair is black behind too
     if bald: T = np.array([[150, 100, 74], [190, 134, 100], [216, 160, 122], [232, 180, 142]])
-    k = np.clip(2.3 - (x - HAX) / 11 - (y - t0) / 26 + (0 if bald else ((x * 5 + (y // 7) * 3) % 7 == 0) * -.9), 0, 3).round().astype(int); B[face, :3] = T[k[face]].astype('uint8'); on2 = B[..., 3] > 0; e = on2 & ~nd.binary_erosion(np.pad(on2, 1), nd.generate_binary_structure(2, 1))[1:-1, 1:-1]; B[e & face, :3] = (T[0] * .45).astype('uint8')
+    # combed up to the crown: strands run from the nape to the knot, a soft sheen across the back of the skull
+    th = np.arctan2(x - mid, y - s0 + 5); sheen = np.exp(-(((y - s0 - 6) + abs(x - mid) * .25) / 2.6) ** 2); k = 1.25 + sheen * 1.3 - (abs(x - mid) / rx) ** 3 * 1.1 - np.maximum(0, v) * .5 + (0 if bald else (np.sin(th * 31 + np.sin(y * .5) * .8) + np.sin(th * 17 + 1)) * .3); k = np.clip(k, 0, 3).round().astype(int)
+    B[face, :3] = T[k[face]].astype('uint8'); B[face, 3] = 255; on2 = B[..., 3] > 0; e = on2 & ~nd.binary_erosion(np.pad(on2, 1), nd.generate_binary_structure(2, 1))[1:-1, 1:-1]; B[e & face, :3] = (T[0] * .6).astype('uint8')
     return F, B, hair, (hair & on2) | face
 NAMES = sorted(PORT) + ['heroine']; HD = np.zeros((4 * HC, len(NAMES) * HC, 4), 'uint8')
 for i, k in enumerate(NAMES):
     if k in PORT:
         im = np.array(Image.open(P + f'xf_npc_{k}_neutral.png').convert('RGBA')); po = Image.new('L', (im.shape[1], im.shape[0])); from PIL import ImageDraw; ImageDraw.Draw(po).polygon(PORT[k][0], fill=255); im[np.array(po) == 0] = 0
         if k == 'demonlord': f = im.astype(float); m = f[..., :3].min(2) > 120; f[m, 1] *= .9; f[m, 2] *= .8; im = f.astype('uint8')  # warm the dead-white skin
-        q = headcell(im, *PORT[k][1], HS, k in HAT, k)
+        w = (im[..., 3] > 127).sum(1); top = np.where(w > w.max() * (.5 if k not in HAT else .62))[0][0]; chin = np.where(w > 4)[0]; chin = min(chin[-1], PORT[k][1][1] + 6)  # the chin, not the beard's end
+        q = headcell(im, *PORT[k][1], (HS + (1.5 if k in ('child', 'bookboy', 'immortalboy') else -3 if k in ('boatman', 'swordsman', 'elder') else 2 if k in HAT else 0)) / (chin - top), k in HAT, k)
     else:
         spec = old(WOMAN[0], True); im, p, cx = spec[0], spec[1], spec[3]; head, hx, top = crown(im, p, cx, k); im = np.where((head | (p == 1))[..., None], im, 0).astype('uint8'); q = headcell(np.repeat(np.repeat(im, 1, 0), 1, 1), hx, top + NECK, Z * 1.12, False, k)
     for r, a in enumerate(q): HD[r * HC:(r + 1) * HC, i * HC:(i + 1) * HC] = a if a.ndim == 3 else np.where(a[..., None], 255, 0)

@@ -82,7 +82,7 @@ function wxDraw(p, hex, cx, cy, VW, VH, night, season) {
   if (WX.streaks.length) { const c = hex('#ffffff'); for (const s of WX.streaks) p.line(s.x + cx, s.y + cy, s.x + s.n + cx, s.y + cy, c, season === 'winter' ? .35 : .18); }
   // sunshine by day: slanted shafts of light and a few motes drifting in them
   const sun = WX.kind === 'sun' ? WX.mix : WX.prev === 'sun' ? 1 - WX.mix : 0;
-  if (sun > 0 && night < .3) {
+  if (sun > 0 && night < .3 && !MUC.on) { // on paper light has no shafts
     const c = hex('#fff2c0'), t = performance.now() / 1000, a = .05 * sun * (1 - night / .3);
     for (let b = 0; b < 4; b++) { const x0 = ((b * 230 + t * 6) % (VW + 300)) - 150; for (let k = 0; k < 14; k++) p.line(x0 + k + cx, cy - 2, x0 + k - 160 + cx, VH + cy, c, a * (1 - Math.abs(k - 7) / 8)); }
   }
