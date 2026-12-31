@@ -24,7 +24,7 @@ for (const i of HUNTED) { const { out, at } = GEAR14[i]; OUTFITS[out][2] = 'drop
 const CO_Q = ['', 'Tinh phẩm', 'Vương phẩm'], CO_LINE = { wep: [['boss', .08], ['pen', .05], ['beast', .1], ['leech', .002]], robe: [['def', .04], ['dodge', .05], ['mpr', .15], ['reflect', .08]] };
 const CO_MEMO = new Map();
 // shortcut: the seed is the moment of death, so a patched client could wait for a lucky one; the rolls need a Cloud Function (paid plan) if that ever matters
-function coItem(it) {
+function coRead(it) {
   if (!it || !Object.hasOwn(CO, it.g) || !/^(v|t[0-4])$/.test(it.m) || !Number.isFinite(it.s)) return null;
   const key = it.g + it.m + it.s; if (CO_MEMO.has(key)) return CO_MEMO.get(key);
   const P = CO[it.g], king = it.m === 'v', roll = n => { let h = Math.imul((it.s % 4294967296) ^ (n * 0x9e3779b9), 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
@@ -40,13 +40,14 @@ function coItem(it) {
   }
   CO_MEMO.set(key, o); return o;
 }
+const coItem = it => { const o = coRead(it); return o && !o.mat && it.s < RECALL_AT ? null : o; }; // weapons and robes from before the recall (loot.js) are gone
 // what each of n members finds besides the server's one drop: { gear: place in GEAR14 or -1, items, st2, book: a bí tịch or null }
 function coExtra(w, n, rnd, bt = {}) {
   const P = Object.values(CO).find(c => c.lv === w.lv), el = w.m === 'v', each = PT_DROP[n] / n, more = (PT_DROP[n] - 1) / n, r = rnd(), gold = el ? byLv(...ELITE_Q[0], w.lv) * more : 0, pur = byLv(...(el ? ELITE_Q[1] : KING_CH), w.lv) * more;
   return { book: rnd() < each ? wskRoll(el ? 2 : 1, P.lv, bt, rnd) : null, gear: r < gold ? P.two[1] : r < gold + pur ? P.two[0] : -1, items: kiepRow([], el ? 1 : 0, w.lv).filter(([, ch]) => rnd() < ch * each).map(([it]) => [it, 1]), st2: rnd() < byLv(...KING_CH, w.lv) * each ? Math.round(lvPow(w.lv) / 2) * (el ? 4 : 1) : 0 };
 }
-{ let gear = 0, king = 0; for (let s = 1798e9; s < 1798e9 + 4000; s++) { const a = coItem({ g: 'co_ket', m: 't1', s }), b = coItem({ g: 'co_ket', m: 'v', s }); if (!a.mat) gear++; if (b.q === 2) king++; if (b.mat) console.assert(0, 'the big one always dropped gear'); } CO_MEMO.clear();
-  let g4 = 0, g3 = 0, k3 = 0; for (let s = CO_NEW; s < CO_NEW + 4000; s++) { const a = coItem({ g: 'co_ket', m: 'v', s }), b = coItem({ g: 'co_ket', m: 't1', s }); if (a.c === 4) g4++; if (a.c === 3) g3++; if (b.c === 3) k3++; } CO_MEMO.clear(); console.assert(g4 > 160 && g4 < 320 && g3 > 290 && g3 < 450 && k3 > 1150 && k3 < 1500, 'shared odds', g4, g3, k3);
+{ let gear = 0, king = 0; for (let s = 1798e9; s < 1798e9 + 4000; s++) { const a = coRead({ g: 'co_ket', m: 't1', s }), b = coRead({ g: 'co_ket', m: 'v', s }); if (!a.mat) gear++; if (b.q === 2) king++; if (b.mat) console.assert(0, 'the big one always dropped gear'); } CO_MEMO.clear();
+  let g4 = 0, g3 = 0, k3 = 0; for (let s = CO_NEW; s < CO_NEW + 4000; s++) { const a = coRead({ g: 'co_ket', m: 'v', s }), b = coRead({ g: 'co_ket', m: 't1', s }); if (a.c === 4) g4++; if (a.c === 3) g3++; if (b.c === 3) k3++; } CO_MEMO.clear(); console.assert(g4 > 160 && g4 < 320 && g3 > 290 && g3 < 450 && k3 > 1150 && k3 < 1500, 'shared odds', g4, g3, k3);
  
   console.assert(gear > 650 && gear < 950 && king > 1450 && king < 1750 && !coItem({ g: 'toString', m: 'v', s: 1 }), 'drop odds', gear, king); }
 

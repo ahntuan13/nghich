@@ -17,7 +17,7 @@ async function join(uid, save) {
   await c.addInitScript(([k, s]) => localStorage.setItem(k, s), [`nghichmenh.c1.g-${uid}.0`, JSON.stringify(save)]); await p.goto(PAGE);
   await p.waitForFunction(() => { const b = [...document.querySelectorAll('#mSlots button')].find(b => b.textContent === 'Vào game'); if (b) { b.click(); return true; } }, null, { polling: 300, timeout: 60000 }); return p;
 }
-const save = (name, o) => ({ v: 3, name, gender: 'nam', look: { g: 'nam', hs: 0, hc: 0, robe: 1 }, r: 2, s: 2, tv: 0, stone: 10, items: { chau_moc: 1, chau_kim: 1 }, q: 0, qc: 0, qtake: false, open: {}, kills: {}, tut: 9, seen: Date.now(), hp: 400, phong: 3, fly: 1, intro: 1, gv: 2, rk: 2, ...o });
+const save = (name, o) => ({ v: 3, name, gender: 'nam', look: { g: 'nam', hs: 0, hc: 0, robe: 1 }, r: 2, s: 2, tv: 0, stone: 10, items: { chau_moc: 1, chau_kim: 1 }, q: 0, qc: 0, qtake: false, open: {}, kills: {}, tut: 9, seen: Date.now(), hp: 400, phong: 3, fly: 1, intro: 1, gv: 2, rk: 2, thuhoi: {}, ...o });
 const [A, B] = await Promise.all([join('A', save('Anh Ba', { x: 690, y: 650, sect: 'hangnhac', hes: ['kim'], weps: ['thanhcuong'], weapon: 'thanhcuong', bt: { bt33: 1, bt5: 1 }, btold: ['bt33', 'bt5'], bton: ['bt33', 'bt5'] })), join('B', save('Chi Tu', { x: 760, y: 640, sect: 'thiam', hes: ['hoa'], weps: ['phienluc'], weapon: 'phienluc', bt: {}, btold: [], bton: [] }))]);
 const seen = () => B.evaluate(() => { const o = Cloud.others.get('A'); return o ? { x: o.x, wep: o.wep, he: o.he, bad: o.bad, c: o.c, k: o.d.c && o.d.c[1], a: o.a, pose: o.pose } : null; });
 const until = async (what, f) => { for (let i = 0; i < 40; i++) { const o = await seen(); if (f(o)) return o; await sleep(200); } assert.fail(what + ': ' + JSON.stringify(await seen())); };
