@@ -180,6 +180,38 @@
         ".read": "auth != null && auth.uid === $u",
         ".write": "auth != null && ((auth.uid === $u && !newData.exists()) || (newData.child('f').val() === auth.uid) && (newData.child('t').val() === now) && (newData.child('k').isString() && newData.child('id').isString() && newData.child('id').val().length <= 40) && (newData.child('n').isString() && newData.child('n').val().length <= 16) && (!data.exists() || data.child('t').val() + 30000 < now))"
       }
+    },
+    "loi": {
+      "$u": {
+        "$id": {
+          ".write": "auth != null && auth.uid === $u && !data.exists()",
+          ".validate": "newData.child('t').val() === now && newData.child('k').isString()",
+          "k": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "m": {
+            ".validate": "newData.isString() && newData.val().length <= 300"
+          },
+          "gpu": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "b": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "ua": {
+            ".validate": "newData.isString() && newData.val().length <= 200"
+          },
+          "map": {
+            ".validate": "newData.isString() && newData.val().length <= 30"
+          },
+          "t": {
+            ".validate": true
+          },
+          "$x": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }

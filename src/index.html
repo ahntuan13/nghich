@@ -455,7 +455,14 @@ function say(who, text) {
 }
 const toast = t => { const m = /^([^:"]{2,30}): "([\s\S]*)"$/.exec(t); if (m) return say(m[1], m[2]); toastEl.textContent = t; toastEl.style.opacity = 1; toastT = 2.2; if (logEl.lastChild && logEl.lastChild.textContent === t) return; const d = document.createElement('div'); d.textContent = t; logEl.append(d); while (logEl.children.length > 5) logEl.firstChild.remove(); [...logEl.children].forEach((e, i, a) => e.style.opacity = .35 + .65 * (i + 1) / a.length); };
 // the graphics card failed and the browser blanked every picture on the page: only a fresh page brings them back. Said, never done for them (an automatic reload looped on Ahn's card, 31/12)
-ov.addEventListener('contextlost', () => { if (S) save(); setTimeout(() => toast('Card đồ họa vừa bị lỗi nên hình bị mất. Bấm F5 để tải lại, nhân vật đã được lưu.'), 500); });
+// what goes wrong on a player's machine is written to the Firebase console (loi/{uid}) with the card's name, so nobody has to guess (Ahn 31/12).
+// Signed-in players only, by their uid and nothing else of theirs; five a page at most
+const GPU = (() => { try { const x = document.createElement('canvas').getContext('webgl'); if (!x) return 'không có WebGL'; const e = x.getExtension('WEBGL_debug_renderer_info'), v = String(x.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : x.RENDERER)), l = x.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); return v; } catch (er) { return '?'; } })();
+let reported = 0; const report = (k, m) => { if (reported >= 5 || !Cloud.user) return; reported++; let map = '?'; try { map = mapKey(); } catch (er) {} const uid = Cloud.user.uid;
+  Cloud.rt().then(({ d, db }) => d.push(d.ref(db, 'loi/' + uid), { k, m: String(m || '').slice(0, 300), gpu: GPU.slice(0, 120), b: String(window.BUILD || 'nháp').slice(0, 20), ua: navigator.userAgent.slice(0, 200), map: String(map).slice(0, 30), t: d.serverTimestamp() })).catch(() => {}); };
+addEventListener('error', e => report('loi', `${e.message} @${String(e.filename || '').split('/').pop()}:${e.lineno}`));
+addEventListener('unhandledrejection', e => { const r = e.reason; report('hua', r && (r.stack || r.message) || r); });
+ov.addEventListener('contextlost', () => { report('card', 'card đồ họa lỗi, hình bị mất'); if (S) save(); setTimeout(() => toast('Card đồ họa vừa bị lỗi nên hình bị mất. Bấm F5 để tải lại, nhân vật đã được lưu.'), 500); });
 
 // ---------- real time: one season a week, the hour from the clock ----------
 const SEASONS = ['spring', 'summer', 'autumn', 'winter'], SN = { spring: 'Xuân', summer: 'Hạ', autumn: 'Thu', winter: 'Đông' };
