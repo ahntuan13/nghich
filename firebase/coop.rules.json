@@ -105,6 +105,60 @@
         }
       }
     },
+    "mob": {
+      "$m": {
+        ".read": "auth != null",
+        "$i": {
+          ".write": "(auth != null) && ($m.matches(/^[a-z0-9_]{2,24}$/) && !$m.matches(/^co_/)) && ($i.matches(/^[0-9]{1,3}$/)) && (newData.child('hp').isNumber()) && (newData.child('hp').val() >= 0) && (newData.child('h').child(auth.uid).val() === now) && (!data.child('h').child(auth.uid).exists() || data.child('h').child(auth.uid).val() + 400 <= now) && (data.child('dead').exists() ? (data.child('dead').val() + 15000 < now && newData.child('hp').val() < 1000) : (data.exists() ? newData.child('hp').val() < data.child('hp').val() : newData.child('hp').val() < 1000)) && (newData.child('hp').val() === 0 ? (newData.child('dead').val() === now && newData.child('k').val() === auth.uid) : (!newData.child('dead').exists() && !newData.child('k').exists()))",
+          "hp": {
+            ".validate": true
+          },
+          "dead": {
+            ".validate": true
+          },
+          "k": {
+            ".validate": true
+          },
+          "kn": {
+            ".validate": "newData.isString() && newData.val().length <= 16"
+          },
+          "p": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "h": {
+            "$u": {
+              ".validate": "newData.val() === data.val() || ($u === auth.uid && newData.val() === now)"
+            }
+          },
+          "$x": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "mobp": {
+      "$m": {
+        ".read": "auth != null",
+        "$i": {
+          ".write": "(auth != null) && ($m.matches(/^[a-z0-9_]{2,24}$/) && !$m.matches(/^co_/)) && ($i.matches(/^[0-9]{1,3}$/)) && (newData.child('u').val() === auth.uid) && (newData.child('t').val() === now) && (newData.child('x').isNumber() && newData.child('y').isNumber()) && (!data.exists() || data.child('u').val() === auth.uid || data.child('t').val() + 2500 < now)",
+          "u": {
+            ".validate": true
+          },
+          "t": {
+            ".validate": true
+          },
+          "x": {
+            ".validate": true
+          },
+          "y": {
+            ".validate": true
+          },
+          "$x": {
+            ".validate": false
+          }
+        }
+      }
+    },
     "pt": {
       "$p": {
         ".read": "auth != null && (data.child('m/' + auth.uid).exists() || data.child('i/' + auth.uid).exists())",

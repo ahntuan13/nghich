@@ -47,4 +47,11 @@ const at = u => req(u, 'PUT', 'mv/co_ket/t0', { u, x: 1, y: 2, t: TS }); await o
 const m = (u, w = u) => req(u, 'PUT', 'pt/p1/m/' + w, { n: 'x' }); await ok('a new party', m('A')); await no('uninvited', m('B')); await no('inviting oneself', req('B', 'PUT', 'pt/p1/i/B', true)); await no('looking in', req('B', 'GET', 'pt/p1'));
 await ok('invited', req('A', 'PUT', 'pt/p1/i/B', true)); await ok('joins', m('B')); await no('for another', m('A', 'B')); await ok('leaves', req('B', 'DELETE', 'pt/p1/m/B'));
 const mail = (u, to, f = u) => req(u, 'PUT', 'mail/' + to, { k: 'p', id: 'p1', f, n: 'x', t: TS }); await no('a false sender', mail('A', 'B', 'C')); await ok('a letter', mail('A', 'B')); await no('flooding', mail('C', 'B')); await no('reading another\'s', req('A', 'GET', 'mail/B')); await ok('thrown away', req('B', 'DELETE', 'mail/B'));
+// every other map's beasts
+const M = 'mob/soi/3', mh = (u, hp, x) => req(u, 'PUT', M, { hp, h: { [u]: TS }, ...x }), mkill = u => mh(u, 0, { dead: TS, k: u, kn: 'A' });
+await no('a shared ground by the back door', req('A', 'PUT', 'mob/co_ket/3', { hp: 500, h: { A: TS } })); await no('not a beast', req('A', 'PUT', 'mob/soi/x', { hp: 500, h: { A: TS } }));
+await ok('a blow', mh('A', 400)); await no('healing it', mh('B', 900)); await no('another\'s name', req('A', 'PUT', M, { hp: 300, h: { B: TS } })); await ok('B joins', mh('B', 300));
+await no('dead without the server\'s time', mh('A', 0, { k: 'A', dead: Date.now() })); await no('naming another', mh('A', 0, { dead: TS, k: 'B' })); await ok('the last blow', mkill('A'));
+await no('hitting the dead', mh('B', 900)); await req('owner', 'PATCH', M, { dead: Date.now() - 16000 }); await ok('back after its time', mh('B', 900));
+const mp = u => req(u, 'PUT', 'mobp/soi/3', { u, x: 1, y: 2, t: TS }); await ok('A leads it', mp('A')); await no('B while A leads', mp('B'));
 console.log('rules hold');
