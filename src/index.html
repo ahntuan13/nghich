@@ -1546,17 +1546,17 @@ function castSkill(auto) {
   return true;
 }
 // the skill of the weapon in hand (key 3): its row in wskill.js
-const wskLv = k => Math.max(1, (S.wsk || {})[k] | 0), wskCost = () => { const r = WSK[hero.weapon]; return r ? Math.round(mpBase() * (.04 + .01 * r[6]) * (r[8].thrift || 1)) : 0; }; // linh lực by the wait: 8% of the pool for 4 s, 14% for 10 s
+const wskLv = k => Math.max(1, (S.wsk || {})[k] | 0), wskCost = () => { const r = WSK[hero.weapon]; return r ? Math.round(mpBase() * r[6] / 100 * (r[8].thrift || 1)) : 0; };
 const wb = k => hero.wb && hero.wb[k] && hero.wb[k][1] > T ? hero.wb[k][0] : 0; // what the last skill lent the hero: up, dodge, shield
 function castWep(auto) {
   const k = hero.weapon, row = WSK[k]; if (!S || !row || S.r < 1 || hero.fly || hero.cast > 0) return false;
   if ((hero.wskT || 0) > T) { if (!auto) toast(`${row[0]} còn hồi ${Math.ceil(hero.wskT - T)} giây.`); return false; }
   const c = wskCost(); if ((hero.mp || 0) < c) { if (!auto) toast(`Thiếu linh lực (cần ${c}). Uống Hồi Linh Đan (R) hoặc ngồi thiền (Q).`); return false; }
   const w = auto ? focus(reachOf()) : clickMon && !clickMon.dead && W.mon.includes(clickMon) ? clickMon : near(reachOf()); if (!w || Math.hypot(w.x - hero.x, w.y - hero.y) > 260) { if (!auto) toast('Không có quái trong tầm.'); return false; }
-  const [name, , shape, pct, n, , wait, fx, E] = row, G = GEAR_WEP[k], col = (CX_WEP.find(r => r[0] === k) || [])[8] || '#ffe080', W0 = W, tint = /^(melee|impacts|wind)/.test(fx) ? { tint: col } : {};
+  const [name, , shape, pct, n, , , fx, E] = row, G = GEAR_WEP[k], col = (CX_WEP.find(r => r[0] === k) || [])[8] || '#ffe080', W0 = W, tint = /^(melee|impacts|wind)/.test(fx) ? { tint: col } : {};
   const L = auto ? [w] : wskHits(k, W.mon.filter(o => !o.dead && (o === w || !o.duel)), w, hero), s0 = src, m0 = skMul, hp = hero.hp / hpMax();
   if (E.blink && !pvp) { const d = Math.hypot(w.x - hero.x, w.y - hero.y) || 1, x = w.x - (w.x - hero.x) / d * 30, y = w.y - (w.y - hero.y) / d * 30; if (d > 40 && walkable(x | 0, y | 0)) { sheet('arcane-teleport-in', hero.x, hero.y + 2); hero.x = x; hero.y = y; hero.tx = hero.path = null; } }
-  hero.mp = Math.min(mpMax(), hero.mp - c + ((E.mp || 0) + (E.mpHit || 0) * Math.min(5, L.length)) * mpMax()); hero.wskT = T + wait; stopMed(); face(w); hero.cast = .4; hero.pose = G && /thuong|riu/.test(G.kind) ? 'strike' : 'cast'; hero.ring = .8; Snd.play('sword'); hero.atkN = (hero.atkN || 0) + 1; hero.atkTo = [Math.round(w.x), Math.round(w.y - 16)];
+  hero.mp = Math.min(mpMax(), hero.mp - c + ((E.mp || 0) + (E.mpHit || 0) * Math.min(5, L.length)) * mpMax()); hero.wskT = T + WSK_CD; stopMed(); face(w); hero.cast = .4; hero.pose = G && /thuong|riu/.test(G.kind) ? 'strike' : 'cast'; hero.ring = .8; Snd.play('sword'); hero.atkN = (hero.atkN || 0) + 1; hero.atkTo = [Math.round(w.x), Math.round(w.y - 16)];
   if (!pvp) { if (E.heal) hero.hp = Math.min(hpMax(), hero.hp + hpMax() * E.heal); hero.wb = { up: E.up && [E.up[0], T + E.up[1]], dodge: E.dodge && [E.dodge[0], T + E.dodge[1]], shield: E.shield && [Math.round(hpMax() * E.shield), T + 8] }; }
   floats.push({ x: hero.x, y: hero.y - 90, s: name, c: col, t: 0 }); src = name; skMul = wskMul(wskLv(k));
   const dmg = pct / 100 * WSK_ATK * (1 + (E.pierce || 0) + (E.high && hp > .8 ? E.high : 0) + (E.lost || 0) * (1 - hp)), dot = E.dot && E.dot[0] / 100 * WSK_ATK * skMul;

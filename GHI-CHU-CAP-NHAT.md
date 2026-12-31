@@ -63,10 +63,10 @@
 - Nhiệm vụ chương II nằm cuối `QUESTS`; bản lưu nhớ vị trí theo số thứ tự nên không chèn giữa.
 
 ## Chiêu vũ khí, dọn vật phẩm, sửa lag, 31/12 (`src/wskill.js`)
-- 24 vũ khí có chiêu riêng, phím 3; tự đánh cũng dùng (chỉ trúng mục tiêu đang đánh). Bảng `WSK` lấy theo sheet "Skill (32 Chiêu Thức)" của file `v7_CoSkill`: 17 món khớp (số dòng ghi ở cuối mỗi hàng), 7 món file không có thì tự đặt (3 kiếm phái, Tử Lôi phù, Âm Phong phiên, Vạn Quỷ phiên, Trấn Nhạc Đồng Chùy). 100% ATK = một loạt phi kiếm (`WSK_ATK`). Cột mana của file ghi giây nên hiểu là hồi chiêu; linh lực tự chia: 4% + 1% bể linh lực mỗi giây hồi. Nhặt trùng vũ khí thì chiêu lên tầng, tối đa 3. Ba vũ khí phái ban vẫn dùng chiêu theo bí tịch.
+- 24 vũ khí có chiêu riêng, phím 3; tự đánh cũng dùng (chỉ trúng mục tiêu đang đánh). Bảng `WSK` lấy theo sheet "Skill (32 Chiêu Thức)" của file `v7_CoSkill`: 17 món khớp (số dòng ghi ở cuối mỗi hàng), 7 món file không có thì tự đặt (3 kiếm phái, Tử Lôi phù, Âm Phong phiên, Vạn Quỷ phiên, Trấn Nhạc Đồng Chùy). 100% ATK = một loạt phi kiếm (`WSK_ATK`). Cột "Tốn mana" là lượng linh lực (Ahn xác nhận, dù file ghi "4s"): 4 = 4% bể linh lực. Hồi chiêu file không có, để chung 4 giây (`WSK_CD`). Nhặt trùng vũ khí thì chiêu lên tầng, tối đa 3. Ba vũ khí phái ban vẫn dùng chiêu theo bí tịch.
 - `GEAR_OPEN` trong `src/gear.js`: chương cao nhất đã mở. Đồ của chương sau không bán, không rơi; xây chương III xong thì tăng số này.
 - Bỏ Kết Kim Thảo và các vật phẩm không còn dùng. Còn trong túi thì đổi thành linh thạch lúc vào game (`C2_GONE`, `c2Clean` trong `src/ch2.js`). Hình cũ còn nằm trong `src/items2.js`.
-- Hai Chưởng môn còn 1/3 máu (`C2_HP.chief`), hạ mất khoảng 65 giây với đồ thường. Boss đi xa chỗ đứng quá 240 bước từng bỏ trận và không mất máu nữa; nay là 600.
+- Hai Chưởng môn còn 1/3 máu (`C2_HP.chief`), hạ mất khoảng 55 giây với đồ thường. Boss đi xa chỗ đứng quá 240 bước từng bỏ trận và không mất máu nữa; nay là 600.
 - Vua chương II rơi yêu đan cấp 2 chắc chắn (trước đó luật chương I cắt còn 30%). Tuyệt kỹ (phím 1) và linh châu (phím 2) bấm tay giờ đánh được đối thủ trên võ đài.
 - Đấu người chơi: mỗi giây mất tối đa 35% máu. Nhập file lưu: bỏ dấu `<` `>`.
 - Gợn suối trong thôn tách thành `streamRipple`, tốn nửa công so với trước.
