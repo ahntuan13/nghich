@@ -13,14 +13,15 @@ const lvPow = L => L <= 10 ? 1 + (L - 1) / 2 : L - 5;
 const heroLvOf = (r, s) => r === 0 ? 1 : r === 1 ? s + 1 : 11 + (r - 2) * 4 + s;
 console.assert(lvPow(1) === 1 && lvPow(10) === 5.5 && lvPow(11) === 6 && heroLvOf(1, 9) === 10 && heroLvOf(2, 3) === 14, 'levels');
 const nextOf = (r, s) => s + 1 < SUBS[r] ? [r, s + 1] : r + 1 < RLM.length ? [r + 1, 0] : null;
-const STONES = { 2: [1200, 1500, 1700, 2000], 3: [2000, 3000, 4000, 5000], 4: [6000, 9000, 12000, 15000], 5: [20000, 30000, 40000, 50000], 6: [60000, 90000, 120000, 150000], 7: [200000, 300000, 400000, 500000] };
+const STONES = { 2: [1200, 1500, 1700], 3: [2000, 3000, 4000, 5000], 4: [6000, 9000, 12000, 15000], 5: [20000, 30000, 40000, 50000], 6: [60000, 90000, 120000, 150000], 7: [200000, 300000, 400000, 500000] };
 // what breaking out of (r, s) asks: spirit stones, items, and the bolts of a tribulation when it opens a new realm
 function cost(r, s) {
   if (r === 0) return { stone: 0, items: { dankhi: 1 }, kiep: 0 }; // the first step out of mortality draws no bolt (Ahn 26/12)
   if (r === 1) return { stone: 20 + s * 35, items: s === 4 ? { tukhi: 1 } : s === 9 ? { trucco: 1 } : {}, kiep: s === 9 ? 3 : 0 };
-  const last = s === 3, small = { 2: { yeudan1: 2 }, 3: { yeudan3: 2 }, 4: { yeudan4: 2 }, 5: { tanphien: 3 }, 6: { tienvat: 3 }, 7: { tienvat: 5 } }[r];
-  const big = { 2: { ketkim: 1 }, 3: { anhnguyen: 1 }, 4: { hoathanlenh: 1 }, 5: { anhbienngoc: 1 }, 6: { loitienan: 1 } }[r];
-  return { ...(r >= 3 ? { stone: 0, stone2: STONES[r][s] / 10 } : { stone: STONES[r][s] }), items: last && big ? { ...small, ...big } : small, kiep: last ? { 2: 6, 3: 9, 4: 12, 5: 15, 6: 18 }[r] || 0 : 0 }; // three more bolts each realm: Trúc Cơ 3, Kết Đan 6, Nguyên Anh 9 …
+  // from Trúc Cơ on the price is that of the realm stepped INTO (Ahn's sheet of chapter II, 31/12): R, t; the realm's last step asks its treasure too
+  const last = s === 3, [R, t] = nextOf(r, s) || [r, s], small = { 2: { yeudan1: 2 }, 3: { yeudan3: 2 }, 4: { yeudan4: 2 }, 5: { tanphien: 3 }, 6: { tienvat: 3 }, 7: { tienvat: 5 } }[R];
+  const big = t === 3 && { 3: { anhnguyen: 1 }, 4: { hoathanlenh: 1 }, 5: { anhbienngoc: 1 }, 6: { loitienan: 1 } }[R];
+  return { ...(R >= 3 ? { stone: 0, stone2: STONES[R][t] / 10 } : { stone: STONES[2][s] }), items: big ? { ...small, ...big } : small, kiep: last ? { 2: 6, 3: 9, 4: 12, 5: 15, 6: 18 }[r] || 0 : 0 }; // three more bolts each realm: Trúc Cơ 3, Kết Đan 6, Nguyên Anh 9 …
 }
 // skills open as the hero climbs Ngưng Khí
 const skillsOpen = (r, s) => r === 0 ? 0 : r === 1 ? [1, 1, 2, 2, 3, 3, 4, 4, 5, 5][s] : 7;
@@ -87,11 +88,11 @@ const ITEM = {
   hnlenh: ['Hằng Hà lệnh', 'jade', 'Lệnh bài nội môn. Thiền ở hậu sơn nhanh thêm 30%. Phái ban khi đệ tử Hằng Hà lên nội môn.'],
   trucco: ['Trúc Cơ Đan', 'pill_r', 'Cần để lên Trúc Cơ. Đan sư luyện từ Thạch Hùng Quả, Xà Linh Thảo, Chu Ty Hoa (mỗi vị một cây) và 400 linh thạch.'],
   yeudan1: ['Yêu đan cấp 1', 'core', 'Rơi từ yêu thú và boss các bãi cấp 1–10. Cần cho các tầng Trúc Cơ.'],
-  yeudan3: ['Yêu đan cấp 2', 'core', 'Yêu đan chương II, cần cho các tầng Kết Đan (mỗi tầng 2 viên). Chương I thỉnh thoảng rơi: Hỏa ma 4%, Hỏa Thú và các boss săn 30%; hoặc nhờ Đan sư luyện 5 Yêu đan cấp 1 và 50 linh thạch.'], yeudan4: ['Yêu đan cấp 3', 'core', 'Cần cho các tầng Nguyên Anh. Tương Liễu (boss săn, Hốc rắn) rơi một nửa số lần; bãi quái cấp Nguyên Anh chưa có trong bản này.'],
+  yeudan3: ['Yêu đan cấp 2', 'core', 'Cần cho bốn bước Kết Đan (mỗi bước 2 viên). Rơi ở Động Hỏa Thú tầng 2: quái thường 3%, Quái Vương và Tinh Anh chắc rơi. Động Hỏa Thú và các boss săn thỉnh thoảng cũng có; hoặc nhờ Đan sư luyện 5 Yêu đan cấp 1 và 50 linh thạch.'], yeudan4: ['Yêu đan cấp 3', 'core', 'Cần cho bốn bước Nguyên Anh (mỗi bước 2 viên). Rơi ở Loạn Tinh: quái thường 3%, Quái Vương và Tinh Anh chắc rơi. Tương Liễu (boss săn, Hốc rắn) rơi một nửa số lần.'],
   xalinh: ['Xà Linh Thảo', 'herb', 'Một vị của Trúc Cơ Đan. Rơi 40% mỗi lần từ Độc Nhãn Xà Vương (Mộc, Hốc rắn) hoặc Hắc A Cẩu (Kim, Mộ Địa Âm Phiến).'], chuty: ['Chu Ty Hoa', 'herb', 'Một vị của Trúc Cơ Đan. Rơi 40% mỗi lần từ Bạch Chu Mẫu (Mộc, Hang nhện) hoặc Hổ Vương (Thổ, Bãi gấu tây).'],
   hungqua: ['Thạch Hùng Quả', 'herb', 'Một vị của Trúc Cơ Đan. Rơi 40% mỗi lần từ Thạch Giáp Hùng Vương (Thổ, Bãi gấu tây) hoặc Hàn Sương Lang Vương (Thủy, Bờ sông đông).'],
-  ketkim: ['Kết Kim Thảo', 'herb', 'Cần để lên Kết Đan. Rơi từ Hỏa Thú, boss phụ bản Động Hỏa Thú (cửa hang ở cuối Hẻm núi đông).'], anhnguyen: ['Anh Nguyên Quả', 'herb', 'Cần để lên Nguyên Anh. Tương Liễu, boss săn ở Hốc rắn (cấp 18), rơi 35% mỗi lần.'],
-  hoathanlenh: ['Hóa Thần Lệnh', 'talisman', 'Hết chuỗi nhiệm vụ người bí ẩn.'], anhbienngoc: ['Anh Biến Ngọc', 'jade', 'Tông chủ Luyện Hồn Tông.'],
+  ketkim: ['Kết Kim Thảo', 'herb', 'Linh thảo mọc cạnh Hỏa Thú. Đột phá không cần tới nữa; Thương nhân ở Thành Triệu Quốc mua giá tốt.'], anhnguyen: ['Anh Nguyên Quả', 'herb', 'Cần để lên Kết Đan Viên Mãn. Hạ Chưởng môn Hỏa Quốc (bản đồ thế giới, từ Kết Đan) chắc chắn được.'],
+  hoathanlenh: ['Hóa Thần Lệnh', 'talisman', 'Cần để lên Nguyên Anh Viên Mãn. Hạ Chưởng môn Đấu Tà phái, ở sâu trong Cổ Thần Chi Địa, chắc chắn được.'], anhbienngoc: ['Anh Biến Ngọc', 'jade', 'Tông chủ Luyện Hồn Tông.'],
   loitienan: ['Lôi Tiên Ấn', 'crystal', 'Điện chủ Lôi Tiên Điện.'], tanphien: ['Tàn phiến môn phái', 'scroll', 'Thắng chiến môn phái.'], tienvat: ['Vật phẩm tiên môn', 'crystal', 'Chiến tiên môn.'],
 };
 // what each beast drops: item, chance
@@ -133,13 +134,23 @@ const QUESTS = [
   { id: 'truc', from: null, to: null, title: 'Trúc Cơ', text: 'Đầy tu vi tầng 10, săn ba vị linh thảo, mỗi vị có hai boss khác hệ rơi 40% mỗi lần (xem Bách khoa) rồi nhờ Đan sư luyện Trúc Cơ Đan (thêm 400 linh thạch), lắp pháp bảo chống kiếp rồi bấm B độ kiếp lên Trúc Cơ.', goal: { realm: [2, 0] }, pay: { stone: 200 } },
   // after Trúc Cơ (Ahn 26/12: hướng dẫn xuyên suốt): the sect's weapon, the herb for Kết Đan, the manual
   { id: 'baokhi', from: null, to: null, title: 'Đoạt Bảo Khí', text: 'Bạn đã là chân truyền. Gặp Đệ tử tiếp dẫn ở cổng phái, lên võ đài thắng Phó chưởng môn để đoạt vũ khí phái. Né vòng đỏ dưới chân.', goal: { ev: 'duelpho', n: 1 }, pay: { tv: 200 } },
-  { id: 'ketkim', from: null, to: null, title: 'Kết Kim Thảo', text: 'Muốn lên Kết Đan phải có Kết Kim Thảo. Vào Động Hỏa Thú (cửa cuối Hẻm núi đông), hạ Hỏa Thú để lấy. Trong lúc đó săn quái cho đầy tu vi Trúc Cơ.', goal: { collect: { ketkim: 1 } }, pay: { stone: 300 }, where: 'ketkim' },
-  { id: 'ketdan', from: null, to: null, title: 'Kết Đan', text: 'Đầy tu vi Trúc Cơ tầng 4, đủ linh thạch, Yêu đan và Kết Kim Thảo thì bấm B độ kiếp lên Kết Đan (6 đạo lôi). Từ Kết Đan, đột phá tiêu bằng linh thạch trung phẩm: luyện ở Linh Thạch Điện của phái, 11 hạ phẩm được 1.', goal: { realm: [3, 0] }, pay: { stone2: 50 } },
+  // chapter II opens here, in the place the old Kết Kim Thảo quest had (its id stays: saves count by place)
+  { id: 'ketkim', from: null, to: null, title: 'Rời khỏi giới hạn', text: 'Tu tới Trúc Cơ Viên Mãn, rồi tới Tàng Kinh Các của phái gặp Trưởng lão Tàng Kinh, đọc hai quyển sách ghi đường lên Kết Đan và Nguyên Anh.', goal: { ev: 'sach', n: 2 }, need: [2, 3], pay: { stone: 300 } },
+  { id: 'ketdan', from: null, to: null, title: 'Kết Đan', text: 'Xuống Động Hỏa Thú tầng 2 (cửa trong Động Hỏa Thú, cuối Hẻm núi đông), săn 2 Yêu đan cấp 2 và 200 linh thạch trung phẩm. Đầy tu vi Trúc Cơ Viên Mãn thì bấm B độ kiếp lên Kết Đan (6 đạo lôi).', goal: { realm: [3, 0] }, pay: { stone2: 50 }, ground: 'hoadong2' },
   { id: 'baovat', from: null, to: null, title: 'Đoạt Bảo Vật', text: 'Bạn đã là trưởng lão. Lên võ đài thắng Chưởng môn để đoạt bí tịch, chiêu của vũ khí phái. Phái khác cũng đánh được: đồ phái khác mạnh 80%, thắng lần đầu ngộ thêm hệ.', goal: { ev: 'duelcm', n: 1 }, pay: { tv: 400 } },
+  // chapter II, Đại Chiến Nhị Phái (Ahn's sheet, 31/12); always added at the end, a save holds its place in this list by number
+  { id: 'c2_hoa', from: null, to: null, title: 'Thử thách Hỏa Quốc', text: 'Bấm M hai lần, qua Hỏa Quốc phía tây. Chưởng môn đứng trước Hỏa Điện, bấm vào để thách đấu. Thắng được Anh Nguyên Quả.', goal: { kill: 'c2_hoa', n: 1 }, pay: { stone2: 60, tv: 400 }, end: 'Chưởng môn Hỏa Quốc: "Quả này ngươi xứng. Đấu Tà phái thì không dễ nói chuyện như ta đâu."' },
+  { id: 'c2_kd', from: null, to: null, title: 'Kết Đan Viên Mãn', text: 'Tu tới Kết Đan Viên Mãn. Mỗi bước cần 2 Yêu đan cấp 2 và linh thạch trung phẩm, săn ở Động Hỏa Thú tầng 2; bước cuối thêm Anh Nguyên Quả.', goal: { realm: [3, 3] }, pay: { stone2: 80 }, ground: 'hoadong2' },
+  { id: 'c2_lt', from: null, to: null, title: 'Vào Ma Hải: Loạn Tinh', text: 'Cổng Ma Hải đã mở cho bạn. Bấm M hai lần, qua Loạn Tinh, diệt 8 Đăng ngư nhân trên các đảo.', goal: { kill: 'lt_ngu', n: 8 }, pay: { stone2: 80, tv: 600, items: { yeudan4: 1 } } },
+  { id: 'c2_na', from: null, to: null, title: 'Nguyên Anh', text: 'Đầy tu vi Kết Đan Viên Mãn, đủ 2 Yêu đan cấp 3 và 600 linh thạch trung phẩm (săn ở Loạn Tinh) thì bấm B độ kiếp lên Nguyên Anh (9 đạo lôi).', goal: { realm: [4, 0] }, pay: { stone2: 100 }, ground: 'loantinh' },
+  { id: 'c2_ct', from: null, to: null, title: 'Cổ Thần Chi Địa', text: 'Bấm M hai lần, qua Cổ Thần Chi Địa, diệt 8 Cổ thi quanh bộ hài cốt.', goal: { kill: 'ct_thi', n: 8 }, pay: { stone2: 120, tv: 1000 } },
+  { id: 'c2_ta', from: null, to: null, title: 'Đại Chiến Nhị Phái', text: 'Cổng Đấu Tà phái ở góc đông bắc Cổ Thần Chi Địa. Lên đấu trường giữa đảo, hạ Chưởng môn Đấu Tà để kết thúc cuộc chiến hai phái. Thắng được Hóa Thần Lệnh.', goal: { kill: 'c2_ta', n: 1 }, pay: { stone2: 200, tv: 2000 }, end: 'Chưởng môn Đấu Tà: "Mấy trăm năm, rốt cuộc lại thua một kẻ từ Triệu Quốc tới."' },
+  { id: 'c2_tn', from: null, to: null, title: 'Chợ Thành Triệu', text: 'Về Thành Triệu Quốc gặp Thương nhân ở phía nam quảng trường, bán một món đồ dư lấy bạc hoặc linh thạch.', goal: { ev: 'ban', n: 1 }, pay: { bac: 1000 } },
+  { id: 'c2_nv', from: null, to: null, title: 'Nguyên Anh Viên Mãn', text: 'Tu tới Nguyên Anh Viên Mãn. Mỗi bước cần 2 Yêu đan cấp 3 (Loạn Tinh) và linh thạch trung phẩm (nhiều nhất ở Cổ Thần Chi Địa); bước cuối thêm Hóa Thần Lệnh.', goal: { realm: [4, 3] }, pay: { stone2: 300 }, ground: 'loantinh' },
 ];
-// the five chapters, by realm: I Phàm Nhân → Trúc Cơ, II Kết Đan, III Nguyên Anh, IV Hóa Thần, V Anh Biến → Vấn Đỉnh
-const CHAPTERS = [['I', 'Triệu Quốc'], ['II', 'Tu Ma Hải'], ['III', 'Sở Quốc'], ['IV', 'Chu Tước'], ['V', 'Thiên Vận']];
-const chapOf = r => CHAPTERS[r <= 2 ? 0 : r === 3 ? 1 : r === 4 ? 2 : r === 5 ? 3 : 4];
+// the five chapters, by realm: I Phàm Nhân → Trúc Cơ, II Kết Đan and Nguyên Anh, III Hóa Thần, IV Anh Biến, V Vấn Đỉnh
+const CHAPTERS = [['I', 'Triệu Quốc'], ['II', 'Đại Chiến Nhị Phái'], ['III', 'Sở Quốc'], ['IV', 'Chu Tước'], ['V', 'Thiên Vận']];
+const chapOf = r => CHAPTERS[r <= 2 ? 0 : r <= 4 ? 1 : r - 3];
 const chapName = r => { const c = chapOf(r); return `Chương ${c[0]}: ${c[1]}`; };
 const SECTS = {
   hangnhac: { n: 'Hằng Hà phái', look: 'Kiếm tu, chính phái', wep: 'tulong', text: 'Từng thống nhất Triệu Quốc năm trăm năm trước, nay sa sút nhưng còn nhiều tiên pháp. Đệ tử chia bậc theo màu áo: xám, vàng, đen, trắng, đỏ, tím. Tạp dịch gánh nước, đốn củi; năm viện Kim Mộc Thủy Hỏa Thổ; hậu sơn để nội môn tu.', col: '#8a5ad0' },
@@ -168,4 +179,6 @@ function offline(S) { if (!S.open.meditate) return 0; const h = Math.min(12 * 36
 // self-check of the tables
 (() => { let r = 0, s = 0, n = 0; while (true) { const c = cost(r, s); console.assert(c && c.stone >= 0, 'cost', r, s); for (const k in c.items) console.assert(ITEM[k], 'item', k); const nx = nextOf(r, s); if (!nx) break; [r, s] = nx; n++; } console.assert(n === 1 + 10 + 4 * 6 - 1, 'steps', n); })();
 // Trúc Cơ: a bar filled on beasts of your own level, one king to nineteen of them, must not pay for its own breakthrough
-for (let s = 0; s < 4; s++) { const L = heroLvOf(2, s), P = lvPow(L); let got = 0, n = 2000; for (let i = 0; i < n; i++) got += stoneDrop(P, i % 20 === 0, i % 20 === 0) / n; const kills = needTv(2, s) / (killTv(2, s, L) * 1.45); /* a king is worth ten */ console.assert(got * kills < cost(2, s).stone && got * kills > cost(2, s).stone * .5, 'stones', s, got * kills); }
+for (let s = 0; s < 3; s++) { const L = heroLvOf(2, s), P = lvPow(L); let got = 0, n = 2000; for (let i = 0; i < n; i++) got += stoneDrop(P, i % 20 === 0, i % 20 === 0) / n; const kills = needTv(2, s) / (killTv(2, s, L) * 1.45); /* a king is worth ten */ console.assert(got * kills < cost(2, s).stone && got * kills > cost(2, s).stone * .5, 'stones', s, got * kills); }
+// chapter II's prices are the sheet's: 200 .. 500 trung phẩm into Kết Đan, 600 .. 1500 into Nguyên Anh, a treasure at each Viên Mãn
+console.assert([[2, 3], [3, 0], [3, 1], [3, 2], [3, 3], [4, 0], [4, 1], [4, 2]].map(q => cost(...q).stone2).join() === '200,300,400,500,600,900,1200,1500' && cost(3, 2).items.anhnguyen === 1 && cost(3, 2).items.yeudan3 === 2 && cost(4, 2).items.hoathanlenh === 1 && !cost(2, 3).items.ketkim && cost(3, 3).kiep === 9, 'chapter II prices');

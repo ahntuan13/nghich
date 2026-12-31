@@ -42,6 +42,16 @@
 - Luật sinh bằng `python3 firebase/gen.py`; thử gian lận bằng `node firebase/test.mjs` (cần máy giả lập Realtime Database ở cổng 9000).
 - Sửa lỗi cũ: áo môn phái và áo boss rơi bị mất sau khi tải lại trang, do `outfits.js` không thấy bản lưu `S`.
 
+## Chương II: Đại Chiến Nhị Phái, 31/12 (`src/ch2.js`, `tools/ch2/`)
+- Năm map: Động Hỏa Thú tầng 2 (cấp 15), Hỏa Quốc, Loạn Tinh (18), Cổ Thần Chi Địa (20), Đấu Tà phái. Hình dạng map ở `C2_MAPS`, 15 quái ở `C2_BEASTS`, linh thạch và yêu đan ở `C2_PAY`. Hình tự vẽ bằng `tools/ch2/beasts.py`, `marks.py`; không dùng ảnh trong file RAR.
+- Mỗi bãi có Quái Vương (3 phút hiện lại) và Tinh Anh: 2% mỗi lần hạ quái thường, ở lại 5 phút (`C2_ELITE`). Hai Chưởng môn 15 phút hiện lại, chắc chắn rơi Anh Nguyên Quả, Hóa Thần Lệnh (`C2_CHIEF`).
+- Giá đột phá từ Trúc Cơ Viên Mãn tính theo bậc sắp lên, đúng bảng GDD (`cost` trong `src/rules.js`). Kết Kim Thảo không còn cần, chỉ để bán.
+- Vũ khí và y phục chia theo chương: chương I 5 cặp (thêm Trấn Nhạc Đồng Chùy, Trấn Nhạc Thổ Linh Bào), chương II 6 cặp. Tỉ lệ `GEAR_CH`: quái thường 0,3%, Quái Vương 8%, Tinh Anh 30%. Đồ từ bậc Hóa Thần vẫn mua ở tiệm vì chưa có map chương III.
+- Bãi săn chung giữ nguyên bảng rơi và luật Firebase; Tinh phẩm, Vương phẩm và đồ giao dịch được chỉ có ở đó.
+- Thương nhân ở Thành Triệu Quốc và Hỏa Quốc thu đồ săn, giá ở `C2_SELL`.
+- Nhiệm vụ chương II nằm cuối `QUESTS`; bản lưu nhớ vị trí theo số thứ tự nên không chèn giữa.
+- Chưa có: bí tịch và chiêu thức riêng cho từng vũ khí (game chưa có hệ này).
+
 ## Chưa làm (theo file `Tong_Hop_20_..._v7_CoSkill.xlsx`)
 - [ ] Đồ và vũ khí 15–20. Game mới tới Vấn Đỉnh: bậc Đại Thừa, Đạp Thiên cần thêm cảnh giới.
 - [ ] Bộ Ngũ Hành: phiên, phù, Ngũ Hành Châu (10 món) và trượng mẫu gốc.
