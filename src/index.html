@@ -448,7 +448,7 @@ document.documentElement.style.setProperty('--frame', `url(${frameArt('#17130f')
 talkEl.onclick = () => { talkEl.hidden = true; };
 function say(who, text) {
   const n = W && W.npc.find(n => n.n === who), g = document.getElementById('talkP').getContext('2d');
-  const p = n ? FACE.of(faceOf(n), faceMood(text)) : S && who === S.name && playerBust(LOOK.player, faceMood(text)); g.clearRect(0, 0, 432, 384); if (p) g.drawImage(p, 0, 0);
+  const p = n ? FACE.of(faceOf(n), faceMood(text)) : S && who === S.name && playerBust(LOOK.player, faceMood(text)); g.clearRect(0, 0, 432, 384); if (p) g.drawImage(p, 0, 0); g.canvas.style.display = p ? '' : 'none'; // a speaker who is not here has no picture
   document.getElementById('talkN').textContent = who; document.getElementById('talkT').textContent = text; talkEl.hidden = false; talkT = Math.max(3.5, text.length * .065);
   const d = document.createElement('div'); d.textContent = `${who}: "${text}"`; logEl.append(d); while (logEl.children.length > 5) logEl.firstChild.remove();
 }
