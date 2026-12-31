@@ -46,7 +46,7 @@
 
 ## Bãi săn chung, tổ đội, giao dịch, 31/12 (`src/coop.js`, `firebase/`)
 - **Phải dán luật vào Firebase trước khi đưa bản này lên**: Console, Realtime Database, Rules, chép các mục trong `firebase/coop.rules.json` vào trong `"rules"` đang có, giữ nguyên mục cũ. Thiếu luật thì ba bãi săn chung, tổ đội và giao dịch không chạy, phần còn lại của game vẫn chạy.
-- Ba bãi (Trúc Cơ, Kết Đan, Nguyên Anh): 5 tinh anh, 1 boss vương, máu chung cho mọi người. Số liệu ở `CO_ROWS`, tỉ lệ rơi ở `coItem`.
+- Ba bãi (Trúc Cơ, Kết Đan, Nguyên Anh): 5 boss vương, 1 tinh anh (khóa máy chủ vẫn là `t0..t4` và `v`), máu chung cho mọi người. Số liệu ở `CO_ROWS`, tỉ lệ rơi ở `coItem`.
 - Tổ đội tối đa 5 người (phím O), chia đều tu vi cho người cùng bãi. Đồ chỉ thuộc về người kết liễu.
 - Vũ khí và y phục Trúc Cơ tới Nguyên Anh (`HUNTED`) chỉ còn rơi ở đây. Vũ khí giữ tính năng tấn công, y phục giữ tính năng sống sót (`src/gear.js`). Người đã có thì giữ.
 - Giao dịch: chỉ đồ rơi ở bãi săn chung, vì chỉ loại này có sổ trên máy chủ. Linh thạch, đan dược nằm trong bản lưu của từng người nên máy chủ không xác minh được.
@@ -57,7 +57,7 @@
 - Năm map: Động Hỏa Thú tầng 2 (cấp 15), Hỏa Quốc, Loạn Tinh (18), Cổ Thần Chi Địa (20), Đấu Tà phái. Hình dạng map ở `C2_MAPS`, 15 quái ở `C2_BEASTS`, linh thạch và yêu đan ở `C2_PAY`. Hình tự vẽ bằng `tools/ch2/beasts.py`, `marks.py`; không dùng ảnh trong file RAR.
 - Mỗi bãi có Quái Vương (3 phút hiện lại) và Tinh Anh: 2% mỗi lần hạ quái thường, ở lại 5 phút (`C2_ELITE`). Hai Chưởng môn 15 phút hiện lại, chắc chắn rơi Anh Nguyên Quả, Hóa Thần Lệnh (`C2_CHIEF`).
 - Giá đột phá từ Trúc Cơ Viên Mãn tính theo bậc sắp lên, đúng bảng GDD (`cost` trong `src/rules.js`). Kết Kim Thảo đã bỏ khỏi game.
-- Vũ khí và y phục chia theo chương: chương I 5 cặp (thêm Trấn Nhạc Đồng Chùy, Trấn Nhạc Thổ Linh Bào), chương II 6 cặp. Tỉ lệ `GEAR_CH`: quái thường 0,3%, Quái Vương 8%, Tinh Anh 30%. Đồ từ bậc Hóa Thần vẫn mua ở tiệm vì chưa có map chương III.
+- Vũ khí và y phục chia theo chương: chương I 5 cặp (thêm Trấn Nhạc Đồng Chùy, Trấn Nhạc Thổ Linh Bào), chương II 6 cặp. Tỉ lệ rơi: xem mục Phẩm chất và tỉ lệ rơi. Đồ từ bậc Hóa Thần vẫn mua ở tiệm vì chưa có map chương III.
 - Bãi săn chung giữ nguyên bảng rơi và luật Firebase; Tinh phẩm, Vương phẩm và đồ giao dịch được chỉ có ở đó.
 - Thương nhân ở Thành Triệu Quốc và Hỏa Quốc thu đồ săn, giá ở `C2_SELL`.
 - Nhiệm vụ chương II nằm cuối `QUESTS`; bản lưu nhớ vị trí theo số thứ tự nên không chèn giữa.
@@ -77,7 +77,15 @@
 - Người chơi đứng cạnh không còn che nút F của NPC, cửa (`nearAct`, `placeAct`). Tự làm nhiệm vụ đi được tới phái cần đấu.
 - Vũ khí phái đánh kẻ bị khắc hệ: đòn đầu mỗi 4 giây từng bị mất vì lỗi, đã sửa trong `hurt`.
 
-## Chưa làm (theo file `Tong_Hop_20_..._v7_CoSkill.xlsx`)
+## Phẩm chất và tỉ lệ rơi, 31/12 (`src/loot.js`, theo sheet "phân bổ" của Ahn)
+- Mọi số nằm trong `src/loot.js`. Màu từng cặp đồ ở `GEAR_Q` (0 trắng, 1 xanh lá, 2 xanh dương, 3 tím, 4 vàng); chương nào cũng đủ năm màu.
+- Quái thường: trắng 16%, xanh lá 11%, xanh dương 9%; bạc và linh thạch 18–25% (mỗi lần nhiều hơn, trung bình như cũ); thảo dược 16–20%. Quái Vương: tím 25–35%, trung phẩm 25–35%. Tinh Anh, boss SĂN, boss theo giờ: vàng 3–7%, tím 6–10%, Tị Lôi Châu và Dẫn Lôi Trâm 12%; con thứ 15 liền không ra vàng thì chắc ra (`S.dry`).
+- Vũ khí trùng: đồ thường có 20% nâng tầng chiêu, còn lại đổi ra bạc.
+- Bãi săn chung: đồ đọc từ thời điểm quái chết, nên tỉ lệ mới chỉ áp dụng từ `CO_NEW` (0 giờ 1/1/2027 giờ Việt Nam); đồ rơi trước đó giữ nguyên. Không đổi luật Firebase.
+- Tổ đội: `PT_XP`, `PT_DROP`. Một mình 2.00x trong file chính là `KILL_TV = 2` đã có sẵn; hệ số tổ đội nhân lên trên mức đó.
+- Hai áo đầu (Thanh Mộc, Xích Hỏa) nay cũng phải săn; bản lưu cũ đã có thì giữ (`S.gv = 2`).
+
+## Chưa làm (theo file `Tong_Hop_20_..._v8.xlsx`)
 - [ ] Đồ và vũ khí 15–20. Game mới tới Vấn Đỉnh: bậc Đại Thừa, Đạp Thiên cần thêm cảnh giới.
 - [ ] Bộ Ngũ Hành: phiên, phù, Ngũ Hành Châu (10 món) và trượng mẫu gốc.
 - [ ] 15 chiêu còn lại trong file, chờ có vũ khí: bậc 15–20, Giáo Tinh Vân, phù Kim, Hỏa, Thổ, phiên Kim, Mộc, Hỏa, Thổ, Ngũ Hành Châu.
