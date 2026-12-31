@@ -33,12 +33,21 @@ const MUC = (() => {
     return res; }
   // the colour of the old picture laid on as mineral paint: as deep as it was, a little fuller in hue, pooling darker and paler with the wet
   vec3 paint(vec3 c, float pool){ c = pow(c, vec3(.97)); float l = lum(c); c = max(mix(vec3(l), c, 1.2), 0.); c = c * (1. - pool * .55); return mix(c, vec3(.95, .915, .83), .015 + .08 * max(-pool, 0.)); }
+  // a small picture as shapes with smooth edges: the four nearest dots stand, the sixteen round the point vote for the one like them, and the
+  // strongest colour is taken; where two are level they blend, which is the soft edge. (No arrays and few turns: some drivers unroll loops for ages)
+  vec4 dot4(ivec2 q){ return all(greaterThanEqual(q, ivec2(0))) && all(lessThan(q, ivec2(psz))) ? texelFetch(P, q, 0) : vec4(0.); }
+  vec4 shapes(vec2 v){ vec2 t = v * psz - .5; ivec2 b = ivec2(floor(t)); vec4 A = vec4(0.), B = A; float a = -1., z = -1.;
+    for (int i = 0; i < 4; i++) { vec4 c = dot4(b + ivec2(i & 1, i >> 1)), m = vec4(0.); float n = 0.;
+      for (int j = 0; j < 16; j++) { ivec2 q = b + ivec2(j & 3, j >> 2) - 1; vec2 d = vec2(q) - t; vec4 e = dot4(q), g = c - e; float k = exp(-dot(d, d) * 1.25) * (1. - smoothstep(.02, .07, dot(g, g))); n += k; m += e * k; }
+      m /= n; vec4 h = m - A; if (n > a) { if (dot(h, h) > .03) { B = A; z = a; } A = m; a = n; } else if (n > z && dot(h, h) > .03) { B = m; z = n; } }
+    return z < 0. ? A : mix(B, A, .5 + .5 * smoothstep(0., .22, (a - z) / a)); }
   void main(){
     vec2 w = cam + v * view, px = 1. / view;                                 // w: where on the land, so the brush marks stay with it
     float n1 = nz(w, 5.), n2 = nz(w, 1.6), n3 = nz(w, 26.), grain = nz(w * 1.7, .9);
     vec3 paper = vec3(.95, .915, .83) * (1. - .055 * (n3 - .4) - .045 * (grain - .5));
     vec3 col = paper; float al = 1., aa = clamp(fwidth(w.x) * .7, .08, .5);
-    if (mode < .5) {
+    if (mode > 1.5) col = texture(S, v).rgb * (1. - .035 * (grain - .5) - .03 * (n3 - .5)); // the fine scene, painted already: only the grain of the paper
+    else if (mode < .5) {
       vec3 c = crisp(S, v, aa).rgb, far = vec3(0.), flat_ = vec3(0.), lo = vec3(9.), hi = vec3(0.);
       for (int i = 0; i < 9; i++) { vec3 s = texture(S, v + vec2(i % 3 - 1, i / 3 - 1) * px * 1.15).rgb, n = texelFetch(S, clamp(ivec2(w - cam) + ivec2(i % 3 - 1, i / 3 - 1), ivec2(0), ivec2(view) - 1), 0).rgb; flat_ += s / 9.; lo = min(lo, n); hi = max(hi, n); }
       c = mix(flat_, c, smoothstep(.16, .3, dot(hi - lo, vec3(.6, 1.18, .22)))); // where neighbours are near in colour (the dots that shade the ground) it is one smooth wash
@@ -49,21 +58,16 @@ const MUC = (() => {
       col = mix(col, INKC, line * .7);
     }
     // people, beasts, or one picture: the same paint, with an ink outline
-    { vec4 c = crisp(P, v, mode < .5 ? min(aa * 1.5, .5) : aa), far = vec4(0.); vec2 pp = 1. / psz;
+    if (mode < 1.5) { vec4 c = shapes(v), far = vec4(0.); vec2 pp = 1. / psz;
       if (c.a > .02) {
         for (int i = 0; i < 6; i++) { float a = float(i) * 1.0472; far += texture(P, v + vec2(sin(a), cos(a)) * pp * 1.9) / 6.; }
         vec3 k = c.rgb / c.a, kf = far.rgb / max(far.a, .02); float L = lum(k), Lf = lum(kf);
         float d = smoothstep(.14, .4, (Lf - L) / (Lf + .12)) * smoothstep(.75, .98, far.a) * .5;
         col = mix(col, mix(paint(k, (n1 - .5) * .06), INKC, d), c.a); al = c.a;
       } else al = 0.; }
-    if (mode > .5) { o = vec4(col * al, al); return; }
-    // blows, spells, rain: light in the old picture, here a loaded brush in the colour of the element
-    { vec2 uv = v + (vec2(nz(w, 2.), nz(w + 33., 2.)) - .5) * 2.4 * px; vec4 c = texture(F, uv) * .3, far = vec4(0.);
-      for (int i = 0; i < 6; i++) { float a = float(i) * 1.0472; vec2 d = vec2(cos(a), sin(a)); c += texture(F, uv + d * px * .8) * .11666; far += texture(F, uv + d.yx * px * 3.) / 6.; }
-      float a = max(c.a, max(c.r, max(c.g, c.b)));
-      if (a > .015) { vec3 h = c.rgb / a; float k = smoothstep(.02, .6, a) * (.78 + .5 * (n1 - .3));
-        vec3 dab = paint(h, (n1 - .5) * .3); float rim = smoothstep(.12, .4, abs(a - max(far.a, max(far.r, max(far.g, far.b))))) * (.4 + .6 * n2) * (1. - .6 * smoothstep(.55, .95, lum(h)));
-        col = mix(col, dab, clamp(k, 0., .94)); col = mix(col, h * h * .4, rim * .55); } }   // its own full colour, a darker line of the same hue where it ends
+    if (mode > .5 && mode < 1.5) { o = vec4(col * al, al); return; }
+    // blows, spells, rain: drawn already (strokes.js), laid over
+    { vec4 c = texture(F, v); col = col * (1. - c.a) + c.rgb; }
     vec2 e = abs(v - .5) * 2.; col = mix(col, paper, .28 * smoothstep(.8, 1.3, length(e * vec2(.95, .9)) + .12 * (n3 - .5)));  // the edges of the sheet run out into mist
     vec3 t = mix(vec3(1.), tint, .85); col *= t;                              // dusk and night tone the paper
     o = vec4(col, 1.); }`;
@@ -88,11 +92,11 @@ const MUC = (() => {
   const I = { on: false,
     init(before) { try { cv = document.createElement('canvas'); cv.id = 'inkCv'; main = make(cv, false); if (!main) return; before.parentNode.insertBefore(cv, before); I.cv = cv; I.on = true; addEventListener('load', inkPage);
       cv.addEventListener('webglcontextlost', e => { e.preventDefault(); I.on = false; cv.hidden = true; }); cv.addEventListener('webglcontextrestored', () => { main = make(cv, false); I.on = !!main; cv.hidden = !main; }); } catch (e) { console.error(e); I.on = false; } },
-    // scene: the frame's ImageData; ppl: the people canvas; fx: the canvas of blows and lights
-    draw(scene, ppl, fx, cx, cy, tint, lite) {
-      const { gl, u } = main, W = Math.min(lite ? 960 : 2560, Math.max(640, Math.round(cv.clientWidth * Math.min(2, devicePixelRatio || 1)))), H = Math.round(W * scene.height / scene.width); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-      main.load(0, scene); main.load(1, ppl); main.load(3, fx); gl.viewport(0, 0, W, H);
-      gl.uniform2f(u.view, scene.width, scene.height); gl.uniform2f(u.psz, ppl.width, ppl.height); gl.uniform2f(u.cam, cx, cy); gl.uniform3f(u.tint, ...tint); gl.uniform1f(u.mode, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); },
+    // scene: the fine canvas (hd.js), fx: the canvas of blows and lights over it; both VW x VH in scene pixels
+    draw(scene, fx, VW, VH, cx, cy, tint, lite) {
+      const { gl, u } = main, W = Math.min(lite ? 960 : 2560, Math.max(640, Math.round(cv.clientWidth * Math.min(2, devicePixelRatio || 1)))), H = Math.round(W * VH / VW); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+      main.load(0, scene); main.load(3, fx); gl.viewport(0, 0, W, H);
+      gl.uniform2f(u.view, VW, VH); gl.uniform2f(u.cam, cx, cy); gl.uniform3f(u.tint, ...tint); gl.uniform1f(u.mode, 2); gl.drawArrays(gl.TRIANGLES, 0, 3); },
     // one picture as a brush drawing k times its size. pic: a figure or a thing cut out, kept; a picture already drawn is given back as it is.
     // land: a full picture of a place, painted like the land; the caller keeps it
     pic(c, k = 2) { if (!I.on || !c || !c.width || c.inked) return c; let m = pics.get(c); if (!m && (m = brush(c, k, 0)) !== c) pics.set(c, m); return m; },

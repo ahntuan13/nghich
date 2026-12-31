@@ -417,6 +417,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 <script src="story.js"></script>
 <script src="items2.js"></script>
 <script src="lands.js"></script>
+<script src="paint.js"></script><script src="figure.js"></script><script src="strokes.js"></script><script src="hd.js"></script>
 <script type="module">
 import * as X from './pxfx.js';
 import { skillFx } from './pixelfx/skills.js';
@@ -430,7 +431,7 @@ const { createFrame, clearFrame, createFx, composite, painterFor, hex } = X;
 let VW = 960, VH = 540; const cv = document.getElementById('scene'); let g = cv.getContext('2d', { willReadFrequently: true });
 const ov = document.getElementById('over'), og = ov.getContext("2d"), OVW = 1440, OVH = 810; og.scale(1.5, 1.5); /* drawn as 1440 x 810, kept half as fine again so names stay sharp on a full screen */ let K = OVW / VW; const pplCv = document.getElementById('ppl'); MUC.init(document.getElementById('tiltT'));
 // blows, qi and lamps go on a sheet of their own when the frame is painted in ink: light cannot be told from land once they are mixed
-const fxCv = document.createElement('canvas'), fxg = fxCv.getContext('2d'), fxPx = document.createElement('canvas'); let fxIm = null;
+const fxCv = document.createElement('canvas'), fxg = fxCv.getContext('2d'), fxPx = document.createElement('canvas'); fxPx.live = 1; let fxIm = null; const sceneG = g; HD.init(fxg);
 const onFx = f => { const o = g; if (MUC.on) g = fxg; try { f(); } finally { g = o; } };
 const toastEl = document.getElementById('toast'); let toastT = 0;
 const logEl = document.getElementById('log');
@@ -522,7 +523,7 @@ function drawFall(p, o) { if (o.v2) return drawFall2(p, o); const { x, y, height
   p.rect(x0 - 1, y0, w + 2, 2, FALLC[4], .9); // the lip where the water tips over
   for (let k = 0; k < 9; k++) { const a = k * 2.1 + t * 3, r = 3 + ((t * 2 + k * .37) % 1) * (w * .6); p.rect(x + Math.cos(a) * r - 1, y - 3 + Math.sin(a) * r * .35 - (k % 3), 3, 2, FALLC[k % 2 ? 5 : 4], .85); } // foam
   p.glow(x, y - 2, w * .9, FALLC[4], .35); }
-const decal = (gr, art, x, y) => gr.cv.getContext('2d').drawImage(art, Math.round(x - art.width / 2), Math.round(y - art.height / 2 + (art.oy || 0)));
+const decal = (gr, art, x, y) => { (gr.decals = gr.decals || []).push([art, Math.round(x - art.width / 2), Math.round(y - art.height / 2 + (art.oy || 0))]); gr.cv.getContext('2d').drawImage(art, Math.round(x - art.width / 2), Math.round(y - art.height / 2 + (art.oy || 0))); };
 // clear the ground for a decal: no tree or bush standing on it, nothing solid left there (water stays water)
 function clearUnder(gr, bins, x, y, rx, ry) {
   const inE = (px, py) => ((px - x) / rx) ** 2 + ((py - y) / ry) ** 2 <= 1;
@@ -1249,7 +1250,10 @@ document.getElementById('flyBtn').onclick = flyToggle;
 
 // ---------- skills ----------
 const live = [], shots = []; let nums = [];
-const add = (m, o, delay = 0) => setTimeout(() => live.push(createFx(m, o)), delay * 1000);
+// the blows of pixelfx, each with the drawn sheet that stands in for it when ink.js is on (strokes.js); '' where another sheet plays there already
+const DRAWN = { smallExplosion: ['impacts-magic-hit', { tint: '#ff9a40' }], sunburst: '', frostNova: ['ice-frost-nova'], doubleSlash: ['melee-x-slash'], swordSlash: ['impacts-hit-spark', { s: .7 }], holyPillar: ['holy-revive-pillar'], healAoe: ['holy-holy-heal'], lightningStrike: ['lightning-lightning-strike'], thunderclap: ['lightning-thunderclap'], blinkOut: ['arcane-teleport-in'], blinkIn: ['arcane-teleport-in'] };
+const boom = (m, o) => { const d = MUC.on ? DRAWN[Object.keys(DRAWN).find(k => X[k] === m)] : null; d ? sheet(d[0], o.x, o.y, d[1]) : d !== '' && live.push(createFx(m, o)); };
+const add = (m, o, delay = 0) => setTimeout(() => boom(m, o), delay * 1000);
 let skMul = 1, src = 'Đánh thường', fight = null; // src names what the next hits come from, for the battle summary
 const hurt = (w, d, delay = 0, fx) => { const mul = skMul, sc = src; setTimeout(() => { if (w.dead) return; w.lastHit = T; if (w.boss && !w.duel && !w.picked) return; /* a boss is only fought when picked on purpose: splash and auto never touch it */ const nm = heOut(w); const G = wepGift(); d = Math.round(d * dmgMul() * mul * nm * (1 + wb('up')) * (w.weak && w.weak[1] > T ? 1 + w.weak[0] : 1) * (1 + (G.el && S.hes && S.hes.includes(G.el[0]) ? G.el[1] : 0) + (G.beast && !w.duel && !w.pvp ? G.beast : 0) + (w.boss && !w.duel ? (G.boss || 0) + (robeGift().boss || 0) : 0))); if (!w.pvp) { if (G.burn) w.burn = Math.max(w.burn || 0, G.burn); if (G.slow) w.slow = Math.max(w.slow || 0, G.slow); if (G.leech) hero.hp = Math.min(hpMax(), hero.hp + hpMax() * G.leech); if (G.stun && !w.boss && Math.random() < .25) w.ice = Math.max(w.ice || 0, G.stun); } if (robeGift().leech) hero.hp = Math.min(hpMax(), hero.hp + hpMax() * robeGift().leech); if (G.mp) hero.mp = Math.min(mpMax(), (hero.mp || 0) + mpMax() * G.mp); if (sc === ORB_SK && orbOn('hoa') && Math.random() < .2) { d *= 2; floats.push({ x: w.x, y: w.y - 74, s: 'Chí mạng!', c: NH.hoa[1], t: 0 }); } if (nm > 1 && !(w.khT > T)) { w.khT = T + 4; floats.push({ x: w.x, y: w.y - 64, s: 'Tương khắc +20%', c: NH[S.hes.find(e => nhRel(e, w.he) > 1)][1], t: 0 }); } if (w.pvp) return pvpHit(w, d); if (fight) fight.dmg[sc] = (fight.dmg[sc] || 0) + d; if (!w.provoked) { w.provoked = 1; if (w.boss && w.boss.cb != null) w.aggro = 1; } w.hit = .16; w.kx = 6; Snd.play('hit'); sheet(mul === 1 ? 'impacts-hit-spark' : 'impacts-magic-hit', w.x + (Math.random() - .5) * 8, w.y - 22); w.hp -= d / w.max; w.aggro = 1; nums.push({ x: w.x, y: w.y - 42, v: d, t: 0 }); fx && fx(); if (w.co) Coop.hit(w, d); else if (w.hp <= 0) kill(w); }, delay * 1000); };
 const GOLD = ['#3a2408', '#7a5214', '#c08a22', '#f0c040', '#ffe890', '#fff8d8', '#ffffff'];
@@ -1396,7 +1400,7 @@ function kill(w) {
   if (w.duel) duelWin(w); else if (w.boss && w.boss.cb != null) cbWin(w, P); else if (w.boss) { const rs = w.boss.lure ? 1e9 : w.boss.back || (w.boss.tier === 3 ? 900 : BOSS_RESPAWN); w.dead = rs; toast(w.boss.lure ? `Hạ ${w.n}! Săn tiếp, Tinh Anh khác lại tới.` : `Hạ ${w.n}! Nó sẽ hiện lại sau ${rs / 60} phút.`); if (fight) { fight.boss = w.n; setTimeout(() => showFight('Hạ ' + w.n), 1500); } }
   const q = Q(); if (q && q.goal.kill === w.k && qActive()) { S.qc++; updQuest(); }
   if (member() && (W.sect ? S.sect === 'hangnhac' : FIELD[W.field] && (FIELD[W.field].from === 'hangnhac' ? S.sect === 'hangnhac' : FIELD[FIELD[W.field].from] && FIELD[FIELD[W.field].from].sect === S.sect))) qEvent('yeu');
-  live.push(createFx(X.smallExplosion, { x: w.x, y: w.y, size: .6 })); save();
+  boom(X.smallExplosion, { x: w.x, y: w.y, size: .6 }); save();
 }
 function heroHit(d, he) { if (kiep && kiep.immune) return; if (!kiep) { const O = robeGift(), dg = (O.dodge || 0) + wb('dodge'); if (dg && Math.random() < dg) { floats.push({ x: hero.x, y: hero.y - 70, s: 'Né!', c: '#c8f4ff', t: 0 }); return; } if (O.def) d = Math.round(d * (1 - O.def)); if (O.slow || O.reflect) for (const w of W.mon) if (!w.dead && w.aggro && Math.hypot(w.x - hero.x, w.y - hero.y) < 56) { if (O.slow) w.slow = Math.max(w.slow || 0, O.slow); if (O.reflect && !w.boss) w.hp = Math.max(.02, w.hp - d * O.reflect / w.max); } } Snd.play('hurt'); if (pass('tp_kimcang')) d = Math.round(d * .85); { const o = outSt(); if (he && o[1] === he) d = Math.round(d * (1 - o[2])); } if (orbOn('tho')) d = Math.round(d / 1.2); if (wb('shield') > 0) { const a = Math.min(d, hero.wb.shield[0]); hero.wb.shield[0] -= a; d -= a; if (!d) return void floats.push({ x: hero.x, y: hero.y - 60, s: 'Khiên', c: '#ffe890', t: 0 }); } hero.hp -= d; if (fight) fight.took += d; hero.hitT = 4; stopMed(); floats.push({ x: hero.x, y: hero.y - 60, s: '-' + d, c: '#ff6a5a', t: 0 }); if (hero.hp <= 0) faint(); }
 function faint() {
@@ -1516,7 +1520,7 @@ function castOrb(auto) {
   const x0 = hero.x + hero.f * 10, y0 = hero.y - 36, kimN = Math.min(3, 1 + (w.lv > heroLv() ? 1 : 0) + (w.lv >= heroLv() + 4 ? 1 : 0));
   let hit = 0; const fly = .38;
   wfx({ W, dur: fly + .25, upd(e) { if (hit || e.t < fly) return; hit = 1; const tx = w.x, ty = w.y - 20;
-      live.push(createFx(X.sunburst, { x: tx, y: ty, size: .7, life: .35 })); live.push(createFx(X.smallExplosion, { x: tx, y: ty + 6, size: .7 })); burstAt(tx, w.y, '#ffd870', 96); sheet('xf-taiji', tx, ty); shake = Math.max(shake, .25);
+      boom(X.sunburst, { x: tx, y: ty, size: .7, life: .35 }); boom(X.smallExplosion, { x: tx, y: ty + 6, size: .7 }); burstAt(tx, w.y, '#ffd870', 96); sheet('xf-taiji', tx, ty); shake = Math.max(shake, .25);
       const s0 = src; src = ORB_SK; // the crit check in hurt() keys on this, read when hurt() is called
       for (const o of W.mon.filter(o => !o.dead && (o === w || !auto && !o.duel && Math.hypot(o.x - tx, o.y - ty) < 60))) hurt(o, o === w ? 10 + has.length * 3 : 8, 0, () => {
         if (orbOn('kim')) { o.slow = 3; o.slowN = Math.min(3, (o.slowN || 0) + (o === w ? kimN : 1)); } });
@@ -2221,15 +2225,17 @@ const SAKURA = [[955, 2445], [1245, 2445], [925, 2350], [1275, 2350]];
 // PVFX Foundry's CC0 sheets played over the scene: hits, kills, the element of each art, breakthroughs, arrivals
 const SHEETS = [], sheet = (k, x, y, o) => { if (FXS[k]) SHEETS.push({ k, x, y, t0: performance.now(), s: 1, oy: 0, ...o }); };
 function sheetFrame(k, t) { const M = FXS[k]; M.tot ||= M.f.reduce((a, f) => a + f[2], 0); if (t >= M.tot) { if (!M.loop) return null; t %= M.tot; } let j = 0; while (t >= M.f[j][2]) { t -= M.f[j][2]; j++; } return M.f[j]; }
-function sheetAt(k, f, x, y, s, cx, cy, tint) { const M = FXS[k]; let im = FXIMG[k]; if (!im.complete || !f) return; if (tint) im = tinted(im, tint, .75); g.drawImage(im, f[0], f[1], M.w, M.h, Math.round(x - M.px * s - cx), Math.round(y - M.py * s - cy), Math.round(M.w * s), Math.round(M.h * s)); }
+function sheetAt(k, f, x, y, s, cx, cy, tint, u) { if (u !== undefined && FXP.has(k)) return FXP.draw(g, k, u, x - cx, y - cy, s, tint); const M = FXS[k]; let im = FXIMG[k]; if (!im.complete || !f) return; if (tint) im = tinted(im, tint, .75); g.drawImage(im, f[0], f[1], M.w, M.h, Math.round(x - M.px * s - cx), Math.round(y - M.py * s - cy), Math.round(M.w * s), Math.round(M.h * s)); }
 function sheetDraw(cx, cy) {
   const now = performance.now();
   for (let i = SHEETS.length - 1; i >= 0; i--) { const e = SHEETS[i], f = sheetFrame(e.k, now - e.t0);
     if (!f || (e.until && now > e.until)) { SHEETS.splice(i, 1); continue; }
     { const c = PL.lightOf(e.k), u = (now - e.t0) / FXS[e.k].tot, lx = (e.follow ? e.follow.x : e.x) - cx, ly = (e.follow ? e.follow.y : e.y) - cy; if (c && !FXS[e.k].loop) { g.save(); g.globalCompositeOperation = 'lighter'; glowAt(lx, ly, 62 * e.s, c, .24 * (1 - u)); g.restore(); } } // its light on the ground round it
-    sheetAt(e.k, f, e.follow ? e.follow.x : e.x, (e.follow ? e.follow.y : e.y) + e.oy, e.s, cx, cy, e.tint); }
+    sheetAt(e.k, f, e.follow ? e.follow.x : e.x, (e.follow ? e.follow.y : e.y) + e.oy, e.s, cx, cy, e.tint, (now - e.t0) / FXS[e.k].tot % (FXS[e.k].loop ? 1 : 9)); }
 }
 const SK_FX = { kim: ['melee-x-slash', -22], moc: ['nature-vine-snare', 0], bang: ['ice-frost-nova', 0], hoa: ['fire-fire-pillar', 4], tho: ['nature-earth-spike', 2], loi: ['lightning-lightning-strike', 2], phong: ['wind-tornado', 2], kiem: ['melee-blade-beam-slash', -22] };
+// one leaf turning over in the air, drawn
+const leafAt = (x, y, a, c) => { g.save(); g.translate(x, y); g.rotate(a * .4); g.scale(1, .35 + .65 * Math.abs(Math.sin(a))); g.fillStyle = c; g.strokeStyle = '#4a2a1e'; g.lineWidth = .6; g.beginPath(); g.moveTo(-4, 0); g.quadraticCurveTo(0, -3.4, 4.4, 0); g.quadraticCurveTo(0, 3, -4, 0); g.fill(); g.stroke(); g.beginPath(); g.moveTo(-5.4, 0); g.lineTo(2.6, 0); g.stroke(); g.restore(); };
 const FIREFLY = [[700, 250], [300, 700], [1180, 760], [980, 560], [520, 760], [1000, 200]];
 function naFx(cx, cy, night) {
   if (W.cave) return;
@@ -2237,10 +2243,10 @@ function naFx(cx, cy, night) {
   const inView = (x, y) => x > cx - 60 && x < cx + VW + 60 && y > cy - 20 && y < cy + VH + 70; // fireflies used render()'s local, which threw at night
   if (W === surf && night > .45) for (const [x, y] of FIREFLY) if (inView(x, y)) sheetAt('ambient-fireflies', sheetFrame('ambient-fireflies', performance.now() + x * 7), x, y - 20, 1, cx, cy); const P = NA.petal, L = NA.leaf, Sp = NA.splash;
   if ((W.sect || W.T.sakura) && season !== 'winter' && P.complete) for (const [tx, ty] of [...(W.sect ? SAKURA : []), ...(W.T.sakura || [])]) { if (Math.abs(tx - cx - VW / 2) > VW || Math.abs(ty - cy - VH / 2) > VH) continue;
-    for (let i = 0; i < 9; i++) { const u = (T * .16 + i * .111) % 1, x = tx + (hash(i, tx) - .5) * 70 + Math.sin(T * .9 + i) * 10 + u * 26, y = ty - 74 + u * 92, f = ((T * 7 + i) | 0) % 6;
-      g.globalAlpha = Math.min(1, (1 - u) * 3); g.drawImage(P, f * 12, 0, 12, 7, Math.round(x - cx), Math.round(y - cy), 12, 7); } g.globalAlpha = 1; }
+    for (let i = 0; i < (MUC.on ? 4 : 9); i++) { const u = (T * .16 + i * .111) % 1, x = tx + (hash(i, tx) - .5) * 70 + Math.sin(T * .9 + i) * 10 + u * 26, y = ty - 74 + u * 92, f = ((T * 7 + i) | 0) % 6;
+      g.globalAlpha = Math.min(1, (1 - u) * 3); MUC.on ? leafAt(x - cx, y - cy, T * 3 + i, season === 'autumn' ? '#e2a84c' : '#f3b6c4') : g.drawImage(P, f * 12, 0, 12, 7, Math.round(x - cx), Math.round(y - cy), 12, 7); } g.globalAlpha = 1; }
   if (season === 'autumn' && L.complete && WX.kind !== 'snow') for (let i = 0; i < 12; i++) { const u = (T * .05 + i * .083) % 1, x = (hash(i, 7) * VW + T * 14 + Math.sin(T + i) * 20) % VW, y = u * VH, f = ((T * 6 + i) | 0) % 6;
-    g.drawImage(L, f * 12, 0, 12, 7, Math.round(x), Math.round(y), 12, 7); }
+    MUC.on ? leafAt(x, y, T * 2.6 + i, ['#e08a4c', '#d8a83e', '#c05a34'][i % 3]) : g.drawImage(L, f * 12, 0, 12, 7, Math.round(x), Math.round(y), 12, 7); }
   if ((WX.kind === 'rain' || WX.kind === 'storm') && Sp.complete) { const n = WX.kind === 'storm' ? 34 : 18; for (let i = 0; i < n; i++) { const c = T * 2.6 + i * .37, k = c | 0, f = ((c - k) * 3) | 0;
     g.globalAlpha = .8 * WX.mix; g.drawImage(Sp, f * 8, 0, 8, 8, Math.round(hash(i, k) * VW), Math.round(hash(k, i + 9) * VH), 8, 8); } g.globalAlpha = 1; }
 }
@@ -2484,7 +2490,7 @@ function showSlots() {
   for (let i = 0; i < SLOTS; i++) {
     const sv = loadSave(slotKey(acct, i)), d = document.createElement('div'), cv = document.createElement('canvas'); cv.width = cv.height = 80; d.className = 'cslot' + (sv ? '' : ' empty'); d.append(cv);
     const line = (tag, t) => { const e = document.createElement(tag); e.textContent = t; d.append(e); return e; };
-    if (sv) { setPlayerLook(sv.look); cv.getContext('2d').drawImage(tallAva(LOOK.player) || portrait('player'), 0, 0); line('b', sv.name); line('span', rname(sv.r, sv.s)); line('span', sv.sect ? 'Hằng Hà phái' : 'Tán tu');
+    if (sv) { setPlayerLook(sv.look); { const a = MUC.pic(tallAva(LOOK.player) || portrait('player'), 3); cv.width = cv.height = 240; cv.style.width = cv.style.height = '80px'; cv.getContext('2d').drawImage(a, 0, 0, 240, 240); } line('b', sv.name); line('span', rname(sv.r, sv.s)); line('span', sv.sect ? 'Hằng Hà phái' : 'Tán tu');
       line('span', 'Chơi lần cuối ' + new Date(sv.seen).toLocaleDateString('vi')); line('button', 'Vào game').onclick = () => enterSlot(i);
       const del = line('button', 'Xóa nhân vật'); del.className = 'del'; del.onclick = () => { if (del.dataset.sure) { wipeSave(slotKey(acct, i)); if (gAcct()) Cloud.wipe(i); showSlots(); return; } del.dataset.sure = 1; del.textContent = 'Bấm lần nữa để xóa hẳn'; del.classList.add('sure'); setTimeout(() => { if (del.isConnected) { delete del.dataset.sure; del.textContent = 'Xóa nhân vật'; del.classList.remove('sure'); } }, 4000); }; }
     if (sv) { const ex = line('button', 'Xuất file'); ex.className = 'ghost'; ex.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(sv)], { type: 'application/json' })); a.download = 'nghich-' + sv.name + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }; }
@@ -2609,7 +2615,7 @@ function sectWorld(sn) {
   T.fall = mkFall({ x: T.fallAt[0], y: T.fallAt[1] + 26, height: 92, width: 16 }); // its foot in the pool
   const freeS = (x, y) => x > 8 && y > 8 && x < HNW - 8 && y < HNH - 8 && !gr.block[(y >> 2) * (HNW >> 2) + (x >> 2)];
   T.herbs = T.herbs.map(([hx, hy]) => { let x = hx, y = hy; for (let k = 1; k < 40 && !freeS(x, y); k++) { const a = k * 2.4; x = Math.round(hx + Math.cos(a) * k * 3); y = Math.round(hy + Math.sin(a) * k * 3); } return { x, y, t: 0, k: herbK(hx + hy) }; });
-  return SECTW[sn] = { ...gr, bins, T, mini, w: HNW, h: HNH, sect: 'hangnhac', name: 'Hằng Hà Phái', mon: SECT_MON, npc: SECT_NPC };
+  const SW = SECTW[sn] = { ...gr, bins, T, mini, w: HNW, h: HNH, sect: 'hangnhac', name: 'Hằng Hà Phái', mon: SECT_MON, npc: SECT_NPC, season: sn }; if (MUC.on) HD.sectTrees(SW); return SW;
 }
 const VAT = [vat(false), vat(true)], STUMP = stump(), BUCKET = bucket(), LOGS = logs(), TRS = {};
 function sectDraw(D, inView, cx, cy) {
@@ -2960,7 +2966,7 @@ function tool(o, f, up, cx, cy) { const ham = o.act === 'hammer', hy = o.y - (LO
 const WEP_H = k => ({ 'Phi kiếm': 32 })[(CX_WEP.find(r => r[0] === k) || [])[3]] || 0;
 function sizedWeapon(k) { const b = weaponSmall(k), want = WEP_H(k); if (!want) return b; const d = b.getContext('2d').getImageData(0, 0, b.width, b.height).data; let y0 = b.height, y1 = 0;
   for (let i = 3; i < d.length; i += 4) if (d[i] > 20) { const y = (i >> 2) / b.width | 0; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-  const q = want / Math.max(1, y1 - y0 + 1), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(b.width * q)); c.height = Math.max(1, Math.round(b.height * q)); const x = c.getContext('2d'); x.imageSmoothingEnabled = q < 1; x.drawImage(b, 0, 0, c.width, c.height); return c; }
+  const q = want / Math.max(1, y1 - y0 + 1), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(b.width * q)); c.height = Math.max(1, Math.round(b.height * q)); const x = c.getContext('2d'); x.imageSmoothingEnabled = q < 1; x.drawImage(b, 0, 0, c.width, c.height); if (b.hdp) c.hdp = { of: b }; return c; }
 const HOE = (() => { const c = document.createElement('canvas'); c.width = 12; c.height = 22; const q = c.getContext('2d'); q.fillStyle = '#6a4424'; q.fillRect(2, 0, 2, 20); q.fillStyle = '#8a5a30'; q.fillRect(2, 0, 1, 20); q.fillStyle = '#5a5e66'; q.fillRect(0, 17, 11, 4); q.fillStyle = '#a8aeb8'; q.fillRect(0, 17, 11, 1); return c; })(); // a hoe, held by the top of its handle
 const wvc = {}, WV = k => { const kk = k + (NH_WEP.has(k) ? window.heMain() : ''); return wvc[kk] || (wvc[kk] = sizedWeapon(k)); };
 const mk = (c, fn) => { const w = document.createElement('canvas'); w.width = c.width; w.height = c.height; const x = w.getContext('2d'); x.drawImage(c, 0, 0); fn(x, w); return w; };
@@ -2991,7 +2997,7 @@ window.smoothBig = smoothBig; const smoothC = new WeakMap(); function smoothBig(
   if (w > 1 && S.some(v => v)) smoothC.set(c, m); return m; // a picture still loading is blank: try again next frame
 }
 const bigC = new WeakMap(); function bigOf(c, k) { let m = bigC.get(c); if (!m) { m = document.createElement('canvas'); m.width = c.width * k; m.height = c.height * k; const x = m.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(c, 0, 0, m.width, m.height); bigC.set(c, m); } return m; }
-const tints = new Map(); const tinted = (c, col, a = .45) => { const k = col + a; let m = tints.get(k); if (!m) tints.set(k, m = new WeakMap()); let w = m.get(c); if (!w) { w = mk(c, (x, w) => { x.globalCompositeOperation = 'source-atop'; x.globalAlpha = a; x.fillStyle = col; x.fillRect(0, 0, w.width, w.height); }); m.set(c, w); } return w; };
+const tints = new Map(); const tinted = (c, col, a = .45) => { const k = col + a; let m = tints.get(k); if (!m) tints.set(k, m = new WeakMap()); let w = m.get(c); if (!w) { w = mk(c, (x, w) => { x.globalCompositeOperation = 'source-atop'; x.globalAlpha = a; x.fillStyle = col; x.fillRect(0, 0, w.width, w.height); }); if (c.hdp) w.hdp = { ...c.hdp, tint: col, a }; m.set(c, w); } return w; };
 
 // tileable noise for the river, the bayer matrix that dithers its shades, its colours deep to light
 const WN = (() => { const N = 64, A = new Float32Array(N * N), gv = (i, j, sz) => hash(((i % sz) + sz) % sz + 77, ((j % sz) + sz) % sz + sz * 13);
@@ -3059,10 +3065,10 @@ function step(dt) {
     if (s.fx) { s.fx.update(dt); Object.assign(s.fx.options, { x: s.x, y: s.y }, aim(vx, vy)); }
     if (d < 12) {
       shots.splice(i, 1);
-      if (s.kind === 'fire') { live.push(createFx(X.smallExplosion, { x: w.x, y: w.y + 2, size: .8 })); hurt(w, 120, 0, () => w.burn = 2.5); }
-      if (s.kind === 'ice') { if (!live.some(f => f.meta === X.frostNova.meta && f.t < .5)) live.push(createFx(X.frostNova, { x: w.x, y: w.y + 2, reach: 70 })); hurt(w, 38, 0, () => w.ice = 3); }
+      if (s.kind === 'fire') { boom(X.smallExplosion, { x: w.x, y: w.y + 2, size: .8 }); hurt(w, 120, 0, () => w.burn = 2.5); }
+      if (s.kind === 'ice') { if (!live.some(f => f.meta === X.frostNova.meta && f.t < .5)) boom(X.frostNova, { x: w.x, y: w.y + 2, reach: 70 }); hurt(w, 38, 0, () => w.ice = 3); }
       if (s.kind === 'fly') { sheet('impacts-hit-spark', w.x, w.y - 16); if (s.sk) giftHit(w, s.sk, true); else hurt(w, 8); }
-      if (s.kind === 'sword') { const c = Math.cos(s.a), sn = Math.sin(s.a); live.push(createFx(X.doubleSlash, { x: w.x - c * 34, y: w.y + 2 - sn * 34, palette: GOLD, ...aim(c, sn) })); hurt(w, 45); }
+      if (s.kind === 'sword') { const c = Math.cos(s.a), sn = Math.sin(s.a); boom(X.doubleSlash, { x: w.x - c * 34, y: w.y + 2 - sn * 34, palette: GOLD, ...aim(c, sn) }); hurt(w, 45); }
     }
   }
   // a looping effect never ends by itself: life says when it starts to fade, a full turn if not given
@@ -3118,11 +3124,12 @@ function streamRipple(d8, cx, cy) { const R = W.T.wrows, Y0 = Math.max(0, cy), Y
 function render() {
   TQ.length = 0; pixiShow(pxOn());
   setView(W.arena ? 1.75 : W.village ? 1.3 : 1);
-  if (fxCv.width !== VW) { fxCv.width = VW; fxCv.height = VH; } else fxg.clearRect(0, 0, VW, VH);
+  const hd = MUC.on, HK = Math.min(sndSet.lite ? 1 : 2, 2600 / VW); // how much finer than the scene it is drawn (hd.js)
+  g = hd ? HD.begin(VW, VH, HK) : sceneG; { const w = Math.round(VW * (hd ? HK : 1)), h = Math.round(VH * (hd ? HK : 1)); if (fxCv.width !== w) { fxCv.width = w; fxCv.height = h; } fxg.setTransform(w / VW, 0, 0, h / VH, 0, 0); fxg.clearRect(0, 0, VW, VH); }
   let [tint, night] = sky(hour); const sh = shake > 0 ? 3 : 0, cx = Math.round(cam.x + (Math.random() - .5) * sh * 2), cy = Math.round(cam.y + (Math.random() - .5) * sh * 2);
   const inView = (x, y) => x > cx - 60 && x < cx + VW + 60 && y > cy - 20 && y < cy + VH + 70;
   scene: { if (pxOn()) { pixiFrame(cx, cy, tint); break scene; } // the Pixi trial draws the village itself (?pixi=1)
-  g.drawImage(W.cv, -cx, -cy);
+  if (hd) HD.ground(W, cx, cy, VW, VH); else g.drawImage(W.cv, -cx, -cy);
   if (W.T.leaves && season !== 'winter') { const LC = { spring: ['#f8b8cc', '#ffd8e4', '#6ab04a'], summer: ['#5aa040', '#7ac058', '#e8a0b8'], autumn: ['#e07a28', '#c8501e', '#f0b040'] }[season] || ['#8a6a3a', '#a8804a', '#6a5030'];
     for (const l of W.T.leaves) { const { L, cum, w } = l.st || W.T.stream; let i = 1; while (i < cum.length - 1 && cum[i] < l.s) i++; const u = (l.s - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1), ax = L[i - 1][0] + (L[i][0] - L[i - 1][0]) * u, ay = L[i - 1][1] + (L[i][1] - L[i - 1][1]) * u, dl = Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]) || 1, nx = -(L[i][1] - L[i - 1][1]) / dl, ny = (L[i][0] - L[i - 1][0]) / dl;
       const sw = Math.sin(T * 1.7 + l.ph) * .15, x = Math.round(ax + nx * w * (l.off + sw) - cx), y = Math.round(ay + ny * w * (l.off + sw) - cy); if (x < -4 || y < -4 || x > VW + 4 || y > VH + 4) continue;
@@ -3133,7 +3140,7 @@ function render() {
     g.fillStyle = `rgba(255,240,180,${.25 + gl * .3})`; g.beginPath(); g.ellipse(x, y, 12, 5, 0, 0, 7); g.fill(); g.fillStyle = '#efe2c0'; g.fillRect(x - 6, y - 5, 12, 8); g.fillStyle = '#c8b48a'; g.fillRect(x - 6, y - 5, 12, 1); g.fillRect(x - 6, y + 2, 12, 1);
     g.fillStyle = '#b81e14'; g.fillRect(x - 1, y - 5, 2, 8); g.fillRect(x - 6, y - 2, 12, 1); g.fillStyle = `rgba(255,255,255,${gl})`; g.fillRect(x + 3, y - 4, 1, 1); } }
   if (W.T.bridge) { const [bimg, bx, by] = W.T.bridge; g.drawImage(bimg, Math.round(bx - cx), Math.round(by - cy)); }
-  g.imageSmoothingEnabled = false;
+  g.imageSmoothingEnabled = hd;
   const D = [];
   const PPL = [hero, ...(W.npc || []), ...(W.amb || [])];
   const behind = (x, y, s) => PPL.some(o => o.y < y - 2 && o.y > y - s.height + 14 && Math.abs(o.x - x) < s.width * .42); /* a tree goes see-through over anyone behind it (Ahn: cây không che người) */
@@ -3255,12 +3262,13 @@ function render() {
     if (m.y > VH) m.y = 0; if (m.y < 0) m.y = VH; if (m.x > VW) m.x = 0;
     if (season === 'summer' || W.cave) continue;
     g.fillStyle = season === 'winter' ? '#ffffff' : season === 'spring' ? (m.p > 3 ? '#ffc8d8' : '#f8a0b8') : (m.p > 3 ? '#e88a2e' : '#c85a22');
+    if (hd) { if (season === 'winter') { g.beginPath(); g.arc(m.x, m.y, .7 + m.v * .7, 0, 7); g.fill(); } else if (m.v < .7) leafAt(m.x, m.y, T * 2 + m.p, g.fillStyle); continue; }
     g.fillRect(m.x | 0, m.y | 0, season === 'winter' && m.v < 1 ? 1 : 2, 1 + (season === 'autumn' ? 1 : 0));
   }
   // read back once: ripples on the river, then the light of the hour
-  const base = g.getImageData(0, 0, VW, VH), d8 = base.data;
+  const d8 = hd ? null : g.getImageData(0, 0, VW, VH).data; if (hd) HD.water(W, cx, cy, VW, VH, T);
   const y0 = Math.max(0, cy), y1 = Math.min(WH, cy + VH);
-  if (W.river) for (let wy = y0; wy < y1; wy++) {
+  if (W.river && d8) for (let wy = y0; wy < y1; wy++) {
     const rx = riverX(wy); if (rx + RW < cx || rx - RW > cx + VW) continue;
     for (let wx = Math.max(cx, Math.floor(rx - RW)); wx < Math.min(cx + VW, Math.ceil(rx + RW)); wx++) {
       const j = ((wy - cy) * VW + (wx - cx)) * 4; if (d8[j] !== 30 || d8[j + 1] !== 74) continue;
@@ -3277,8 +3285,8 @@ function render() {
       d8[j] = c[0]; d8[j + 1] = c[1]; d8[j + 2] = c[2];
     }
   }
-  if (W.wd) streamRipple(d8, cx, cy);
-  if (!MUC.on) tallPost(d8, VW);
+  if (W.wd && d8) streamRipple(d8, cx, cy);
+  if (!hd) tallPost(d8, VW);
   if (W.cave) { tint = [.72, .76, .92]; night = 1; }
   if (W.T.dark) { tint = [.9, .88, 1]; night = .72; } // the spider hole: dim, lit by torches and crystals
   if (!W.cave) [tint, night] = wxTint(tint, night);
@@ -3287,7 +3295,7 @@ function render() {
   else if (W.sect) tint = tint.map((v, i) => Math.min(1.08, v * [1.05, 1.02, .97][i])); // Hằng Hà in warm, bright light
   if (kiep) { const k = Math.min(1, kiep.t / 2) * .45; tint = tint.map(v => v * (1 - k)); night = Math.max(night, k * 2); }
   if (asc && asc.big) { const k = Math.min(1, asc.t / 1.2, (asc.dur - asc.t) / 1) * .5; tint = tint.map(v => v * (1 - k)); night = Math.max(night, k * 1.6); }
-  const tintOn = tint.some(v => Math.abs(v - 1) > .004), bgv = new Uint32Array(d8.buffer); /* the tint is applied inside composite */
+  const tintOn = tint.some(v => Math.abs(v - 1) > .004), bgv = d8 && new Uint32Array(d8.buffer); /* the tint is applied inside composite */
   clearFrame(frame);
   for (const F of [].concat(W.T.fall || [])) { if (F.mine) continue; const fo = F.options, fx0 = fo.x, fy0 = fo.y; if (inView(fx0, fy0)) { fo.x = fx0 - cx; fo.y = fy0 - cy; F.draw(frame); fo.x = fx0; fo.y = fy0; } }
   const p = painterFor(frame); p.place(-cx, -cy, false, 0); p.fade = 1; p.lightK = 1;
@@ -3324,10 +3332,10 @@ function render() {
   for (const f of live) { const o = f.options, ox = o.x, oy = o.y; o.x = ox - cx; o.y = oy - cy; f.draw(frame); o.x = ox; o.y = oy; }
   for (const s of shots) if (s.fx && s.delay <= 0) { const o = s.fx.options, ox = o.x, oy = o.y; o.x = ox - cx; o.y = oy - cy; s.fx.draw(frame); o.x = ox; o.y = oy; }
   const q = painterFor(frame); q.place(-cx, -cy, false, 0); q.fade = 1; q.lightK = 1;
-  for (const n of nums) if (typeof n.v === 'number') q.text(String(n.v), n.x, n.y - n.t * 18, hex(n.v > 100 ? '#ffe26b' : '#ffffff'), { font: 'big', align: 'center', outline: hex('#1b1320'), a: Math.min(1, 2.4 - n.t * 2) });
-  if (MUC.on) { // the land as it is, the people over it, the lights over both; ink.js lays them on paper
+  if (!hd) for (const n of nums) if (typeof n.v === 'number') q.text(String(n.v), n.x, n.y - n.t * 18, hex(n.v > 100 ? '#ffe26b' : '#ffffff'), { font: 'big', align: 'center', outline: hex('#1b1320'), a: Math.min(1, 2.4 - n.t * 2) });
+  if (hd) { // the fine scene, the lights over it; ink.js lays them on paper
     if (!fxIm || fxIm.width !== VW) { fxIm = fxg.createImageData(VW, VH); fxPx.width = VW; fxPx.height = VH; }
-    composite(frame, fxIm.data); fxPx.getContext('2d').putImageData(fxIm, 0, 0); fxg.drawImage(fxPx, 0, 0); tallFlush(pplCv, null, VW); MUC.draw(base, pplCv, fxCv, cx, cy, tint, sndSet.lite);
+    composite(frame, fxIm.data); fxPx.getContext('2d').putImageData(fxIm, 0, 0); fxg.drawImage(fxPx, 0, 0); MUC.draw(HD.cv, fxCv, VW, VH, cx, cy, tint, sndSet.lite);
   } else { composite(frame, out.data, bgv, 1, tintOn ? tint : null); g.putImageData(out, 0, 0); tallFlush(pplCv, out.data, VW); }
 
   } // end of the scene block
@@ -3340,6 +3348,7 @@ function render() {
   og.textAlign = 'center'; og.lineWidth = 3; og.strokeStyle = '#120c08'; og.font = '600 14px "Be Vietnam Pro",system-ui';
   const label = (t, x, y, c) => { og.fillStyle = c; og.strokeText(t, (x - cx) * K, (y - cy) * K); og.fillText(t, (x - cx) * K, (y - cy) * K); };
   if (MUC.on) { og.textBaseline = 'middle'; og.fillStyle = '#f4d890'; for (const [x, y, t, px] of W.T.signs || []) if (inView(x, y)) { og.font = `700 ${px * K}px "Noto Serif",Georgia,serif`; og.fillText(t, (x - cx) * K, (y - cy) * K); } og.textBaseline = 'alphabetic'; og.font = '600 14px "Be Vietnam Pro",system-ui'; }
+  if (hd) { og.font = '800 19px "Be Vietnam Pro",system-ui'; for (const n of nums) if (typeof n.v === 'number') { og.globalAlpha = Math.max(0, Math.min(1, 2.4 - n.t * 2)); label(String(n.v), n.x, n.y - n.t * 18, n.v > 100 ? '#ffe26b' : '#ffffff'); } og.globalAlpha = 1; og.font = '600 14px "Be Vietnam Pro",system-ui'; }
   const lh = TALL.ready() ? 8 : 0; // the tall figures stand a little higher: names go up with them
   for (const [x, y, n, h] of W.T.names || []) if (inView(x, y) && inView(x, y - h)) label(n, x, y - h, '#ffe6a8'); // every building says what it is
   for (const n of W.npc) if (inView(n.x, n.y) && (!(n.crowd || n.quiet) || Math.hypot(n.x - hero.x, n.y - hero.y) < 60)) label(n.n, n.x, n.y - 62 - lh, n.q ? '#f2d070' : '#efe3c6');

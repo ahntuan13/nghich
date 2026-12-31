@@ -12,7 +12,7 @@ function vecSprite(w, h, paint) {
   const O = new Uint8ClampedArray(d);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (A[i]) continue; let n = -1; for (const [dx, dy] of [[0, -1], [-1, 0], [1, 0], [0, 1]]) { const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < w && yy < h && A[yy * w + xx]) { n = yy * w + xx; break; } }
     if (n < 0) continue; for (let j = 0; j < 3; j++) O[i * 4 + j] = Math.round(d[n * 4 + j] * .22 + 8); O[i * 4 + 3] = 255; }
-  q.putImageData(new ImageData(O, w, h), 0, 0); return c;
+  q.putImageData(new ImageData(O, w, h), 0, 0); c.hdp = { p: 4, vec: paint }; return c;
 }
 // paint helpers: a tapered limb through points, a gradient that lights from above, a closed smooth blob
 const vLimb = (g, pts, w0, w1, fill) => { let tot = 0; const L = []; for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); L.push(l); tot += l; }

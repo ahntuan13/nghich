@@ -97,6 +97,7 @@ File thiếu hình Huyết Kích, Linh Tiên, Phá Giới Đao (đang vẽ tạm
 
 ## Thủy mặc (31/12)
 - `src/ink.js` (biến toàn cục `MUC`): game vẫn vẽ các khung hình nhỏ như trước, card đồ họa phóng lên đúng độ phân giải màn hình (tối đa 2560) với viền sắc, giữ màu gốc rõ và đậm (bản đầu bị nhạt, bản sau bị nhòe, Ahn không chịu). Đất, người và quái, hiệu ứng là ba lớp riêng (`base`, `#ppl`, `fxCv`). Độ đậm của màu: hàm `paint` trong shader `FS`; làm sắc viền: `crisp`. Lớp chữ `#over` vẽ theo hệ 1440x810 (`OVW`, `OVH`), thật ra là 2160x1215.
+- Kiểu tranh (Ahn chốt 31/12): khi có WebGL, cảnh vẽ trên khung to gấp đôi (`src/hd.js`, `HD`). Hình nhỏ nào có `c.hdp` thì được vẽ lại bằng nét ở cỡ lớn: nhà, cây, đá (`src/paint.js`, `BR`; bảng ghép ở `kinds()` trong hd.js), người (`src/figure.js`, `FIG`), vũ khí và vật phẩm (`vecSprite`), chiêu (`src/strokes.js`, `FXP`). Hình chưa có `hdp` (quái, quầy, cờ, lư) được phóng lên và làm mượt viền (`shapes` trong ink.js). Vẽ kiểu mới cho hình cũ: gắn `hdp` cho canvas của nó. Đất Hằng Hà do `sectGround` vẽ theo `HNZ`, map khác do `soften` làm dịu. Không có WebGL thì game giữ hình cũ.
 - Vẽ hiệu ứng mới: vẽ trong `onFx(() => …)` hoặc lên `fxg` để nó thành mực màu; vẽ lên `g` thì nó bị coi là đất.
 - Hình nhỏ trong bảng được tô mực khi canvas được gắn vào trang; canvas nào tự vẽ lại liên tục thì thêm lớp `live` và tự gọi `MUC.pic`.
 - Máy không có WebGL2 hoặc tắt tăng tốc phần cứng: tự quay về hình cũ.

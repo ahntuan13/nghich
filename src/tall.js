@@ -80,22 +80,25 @@ function tallTool(c, kind, v, col, work, f) {
   return c;
 }
 const TALL_C = new WeakMap(); // per look object: a new look (new robe, new rank) starts a fresh cache
+// what the brush draws in place of a frame (figure.js, hd.js)
+function tallFig(c, L, p, f, view) { c.hdp = { p: 14, s: 5, f: (w, h, q) => { q.translate(-12, -8); FIG.draw(L, tallBody(L), p, f, view, q); } }; }
 // a frame of the tall figure for a look: pose 'walk' (f 0-11) or anything else (stand, f 0-3); view back shows the back, any other the front
 function tallSprite(L, pose, f, view) {
   if (!L || !TALL.ready() || TALL.off) return null;
   const act = pose === 'strike' || pose === 'cast' || pose === 'hoe' || pose === 'hammer', back = view === 'back' && !act ? 1 : 0, row = back ? 5 : view === 'front' && (pose === 'walk' || pose === 'stand' && tallBody(L) === BODY.heroine) ? 10 : 0, b = tallBody(L) + row;
   let m = TALL_C.get(L); if (!m) TALL_C.set(L, m = {});
-  if (pose === 'hoe' || pose === 'hammer') { const k = pose + (f & 1); if (m[k]) return m[k]; const s = tallSprite({ ...L, tool: 0 }, 'strike', f & 1 ? 2 : 0, 'side'), c = document.createElement('canvas'); c.b = b; c.width = TALL.FW; c.height = TALL.FH; c.getContext('2d').drawImage(s, 0, 0); return m[k] = tallTool(c, pose, 2, 0, 1, f & 1); }
+  if (pose === 'hoe' || pose === 'hammer') { const k = pose + (f & 1); if (m[k]) return m[k]; const s = tallSprite({ ...L, tool: 0 }, 'strike', f & 1 ? 2 : 0, 'side'), c = document.createElement('canvas'); c.b = b; c.width = TALL.FW; c.height = TALL.FH; c.getContext('2d').drawImage(s, 0, 0); tallFig(c, { ...L, tool: pose }, 'strike', f & 1 ? 2 : 0, 'side'); return m[k] = tallTool(c, pose, 2, 0, 1, f & 1); }
   const col = pose === 'walk' ? 4 + (f % 12) : pose === 'strike' ? 16 + Math.min(3, f) : pose === 'cast' ? 20 + Math.min(3, f) : pose === 'sit' ? 24 + (f % 2) : f % 4;
   const k = row + ',' + col; if (m[k]) return m[k];
   const sx = col * TALL.FW, sy = b * TALL.FH, c = tallCut('tall', 'tall_map', sx, sy, TALL.FW, TALL.FH, L), [nx, ny] = TALL_HEAD[b][col]; c.b = b;
   if (L.gear && col < 24) tallGear(c, L.gear, sx, sy, back, row);
-  c.getContext('2d').drawImage(tallHeadCv(L, back), nx - 30, ny - 50); PL.figure(c);
+  c.getContext('2d').drawImage(tallHeadCv(L, back), nx - 30, ny - 50); PL.figure(c); tallFig(c, L, pose === 'strike' || pose === 'cast' || pose === 'sit' || pose === 'walk' ? pose : 'stand', col - (col < 4 ? 0 : col < 16 ? 4 : col < 20 ? 16 : col < 24 ? 20 : 24), view);
   return m[k] = L.tool && col < 16 ? tallTool(c, L.tool, 2, col, 0) : c;
 }
 // the detailed bust for the HUD, the slots and the talk box: the portrait the head was cut from, in the wearer's colours
 const AVA_X = { scholar: 71, demonlord: 79, taoist: 76, fairy: 79, maid: 66 };
-function tallAva(L) {
+function tallAva(L) { const c = tallAva0(L); if (c && !c.hdp) c.hdp = { p: 0, s: 5, f: (w, h, q) => { q.translate(-3, 214); q.scale(2.1, 2.1); FIG.draw(L, tallBody(L), 'stand', 0, 'side', q); } }; return c; }
+function tallAva0(L) {
   if (!L || !TALL.ready()) return null;
   let m = TALL_C.get(L); if (!m) TALL_C.set(L, m = {}); if (m.ava) return m.ava;
   const hd = tallHeadOf(L), cx = AVA_X[hd]; if (!cx || !FACE_IM.complete || !FACE_IM.naturalWidth) return tallCut('ava', 'ava_map', L.g === 'nu' ? TALL.AV : 0, 0, TALL.AV, TALL.AV, L);
@@ -122,6 +125,8 @@ const TQ = [];
 // o: a beast, with how it leans and stretches (rot, kx, ky) and how solid it is (al)
 function tallQ(g, c, sx, sy, f, VW, VH, under, o) {
   const hw = o ? Math.ceil(c.foot[0] / TALL_K) + 4 : 24, x0 = Math.max(0, sx - hw), y0 = Math.max(0, sy - (o ? Math.ceil(c.foot[1] / TALL_K) + 6 : 70)), w = Math.min(VW, sx + hw) - x0, h = Math.min(VH, sy + 2) - y0;
+  if (MUC.on) { // the fine scene takes the figure at once, in its turn (hd.js)
+    if (w <= 0 || h <= 0) return; const F = c.foot || TALL_FOOT, k = 1 / TALL_K; g.save(); g.translate(sx, sy); if (under) { g.save(); g.scale(k, k); under(g, 0, 0); g.restore(); } if (f < 0) g.scale(-1, 1); if (o) { g.globalAlpha *= o.al; g.rotate(o.rot); g.scale(o.kx, o.ky); } g.scale(k, k); g.drawImage(c, -F[0], -F[1]); g.restore(); return; }
   tallWatch(g); if (w > 0 && h > 0) TQ.push({ c, sx, sy, f, x0, y0, w, h, under, o, nofx: !!o || !!(TALL.pz && Math.abs(sx - TALL.pz[0]) < 70 && Math.abs(sy - TALL.pz[1]) < 46) }); // a falling body is drawn turned, so its own lit copy no longer matches; on the teleport circle its glow is light, not something in front
 }
 // listen to the scene canvas once: while figures are waiting, every picture, rectangle and shape drawn may stand in front of one
