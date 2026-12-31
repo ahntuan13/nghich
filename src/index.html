@@ -988,7 +988,7 @@ function cheerStep(dt) { if ((W.cheerT -= dt) > 0 || !W.npc.length) return; W.ch
 const DUEL_FX = { hangnhac: ['melee-blade-beam-slash', '#7ac8ff'], huyendao: ['lightning-lightning-strike', '#c8a0ff'], thiam: ['nature-vine-snare', '#5affb0'] };
 // every few seconds the opponent marks where you stand and strikes there with its sect's move: step out of the circle
 function duelAct(w, dt) { const D = w.duel; if ((D.t -= dt) > 0) return; D.t = w.duel.kind === 'cm' ? 3.2 : 4.2; const x = hero.x, y = hero.y, [fx] = DUEL_FX[D.sk];
-  sheet('telegraphs-aoe-circle-warn', x, y); setTimeout(() => { if (w.dead || W.mon[0] !== w) return; sheet(fx, x, y - 10); if (Math.hypot(hero.x - x, (hero.y - y) / .6) < 46) heroHit(Math.round((lvPow(w.lv) * 9 + 10) * (D.kind === 'cm' ? 1.4 : 1)), sectNh(D.sk)); }, 900); }
+  sheet('telegraphs-aoe-circle-warn', x, y); setTimeout(() => { if (w.dead || W.mon[0] !== w) return; sheet(fx, x, y - 10, { fl: w.x > x ? -1 : 1 }); if (Math.hypot(hero.x - x, (hero.y - y) / .6) < 46) heroHit(Math.round((lvPow(w.lv) * 9 + 10) * (D.kind === 'cm' ? 1.4 : 1)), sectNh(D.sk)); }, 900); }
 function duelWin(w) { const { sk, kind } = w.duel, v = SECTS[sk], own = sk === S.sect; w.dead = 1e9;
   if (!own) { const e = sectNh(sk); if (S.hes && !S.hes.includes(e)) { S.hes.push(e); setTimeout(() => { showBanner('Thêm hệ ' + NH[e][0]); toast(`Thắng ${v.n}, ngộ thêm hệ ${NH[e][0]}. Đánh quái sẽ tự dùng hệ khắc nó.`); }, 3200); } }
   W.cheer = 0; for (const n of W.npc.slice(0, 5)) floats.push({ x: n.x, y: n.y - 74, s: 'Thua rồi!', c: '#ffb0a0', t: 0 });
@@ -1436,7 +1436,7 @@ function beastAct(w, dt) {
   if (w.ice > 0) { w.sk = null; return true; } // frozen mid-move: the move is lost
   if (beastSkill(w, dt, d)) return true;
   if (d > 18) { const v = (w.boss && w.boss.fast ? 64 : 46) * (w.slow > 0 ? (w.slowN ? Math.pow(.7, w.slowN) : .5) : 1); /* Canh Kim stacks: 70%, 49%, 34% speed */ w.x += (hero.x - w.x) / d * v * dt; w.y += (hero.y - w.y) / d * v * dt; w.f = hero.x > w.x ? 1 : -1; w.run = 1; }
-  else { w.run = 0; if (w.cd <= 0) { w.cd = 1.3; heroHit(Math.round((lvPow(w.lv) * 4 + 2) * (S.r === 0 ? .55 : 1) * (w.boss ? w.boss.bite || BOSS_TIER[w.boss.tier][2] : 1) * heIn(w)), w.he); w.kx = w.f * 12; sheet('xf-tiger_claw', hero.x, hero.y - 24, { s: w.boss ? .6 : .4 }); /* it lunges into the hero and the claw mark shows on them (Ahn 27/12: quái ra đòn trực tiếp vào nv) */ } }
+  else { w.run = 0; if (w.cd <= 0) { w.cd = 1.3; heroHit(Math.round((lvPow(w.lv) * 4 + 2) * (S.r === 0 ? .55 : 1) * (w.boss ? w.boss.bite || BOSS_TIER[w.boss.tier][2] : 1) * heIn(w)), w.he); w.kx = w.f * 12; sheet('xf-tiger_claw', hero.x, hero.y - 24, { s: w.boss ? .6 : .4, fl: w.x > hero.x ? -1 : 1 }); /* it lunges into the hero and the claw mark shows on them (Ahn 27/12: quái ra đòn trực tiếp vào nv) */ } }
   return true;
 }
 // safe ground: the village core and the sect's own grounds (x, y, rx, ry); beasts stay out of it
@@ -1521,7 +1521,7 @@ function orbStreak(h, w, has, land) { // the picture of it, for the one who cast
         if (im && im.complete && im.naturalWidth) g.drawImage(im, Math.round(ox - 8 - cx), Math.round(oy - 8 - cy), 16, 16); });
       g.globalAlpha = 1; } });
 }
-const skShow = (e, h, w) => { burstAt(w.x, w.y, NH[e][1], 78); sheet(SKF[e], w.x, w.y + 6, { s: .9 }); sheet('arcane-magic-circle', w.x, w.y + 2, { tint: NH[e][1] }); /* the circle in the element's colour, not always purple */ floats.push({ x: h.x, y: h.y - 90, s: SKN[e], c: NH[e][1], t: 0 }); };
+const skShow = (e, h, w) => { burstAt(w.x, w.y, NH[e][1], 78); sheet(SKF[e], w.x, w.y + 6, { s: .9, fl: h.x > w.x ? -1 : 1 }); sheet('arcane-magic-circle', w.x, w.y + 2, { tint: NH[e][1] }); /* the circle in the element's colour, not always purple */ floats.push({ x: h.x, y: h.y - 90, s: SKN[e], c: NH[e][1], t: 0 }); };
 // tells the others on this map what was just cast and on whom, the one aimed at first (Cloud.pres sends hero.told, seenCast shows it)
 const tell = (k, L) => { hero.told = [(hero.told ? hero.told[0] : 0) + 1, k, ...L.slice(0, 5).flatMap(o => [Math.round(o.x), Math.round(o.y)])]; };
 function castSkill(auto) {
@@ -1563,11 +1563,11 @@ const dragon = (x, y, a, col, off = 0) => wfx({ W, dur: .55, draw: (e, cx, cy) =
   else { const q = c.createLinearGradient(-64, 0, 14, 0); q.addColorStop(0, 'rgba(240,200,90,0)'); q.addColorStop(.6, '#f4d878'); q.addColorStop(1, '#ffffff'); c.fillStyle = q; c.beginPath(); c.moveTo(14, 0); c.quadraticCurveTo(-4, -11, -64, 0); c.quadraticCurveTo(-4, 11, 14, 0); c.fill(); }
   c.restore(); } });
 const wskTint = k => /^(melee|impacts|wind)/.test(WSK[k][7]) ? { tint: WSK_COL[WSK[k][2]] } : {};
-const wskLand = (k, o) => sheet(WSK[k][7], o.x, o.y + (/slash|hit|claw/.test(WSK[k][7]) ? -20 : 2), { until: performance.now() + 1100, ...wskTint(k) }); // on each one struck
+const wskLand = (k, o, h = hero) => sheet(WSK[k][7], o.x, o.y + (/slash|hit|claw/.test(WSK[k][7]) ? -20 : 2), { until: performance.now() + 1100, fl: h.x > o.x ? -1 : 1, ...wskTint(k) }); // on each one struck
 function wskShow(k, h, w) { // the cast itself: h the caster, w the one aimed at
   const row = WSK[k], shape = row[3], fx = row[7], col = WSK_COL[row[2]], tint = wskTint(k); floats.push({ x: h.x, y: h.y - 90, s: row[0], c: col, t: 0 });
   if (shape === 'fan') { const a = Math.atan2(w.y - h.y, w.x - h.x); for (const d of FAN) dragon(h.x, h.y - 18, a + d, col, d); } else if (shape === 'nova') burstAt(h.x, h.y, col, Math.min(200, row[6])); else if (shape !== 'one') burstAt(w.x, w.y, col, 78); if (shape === 'fan' && FXS[TL + '-tu']) sheet(TL + '-tu', h.x, h.y + 2); else sheet('arcane-magic-circle', shape === 'nova' || shape === 'fan' ? h.x : w.x, (shape === 'nova' || shape === 'fan' ? h.y : w.y) + 2, { tint: col });
-  if (shape === 'line') for (let i = 1; i < 4; i++) sheet(fx, h.x + (w.x - h.x) * i / 4, h.y + (w.y - h.y) * i / 4 - 14, { until: performance.now() + 700, ...tint });
+  if (shape === 'line') for (let i = 1; i < 4; i++) sheet(fx, h.x + (w.x - h.x) * i / 4, h.y + (w.y - h.y) * i / 4 - 14, { until: performance.now() + 700, fl: h.x > w.x ? -1 : 1, ...tint });
 }
 const wepPose = k => { const G = GEAR_WEP[k]; return G && /thuong|riu/.test(G.kind) ? 'strike' : 'cast'; };
 // another player on this map (o, from Cloud.others) struck or cast: only the picture, what it does is counted on their side. Their data is untrusted
@@ -2270,7 +2270,8 @@ function sheetDraw(cx, cy) {
   for (let i = SHEETS.length - 1; i >= 0; i--) { const e = SHEETS[i], f = sheetFrame(e.k, now - e.t0);
     if (!f || (e.until && now > e.until)) { SHEETS.splice(i, 1); continue; }
     { const c = PL.lightOf(e.k), u = (now - e.t0) / FXS[e.k].tot, lx = (e.follow ? e.follow.x : e.x) - cx, ly = (e.follow ? e.follow.y : e.y) - cy; if (c && !FXS[e.k].loop) { g.save(); g.globalCompositeOperation = 'lighter'; glowAt(lx, ly, 62 * e.s, c, .24 * (1 - u)); g.restore(); } } // its light on the ground round it
-    sheetAt(e.k, f, e.follow ? e.follow.x : e.x, (e.follow ? e.follow.y : e.y) + e.oy, e.s, cx, cy, e.tint, (now - e.t0) / FXS[e.k].tot % (FXS[e.k].loop ? 1 : 9)); }
+    const X = e.follow ? e.follow.x : e.x; if (e.fl < 0) { g.save(); g.translate(2 * (X - cx), 0); g.scale(-1, 1); } // fl -1: the move comes from the right, so its picture is turned round
+    sheetAt(e.k, f, X, (e.follow ? e.follow.y : e.y) + e.oy, e.s, cx, cy, e.tint, (now - e.t0) / FXS[e.k].tot % (FXS[e.k].loop ? 1 : 9)); if (e.fl < 0) g.restore(); }
 }
 const SK_FX = { kim: ['melee-x-slash', -22], moc: ['nature-vine-snare', 0], bang: ['ice-frost-nova', 0], hoa: ['fire-fire-pillar', 4], tho: ['nature-earth-spike', 2], loi: ['lightning-lightning-strike', 2], phong: ['wind-tornado', 2], kiem: ['melee-blade-beam-slash', -22] };
 // one leaf turning over in the air, drawn
@@ -3457,7 +3458,7 @@ function render() {
 const buildT = v => { const m = /^(\d\d)\/(\d\d)\/(\d{4}) (\d\d):(\d\d)$/.exec(v || ''); return m ? Date.UTC(+m[3], m[2] - 1, +m[1], +m[4], +m[5]) : 0; };
 console.assert(buildT('27/12/2026 11:12') > buildT('26/12/2026 23:59') && !buildT('25/12 12:18'), 'build stamps');
 if ('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {}); // the page always comes fresh from the server from the next visit on
-if (window.BUILD && /^https?:/.test(location.protocol)) { let newB = ''; const upd = document.getElementById('updB'), check = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (buildT(v) > buildT(window.BUILD)) { newB = v; if (S && !kiep && !pvp && !W.mon.some(w => w.aggro && !w.dead) && !location.search.includes(encodeURIComponent(v))) { toast('Có bản mới: game tự lưu và tải lại.'); upd.onclick(); } else upd.hidden = false; } }).catch(() => {}); // a newer build: reload by itself unless in a fight or tribulation, then the banner, and the next check tries again
+if (window.BUILD && /^https?:/.test(location.protocol)) { let newB = ''; const upd = document.getElementById('updB'), check = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (buildT(v) > buildT(window.BUILD)) { newB = v; upd.hidden = false; } }).catch(() => {}); // a newer build: only the banner, the player reloads when they choose (Ahn 31/12: the page reloaded by itself each time a change went up, some ten minutes apart)
   upd.onclick = () => { upd.hidden = true; save(); Cloud.push(); setTimeout(() => location.replace(location.pathname + '?v=' + encodeURIComponent(newB) + location.hash), 600); }; setInterval(check, 60e3); document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); }); setTimeout(check, 20e3);
   fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (!S && buildT(v) > buildT(window.BUILD) && !location.search.includes(encodeURIComponent(v))) location.replace(location.pathname + '?v=' + encodeURIComponent(v) + location.hash); }).catch(() => {}); } // an old copy from the browser's cache, still on the start screen: fetch the new one straight away
 Coop.init({ S: () => S, W: () => W, T: () => T, hero, MON, kill, mobShare, NH, walkable, mapKey, hpMax, wepOk, giftText, itemIcon, toast, showBanner, sheet, gain, renderBag, save: () => save(),

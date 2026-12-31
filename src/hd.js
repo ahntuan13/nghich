@@ -35,7 +35,7 @@ const HD = (() => {
 
   // ---------- the ground ----------
   const TS = 256;
-  H.ground = (W, cx, cy, VW, VH) => { const T = W.hdT || (W.hdT = new Map()), i0 = Math.max(0, cx / TS | 0), i1 = Math.min((W.w - 1) / TS | 0, (cx + VW) / TS | 0), j0 = Math.max(0, cy / TS | 0), j1 = Math.min((W.h - 1) / TS | 0, (cy + VH) / TS | 0); let made = 0; H.n++;
+  H.ground = (W, cx, cy, VW, VH) => { if (H.W !== W) { if (H.W && H.W.hdT) { for (const t of H.W.hdT.values()) t.cv.width = 0; H.W.hdT.clear(); } H.W = W; } /* only the land they stand on is kept: Edge closes a page that holds too much */ const T = W.hdT || (W.hdT = new Map()), i0 = Math.max(0, cx / TS | 0), i1 = Math.min((W.w - 1) / TS | 0, (cx + VW) / TS | 0), j0 = Math.max(0, cy / TS | 0), j1 = Math.min((W.h - 1) / TS | 0, (cy + VH) / TS | 0); let made = 0; H.n++;
     if (W.w < cx + VW || W.h < cy + VH || cx < 0 || cy < 0) { H.g.fillStyle = W.hdOps ? BR.MIST : '#000'; H.g.fillRect(0, 0, VW, VH); }
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = i + ',' + j; let t = T.get(k); if (!t) { T.set(k, t = { cv: tile(W, i, j) }); made++; } t.n = H.n; H.raw(t.cv, i * TS - cx, j * TS - cy, TS, TS); }
     if (!made && H.n % 4 === 0) for (let j = j0 - 1; j <= j1 + 1 && !made; j++) for (let i = i0 - 1; i <= i1 + 1; i++) { const k = i + ',' + j; if (i < 0 || j < 0 || i * TS >= W.w || j * TS >= W.h || T.has(k)) continue; T.set(k, { cv: tile(W, i, j), n: H.n }); made = 1; break; } // ahead of the walker, one every fourth frame
