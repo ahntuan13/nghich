@@ -574,11 +574,11 @@ const FIELD = {
     lv: 11, mon: [['bat', 10, 'Huyết bức']], cb: ['hacbuc', 'spider'] },
   hangnhen: { n: 'Hang nhện', door: [1450, 650], back: [1396, 664], cave: 1, gl: [700, 450, 600, 330, .45], trees: [], plants: [], rocks: 20, rockSet: ['rockD', 'rockTallD', 'pebD'],
     lv: 9, mon: [['nhenbach', 10, 0]], cb: ['spider', 'bat', 'hacbuc'] },
-  // the beast-taming sect: purple roofs, pale walls and dark stone under a gloomy sky; its beasts are kept in a fenced valley to the east
+  // the talisman sect: purple roofs, pale walls and dark stone under a gloomy sky; its beasts are kept in a fenced valley to the east
   hdt: { n: 'Huyệt Phù Phái', sect: 'huyendao', door: [1600, 805], back: [1540, 800], req: [1, 0], w: 1800, h: 1400, gl: [900, 720, 840, 520, .18], tint: [58, 64, 86, .42], patch: 'hdt', trees: ['pine', 'bonsai', 'pine', 'willow'], plants: ['sprout', 'fern', 'leafy'], rocks: 14, rockSet: ['rockD', 'pebD'],
     mon: [],
     npc: [{ who: 'pho_hd', x: 974, y: 602, n: 'Phó chưởng môn Huyệt Phù', fw: 'phuto', teach: 'fly', sk: 'huyendao', line: '' }, { who: 'hd1', x: 900, y: 692, n: 'Đại đệ tử Huyệt Phù', teach: 'phong', sk: 'huyendao', line: '' },
-      { who: 'phuclang', x: 826, y: 602, fw: 'phuto', n: 'Phúc Lãng Khách', line: 'Huyệt Phù Phái lấy thú làm bạn. Muốn thử sức thì vào Thú Cốc phía tây Ngoại Môn, Hắc Giao ở cuối cốc chưa ai thuần được.' },
+      { who: 'phuclang', x: 826, y: 602, fw: 'phuto', n: 'Phúc Lãng Khách', line: 'Huyệt Phù Phái luyện phù: bùa vẽ bằng huyết mực, tung ra là nổ. Muốn thử bùa thì vào Thú Cốc phía tây Ngoại Môn, Thương Giao ở cuối cốc chưa ai hạ nổi.' },
       { who: 'hd1', x: 780, y: 680, n: 'Đệ tử Huyệt Phù', line: 'Kim thiềm ngậm tiền, Lôi điểu gọi sấm. Đừng vào cốc khi chưa đủ Ngưng Khí.' },
       { who: 'hd2', x: 1020, y: 680, n: 'Nữ đệ tử Huyệt Phù', line: 'Hoa đào trong tông nở quanh năm, nhờ linh mạch dưới núi.' },
       { who: 'hd1', x: 170, y: 960, n: 'Đệ tử gác cốc', line: 'Qua cổng này là Thú Cốc. Thú ở đó không nhận người lạ.' },
@@ -980,17 +980,17 @@ function duelAct(w, dt) { const D = w.duel; if ((D.t -= dt) > 0) return; D.t = w
 function duelWin(w) { const { sk, kind } = w.duel, v = SECTS[sk], own = sk === S.sect; w.dead = 1e9;
   if (!own) { const e = sectNh(sk); if (S.hes && !S.hes.includes(e)) { S.hes.push(e); setTimeout(() => { showBanner('Thêm hệ ' + NH[e][0]); toast(`Thắng ${v.n}, ngộ thêm hệ ${NH[e][0]}. Đánh quái sẽ tự dùng hệ khắc nó.`); }, 3200); } }
   W.cheer = 0; for (const n of W.npc.slice(0, 5)) floats.push({ x: n.x, y: n.y - 74, s: 'Thua rồi!', c: '#ffb0a0', t: 0 });
-  S.vd = S.vd || {}; S.vdT = S.vdT || {}; const key = sk + kind, first = !S.vd[key], st = (kind === 'cm' ? 60 : 300) / (first ? 1 : 3) | 0; S.vd[key] = 1; S.vdT[key] = Date.now(); if (kind === 'cm') S.stone2 = (S.stone2 | 0) + st; else S.stone += st; /* the sect master pays trung phẩm (Ahn 27/12) */
+  S.vd = S.vd || {}; S.vdT = S.vdT || {}; const key = sk + kind, first = !S.vd[key], st = (kind === 'cm' ? 60 : 300) / (first ? 1 : DUEL_AGAIN) | 0; S.vd[key] = 1; S.vdT[key] = Date.now(); if (kind === 'cm') S.stone2 = (S.stone2 | 0) + st; else S.stone += st; /* the sect master pays trung phẩm (Ahn 27/12) */
   if (first && kind === 'pho') { ownWep(v.wep); showBanner('Đoạt ' + wepName(v.wep)); toast(`Thắng ${w.n}: đoạt ${wepName(v.wep)}${own ? '' : ' (vũ khí phái khác, mạnh 80%)'} và ${st} linh thạch. Muốn có chiêu của nó phải đoạt bí tịch từ Chưởng môn.`); }
   else if (first) { S.bitich = S.bitich || {}; S.bitich[v.wep] = 1; showBanner('Đoạt bí tịch ' + wepName(v.wep)); toast(`Thắng ${w.n}: đoạt bí tịch ${wepName(v.wep)}${own ? '' : ' (80%)'} và ${st} linh thạch trung phẩm. Cầm ${wepName(v.wep)} là dùng được chiêu: ${GIFT_SK[heMain()] || ''}`); }
   else toast(`Thắng ${w.n} lần nữa: ${st} linh thạch${kind === 'cm' ? ' trung phẩm' : ''}.`);
   qEvent(kind === 'cm' ? 'duelcm' : 'duelpho');
   if (fight) { fight.boss = w.n; setTimeout(() => showFight('Thắng ' + w.n), 1500); } save(); Cloud.push(); }
 // the arena (Ahn 26/12): vice master from chân truyền (Trúc Cơ) for the sect's weapon, master from trưởng lão (Kết Đan) for its manual; any of the three sects
-const DUEL_RK = { pho: 2, cm: 3 }, DUEL_CD = 15 * 60e3; // the rank each needs; a rematch waits a quarter of an hour
+const DUEL_RK = { pho: 2, cm: 3 }, DUEL_CD = 15 * 60e3, DUEL_AGAIN = 10; // the rank each needs; a rematch waits a quarter of an hour and pays a tenth
 function duelAsk(k, n) { const m = document.getElementById('cult'), v = SECTS[k], P = DUEL[k].pho, C = DUEL[k].cm, vd = S.vd || {}, own = k === S.sect, he = NH[sectNh(k)][0], got = own || (S.hes || []).includes(sectNh(k));
   const wait = kind => (((S.vdT || {})[k + kind] || 0) + DUEL_CD - Date.now()) / 60e3, rkOk = kind => (S.rk || 0) >= DUEL_RK[kind];
-  const line = (kind, prize, st, u = '') => !rkOk(kind) ? `cần bậc ${rankList()[DUEL_RK[kind]][1]} (${rname(...rankList()[DUEL_RK[kind]][0])})` : wait(kind) > 0 ? `đấu lại sau ${Math.ceil(wait(kind))} phút` : vd[k + kind] ? `thắng lại được ${st / 3 | 0} linh thạch${u}` : `thắng lần đầu được ${prize}${own ? '' : ' (80%)'}, ${st} linh thạch${u}${got ? '' : ', ngộ hệ ' + he}`;
+  const line = (kind, prize, st, u = '') => !rkOk(kind) ? `cần bậc ${rankList()[DUEL_RK[kind]][1]} (${rname(...rankList()[DUEL_RK[kind]][0])})` : wait(kind) > 0 ? `đấu lại sau ${Math.ceil(wait(kind))} phút` : vd[k + kind] ? `thắng lại được ${st / DUEL_AGAIN | 0} linh thạch${u}` : `thắng lần đầu được ${prize}${own ? '' : ' (80%)'}, ${st} linh thạch${u}${got ? '' : ', ngộ hệ ' + he}`;
   const ok = kind => rkOk(kind) && wait(kind) <= 0;
   m.innerHTML = `<h3>${n.n} · ${v.n}</h3><p style="margin:0 0 8px;font-size:13px">${own ? '"Đồng môn muốn lên võ đài thử sức với các vị trưởng bối?"' : `"Người của ${SECTS[S.sect].n} tới ${v.n} làm gì?"`}</p>
   <div style="display:flex;flex-direction:column;gap:6px"><button data-k="pho" ${ok('pho') ? '' : 'disabled'}>Đoạt Bảo Khí: đấu ${P[1]} (cấp ${P[2]}), ${line('pho', wepName(v.wep), 300)}</button>
@@ -1024,6 +1024,7 @@ const CB_H = 3 * 3600e3, CB_LIFE = 3600e3;
 const CB_COL = [['xanh lá', '#5ad06a', 28, 1.3], ['xanh dương', '#5a9aff', 15, 1.7], ['tím', '#b070ff', 6, 2.3], ['vàng', '#ffd040', 1, 3]];
 const CB_TRAIT = [['Cuồng bạo', 'cắn mạnh hơn'], ['Thiết bì', 'chịu đòn tốt hơn'], ['Tật phong', 'chạy nhanh'], ['Hồi xuân', 'tự hồi máu']];
 const CB_DROP = [[2, 4], [2, 3], [1, 2], [1, 1]]; // how many stones of its own colour
+const CB_PAY = [10, 100, 500, 3000]; // what one of them is worth in hạ phẩm
 const cbRnd = k => { let h = Math.imul(k ^ 0x9e3779b9, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 const cbColour = slot => { let r = cbRnd(slot) * 50, c = 0; while (c < 3 && (r -= CB_COL[c][2]) >= 0) c++; return c; };
 // the hunting ground whose level is the highest at or below the hero's (and open to them)
@@ -1051,8 +1052,8 @@ function cbHud(cb) { const el = document.getElementById('cbT'); if (!el) return;
   const C = CB_COL[cb.c], b = fieldId === cb.g && W.mon.find(w => w.slot === cb.slot && !w.dead);
   el.style.color = C[1]; el.textContent = `Boss ${C[0]} · ${FIELD[cb.g].n}${b ? ' · phía ' + cbWhere(b, W) : ''} · còn ${Math.ceil(cb.left / 60e3)}'` + ` · ${cb.traits.map(i => CB_TRAIT[i][0]).join(', ')}`; }
 function cbWin(w, P) {
-  const c = w.boss.cb, [lo, hi] = CB_DROP[c], n = lo + ((Math.random() * (hi - lo + 1)) | 0), st = n * Math.pow(10, c + 1);
-  if (st >= 1000) S.stone2 = (S.stone2 | 0) + Math.round(st / 10); else S.stone += st; /* the purple and gold ones pay trung phẩm (Ahn 27/12) */ S.cbk = w.slot; w.dead = 1e9; if (fight) fight.st += st;
+  const c = w.boss.cb, [lo, hi] = CB_DROP[c], n = lo + ((Math.random() * (hi - lo + 1)) | 0), st = n * CB_PAY[c];
+  if (c >= 2) S.stone2 = (S.stone2 | 0) + Math.round(st / 10); else S.stone += st; /* the purple and gold ones pay trung phẩm (Ahn 27/12) */ S.cbk = w.slot; w.dead = 1e9; if (fight) fight.st += st;
   const extra = '';
   showBanner(`Hạ boss ${CB_COL[c][0]}`); toast(`Hạ ${w.n}: ${n} linh thạch ${CB_COL[c][0]}.${extra} Boss sau xuất hiện sau ${Math.ceil(((w.slot + 1) * CB_H - Date.now()) / 60e3)} phút.`); cbHud(null);
   if (fight) setTimeout(() => showFight('Hạ ' + w.n), 1500);
@@ -1346,12 +1347,12 @@ function orbDrop(ch) { const lack = ORB_K.filter(e => !orbOn(e)); if (!lack.leng
   toast(orbHave().length === 1 ? `Nhặt được ${ITEM[it][0]}! Học được ${ORB_SK} (phím 2).` : orbHave().length === 5 ? `Nhặt được ${ITEM[it][0]}: đủ năm viên, Vạn Tượng Đồng Quy!` : `Nhặt được ${ITEM[it][0]} (${orbHave().length}/5).`); }
 function kill(w) {
   Snd.play('kill'); sheet('impacts-death-poof', w.x, w.y - 8); w.dead = 25; w.deadT = T; w.hp = 0; w.aggro = 0; w.picked = 0;
-  if (robeGift().kill) hero.hp = Math.min(hpMax(), hero.hp + hpMax() * robeGift().kill); const P = lvPow(w.lv), tv = Math.round(killTv(S.r, S.s, w.lv) * (w.boss ? 10 : 1) * (1 + (robeGift().tv || 0))), st = w.boss || Math.random() < .5 ? Math.round(2 * (Math.round(P) + ((Math.random() * (P * .6 + 1)) | 0)) * (!w.boss && w.lv >= 4 && w.lv <= 6 ? 1.3 : 1)) : 0, bc = Math.round(1 + P + Math.random() * P) * (w.boss ? 20 : 1);
-  const t2 = payT2(w); /* chapter II grounds and Hỏa Thú pay trung phẩm, a tenth as many; the rest of chapter I pays hạ phẩm (Ahn 27/12) */ const st2 = t2 ? Math.floor(st / 10) + (Math.random() < st % 10 / 10 ? 1 : 0) : 0; addTv(tv); if (t2) S.stone2 = (S.stone2 | 0) + st2; else S.stone += st; S.bac = (S.bac || 0) + bc; if (fight) { fight.kills++; fight.tv += tv; fight.st += st + (w.boss && !w.boss.cb ? Math.round(P * 20) : 0); } floats.push({ x: w.x, y: w.y - 50, s: `+${tv} tu vi` + (t2 ? (st2 ? `  ◈${st2}` : '') : st ? `  ◆${st}` : '') + `  ⬤${bc}`, c: '#9ad0ff', t: 0 });
+  if (robeGift().kill) hero.hp = Math.min(hpMax(), hero.hp + hpMax() * robeGift().kill); const P = lvPow(w.lv), tv = Math.round(killTv(S.r, S.s, w.lv) * (w.boss ? 10 : 1) * (1 + (robeGift().tv || 0))), st = stoneDrop(P, w.boss && !w.duel && w.boss.cb == null, w.boss), bc = Math.round(1 + P + Math.random() * P) * (w.boss ? 20 : 1);
+  const t2 = payT2(w); /* chapter II grounds and Hỏa Thú pay trung phẩm, a tenth as many; the rest of chapter I pays hạ phẩm (Ahn 27/12) */ const st2 = t2 ? Math.floor(st / 10) + (Math.random() < st % 10 / 10 ? 1 : 0) : 0; addTv(tv); if (t2) S.stone2 = (S.stone2 | 0) + st2; else S.stone += st; S.bac = (S.bac || 0) + bc; if (fight) { fight.kills++; fight.tv += tv; fight.st += st; } floats.push({ x: w.x, y: w.y - 50, s: `+${tv} tu vi` + (t2 ? (st2 ? `  ◈${st2}` : '') : st ? `  ◆${st}` : '') + `  ⬤${bc}`, c: '#9ad0ff', t: 0 });
   const DL = w.boss ? w.boss.drops : DROPS[w.k] || []; for (const [it, ch] of DL) if (Math.random() < ch) { gain(it, 1); if (fight) fight.drops[it] = (fight.drops[it] || 0) + 1; }
   if (fieldCh() >= 2 && !w.duel && !(w.boss && w.boss.cb != null) && !DL.some(([it]) => it === 'yeudan3') && (w.boss || Math.random() < .12)) { gain('yeudan3', 1); if (fight) fight.drops.yeudan3 = (fight.drops.yeudan3 || 0) + 1; } /* chapter II beasts: Yêu đan cấp 2, every boss one */
   if (w.boss && (w.boss.tier === 3 || (w.duel && w.duel.kind === 'cm'))) orbDrop(w.boss.tier === 3 ? ORB_DROP.hunt : ORB_DROP.cm);
-  if (w.duel) duelWin(w); else if (w.boss && w.boss.cb != null) cbWin(w, P); else if (w.boss) { const rs = w.boss.tier === 3 ? 900 : BOSS_RESPAWN; w.dead = rs; toast(`Hạ ${w.n}! Nó sẽ hiện lại sau ${rs / 60} phút.`); if (payT2(w)) S.stone2 = (S.stone2 | 0) + Math.round(P * 2); else S.stone += Math.round(P * 20); if (fight) { fight.boss = w.n; setTimeout(() => showFight('Hạ ' + w.n), 1500); } }
+  if (w.duel) duelWin(w); else if (w.boss && w.boss.cb != null) cbWin(w, P); else if (w.boss) { const rs = w.boss.tier === 3 ? 900 : BOSS_RESPAWN; w.dead = rs; toast(`Hạ ${w.n}! Nó sẽ hiện lại sau ${rs / 60} phút.`); if (fight) { fight.boss = w.n; setTimeout(() => showFight('Hạ ' + w.n), 1500); } }
   const q = Q(); if (q && q.goal.kill === w.k && qActive()) { S.qc++; updQuest(); }
   if (member() && (W.sect ? S.sect === 'hangnhac' : FIELD[W.field] && (FIELD[W.field].from === 'hangnhac' ? S.sect === 'hangnhac' : FIELD[FIELD[W.field].from] && FIELD[FIELD[W.field].from].sect === S.sect))) qEvent('yeu');
   live.push(createFx(X.smallExplosion, { x: w.x, y: w.y, size: .6 })); save();
@@ -1474,7 +1475,7 @@ function castOrb(auto) {
   const x0 = hero.x + hero.f * 10, y0 = hero.y - 36, kimN = Math.min(3, 1 + (w.lv > heroLv() ? 1 : 0) + (w.lv >= heroLv() + 4 ? 1 : 0));
   let hit = 0; const fly = .38;
   wfx({ W, dur: fly + .25, upd(e) { if (hit || e.t < fly) return; hit = 1; const tx = w.x, ty = w.y - 20;
-      live.push(createFx(X.sunburst, { x: tx, y: ty, size: .7 })); live.push(createFx(X.smallExplosion, { x: tx, y: ty + 6, size: .7 })); burstAt(tx, w.y, '#ffd870', 96); sheet('xf-taiji', tx, ty); shake = Math.max(shake, .25);
+      live.push(createFx(X.sunburst, { x: tx, y: ty, size: .7, life: .35 })); live.push(createFx(X.smallExplosion, { x: tx, y: ty + 6, size: .7 })); burstAt(tx, w.y, '#ffd870', 96); sheet('xf-taiji', tx, ty); shake = Math.max(shake, .25);
       const s0 = src; src = ORB_SK; // the crit check in hurt() keys on this, read when hurt() is called
       for (const o of W.mon.filter(o => !o.dead && (auto ? o === w : !o.duel && Math.hypot(o.x - tx, o.y - ty) < 60))) hurt(o, o === w ? 10 + has.length * 3 : 8, 0, () => {
         if (orbOn('kim')) { o.slow = 3; o.slowN = Math.min(3, (o.slowN || 0) + (o === w ? kimN : 1)); } });
@@ -2979,7 +2980,8 @@ function step(dt) {
       if (s.kind === 'sword') { const c = Math.cos(s.a), sn = Math.sin(s.a); live.push(createFx(X.doubleSlash, { x: w.x - c * 34, y: w.y + 2 - sn * 34, palette: GOLD, ...aim(c, sn) })); hurt(w, 45); }
     }
   }
-  for (let i = live.length; i--;) { live[i].update(dt); if (!live[i].meta.loop && live[i].t > live[i].meta.duration + .2) live.splice(i, 1); }
+  // a looping effect never ends by itself: life says when it starts to fade, a full turn if not given
+  for (let i = live.length; i--;) { const f = live[i]; f.update(dt); if (f.meta.loop && f.t >= (f.options.life ?? f.meta.duration)) f.stop(); if (f.meta.loop ? f.done() : f.t > f.meta.duration + .2) live.splice(i, 1); }
   for (const f of [].concat(W.T.fall || [])) f.update(dt);
   if (W.T.leaves) for (const l of W.T.leaves) { l.s += l.sp * dt; if (l.s > (l.st || W.T.stream).len) { l.s = 0; l.off = (Math.random() - .5) * 1.2; } }
   for (const n of nums) n.t += dt; nums = nums.filter(n => n.t < 1.2);
