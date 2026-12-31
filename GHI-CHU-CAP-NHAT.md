@@ -131,6 +131,7 @@ File thiếu hình Huyết Kích, Linh Tiên, Phá Giới Đao (đang vẽ tạm
 - Bạch Kim Tam Long Phá: ba hiệu ứng trong `src/strokes.js`, gọi bằng `sheet()` hoặc `FXP.draw()`: `xf-tamlong-tu` (tụ lực), `xf-tamlong` (một con rồng bay sang phải, mũi ở gốc tọa độ), `xf-tamlong-no` (nổ).
 - Võ đài: `src/arena.js` (`ARENA.ops`) trả danh sách nét vẽ `[x0, y0, x1, y1, hàm vẽ, hạt giống]`; `hd.js` vẽ thẳng từng ô ở cỡ lớn nên không nhòe. Màu mỗi phái ở `LOOK`. Đường dẫn chạy tới mép bản đồ (`LED` trong `makeArena`).
 - Chống lag (31/12): nền đất, nhà, cây được giữ sẵn ở đúng cỡ màn hình (`H.ground`, `H.put` trong `hd.js`), không phóng thu mỗi khung hình. Ô đất mới vẽ dần từng dải (`MUC.band`), phía đang đi tới vẽ trước. Lớp ánh sáng chỉ tính lại những dòng có vẽ (`mark`, `lo`, `hi` trong `pxfx.js`): ai ghi thẳng vào `frame.color` hay `frame.light` phải gọi `mark`. Khung vẽ rộng tối đa 2240 điểm.
+- Màn đen (31/12): hình vẽ sẵn nằm trong bộ nhớ máy, không nằm trong card đồ họa (đoạn script đầu `src/index.html`): card đầy là trình duyệt xóa trắng mọi canvas. Canvas nào vẽ lại từ đầu mỗi khung hình thì xin card bằng `getContext('2d', {})`, còn lại để mặc định. Card hỏng hẳn thì `cardLost` tự tải lại trang. Chỉ giữ ô đất của bản đồ đang đứng.
 - Hình vũ khí (`src/items2.js`): `reach()` đo hình vẽ, `fit()` thu cho vừa khung, nên vũ khí mới không cần tự canh cỡ, không bị cắt góc. Bùa chỉ có một lá.
 
 ## Nhạc nền, 31/12

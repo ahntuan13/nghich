@@ -367,6 +367,13 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 <p class="note">Mọi hình vẽ bằng mã. Hiệu ứng chiêu và thác nước lấy từ thư viện pixelfx (patch-gg, giấy phép MIT, xem license.txt).</p></section>
 </details>
 </main>
+<script>
+// Every picture the game keeps is held in the machine's own memory, not the graphics card's: a card that runs out drops all it holds, and the ground,
+// the people and the buttons were gone until the page was loaded anew (Ahn 31/12: màn đen, ô vuông đen). Only what is drawn afresh each frame asks for the card, with {}
+{ const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, o) { return get.call(this, k, k === '2d' && !o ? { willReadFrequently: true } : o); };
+  // the card can still fail outright, and the browser then blanks every canvas on the page: save and open the page again, at most once a minute
+  window.cardLost = () => setTimeout(() => { if (Date.now() - (sessionStorage.cardLost || 0) < 6e4) return; sessionStorage.cardLost = Date.now(); location.reload(); }, 1500); }
+</script>
 <script src="art.js"></script>
 <script src="art2.js"></script>
 <script src="polish.js"></script>
@@ -433,9 +440,9 @@ const { createFrame, clearFrame, createFx, composite, painterFor, hex } = X;
   for (const b of BOSSES) if (!C2_CHIEF[b[1]]) b[8] = kiepRow(b[8], b[9] === 3, b[3]);
   console.assert(Object.values(DROPS).every(l => l.every(([it]) => ITEM[it])) && !DROPS.bear.some(([it]) => it === 'dagau'), 'drops are herbs'); }
 let VW = 960, VH = 540; const cv = document.getElementById('scene'); let g = cv.getContext('2d', { willReadFrequently: true });
-const ov = document.getElementById('over'), og = ov.getContext("2d"), OVW = 1440, OVH = 810; og.scale(1.5, 1.5); /* drawn as 1440 x 810, kept half as fine again so names stay sharp on a full screen */ let K = OVW / VW; const pplCv = document.getElementById('ppl'); MUC.init();
+const ov = document.getElementById('over'), og = ov.getContext("2d", {}), OVW = 1440, OVH = 810; og.scale(1.5, 1.5); ov.addEventListener('contextlost', cardLost); /* drawn as 1440 x 810, kept half as fine again so names stay sharp on a full screen */ let K = OVW / VW; const pplCv = document.getElementById('ppl'); MUC.init();
 // blows, qi and lamps go on a sheet of their own when the frame is painted in ink: light cannot be told from land once they are mixed
-const fxCv = document.createElement('canvas'), fxg = fxCv.getContext('2d'), fxPx = document.createElement('canvas'); fxPx.live = 1; let fxIm = null; const sceneG = g; HD.init(fxg);
+const fxCv = document.createElement('canvas'), fxg = fxCv.getContext('2d', {}), fxPx = document.createElement('canvas'); fxPx.live = 1; let fxIm = null; const sceneG = g; HD.init(fxg);
 const onFx = f => { const o = g; if (MUC.on) g = fxg; try { f(); } finally { g = o; } };
 const toastEl = document.getElementById('toast'); let toastT = 0;
 const logEl = document.getElementById('log');
