@@ -1,7 +1,8 @@
 // The skill of each weapon (key 3; Ahn 31/12: chiêu thức riêng cho từng vũ khí). Rows marked with a number are that row of the sheet
-// "Skill (32 Chiêu Thức)" in Ahn's Tong_Hop_20..._v7_CoSkill.xlsx: name, % ATK, wait and marks. The unnumbered seven have no row there
+// "Skill (32 Chiêu Thức)" in Ahn's Tong_Hop_20..._v7_CoSkill.xlsx: name, % ATK, linh lực and marks. The unnumbered seven have no row there
 // and are ours. The other fifteen rows wait for weapons the game does not have yet. The three sect weapons keep theirs (bí tịch, giftHit).
-// key: [name, line, shape, % ATK a hit, hits, reach, wait in seconds, sheet (fxsheets.js), marks]
+// key: [name, line, shape, % ATK a hit, hits, reach, linh lực, sheet (fxsheets.js), marks]
+// linh lực: the sheet's "Tốn mana", as a share of the pool (4 = 4%), so it weighs the same at every realm (Ahn: lượng linh lực, không phải hồi chiêu)
 // 100% ATK = one plain volley (WSK_ATK). shape: one = the foe alone; ring = all within reach of the foe; nova = of the hero; line = all on the way, reach wide
 // marks on the foe: slow, stun (seconds; half on a boss), dot [% ATK a second, seconds], weak [share more it takes, seconds], push (px, minus pulls in), max (foes struck)
 // marks on the blow: pierce, beast, high (over 80% khí huyết), lost (up to that much more as khí huyết runs out), crit (chance to double), burst (a kill bursts on those near)
@@ -18,13 +19,13 @@ const WSK = {
   phienluc: ['Âm Phong Quét Hồn', 'Gió âm quanh mình thổi bật kẻ địch.', 'nova', 140, 1, 110, 7, 'wind-tornado', { push: 34, slow: 2 }],
   phienlam: ['Huyền Minh Hàn Triều', 'Sóng hàn triều quanh mình, đóng băng 1.5 giây rồi làm chậm.', 'nova', 240, 1, 110, 9, 'ice-frost-nova', { stun: 1.5, slow: 3.5 }], // 24
   phientim: ['Vạn Quỷ Dạ Hành', 'Bầy quỷ tràn qua, hút khí huyết về.', 'ring', 100, 2, 66, 8, 'impacts-death-poof', { heal: .05 }],
-  g_moc: ['Thanh Mộc Trảm', 'Vòng cung mộc khí, hồi nhẹ linh lực, +8% sát thương trong 3 giây.', 'ring', 140, 1, 44, 4, 'melee-blade-beam-slash', { mp: .04, up: [.08, 3] }], // 1
+  g_moc: ['Thanh Mộc Trảm', 'Vòng cung mộc khí, hồi nhẹ linh lực, +8% sát thương trong 3 giây.', 'ring', 140, 1, 44, 4, 'melee-blade-beam-slash', { mp: .02, up: [.08, 3] }], // 1
   g_hoa: ['Xích Hỏa Liêm Đao', 'Quét lửa hình bán nguyệt, thiêu đốt 20% ATK mỗi giây trong 3 giây.', 'ring', 165, 1, 56, 5, 'fire-fire-pillar', { dot: [20, 3] }], // 2
   g_huyen: ['Huyền Thiết Phá Sơn', 'Đập xuống đất, phá giáp 10% và đẩy lùi quái thường.', 'ring', 190, 1, 64, 6, 'xf-stone_spike', { weak: [.1, 3], push: 34 }], // 3
   g_bang: ['Hàn Băng Phiến Vũ', 'Quạt luồng tinh thể băng, làm chậm 2.5 giây.', 'line', 175, 1, 44, 6, 'xf-frost_shard', { slow: 2.5 }], // 4
   g_nhac: ['Chấn Nhạc Nhất Kích', 'Nện chùy, đất quanh mình rung lên, làm choáng cả đám.', 'nova', 180, 1, 100, 7, 'nature-earth-spike', { stun: 1 }],
   g_lan: ['Kim Lân Phá Giáp', 'Đâm thẳng xuyên thấu, xuyên giáp 15%, +20% sát thương lên yêu thú.', 'line', 210, 1, 26, 5, 'melee-blade-beam-slash', { pierce: .15, beast: .2 }], // 5
-  g_uminh: ['U Minh Phệ Hồn', 'Xoáy hồn phách hút địch lại, giảm 12% phòng thủ, hồi linh lực theo số mục tiêu trúng.', 'ring', 185, 1, 80, 7, 'wind-tornado', { push: -30, weak: [.12, 4], mpHit: .02 }], // 6
+  g_uminh: ['U Minh Phệ Hồn', 'Xoáy hồn phách hút địch lại, giảm 12% phòng thủ, hồi linh lực theo số mục tiêu trúng.', 'ring', 185, 1, 80, 7, 'wind-tornado', { push: -30, weak: [.12, 4], mpHit: .01 }], // 6
   g_cuong: ['Thiên Cương Khai Địa', 'Bổ rìu chấn động quanh mình, choáng 1.2 giây, +10% sát thương khi khí huyết trên 80%.', 'nova', 240, 1, 110, 8, 'nature-earth-spike', { stun: 1.2, high: .1 }], // 7
   g_loi: ['Tử Tiêu Lôi Ngục', 'Trận lôi đánh lan 5 mục tiêu, tê liệt 1 giây. Chí mạng thì hồi chiêu nhanh hơn 1 giây.', 'ring', 250, 1, 90, 8, 'lightning-lightning-strike', { stun: 1, max: 5, crit: .18, haste: 1 }], // 8
   g_lien: ['Thanh Liên Song Trảm', 'Hai đạo kiếm khí hoa sen đan chéo, +15% né trong 2 giây.', 'line', 145, 2, 28, 6, 'xf-lotus', { dodge: [.15, 2] }], // 9
@@ -34,10 +35,11 @@ const WSK = {
   g_truong: ['Tinh Thần Vẫn Lạc', 'Mưa sao băng diện rộng, khiên Tinh Quang bằng 10% khí huyết.', 'ring', 80, 4, 90, 10, 'xf-tribulation', { shield: .1 }], // 13
   g_dao: ['Hư Không Đoạn Nhai', 'Dịch chuyển tới chém rách không gian, xuyên giáp 25%.', 'line', 350, 1, 40, 9, 'melee-blade-beam-slash', { pierce: .25, blink: 1 }], // 14
 };
+const WSK_CD = 4; // seconds between two casts, the same for all: the sheet gives none, and with none a 2 s root would hold a foe for good
 const WSK_ATK = 32; // four flying swords of 8
 const WSK_MAX = 3, WSK_UP = .2; // the weapon falls again: the skill climbs a tầng, a fifth stronger each
 const wskMul = t => 1 + WSK_UP * (Math.min(WSK_MAX, Math.max(1, t | 0)) - 1);
-const wskText = k => { const r = WSK[k]; return r ? `Chiêu (phím 3) ${r[0]}: ${r[4] > 1 ? r[4] + '×' : ''}${r[3]}% ATK, hồi ${r[6]} giây. ${r[1]}` : ''; };
+const wskText = k => { const r = WSK[k]; return r ? `Chiêu (phím 3) ${r[0]}: ${r[4] > 1 ? r[4] + '×' : ''}${r[3]}% ATK, tốn ${r[6]}% linh lực, hồi ${WSK_CD} giây. ${r[1]}` : ''; };
 // who is struck: L foes, w the one aimed at, h the hero
 function wskHits(k, L, w, h) {
   const [, , shape, , , R, , , E] = WSK[k], near = (o, c) => Math.hypot(o.x - c.x, o.y - c.y) <= R; if (shape === 'one') return [w];
