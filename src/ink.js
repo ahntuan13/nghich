@@ -69,7 +69,7 @@ const MUC = (() => {
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let v = 0; [4, 2, 1].forEach((s, k) => { const m = n / s, X = x / s, Y = y / s, i = X | 0, j = Y | 0, u = X - i, w = Y - j, at = (a, b) => R[k][(b % m) * m + a % m]; v += [.6, .28, .12][k] * ((at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - w) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * w); }); d[y * n + x] = Math.max(0, Math.min(255, (v - .5) * 1.5 * 255 + 128)); }
     return d; };
   function make(cv) {
-    const gl = cv.getContext('webgl2', { alpha: true, antialias: false, preserveDrawingBuffer: true }); if (!gl) return null; cv.addEventListener('webglcontextlost', cardLost);
+    const gl = cv.getContext('webgl2', { alpha: true, antialias: false, preserveDrawingBuffer: true }); if (!gl) return null;
     const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw Error('ink: ' + gl.getShaderInfoLog(x)); return x; };
     const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const at = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
@@ -86,16 +86,14 @@ const MUC = (() => {
     // one picture as a brush drawing k times its size. pic: a figure or a thing cut out, kept; a picture already drawn is given back as it is.
     // land: a full picture of a place, painted like the land; the caller keeps it
     pic(c, k = 2) { if (!I.on || !c || !c.width || c.inked) return c; let m = pics.get(c); if (!m && (m = brush(c, k, 0)) !== c) pics.set(c, m); return m; },
-    land(c, k = 1) { return brush(c, k, 1); },
-    // land, one band of it at a time (the i-th of n) laid on m, so that a slow card never holds a frame up; m comes back, a new one when none is given
-    band(c, k, i, n, m) { return brush(c, k, 1, i, n, m); } };
-  function brush(c, k, land, i = 0, n = 1, on = null) {
+    land(c, k = 1) { return brush(c, k, 1); } };
+  function brush(c, k, land) {
     const w = c.naturalWidth || c.width, h = c.naturalHeight || c.height, W = Math.round(w * k), H = Math.round(h * k);
     try { if (small === null || small && small.gl.isContextLost()) small = make(document.createElement('canvas')) || 0;
-      if (!small) { if (on) return on; const m = document.createElement('canvas'); m.width = W; m.height = H; const q = m.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(c, 0, 0, W, H); m.inked = true; return m; }
+      if (!small) { const m = document.createElement('canvas'); m.width = W; m.height = H; const q = m.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(c, 0, 0, W, H); m.inked = true; return m; }
       const { gl, u } = small, none = document.createElement('canvas'); none.width = none.height = 1; gl.canvas.width = W; gl.canvas.height = H;
-      if (land) small.load(0, c); small.load(1, land ? none : c); gl.viewport(0, 0, W, H); gl.uniform2f(u.view, w, h); gl.uniform2f(u.psz, land ? 1 : w, land ? 1 : h); gl.uniform2f(u.cam, 0, 0); gl.uniform1f(u.mode, land ? 0 : 1); const y0 = Math.floor(H * i / n), y1 = Math.floor(H * (i + 1) / n); if (n > 1) { gl.enable(gl.SCISSOR_TEST); gl.scissor(0, H - y1, W, y1 - y0); } else gl.disable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
-      const m = on || document.createElement('canvas'); if (!on) { m.width = W; m.height = H; } m.getContext('2d').drawImage(gl.canvas, 0, y0, W, y1 - y0, 0, y0, W, y1 - y0); m.inked = true; return m; } catch (e) { console.error(e); return c; } }
+      if (land) small.load(0, c); small.load(1, land ? none : c); gl.viewport(0, 0, W, H); gl.uniform2f(u.view, w, h); gl.uniform2f(u.psz, land ? 1 : w, land ? 1 : h); gl.uniform2f(u.cam, 0, 0); gl.uniform1f(u.mode, land ? 0 : 1); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      const m = document.createElement('canvas'); m.width = W; m.height = H; m.getContext('2d').drawImage(gl.canvas, 0, 0); m.inked = true; return m; } catch (e) { console.error(e); return c; } }
   // the small pictures of the panels (items, weapons, robes, arts, faces) are painted by many hands: whoever puts one on the page or draws it anew gets it inked here
   const SKIP = '#scene,#ppl,#over,#inkCv,#pixiCv,#mini,#wmC,#crC,#amC,#stBg,#mBg,.live';
   function inkPage() {
