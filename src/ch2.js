@@ -14,7 +14,7 @@ const C2_PAY = {
   loantinh: { tp: 2, core: ['yeudan4', .03] },
   cothan: { tp: 2.6, core: null },
 };
-const C2_ELITE = { ch: .02, stay: 300 }; // an elite comes after one common kill in fifty and stays five minutes
+const C2_ELITE = { ch: .006, stay: 300 }; // an elite comes after one common kill in 170 or so (one in fifty rained gold: Ahn 31/12) and stays five minutes
 const C2_HP = { king: NH_KING_HP, elite: 15, chief: 4 }; // times a common beast's
 const C2_CHIEF = { c2_hoa: { title: 'Cường địch', tp: 60, back: 900 }, c2_ta: { title: 'Cường địch', tp: 120, back: 900 } };
 

@@ -48,7 +48,9 @@ const OUTFITS = [
 const ROBE_DROP = { robe_tulan: 13, robe_lukim: 14, robe_kimgiap: 15, robe_xichlong: 16 }; // drop item → outfit index
 // what each outfit gives (Ahn 26/12): [khí huyết %, element it resists, share of that element's blows taken off]; index as OUTFITS
 const OUT_ST = [[0], [0], [.04], [.06, 'moc', .1], [.08, 'tho', .1], [.1, 'kim', .15], [.12, 'thuy', .15], [.15, 'kim', .2], [.17, 'thuy', .2], [.2, 'tho', .25], [.23, 'thuy', .25], [.26, 'kim', .3], [.3, 'kim', .3],
-  [.08, 'hoa', .15], [.12, 'moc', .2], [.15, 'kim', .2], [.18, 'hoa', .25], [.08, 'thuy', .15], [.12, 'kim', .2], [.15, 'hoa', .2], [.18, 'tho', .25]];
+  // the bosses' robes: a gift or two more for each step of realm, since a robe's colour is the number of its gifts (loot.js)
+  [.08, 'hoa', .15, { mpr: .1 }], [.12, 'moc', .2, { def: .05, mpr: .15 }], [.15, 'kim', .2, { def: .08, reflect: .08, mpr: .15 }], [.18, 'hoa', .25, { def: .1, reflect: .1, mpr: .2 }],
+  [.08, 'thuy', .15, { dodge: .04 }], [.12, 'kim', .2, { dodge: .06, def: .05 }], [.15, 'hoa', .2, { dodge: .08, def: .06, mp: .05 }], [.18, 'tho', .25, { dodge: .08, def: .1, mp: .08 }]];
 const DROP_NEED = { 13: [1, 4], 14: [2, 0], 15: [2, 2], 16: [3, 0], 17: [1, 4], 18: [2, 0], 19: [2, 2], 20: [3, 0] }; // a dropped robe can be worn only from this realm (Ahn: không đủ bậc không mặc được)
 const outfitWear = (i, r, s) => { const q = DROP_NEED[i]; return outfitOpen(i, r, s) && (!q || r > q[0] || (r === q[0] && s >= q[1])); };
 

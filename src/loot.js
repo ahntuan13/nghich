@@ -2,15 +2,18 @@
 // Every number to tune is in this file. The same numbers are written in the sheet's own columns "Phẩm chất" and "Tỷ lệ rơi mẫu".
 'use strict';
 const QUAL = [['thường', 'trắng', '#f4f4f0'], ['tốt', 'xanh lá', '#6ade7a'], ['siêu tốt', 'xanh dương', '#6ab0ff'], ['hiếm', 'tím', '#c48aff'], ['siêu hiếm', 'vàng', '#ffd040']];
-// the colour of each step of GEAR14: chapters I and II run through all five; from Nguyên Anh on there is only tím and vàng (Ahn 31/12), vàng for the step of its realms with the most gifts (the sheet's "Số tính năng")
-const GEAR_Q = [0, 1, 2, 3, 0, 1, 2, 3, 3, 4, 3, 3, 4, 3, 4];
+// the colour of a piece is the number of its gifts and nothing else (Ahn 31/12): 1 trắng, 2 xanh lá, 3 xanh dương, 4 tím, 5 and more vàng. Khí huyết, sát thương and tốc đánh are plain numbers every piece has, not gifts.
+// The gifts themselves are in gear.js and outfits.js, as many as the sheet's "Số tính năng"; so from Nguyên Anh on there is only tím and vàng, as he asked
+const byN = n => Math.max(0, Math.min(4, n - 1)), robeN = st => (st[1] ? 1 : 0) + Object.keys(st[3] || {}).length, wepN = g => Object.keys(g).filter(k => k !== 'mul' && k !== 'spd').length;
+const GEAR_Q = GEAR14.map(G => byN(wepN(GEAR_WEP[G.wep].g)));
 const GEAR_CHAP = GEAR14.map(({ at }) => at[0] <= 2 ? 1 : at[0] <= 4 ? 2 : at[0] === 5 ? 3 : 4), GEAR_LV = GEAR14.map(({ at }) => heroLvOf(...at));
-const ROBE_Q = { 13: 1, 17: 1, 14: 2, 18: 2, 15: 3, 19: 3, 16: 3, 20: 3 }; GEAR14.forEach((G, i) => { ROBE_Q[G.out] = GEAR_Q[i]; }); for (const i of [0, 1]) { const { out, at } = GEAR14[i]; OUTFITS[out][2] = 'drop'; DROP_NEED[out] = at; } /* the first two robes fall from beasts as well now; whoever had them keeps them (S.gv in index.html) */ // the bosses' older robes by the realm they ask for
-const wepQ = k => GEAR_WEP[k] ? GEAR_Q[GEAR_WEP[k].i] : /luc$|cuong$/.test(k) ? 1 : /lam$|dong$/.test(k) ? 2 : /tim$|thiet$/.test(k) ? 3 : Object.values(SECTS).some(s => s.wep === k) ? 4 : 0; // a sect's three shop weapons were drawn green, blue, purple; its treasure is gold
+const ROBE_Q = OUT_ST.map(st => byN(robeN(st))); for (const i of [0, 1]) { const { out, at } = GEAR14[i]; OUTFITS[out][2] = 'drop'; DROP_NEED[out] = at; } /* the first two robes fall from beasts as well now; whoever had them keeps them (S.gv in index.html) */
+const wepQ = k => GEAR_WEP[k] ? GEAR_Q[GEAR_WEP[k].i] : Object.values(SECTS).some(s => s.wep === k) ? 4 : 0; // a sect's shop weapons have strength but no gift; its treasure has five skills
+const qText = (q, n) => `Phẩm chất ${QUAL[q][0]}, màu ${QUAL[q][1]}${n ? ` (${n} tính năng)` : ''}`;
 const qName = (q, n) => `<span style="color:${QUAL[q][2]}">${n}</span>`;
 
 const byLv = (lo, hi, lv) => lo + (hi - lo) * Math.max(0, Math.min(1, (lv - 1) / 21)); // "theo cấp map": the low end at level 1, the high end at 22
-const PURSE = [.18, .25], HERB = [.16, .20], MOB_Q = [.08, .055, .045]; /* half of what it was: a ground gave all its common gear in 15 to 45 kills */ // a common beast: bạc with linh thạch; a herb; a white, green, blue piece
+const PURSE = [.18, .25], HERB = [.16, .20], MOB_Q = [.04, .02, .008]; /* cut twice on 31/12 (Ahn: rớt dễ quá), the better the colour the more */ // a common beast: bạc with linh thạch; a herb; a white, green, blue piece
 const KING_CH = [.25, .35], ELITE_Q = [[.03, .07], [.06, .10]], KIEP_CH = .12; // a king: trung phẩm, and a purple piece; an elite: gold, then purple; an elite's tribulation treasures
 const GOLD_SURE = 15; // the fifteenth elite in a row without gold leaves it for certain, so a long dry run ends
 // a party on a shared ground: all its tu vi, and all its rolls for treasure, against one player's; the sheet's own ranges, by members 1..5
@@ -41,10 +44,11 @@ function kiepRow(row, elite, lv) {
 const gearFrom = i => { const q = GEAR_Q[i], c = `chương ${['', 'I', 'II', 'III', 'IV'][GEAR_CHAP[i]]}`, pc = a => a.map(x => String(Math.round(x * 1000) / 10).replace('.', ',')).join('–') + '%';
   return q < 3 ? `quái thường ${c} từ cấp ${Math.max(1, GEAR_LV[i] - 1)} (${pc([MOB_Q[q]])})` : q === 3 ? `Quái Vương ${c} từ cấp ${GEAR_LV[i] - 2} (${pc(KING_CH)}), Tinh Anh và boss SĂN (${pc(ELITE_Q[1])})` : `Tinh Anh, boss SĂN và boss theo giờ ${c} từ cấp ${GEAR_LV[i] - 2} (${pc(ELITE_Q[0])}, con thứ ${GOLD_SURE} chắc ra)`; };
 
-{ const n = [0, 0, 0, 0, 0], N = 20000; for (let k = 0; k < N; k++) { const i = gearRoll(2, 0, 18, (k + .5) / N); if (i >= 0) n[GEAR_Q[i]]++; }
+{ const n = [0, 0, 0, 0, 0], N = 20000; for (let k = 0; k < N; k++) { const i = gearRoll(1, 0, 13, (k + .5) / N); if (i >= 0) n[GEAR_Q[i]]++; }
   console.assert(MOB_Q.every((p, q) => Math.abs(n[q] / N - p) < .001) && !n[3] && !n[4], 'common drops', n);
-  for (const ch of [1, 2]) console.assert(new Set(GEAR_Q.filter((q, i) => GEAR_CHAP[i] === ch)).size === 5, 'every colour in chapter', ch);
-  console.assert(gearRoll(1, 0, 1, 0) === 0 && gearRoll(1, 0, 1, .2) === -1 && gearRoll(1, 1, 14, 0) === 3 && gearRoll(1, 2, 13, 0) === 14 && gearRoll(2, 1, 16, 0) === 6 && gearRoll(2, 2, 20, .99, GOLD_SURE - 1) === 9 && gearRoll(2, 2, 17, .99, 40) === -1 && gearRoll(2, 1, 16, .5) === -1 && gearRoll(1, 1, 2, 0) === 0, 'gear roll');
+  for (const ch of [1, 2]) console.assert(new Set(GEAR_Q.filter((q, i) => GEAR_CHAP[i] === ch)).size >= 3, 'colours in chapter', ch);
+  console.assert(GEAR14.every((G, i) => ROBE_Q[G.out] === GEAR_Q[i] && (G.at[0] < 4 || GEAR_Q[i] >= 3)) && GEAR_Q.join() === '0,1,1,2,2,2,3,3,3,4,4,4,4,4,3' && OUT_ST.every((st, i) => i < 13 || i > 20 || ROBE_Q[i] >= 1), 'colour by gifts', GEAR_Q.join(), ROBE_Q.join());
+  console.assert(gearRoll(1, 0, 1, 0) === 0 && gearRoll(1, 0, 1, .2) === -1 && gearRoll(2, 0, 18, 0) === -1 && gearRoll(1, 1, 14, 0) === 14 && gearRoll(1, 2, 13, 0) === 14 && gearRoll(2, 1, 16, 0) === 6 && gearRoll(2, 2, 20, .99, GOLD_SURE - 1) === 9 && gearRoll(2, 2, 17, .99, 40) === -1 && gearRoll(2, 1, 16, .5) === -1 && gearRoll(1, 1, 2, 0) === 0, 'gear roll');
   console.assert(Math.abs(herbRow([['yeudan1', .2], ['linhchi', .3], ['thanhdiep', .24]], 1).reduce((a, h) => a + h[1], 0) - .36) < .002, 'herbs'); }
 
 // ---------- the recall (Ahn 31/12): once for every character, the sheet's weapons, robes and bí tịch picked up so far go back. Everything else stays: the sects' own weapons (bought, given, won in the arena)
