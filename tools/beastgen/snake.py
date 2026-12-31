@@ -2,7 +2,8 @@
 import numpy as np
 from PIL import Image
 from recolor import recolor
-P = '/home/claude/packs/Xianxia_Pixel_Pack_v2_1/Xianxia_Pixel_Pack/characters/xf_mob_snake_'
+import os
+P = os.environ.get('XPACK', '/home/claude/packs/Xianxia_Pixel_Pack_v2_1/Xianxia_Pixel_Pack') + '/characters/xf_mob_snake_'
 def frames():
     out = []
     for a in ('attack', 'move'):

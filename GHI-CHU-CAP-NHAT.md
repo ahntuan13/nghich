@@ -19,6 +19,13 @@
 - Chiêu (`PL.burst`, `PL.lightOf`): vòng chấn động, ánh sáng hắt xuống đất, vòng phép theo màu hệ.
 - Trời (`PL.sky`): bóng mây ban ngày (tắt ở đồ họa nhẹ), bốn góc tối; đêm xanh hơn.
 
+## Dáng người, quái, chân dung, hiệu ứng chiêu từ Xianxia Pixel Pack (CC0), 31/12
+- Nhân vật chính: dáng nghiêng mới (đứng 4 khung, đi 12, chém 4, tung chiêu 4, ngồi 2). Sinh bằng `tools/tall/pose.py` ra `src/img/xp/tall.png`, `tall_map.png`; bảng tay và cổ dán vào `src/tall.js`.
+- Quái: 33 con vẽ đủ cỡ, có thế rình, vồ, ngã (`tools/beastgen/full.py`, bảng `XB_FULL` trong `src/xbeasts.js`). Vẽ trên lớp người mịn (`tallQ` nhận `o`).
+- Chân dung hội thoại: 30 người, mỗi người 3 nét mặt (`src/faces.js`, `src/img/xp/faces.png`). Gán theo tên NPC trước (`FACE_NAME`), rồi theo dáng (`FACE_WHO`); câu vui hay giận đổi nét mặt (`faceMood`).
+- Hiệu ứng chiêu tô theo hệ (`tools/xpack/make.py` ra `src/img/fx/xf-*.png`): Kim mưa kiếm, Mộc hoa sen, Thủy băng, Hỏa phượng hoàng, Thổ gai đá (`SKF`); Ngũ Hành Châu có thái cực, đột phá có cột sáng, thiên kiếp có sét mới, quái cào có vết vuốt.
+- Chạy lại tool cần bộ pack đã giải nén: `XPACK=<thư mục pack> python3 tools/beastgen/full.py src/img/xp`, `python3 -I tools/tall/pose.py <pack> src/img/xp`, `python3 -I tools/xpack/make.py <pack> src`.
+
 ## Chưa làm (theo file `Tong_Hop_20_..._v7_CoSkill.xlsx`)
 - [ ] Đồ và vũ khí 15–20. Game mới tới Vấn Đỉnh: bậc Đại Thừa, Đạp Thiên cần thêm cảnh giới.
 - [ ] Bộ Ngũ Hành: phiên, phù, Ngũ Hành Châu (10 món) và trượng mẫu gốc.
