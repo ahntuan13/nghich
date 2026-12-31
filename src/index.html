@@ -990,7 +990,7 @@ function duelWin(w) { const { sk, kind } = w.duel, v = SECTS[sk], own = sk === S
   if (first && kind === 'pho') { ownWep(v.wep); showBanner('Đoạt ' + wepName(v.wep)); toast(`Thắng ${w.n}: đoạt ${wepName(v.wep)}${own ? '' : ' (vũ khí phái khác, mạnh 80%)'} và ${st} linh thạch. Muốn có chiêu của nó phải đoạt bí tịch từ Chưởng môn.`); }
   else if (first) { S.bitich = S.bitich || {}; S.bitich[v.wep] = 1; showBanner('Đoạt bí tịch ' + wepName(v.wep)); toast(`Thắng ${w.n}: đoạt bí tịch ${wepName(v.wep)}${own ? '' : ' (80%)'} và ${st} linh thạch trung phẩm. Cầm ${wepName(v.wep)} là dùng được chiêu: ${GIFT_SK[heMain()] || ''}`); }
   else toast(`Thắng ${w.n} lần nữa: ${st} linh thạch${kind === 'cm' ? ' trung phẩm' : ''}.`);
-  qEvent(kind === 'cm' ? 'duelcm' : 'duelpho');
+  updQuest();
   if (fight) { fight.boss = w.n; setTimeout(() => showFight('Thắng ' + w.n), 1500); } save(); Cloud.push(); }
 // the arena (Ahn 26/12): vice master from chân truyền (Trúc Cơ) for the sect's weapon, master from trưởng lão (Kết Đan) for its manual; any of the three sects
 const DUEL_RK = { pho: 2, cm: 3 }, DUEL_CD = 15 * 60e3, DUEL_AGAIN = 10; // the rank each needs; a rematch waits a quarter of an hour and pays a tenth
@@ -1191,9 +1191,13 @@ const fieldCh = () => (fieldId && FIELD[fieldId] && FIELD[fieldId].ch) | 0; // t
 const payT2 = w => fieldCh() >= 2 || !!(w.boss && w.boss.key === 'b_hoathu');
 const REFINE = 11; /* 11 hạ phẩm make 1 trung phẩm: one lost in the refining, so chapter II stones still come from chapter II beasts */
 const atPortal = () => W.T.portal && Math.hypot(hero.x - W.T.portal[0], hero.y - W.T.portal[1]) < 44;
+// a player standing by comes last, so a friend at the gate never hides the greeter, a shop or a door
 function nearAct() {
-  if (hero.fly) return null;
+  if (hero.fly) return null; const a = placeAct(); if (a) return a;
   if (S && S.r >= 2 && !pvp) { const pn = pvpNear(); if (pn) { const [uid, o] = pn; return { x: o.x, y: o.y - 84, t: 'F  Thách đấu · ' + String(o.d.n || 'Đạo hữu').slice(0, 16), go: () => pvpInvite(uid, o) }; } }
+  return null;
+}
+function placeAct() {
   if (atPortal()) return { x: W.T.portal[0], y: W.T.portal[1] - 36, t: 'F  Trận truyền tống', go: openWorld };
   { const a = ambNear(); if (a) return a.n === 'Thầy thuốc' ? { x: a.x, y: a.y - 64, t: 'F  Mua thuốc · Thầy thuốc', go: openMed } : { x: a.x, y: a.y - 64, t: 'F  Nói chuyện · ' + a.n, go: () => say(a.n, a.line) }; }
   if (W.sect && W.T.danlo && Math.hypot(hero.x - W.T.danlo[0], hero.y - W.T.danlo[1]) < 46) return { x: W.T.danlo[0], y: W.T.danlo[1] - 50, t: 'F  Dược phòng · sắc và mua đan', go: openMed }; // each sect's furnace is its pharmacy
@@ -1229,7 +1233,7 @@ document.getElementById('flyBtn').onclick = flyToggle;
 const live = [], shots = []; let nums = [];
 const add = (m, o, delay = 0) => setTimeout(() => live.push(createFx(m, o)), delay * 1000);
 let skMul = 1, src = 'Đánh thường', fight = null; // src names what the next hits come from, for the battle summary
-const hurt = (w, d, delay = 0, fx) => { const mul = skMul, sc = src; setTimeout(() => { if (w.dead) return; w.lastHit = T; if (w.boss && !w.duel && !w.picked) return; /* a boss is only fought when picked on purpose: splash and auto never touch it */ const nm = heOut(w); const G = wepGift(); d = Math.round(d * dmgMul() * mul * nm * (1 + (G.el && S.hes && S.hes.includes(G.el[0]) ? G.el[1] : 0) + (G.beast && !w.duel && !w.pvp ? G.beast : 0) + (w.boss && !w.duel ? (G.boss || 0) + (robeGift().boss || 0) : 0))); if (!w.pvp) { if (G.burn) w.burn = Math.max(w.burn || 0, G.burn); if (G.slow) w.slow = Math.max(w.slow || 0, G.slow); if (G.leech) hero.hp = Math.min(hpMax(), hero.hp + hpMax() * G.leech); if (G.stun && !w.boss && Math.random() < .25) w.ice = Math.max(w.ice || 0, G.stun); } if (robeGift().leech) hero.hp = Math.min(hpMax(), hero.hp + hpMax() * robeGift().leech); if (G.mp) hero.mp = Math.min(mpMax(), (hero.mp || 0) + mpMax() * G.mp); if (sc === ORB_SK && orbOn('hoa') && Math.random() < .2) { d *= 2; floats.push({ x: w.x, y: w.y - 74, s: 'Chí mạng!', c: NH.hoa[1], t: 0 }); } if (nm > 1 && !(w.khT > T)) { w.khT = T + 4; floats.push({ x: w.x, y: w.y - 64, s: 'Tương khắc +20%', c: NH[S.hes.find(e => nhRel(e, w.he) === nm)][1], t: 0 }); } if (w.pvp) return pvpHit(w, d); if (fight) fight.dmg[sc] = (fight.dmg[sc] || 0) + d; if (!w.provoked) { w.provoked = 1; if (w.boss && w.boss.cb != null) w.aggro = 1; } w.hit = .16; w.kx = 6; Snd.play('hit'); sheet(mul === 1 ? 'impacts-hit-spark' : 'impacts-magic-hit', w.x + (Math.random() - .5) * 8, w.y - 22); w.hp -= d / w.max; w.aggro = 1; nums.push({ x: w.x, y: w.y - 42, v: d, t: 0 }); fx && fx(); if (w.co) Coop.hit(w, d); else if (w.hp <= 0) kill(w); }, delay * 1000); };
+const hurt = (w, d, delay = 0, fx) => { const mul = skMul, sc = src; setTimeout(() => { if (w.dead) return; w.lastHit = T; if (w.boss && !w.duel && !w.picked) return; /* a boss is only fought when picked on purpose: splash and auto never touch it */ const nm = heOut(w); const G = wepGift(); d = Math.round(d * dmgMul() * mul * nm * (1 + (G.el && S.hes && S.hes.includes(G.el[0]) ? G.el[1] : 0) + (G.beast && !w.duel && !w.pvp ? G.beast : 0) + (w.boss && !w.duel ? (G.boss || 0) + (robeGift().boss || 0) : 0))); if (!w.pvp) { if (G.burn) w.burn = Math.max(w.burn || 0, G.burn); if (G.slow) w.slow = Math.max(w.slow || 0, G.slow); if (G.leech) hero.hp = Math.min(hpMax(), hero.hp + hpMax() * G.leech); if (G.stun && !w.boss && Math.random() < .25) w.ice = Math.max(w.ice || 0, G.stun); } if (robeGift().leech) hero.hp = Math.min(hpMax(), hero.hp + hpMax() * robeGift().leech); if (G.mp) hero.mp = Math.min(mpMax(), (hero.mp || 0) + mpMax() * G.mp); if (sc === ORB_SK && orbOn('hoa') && Math.random() < .2) { d *= 2; floats.push({ x: w.x, y: w.y - 74, s: 'Chí mạng!', c: NH.hoa[1], t: 0 }); } if (nm > 1 && !(w.khT > T)) { w.khT = T + 4; floats.push({ x: w.x, y: w.y - 64, s: 'Tương khắc +20%', c: NH[S.hes.find(e => nhRel(e, w.he) > 1)][1], t: 0 }); } if (w.pvp) return pvpHit(w, d); if (fight) fight.dmg[sc] = (fight.dmg[sc] || 0) + d; if (!w.provoked) { w.provoked = 1; if (w.boss && w.boss.cb != null) w.aggro = 1; } w.hit = .16; w.kx = 6; Snd.play('hit'); sheet(mul === 1 ? 'impacts-hit-spark' : 'impacts-magic-hit', w.x + (Math.random() - .5) * 8, w.y - 22); w.hp -= d / w.max; w.aggro = 1; nums.push({ x: w.x, y: w.y - 42, v: d, t: 0 }); fx && fx(); if (w.co) Coop.hit(w, d); else if (w.hp <= 0) kill(w); }, delay * 1000); };
 const GOLD = ['#3a2408', '#7a5214', '#c08a22', '#f0c040', '#ffe890', '#fff8d8', '#ffffff'];
 const face = w => { const dx = w.x - hero.x, dy = w.y - hero.y; hero.f = dx >= 0 ? 1 : -1; hero.view = Math.abs(dx) >= Math.abs(dy) * .8 ? 'side' : dy < 0 ? 'back' : 'front'; };
 // an effect drawn pointing right, turned toward (dx, dy); mirrored when it points left so it stays upright
@@ -1540,6 +1544,9 @@ const stopMed = () => { if (hero.med) hero.med = 0; };
 // ---------- quests ----------
 const Q = () => S && QUESTS[S.q];
 const qActive = () => { const q = Q(); return q && (!q.from || S.qtake); };
+// arena opponents of a kind (pho, cm) the quest still wants, sect by sect. Read from S.vd, so a win from before the quest counts too
+const winLeft = gl => Object.keys(SECTS).filter(k => !(gl.other && k === S.sect) && !(S.vd || {})[k + gl.win]).sort((a, b) => (b === S.sect) - (a === S.sect));
+const winGot = gl => Object.keys(SECTS).length - (gl.other ? 1 : 0) - winLeft(gl).length;
 function qDone() {
   const q = Q(); if (!q || !qActive()) return false; const gl = q.goal;
   if (gl.collect) return Object.entries(gl.collect).every(([k, n]) => (S.items[k] || 0) >= n);
@@ -1549,6 +1556,7 @@ function qDone() {
   if (gl.sect) return !!(S.sect || S.invite);
   if (gl.join) return !!S.sect;
   if (gl.ev) return S.qc >= gl.n;
+  if (gl.win) return winGot(gl) >= gl.n;
 }
 function finishQuest() {
   const q = Q(); if (q.take && q.goal.collect) for (const [k, n] of Object.entries(q.goal.collect)) S.items[k] -= n;
@@ -1578,6 +1586,7 @@ const qTarget = () => {
   if (q.from && !S.qtake) return npc(q.from);
   if (qDone()) return q.to ? npc(q.to) : null;
   if (q.goal.join) { if (!S.invite) return null; const gn = (W.npc || []).find(n => n.join === S.invite || (W.sect === S.invite && n.n === 'Đệ tử tiếp dẫn')); return gn ? [gn.x, gn.y] : W.T.portal || null; }
+  if (q.goal.win) { const here = inSect ? 'hangnhac' : fieldId && FIELD[fieldId].sect, L = winLeft(q.goal); return L.includes(here) ? npc('Đệ tử tiếp dẫn') : W.T.portal || W.T.exit || null; }
   if (W.sect && q.where === 'vat') { if (hero.carry !== 'water') return W.T.spots.spring; const vf = today().vf, v = W.T.vats.find((v, i) => !((vf >> i) & 1)); return v ? [v.x, v.y + 12] : null; }
   if (W.sect && q.where === 'tree') { if (hero.carry === 'wood') return W.T.spots.woodshed; let b = null, d = 1e9; for (const t of W.T.trees) if (t.cut <= 0) { const dd = Math.hypot(t.x - hero.x, t.y - hero.y); if (dd < d) { d = dd; b = t; } } return b && [b.x, b.y + 14]; }
   if (W.sect && q.where === 'yeu') return FIELD.rungcui.door;
@@ -1606,11 +1615,11 @@ function questHint() { const q = Q(); if (!q || !qActive() || qDone() || !q.goal
 const qEl = document.getElementById('qT'), qdEl = document.getElementById('qD');
 function updQuest() {
   if (!S) return; const q = Q();
-  if (!q) { qEl.textContent = chapName(S.r); qdEl.textContent = `${SECTS[S.sect] ? SECTS[S.sect].n : 'Tông môn'} sẽ mở ở bản cập nhật tới. Trong lúc chờ: săn quái, gom linh thạch, tu tới Ngưng Khí tầng 10.`; return; }
+  if (!q) { qEl.textContent = chapName(S.r); qdEl.textContent = `${SECTS[S.sect] ? SECTS[S.sect].n : 'Tông môn'} đã hết nhiệm vụ. Phần tiếp theo mở ở bản cập nhật tới; trong lúc chờ thì săn quái và gom linh thạch.`; return; }
   qEl.textContent = q.title;
   if (q.goal.join && S.invite && !S.sect) { qdEl.textContent = `Mang thư tiến cử tới ${SECTS[S.invite].n}: bấm M (hoặc tới trận truyền tống), chọn ${SECTS[S.invite].n}, gặp Đệ tử tiếp dẫn ở cổng.`; return; }
   let line = q.from && !S.qtake ? `Gặp ${q.from} để nhận việc.` : q.text;
-  if (qActive()) { const gl = q.goal; if (gl.collect) line += ' (' + Object.entries(gl.collect).map(([k, n]) => `${ITEM[k][0]} ${Math.min(S.items[k] || 0, n)}/${n}`).join(', ') + ')'; if (gl.kill) line += ` (${Math.min(S.qc, gl.n)}/${gl.n})`; if (qDone() && q.to) line = `Xong. Về gặp ${q.to}.`; }
+  if (qActive()) { const gl = q.goal; if (gl.collect) line += ' (' + Object.entries(gl.collect).map(([k, n]) => `${ITEM[k][0]} ${Math.min(S.items[k] || 0, n)}/${n}`).join(', ') + ')'; if (gl.kill) line += ` (${Math.min(S.qc, gl.n)}/${gl.n})`; if (gl.win && !qDone()) line += ` (${winGot(gl)}/${gl.n}, còn: ${winLeft(gl).map(k => SECTS[k].n).join(', ')})`; if (qDone() && q.to) line = `Xong. Về gặp ${q.to}.`; }
   qdEl.textContent = line;
 }
 document.getElementById('questBox').onclick = () => { const t = qTarget(), h = questHint(); if (h) toast(h); if (t) { stopMed(); demo = false; goTo(t[0], t[1] + 18); } else if (!h) toast('Việc này làm ngay tại chỗ.'); };
@@ -1759,6 +1768,8 @@ function autoQuest(dt) {
     if (n) { if (Math.hypot(n.x - hero.x, n.y + 18 - hero.y) > 30) return goTo(n.x, n.y + 18) || setAuto(false); const a = teachAct(n); return a && a.go(); }
     if (W.cave || (fieldId && FIELD[fieldId].lv)) return walkOut();
     if (W.T.portal) { if (!atPortal()) return goTo(W.T.portal[0], W.T.portal[1] + 10) || setAuto(false); return travel(S.sect); } }
+  if (W.arena && W.mon[0] && !W.mon[0].dead) { const w = W.mon[0]; autoT = 0; if (!w.duel.wait && Math.hypot(w.x - hero.x, w.y - hero.y) > 60) goTo(w.x, w.y); return; } // see the duel through before walking anywhere
+  if (q.goal.win && !qDone() && atPortal() && !winLeft(q.goal).includes(placeId())) return travel(winLeft(q.goal)[0]);
   if (q.goal.join && S.invite && !S.sect && !inSect && fieldId !== ({ huyendao: 'hdt', thiam: 'tat' })[S.invite] && atPortal()) return travel(S.invite); // already there: Huyệt Phù and Âm Phiến are fields, not inSect
   if (q.sect && S.sect !== 'hangnhac' && atPortal() && vil() && ((q.from && !S.qtake) || qDone() || q.where === 'cave')) return travel(S.sect); // up to one's own sect for its task // go straight to the sect named in the letter
   if (q.id === 'truc' && qActive() && S.tv >= needTv(S.r, S.s) && !(S.items.trucco > 0)) { // Trúc Cơ Đan: hunt the three herbs, then the pill is brewed by hand

@@ -42,6 +42,12 @@
 - Luật sinh bằng `python3 firebase/gen.py`; thử gian lận bằng `node firebase/test.mjs` (cần máy giả lập Realtime Database ở cổng 9000).
 - Sửa lỗi cũ: áo môn phái và áo boss rơi bị mất sau khi tải lại trang, do `outfits.js` không thấy bản lưu `S`.
 
+## Nhiệm vụ chiến phái khác, 31/12
+- Thêm `chienpho`, `chiencm` ở cuối `QUESTS` (`src/rules.js`). Luôn thêm nhiệm vụ mới vào cuối: bản lưu nhớ vị trí theo số thứ tự.
+- Mục tiêu `win: 'pho' | 'cm'` đếm theo `S.vd` (đã thắng ai), nên trận thắng từ trước cũng tính; `other: 1` là không tính phái mình.
+- Người chơi đứng cạnh không còn che nút F của NPC, cửa (`nearAct`, `placeAct`). Tự làm nhiệm vụ đi được tới phái cần đấu.
+- Vũ khí phái đánh kẻ bị khắc hệ: đòn đầu mỗi 4 giây từng bị mất vì lỗi, đã sửa trong `hurt`.
+
 ## Chưa làm (theo file `Tong_Hop_20_..._v7_CoSkill.xlsx`)
 - [ ] Đồ và vũ khí 15–20. Game mới tới Vấn Đỉnh: bậc Đại Thừa, Đạp Thiên cần thêm cảnh giới.
 - [ ] Bộ Ngũ Hành: phiên, phù, Ngũ Hành Châu (10 món) và trượng mẫu gốc.
