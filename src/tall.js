@@ -1,29 +1,18 @@
-// columns: stand 0-3, walk 4-15, strike 16-19, cast 20-23 (both only in the side rows), sit 24-25 (fly uses stand). Built by tools/tall/pose.py.
-// The tall hero (Ahn 26/12: nhân vật cao theo hình Phàm Nhân, avatar chi tiết): the front and back drawn offline, the side from the CC0 Xianxia Pixel Pack,
-// recoloured here to each look's robe and hair. Sheet img/xp/tall.png: 104x106 frames, rows front/back/side for a man then a
-// woman. Avatar img/xp/ava.png: 80x80, man then woman. Each has a part map beside it:
-// red = part id x20 (1 hair, 2 skin, 3 robe, 4 robe darks, 5 inner, 6 sash, 7 trousers, 8 kept), green = the drawn brightness.
-'use strict';
-const TALL = { FW: 104, FH: 106, AV: 80 };
+// The people (Ahn 26/12 and 31/12: nhìn ngang, nhìn nghiêng phải là một người; NPC theo Xianxia Pixel Pack). One set of figures turned
+// three quarters serves every direction; going away the same figure shows its back. Built by tools/tall/pose.py from the CC0 pack:
+// img/xp/tall.png: 104x106 cells, a row a body without its head, columns stand 0-3, walk 4-15, strike 16-19, cast 20-23, sit 24-25.
+// tall_map.png beside it: red = part id x20 (2 skin, 3 robe, 4 robe darks and outline, 6 sash, 7 trousers, 8 kept), green = the drawn
+// brightness, blue = the brightness of long hair blowing over the figure. heads.png: 64x64, a column a head, neck at (30,50); rows
+// front, back and the hair of each in white. Avatar img/xp/ava.png: 80x80 with its own map.
+const TALL = { FW: 104, FH: 106, AV: 80, HC: 64 };
+const BODY = { robe: 0, heroine: 1, tunic: 2, vest: 3, poor: 4 }, HEADS = 'abbot alchemist beggar blacksmith boatman bookboy child constable demonlord doctor drunkard elder fairy fortune general granny herbalist hermit hunter immortalboy innkeeper maid nun peddler princess scholar storyteller swordsman taoist teahouse heroine'.split(' ');
 const tallImg = k => { const i = new Image(); i.src = (window.XP_IMG && XP_IMG[k]) || 'img/xp/' + k + '.png'; return i; };
-TALL.src = { tall: tallImg('tall'), tall_map: tallImg('tall_map'), ava: tallImg('ava'), ava_map: tallImg('ava_map'), npc: tallImg('npc') };
-// The common folk of Thôn and Thành (Ahn 28/12: NPC phải khác hẳn nhân vật trong game): ready-painted people from Ahn's sheets
-// (tools/npcart), a look with `art` takes one of them. img/xp/npc.png: 80x112 frames, feet at (40,108), one row per person,
-// columns front 0-2, back 3-5, side (facing right) 6-8. Those carrying a hoe, cane, spear or staff keep it in the same hand.
-// Rows: 0 youth, 1 smith, 2 woman, 3 old man, 4 farmer, 5 soldier, 6 official, 7 pedlar, 8 wanderer, 9 sage.
-const NPC_FW = 80, NPC_FH = 112, NPC_FOOT = [40, 108];
-const NPC_PLAIN = { front: [1, [0, 1, 2, 1]], back: [4, [3, 4, 5, 4]], side: [7, [8, 7, 6, 7]] }; // [standing, walking] columns
-const NPC_HELD = { 3: { front: [1, [0, 1, 2, 1]], back: [3, [3, 5]], side: [8, [8, 6]] }, 4: { front: [1, [0]], back: [3, [3, 5]], side: [8, [8, 6]] },
-  5: { front: [0, [0, 2]], back: [3, [3, 5]], side: [7, [8, 7, 6, 7]] }, 9: { front: [0, [0]], back: [3, [3, 5]], side: [8, [8, 6]] } };
-const NPC_C = {};
-function npcSprite(who, pose, f, view) {
-  const V = (NPC_HELD[who] || NPC_PLAIN)[view] || NPC_PLAIN.front, col = pose === 'walk' ? V[1][(f = f / 3 | 0) % V[1].length] : V[0]; // walk frames count to twelve, these people have four
-  const bob = pose === 'walk' && V[1].length < 4 && f % 2 ? 1 : 0, k = who + ',' + col + ',' + bob;
-  if (NPC_C[k]) return NPC_C[k];
-  const c = document.createElement('canvas'); c.width = NPC_FW; c.height = NPC_FH; c.foot = NPC_FOOT;
-  c.getContext('2d').drawImage(TALL.src.npc, col * NPC_FW, who * NPC_FH, NPC_FW, NPC_FH, 0, -bob, NPC_FW, NPC_FH);
-  return NPC_C[k] = PL.figure(c);
-}
+TALL.src = { tall: tallImg('tall'), tall_map: tallImg('tall_map'), ava: tallImg('ava'), ava_map: tallImg('ava_map'), heads: tallImg('heads') };
+// what a look wears on its shoulders and under its head, when it does not say: a man of learning in a robe
+const HEAD_BODY = { blacksmith: 'vest', hunter: 'vest', boatman: 'poor', beggar: 'poor', peddler: 'poor', drunkard: 'poor', constable: 'tunic', general: 'tunic', swordsman: 'tunic', heroine: 'heroine' };
+const tallHeadOf = L => L.head || (L.hair === 'bald' ? 'abbot' : L.g === 'nu' ? (L.bun ? 'maid' : L.long === 2 ? 'heroine' : 'fairy') : L.beard ? (L.hair === 'white' ? 'elder' : 'alchemist') : L.long === 2 ? 'demonlord' : L.long ? 'scholar' : 'taoist');
+const GREY = new Set('abbot beggar doctor elder fortune granny herbalist hermit'.split(' ')); // heads already grey or white
+const tallBody = L => BODY[L.body || (L.cut === 'vo' ? L.g === 'nu' ? 'heroine' : 'tunic' : L.g !== 'nu' && L.short ? 'poor' : HEAD_BODY[L.head]) || 'robe'];
 TALL.ready = () => Object.values(TALL.src).every(i => i.complete && i.naturalWidth);
 TALL.px = {}; // decoded pixels of each sheet, read once
 function tallPixels(k) {
@@ -41,54 +30,29 @@ function tallRamps(L) {
   const ink = [20, 14, 18], dk = (r, k) => r.map(v => v * k);
   return { 1: HAIR[L.hair] || HAIR.black, 3: L.robe, 4: [ink, ...(L.trim || L.robe.slice(0, 3).map(c => dk(c, .6)))], 5: L.inner || L.robe.slice(2), 6: L.sash || L.trim || L.robe.slice(0, 3), 7: (typeof lowerOf === 'function' ? lowerOf(L) : L.lower) || L.robe.slice(0, 3) };
 }
-// one recoloured rectangle of a sheet
-const SKULL = [[125, 98, 75], [184, 152, 122], [213, 179, 146], [232, 200, 162], [248, 218, 178]]; // the sheet's own skin tones, dark to light
-function tallCut(sheet, map, sx, sy, w, h, L, sit) {
-  const big = sheet === 'tall', side = big && (sy / TALL.FH | 0) % 3 === 2, hd = side && TALL_HEAD[sy > TALL.FH * 3 ? 1 : 0][sx / TALL.FW | 0], [kx, ky, krx, kry] = side ? [hd[0] - 1, hd[1] - 10, 9, 9.5] : [46.5, 21 + sit, 9.5, 11], neck = side ? hd[1] - 2 : 27 + sit; // the skull under the hair
-  const S = tallPixels(sheet), M = tallPixels(map), { lo, hi } = tallRange(M), R = tallRamps(L), c = document.createElement('canvas'); c.width = w; c.height = h;
-  const q = c.getContext('2d'), out = q.createImageData(w, h), o = out.data;
+// one recoloured cell of a sheet; from behind, the breast of the robe and the sash's ends are plain cloth
+function tallCut(sheet, map, sx, sy, w, h, L, back) {
+  const S = tallPixels(sheet), M = tallPixels(map), { lo, hi } = tallRange(M), R = tallRamps(L), c = document.createElement('canvas'), big = sheet === 'tall', nk = big && TALL_HEAD[sy / TALL.FH | 0][sx / TALL.FW | 0]; c.width = w; c.height = h;
+  const q = c.getContext('2d'), out = q.createImageData(w, h), o = out.data, H = R[1];
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const i = ((sy + y) * S.w + sx + x) * 4, j = (y * w + x) * 4; if (!S.d[i + 3]) continue;
-    let p = M.d[i] / 20 | 0, bare = 0;
-    if (L.hair === 'bald' && big && !side && p !== 1 && p !== 2 && (p !== 8 ? y < 16 + sit : y < 28 + sit && ((x - kx) / krx) ** 2 + ((y - ky) / kry) ** 2 > 1)) p = 1; // the knot's band and the hair's outline are shaved with it
-    if (p === 1 && L.hair === 'bald' && big) { // a shaven head: hair inside the skull turns to skin lit from the upper left; below it the collar; the rest goes
-      const ex = (x - kx) / krx, ey = (y - ky) / kry;
-      if (ex * ex + ey * ey <= 1) { const k = Math.max(0, Math.min(4, Math.round(3.2 - (ex + ey) * 1.3 - (ex * ex + ey * ey > .8 ? 1.4 : 0)))), sk = SKULL[k]; o[j] = sk[0]; o[j + 1] = sk[1]; o[j + 2] = sk[2]; o[j + 3] = 255; continue; }
-      if (y > neck) { p = 3; bare = 1; } else continue; }
-    const r = R[p]; let col;
-    if (r) { const t = bare ? .5 : (M.d[i + 1] - lo[p]) / Math.max(1, hi[p] - lo[p]); col = r[Math.max(0, Math.min(r.length - 1, Math.round(t * (r.length - 1))))]; }
+    const i = ((sy + y) * S.w + sx + x) * 4, j = (y * w + x) * 4, hl = big && L.long && M.d[i + 2]; let p = S.d[i + 3] ? M.d[i] / 20 | 0 : 0, t;
+    if (!p && !hl) continue;
+    if (hl) { p = 1; t = (hl - 8) / 50; } else t = (M.d[i + 1] - lo[p]) / Math.max(1, hi[p] - lo[p]);
+    if (back && !hl) { const dx = x - nk[0] + 2, dy = y - nk[1]; if (p !== 3 && M.d[i + 1] !== 14 && dy > -4 && (dy < 22 && Math.abs(dx) < 9 && p !== 6 || p === 6 && dy > 32 && dy < 62)) { p = 3; t = .62 - Math.abs(dx) * .03 - (dx === 0 ? .2 : 0); } }
+    const r = p === 1 ? H : R[p], n = r && r.length - 1, col = r && r[Math.max(0, Math.min(n, Math.round(t * n)))];
     if (col) { o[j] = col[0]; o[j + 1] = col[1]; o[j + 2] = col[2]; } else { o[j] = S.d[i]; o[j + 1] = S.d[i + 1]; o[j + 2] = S.d[i + 2]; }
     o[j + 3] = 255;
   }
-  q.putImageData(out, 0, 0); return PL.figure(c);
+  q.putImageData(out, 0, 0); return c;
 }
-// a beard that leaves the face its mouth: two thin moustaches, the lips between them, and a tuft that starts at the chin
-// and narrows to a point (a solid block from the nose down read as a cloth mask). Rows are [first column, width] from the chin.
-const BEARD_FRONT = { short: [[31, 5], [32, 3], [33, 1], [33, 1]], long: [[30, 7], [30, 7], [30, 7], [31, 5], [31, 5], [31, 5], [32, 3], [32, 3], [32, 3], [33, 1], [33, 1]] };
-const BEARD_SIDE = { short: [[38, 4], [39, 3], [40, 2], [40, 1]], long: [[38, 4], [38, 4], [38, 4], [39, 3], [39, 3], [39, 3], [39, 2], [40, 2], [40, 1], [40, 1], [40, 1]] };
-function tallBeard(q, H, long, side, hx, hy) {
-  const rgb = c => `rgb(${c.map(Math.round)})`, dot = (x, y, w, c) => { q.fillStyle = c; q.fillRect(x + hx, y + hy, w, 1); };
-  const dark = rgb(H[1]), mid = rgb(H[2]), lit = rgb(H[3]), lips = '#8a4a40', top = 32;
-  (side ? BEARD_SIDE : BEARD_FRONT)[long ? 'long' : 'short'].forEach(([x, w], i) => { dot(x, top + i, w, mid); if (w > 1) { dot(x, top + i, 1, dark); dot(x + w - 1, top + i, 1, dark); } if (w > 2 && i % 4 !== 3) dot(x + (w >> 1), top + i, 1, lit); });
-  if (side) { dot(39, 29, 3, mid); dot(38, 30, 1, mid); dot(38, 31, 1, dark); dot(41, 30, 1, lips); return; }
-  dot(30, 29, 3, mid); dot(34, 29, 3, mid); dot(29, 30, 1, mid); dot(37, 30, 1, mid); dot(32, 30, 3, lips);
-  if (long) { dot(29, 31, 1, dark); dot(37, 31, 1, dark); }
-}
-// what a look wears beyond robe and hair, laid over the recoloured frame: the farmers' nón lá, beards (the elders, the abbot).
-// v: 0 front, 1 back, 2 profile; sit: how far the head is lowered when sitting
-function tallDeco(c, L, v, sit, col) {
-  if (!L.hat && !L.beard) return c;
-  const q = c.getContext('2d'), hd = v === 2 && TALL_HEAD[L.g === 'nu' ? 1 : 0][col], bob = col === 2 || col === 3 || col === 25 ? 1 : col > 3 && col < 16 && Math.abs(Math.sin((col - 4) / 6 * Math.PI)) > .7 ? -1 : 0;
-  const cx = hd ? hd[0] - .5 : 46.5, hy = hd ? hd[1] - 29 : sit + bob; // where this frame holds its head
-  if (L.beard && v !== 1) tallBeard(q, HAIR[L.beardHair || L.hair] || HAIR.white, L.beard === 2, v === 2, hd ? hd[0] - 35 : 13, hd ? hd[1] - 35 : hy);
-  if (L.hat === 'non') { // a conical hat of straw, its brim shading the brow
-    const ST = ['#5a4422', '#8a6c34', '#b89850', '#dcc078'], by = 14 + hy, top = Math.max(0, by - 13);
-    q.fillStyle = ST[2]; q.beginPath(); q.moveTo(cx, top); q.lineTo(cx + 20, by); q.lineTo(cx - 20, by); q.closePath(); q.fill();
-    q.fillStyle = ST[3]; q.beginPath(); q.moveTo(cx, top); q.lineTo(cx - 3, by); q.lineTo(cx - 20, by); q.closePath(); q.fill();
-    q.fillStyle = ST[1]; for (let k = 1; k < 4; k++) { const y = top + (by - top) * k / 4, hw = 20 * k / 4; q.fillRect(Math.round(cx - hw), Math.round(y), Math.round(hw * 2), 1); }
-    q.fillStyle = ST[0]; q.fillRect(Math.round(cx - 21), by, 42, 1); q.fillStyle = 'rgba(20,14,10,.35)'; q.fillRect(Math.round(cx - 12), by + 1, 24, 2);
-  }
-  return c;
+// the head of a look, front (0) or back (1); only heads of black hair take another colour
+const HEAD_C = {};
+function tallHeadCv(L, back) {
+  const n = Math.max(0, HEADS.indexOf(tallHeadOf(L))), dye = L.dye !== false && !GREY.has(tallHeadOf(L)) && L.hair && L.hair !== 'black' && L.hair !== 'bald' && HAIR[L.hair] ? L.hair : '', k = n + ',' + back + dye; if (HEAD_C[k]) return HEAD_C[k];
+  const S = tallPixels('heads'), HC = TALL.HC, c = document.createElement('canvas'); c.width = c.height = HC; const q = c.getContext('2d'), out = q.createImageData(HC, HC), o = out.data, H = HAIR[dye];
+  for (let y = 0; y < HC; y++) for (let x = 0; x < HC; x++) { const i = ((back * HC + y) * S.w + n * HC + x) * 4, j = (y * HC + x) * 4, m = (((back + 2) * HC + y) * S.w + n * HC + x) * 4; if (!S.d[i + 3]) continue;
+    const l = S.d[i] * .3 + S.d[i + 1] * .59 + S.d[i + 2] * .11, col = H && S.d[m] ? H[Math.min(4, Math.max(0, Math.round((l - 6) / 13)))] : [S.d[i], S.d[i + 1], S.d[i + 2]]; o[j] = col[0]; o[j + 1] = col[1]; o[j + 2] = col[2]; o[j + 3] = 255; }
+  q.putImageData(out, 0, 0); return HEAD_C[k] = c;
 }
 // a tool in the hand, drawn at the sheet's own fineness (Ahn: cuốc, gậy, búa cho dáng cao). Idle (cols 0-15): held upright at the
 // hand; work: the strike profile, raised (f 0) or brought down (f 1) into the ground or onto the anvil before the figure
@@ -96,14 +60,14 @@ const WOODC = ['#3a2614', '#6a4a26', '#9a7040'], IRON = ['#2e3036', '#5a5e66', '
 function tallStick(q, x0, y0, x1, y1, C) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) | 0;
   for (let i = 0; i <= n; i++) { const x = Math.round(x0 + (x1 - x0) * i / n), y = Math.round(y0 + (y1 - y0) * i / n); q.fillStyle = C[0]; q.fillRect(x - 1, y, 3, 1); q.fillStyle = C[1]; q.fillRect(x, y, 1, 1); q.fillStyle = C[2]; q.fillRect(x - 1, y, 1, 1); } }
 function tallTool(c, kind, v, col, work, f) {
-  const q = c.getContext('2d'), side = v === 2;
+  const q = c.getContext('2d'), side = true;
   if (work) { // [hand, far end] for raised and lowered, in the strike cells (first up, third down), facing right
-    const up = f === 0, [hx, hy] = tallPalm(c.g, up ? 16 : 18), [ex, ey] = kind === 'hoe' ? (up ? [hx - 9, Math.max(2, hy - 27)] : [hx + 11, 100]) : (up ? [hx - 6, hy - 16] : [hx + 9, 88]);
+    const up = f === 0, [hx, hy] = tallPalm(c.b, up ? 16 : 18), [ex, ey] = kind === 'hoe' ? (up ? [hx - 9, Math.max(2, hy - 27)] : [hx + 11, 100]) : (up ? [hx - 6, hy - 16] : [hx + 9, 88]);
     tallStick(q, hx, hy, ex, ey, WOODC);
     if (kind === 'hoe') { q.fillStyle = IRON[1]; if (up) { q.fillRect(ex, ey, 8, 3); q.fillStyle = IRON[2]; q.fillRect(ex + 1, ey, 7, 1); } else { q.fillRect(ex - 7, ey - 1, 8, 3); q.fillStyle = IRON[2]; q.fillRect(ex - 7, ey - 1, 8, 1); } }
     else { q.fillStyle = IRON[0]; q.fillRect(ex - 3, ey - 3, 7, 6); q.fillStyle = IRON[1]; q.fillRect(ex - 3, ey - 3, 7, 2); q.fillStyle = IRON[2]; q.fillRect(ex - 3, ey - 3, 7, 1); }
     return c; }
-  const [hx, hy] = side ? tallPalm(c.g, col) : [29, 67], x = side ? hx + 3 : hx - 3;
+  const [hx, hy] = side ? tallPalm(c.b, col) : [29, 67], x = side ? hx + 3 : hx - 3;
   if (kind === 'cane') { tallStick(q, x, hy - 6, x - 1, 103, WOODC); q.fillStyle = WOODC[1]; q.fillRect(x - 3, hy - 8, 5, 2); }
   else if (kind === 'staff') { tallStick(q, x, 22, x, 103, ['#5a3010', '#9a6a2a', '#d0a050']); q.strokeStyle = '#d8b040'; q.lineWidth = 1; q.beginPath(); q.arc(x + .5, 17.5, 5, 0, 6.283); q.stroke(); q.fillStyle = '#fff0a0'; q.fillRect(x - 4, 21, 1, 2); q.fillRect(x + 5, 21, 1, 2); } // the monk's ringed staff
   else if (kind === 'spear') { tallStick(q, x, 10, x, 103, WOODC); q.fillStyle = IRON[1]; q.beginPath(); q.moveTo(x + .5, 0); q.lineTo(x + 3, 9); q.lineTo(x - 2, 9); q.fill(); q.fillStyle = IRON[2]; q.fillRect(x, 2, 1, 6); q.fillStyle = '#b02a1a'; q.fillRect(x - 2, 10, 5, 4); q.fillStyle = '#e04a2a'; q.fillRect(x - 1, 10, 2, 5); }
@@ -113,28 +77,30 @@ function tallTool(c, kind, v, col, work, f) {
   return c;
 }
 const TALL_C = new WeakMap(); // per look object: a new look (new robe, new rank) starts a fresh cache
-// a frame of the tall figure for a look: pose 'walk' (f 0-11) or anything else (stand, f 0-3); view front, back or side (facing right)
+// a frame of the tall figure for a look: pose 'walk' (f 0-11) or anything else (stand, f 0-3); view back shows the back, any other the front
 function tallSprite(L, pose, f, view) {
   if (!L || !TALL.ready() || TALL.off) return null;
-  if (L.art !== undefined) return pose === 'hoe' || pose === 'hammer' ? null : npcSprite(L.art, pose, f, view); // at work the tool is drawn on top
-  const act = pose === 'strike' || pose === 'cast', nu = L.g === 'nu', v = act ? 2 : pose === 'sit' && view !== 'back' ? 0 : { front: 0, back: 1, side: 2 }[view] || 0, row = v + (nu ? 3 : 0);
-  const col = pose === 'walk' ? 4 + (f % 12) : pose === 'strike' ? 16 + Math.min(3, f) : pose === 'cast' ? 20 + Math.min(3, f) : pose === 'sit' ? 24 + (f % 2) : f % 4;
+  const act = pose === 'strike' || pose === 'cast', back = view === 'back' && !act ? 1 : 0, b = tallBody(L);
   let m = TALL_C.get(L); if (!m) TALL_C.set(L, m = {});
-  if (pose === 'hoe' || pose === 'hammer') { const k = pose + (f & 1) + row; if (m[k]) return m[k]; const b = tallSprite({ ...L, tool: 0 }, 'strike', f & 1 ? 2 : 0, 'side'), c = document.createElement('canvas'); c.g = nu; c.width = TALL.FW; c.height = TALL.FH; c.getContext('2d').drawImage(b, 0, 0); return m[k] = tallTool(c, pose, 2, 0, 1, f & 1); }
-  const k = row + ',' + col; if (m[k]) return m[k];
-  const sit = col > 23 ? 24 : 0, c = tallDeco(tallCut('tall', 'tall_map', col * TALL.FW, row * TALL.FH, TALL.FW, TALL.FH, L, sit), L, v, sit, col); c.g = nu;
-  if (L.gear && !sit) tallGear(c, L.gear, col * TALL.FW, row * TALL.FH, v);
-  return m[k] = L.tool && col < 16 ? tallTool(c, L.tool, v, col, 0) : c;
+  if (pose === 'hoe' || pose === 'hammer') { const k = pose + (f & 1); if (m[k]) return m[k]; const s = tallSprite({ ...L, tool: 0 }, 'strike', f & 1 ? 2 : 0, 'side'), c = document.createElement('canvas'); c.b = b; c.width = TALL.FW; c.height = TALL.FH; c.getContext('2d').drawImage(s, 0, 0); return m[k] = tallTool(c, pose, 2, 0, 1, f & 1); }
+  const col = pose === 'walk' ? 4 + (f % 12) : pose === 'strike' ? 16 + Math.min(3, f) : pose === 'cast' ? 20 + Math.min(3, f) : pose === 'sit' ? 24 + (f % 2) : f % 4;
+  const k = back + ',' + col; if (m[k]) return m[k];
+  const sx = col * TALL.FW, sy = b * TALL.FH, c = tallCut('tall', 'tall_map', sx, sy, TALL.FW, TALL.FH, L, back), [nx, ny] = TALL_HEAD[b][col]; c.b = b;
+  if (L.gear && col < 24) tallGear(c, L.gear, sx, sy, back);
+  c.getContext('2d').drawImage(tallHeadCv(L, back), nx - 30, ny - 50); PL.figure(c);
+  return m[k] = L.tool && col < 16 ? tallTool(c, L.tool, 2, col, 0) : c;
 }
-// the detailed bust for the HUD, the slots and the talk box
+// the detailed bust for the HUD, the slots and the talk box: the portrait the head was cut from, in the wearer's colours
+const AVA_X = { scholar: 71, demonlord: 79, taoist: 76, fairy: 79, maid: 66 };
 function tallAva(L) {
   if (!L || !TALL.ready()) return null;
-  if (L.art !== undefined) { const k = 'ava' + L.art; if (NPC_C[k]) return NPC_C[k]; // the portrait: head and shoulders of the standing figure
-    const fr = npcSprite(L.art, 'stand', 0, 'front'), d = fr.getContext('2d').getImageData(0, 0, NPC_FW, NPC_FH).data; let top = 0;
-    while (top < NPC_FH - 40 && ![...Array(20)].some((_, x) => d[(top * NPC_FW + 30 + x) * 4 + 3])) top++;
-    const c = document.createElement('canvas'); c.width = c.height = TALL.AV; const q = c.getContext('2d'); q.imageSmoothingEnabled = false; q.drawImage(fr, 20, Math.max(0, top - 2), 40, 40, 0, 0, TALL.AV, TALL.AV); return NPC_C[k] = c; }
-  let m = TALL_C.get(L); if (!m) TALL_C.set(L, m = {});
-  return m.ava || (m.ava = tallCut('ava', 'ava_map', L.g === 'nu' ? TALL.AV : 0, 0, TALL.AV, TALL.AV, L, 0));
+  let m = TALL_C.get(L); if (!m) TALL_C.set(L, m = {}); if (m.ava) return m.ava;
+  const hd = tallHeadOf(L), cx = AVA_X[hd]; if (!cx || !FACE_IM.complete || !FACE_IM.naturalWidth) return tallCut('ava', 'ava_map', L.g === 'nu' ? TALL.AV : 0, 0, TALL.AV, TALL.AV, L, 0);
+  const A = TALL.AV, c = document.createElement('canvas'); c.width = c.height = A; const q = c.getContext('2d'); q.drawImage(FACE_IM, cx - 40, FACE_ROW.indexOf(hd) * FACE_H, A, A, 0, 0, A, A);
+  const im = q.getImageData(0, 0, A, A), d = im.data, H = L.hair !== 'black' && HAIR[L.hair], R = tallRamps(L), RR = [...R[4], ...L.robe];
+  for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const y = i / 4 / A | 0, r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = r * .3 + g * .59 + b * .11, skin = r > b + 18 && r > 104 || r > 214 && g > 180 && r >= b;
+    const to = H && !skin && mx < 92 && mx - mn < 46 && y < 64 ? H[Math.min(4, Math.max(0, Math.round((l - 6) / 13)))] : y > 60 && !skin && mx > 26 ? L.robe[Math.min(4, Math.round(l / 255 * 5))] : null; if (to) { d[i] = to[0]; d[i + 1] = to[1]; d[i + 2] = to[2]; } }
+  q.putImageData(im, 0, 0); return m.ava = c;
 }
 
 // ---- the people layer (Ahn 26/12, cách A): the tall hero is laid on a canvas 1.5x finer than the scene, so it keeps its detail
@@ -143,12 +109,12 @@ function tallAva(L) {
 // the hero takes the light of the pixels around it (night, lanterns). Nothing is read back from the scene canvas for each
 // figure: with a village full of people that readback was most of the frame.
 const TALL_K = 1.5, TALL_FOOT = [46, 102];
-// from tools/tall/pose.py, for each side frame (stand, walk, strike, cast) of the man and the woman: the hand that holds the weapon,
+// from tools/tall/pose.py, for each frame of each body: the hand that holds the weapon,
 // less the foot and over 1.5, and the neck in the cell
-const TALL_HAND = [[[6.1,-33.8],[6.1,-33.8],[6.1,-33.8],[6.1,-33.8],[-5.2,-31.2],[-5.2,-30.3],[-5.2,-29.5],[-5.2,-29.5],[-5.2,-29.5],[-5.2,-29.5],[-5.2,-29.5],[-5.2,-30.3],[-5.2,-31.2],[-5.2,-31.2],[-5.2,-31.2],[-5.2,-31.2],[-13.9,-50.3],[24.3,-40.7],[10.4,-23.4],[-5.2,-29.5],[3.5,-45.1],[29.5,-45.9],[24.3,-42.5],[28.6,-40.7]],[[-6.1,-28.6],[-6.1,-28.6],[-6.1,-28.6],[-6.1,-28.6],[2.6,-29.5],[0.9,-29.5],[-3.5,-29.5],[-3.5,-29.5],[-6.1,-28.6],[-8.7,-28.6],[-10.4,-29.5],[-9.5,-29.5],[-6.9,-29.5],[-4.3,-29.5],[-4.3,-29.5],[0.0,-29.5],[-13.9,-37.3],[27.7,-36.4],[22.5,-24.3],[-6.9,-29.5],[-4.3,-45.9],[26.0,-41.6],[20.8,-43.3],[27.7,-36.4]]];
-const TALL_HEAD = [[[47,29],[49,29],[49,29],[49,29],[52,29],[54,30],[54,32],[54,30],[51,30],[50,30],[49,32],[49,30],[49,29],[50,29],[51,28],[52,28],[52,38],[55,36],[52,37],[50,30],[49,29],[56,30],[55,36],[58,40]],[[50,30],[50,30],[50,30],[50,29],[41,32],[42,32],[42,30],[47,29],[49,32],[50,33],[51,32],[50,32],[50,30],[46,29],[40,30],[42,32],[54,37],[62,45],[62,44],[50,30],[55,36],[59,34],[60,41],[62,45]]];
-const tallPalm = (nu, col) => { const h = TALL_HAND[nu ? 1 : 0][col]; return [Math.round(TALL_FOOT[0] + h[0] * TALL_K), Math.round(TALL_FOOT[1] + h[1] * TALL_K)]; };
-const tallHand = (L, pose, f) => L && L.art !== undefined ? [2.7, -21.3] : TALL_HAND[L && L.g === 'nu' ? 1 : 0][pose === 'walk' ? 4 + f % 12 : pose === 'strike' ? 16 + f : pose === 'cast' ? 20 + f : f % 4];
+const TALL_HAND = [[[6.1,-33.8],[6.1,-33.8],[6.1,-33.8],[6.1,-33.8],[-5.2,-31.2],[-5.2,-30.3],[-5.2,-29.5],[-5.2,-29.5],[-5.2,-29.5],[-5.2,-29.5],[-5.2,-29.5],[-5.2,-30.3],[-5.2,-31.2],[-5.2,-31.2],[-5.2,-31.2],[-5.2,-31.2],[-13.9,-50.3],[24.3,-40.7],[24.3,-42.5],[-5.2,-29.5],[3.5,-45.1],[29.5,-45.9],[24.3,-42.5],[28.6,-40.7]],[[-6.1,-28.6],[-6.1,-28.6],[-6.1,-28.6],[-6.1,-28.6],[2.6,-29.5],[0.9,-29.5],[-3.5,-29.5],[-3.5,-29.5],[-6.1,-28.6],[-8.7,-28.6],[-10.4,-29.5],[-9.5,-29.5],[-6.9,-29.5],[-4.3,-29.5],[-4.3,-29.5],[0.0,-29.5],[-13.9,-37.3],[27.7,-36.4],[22.5,-24.3],[-6.9,-29.5],[-4.3,-45.9],[26.0,-41.6],[20.8,-43.3],[27.7,-36.4]],[[1.4,-33.9],[-1.9,-31.4],[-0.1,-32.9],[2.8,-29.7],[-12.4,-30.3],[-12.4,-30.3],[-10.0,-29.7],[-12.7,-30.1],[-12.1,-31.0],[-10.0,-31.4],[-9.5,-30.8],[-9.6,-31.2],[-11.3,-31.6],[-12.2,-31.1],[-12.5,-30.2],[-11.9,-31.2],[-14.4,-49.4],[32.1,-37.7],[14.2,-26.7],[-14.4,-49.4],[2.8,-32.7],[32.1,-37.7],[32.1,-37.7],[32.1,-37.7]],[[-10.0,-22.5],[-10.8,-21.8],[-11.7,-31.8],[-14.1,-33.1],[10.6,-30.2],[13.5,-30.6],[8.0,-26.9],[2.6,-25.6],[-5.3,-25.6],[-3.8,-27.5],[-10.7,-26.8],[-10.5,-27.3],[-10.6,-25.9],[3.3,-26.3],[-6.5,-26.7],[3.7,-29.2],[-20.8,-35.5],[15.0,-26.2],[15.0,-26.2],[-20.8,-35.5],[-4.0,-24.5],[15.0,-26.2],[15.0,-26.2],[15.0,-26.2]],[[12.4,-35.8],[12.5,-38.5],[12.8,-41.2],[12.5,-38.6],[2.2,-33.3],[1.2,-26.3],[1.1,-26.9],[1.6,-32.3],[1.5,-27.6],[0.9,-40.7],[-0.7,-24.8],[3.2,-33.8],[3.0,-43.6],[1.4,-30.1],[2.9,-27.6],[3.8,-22.7],[0.5,-37.6],[34.1,-44.9],[10.2,-35.8],[-3.5,-43.9],[3.1,-28.1],[34.1,-44.9],[34.1,-44.9],[34.1,-44.9]]];
+const TALL_HEAD = [[[47,29],[49,29],[49,29],[49,29],[52,29],[54,30],[54,32],[54,30],[51,30],[50,30],[49,32],[49,30],[49,29],[50,29],[51,28],[52,28],[54,38],[55,36],[55,36],[50,30],[49,29],[56,30],[55,36],[58,40],[47,53],[47,54]],[[52,30],[52,30],[52,30],[51,29],[43,32],[43,32],[43,30],[49,29],[51,32],[51,33],[52,32],[51,32],[51,30],[47,29],[41,30],[43,32],[54,37],[66,45],[68,44],[51,30],[58,36],[60,34],[63,41],[66,45],[52,54],[52,55]],[[51,28],[50,28],[49,28],[49,29],[47,30],[46,30],[47,29],[47,28],[49,28],[55,28],[58,30],[55,29],[50,28],[47,27],[45,28],[45,27],[50,36],[66,49],[59,38],[50,36],[54,38],[66,49],[66,49],[66,49],[51,52],[51,53]],[[51,30],[51,29],[51,30],[51,29],[55,34],[59,37],[56,38],[54,37],[49,34],[52,34],[59,36],[63,38],[62,38],[55,36],[49,33],[52,32],[58,38],[64,38],[64,38],[58,38],[49,32],[64,38],[64,38],[64,38],[51,54],[51,55]],[[49,29],[47,30],[47,30],[47,30],[52,32],[56,32],[58,32],[55,30],[54,30],[51,33],[50,28],[50,29],[51,29],[52,32],[54,34],[54,32],[54,37],[52,36],[56,44],[54,41],[50,33],[52,36],[52,36],[52,36],[49,53],[49,54]]];
+const tallPalm = (b, col) => { const h = TALL_HAND[b][col]; return [Math.round(TALL_FOOT[0] + h[0] * TALL_K), Math.round(TALL_FOOT[1] + h[1] * TALL_K)]; };
+const tallHand = (L, pose, f) => TALL_HAND[L ? tallBody(L) : 0][pose === 'walk' ? 4 + f % 12 : pose === 'strike' ? 16 + f : pose === 'cast' ? 20 + f : f % 4];
 const TALL_CUT = [-2.3, -.1, 1, -2.19]; // the blade's slant through a strike
 const TQ = [];
 // o: a beast, with how it leans and stretches (rot, kx, ky) and how solid it is (al)

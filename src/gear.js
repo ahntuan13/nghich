@@ -25,7 +25,7 @@
       { plate: ['#5a4008', '#a07810', '#e0b428', '#fff088'], chest: 2, hem: '#e8c040', belt: '#fff088', ribbon: ['#a07810', '#f0c830'], gem: '#40e090' }, [.18], { def: .1 }],
     ['U Minh Quỷ Bào', 'g6', [3, 1], 'Bào đỏ đen của Thi Âm Tông, gai xương trên vai.',
       { robe: R('#1c0608', '#330a0e', '#4e1016', '#6e181e', '#92242a'), inner: R('#1a1014', '#2a1a20', '#40262e'), trim: R('#0a0406', '#14080a', '#200c10', '#301218'), sash: R('#14080a', '#2a0c10', '#4a1418'), lower: R('#14060a', '#240a0e', '#360e14', '#4a141a'), collar: '#a8303a', tassel: '#e04a4a' },
-      { plate: ['#2a2024', '#5a4a4e', '#8a7a7c', '#d8ccc4'], spikes: 1, hem: '#8a1820', belt: '#c8b8b0', tails: '#6a1018', wisps: '#e0303a' }, [.2], { def: .1, kill: .04, mpr: .2 }],
+      { plate: ['#2a2024', '#5a4a4e', '#8a7a7c', '#d8ccc4'], spikes: 1, cape: ['#0e0608', '#1e0c10', '#6a1018'], hem: '#8a1820', belt: '#c8b8b0', tails: '#6a1018', wisps: '#e0303a' }, [.2], { def: .1, kill: .04, mpr: .2 }],
     ['Thiên Cương Chiến Giáp', 'g7', [3, 3], 'Chiến giáp đồng nâu cổ lông thú, ngọc lục trước ngực.',
       { robe: R('#2a1a0e', '#442c18', '#604022', '#7e562e', '#9c6e3c'), inner: R('#14402c', '#1e6044', '#2c845c'), trim: R('#1a1008', '#2c1c0e', '#402a14', '#563a1c'), sash: R('#14402c', '#1e6044', '#2c845c'), lower: R('#0e2a1e', '#163e2c', '#1e523a', '#28684a'), collar: '#d8c8a8', tassel: '#2c845c' },
       { plate: ['#3a240c', '#6e4818', '#a87428', '#e0ac50'], big: 1, chest: 2, hem: '#a87428', belt: '#e0ac50', fur: ['#8a7a64', '#d8ccb4'], gem: '#3ae0a0' }, [.22], { def: .16, reflect: .15 }],
@@ -37,7 +37,7 @@
       { petals: ['#1a7a58', '#40c090', '#c0ffe0'], hem: '#e8c858', belt: '#f0d878', ribbon: ['#1a8a64', '#60e0a8'], gem: '#60ffc0' }, [.27], { dodge: .15, def: .12, mpr: .2 }],
     ['Huyết Sát Ma Bào', 'g10', [4, 2], 'Ma bào đỏ đen của Huyết Luyện Tông.',
       { robe: R('#0e0406', '#1e070a', '#320a0e', '#4a0e12', '#681418'), inner: R('#5a0a0e', '#8a1418', '#c02428'), trim: R('#4a060a', '#780c10', '#a81a1c', '#d83428'), sash: R('#5a0608', '#960e10', '#d02018'), lower: R('#0a0204', '#160506', '#24080a', '#360c10'), collar: '#d83428', tassel: '#ff4a30' },
-      { plate: ['#1a0406', '#480c10', '#881a1c', '#e05040'], big: 1, spikes: 1, chest: 1, hem: '#c01c20', belt: '#e03828', tails: '#90101a', wisps: '#ff3030', gem: '#ff5040' }, [.29], { def: .15, kill: .05 }],
+      { plate: ['#1a0406', '#480c10', '#881a1c', '#e05040'], big: 1, spikes: 1, chest: 1, hem: '#c01c20', belt: '#e03828', tails: '#90101a', wisps: '#ff3030', gem: '#ff5040', cape: ['#1a0406', '#3a0a0e', '#a01a1c'] }, [.29], { def: .15, kill: .05 }],
     ['Cực Cảnh Huyết Y', 'g11', [5, 0], 'Huyết y đỏ thắm, lụa máu bay quanh thân.',
       { robe: R('#3a0408', '#68080e', '#981016', '#c81c20', '#f04038'), inner: R('#2a0a0c', '#481014', '#6a1a1e'), trim: R('#1a0204', '#2e0608', '#480a0e', '#661014'), sash: R('#14080a', '#2a1014', '#44181c'), lower: R('#2a0306', '#4a060a', '#700a10', '#980e14'), collar: '#f0c860', tassel: '#ffd870' },
       { hem: '#f0b848', belt: '#f0c860', tails: '#d01a20', ribbon: ['#90060c', '#f03030'], wisps: '#ff6050', gem: '#ffd060', cuff: '#2a1014' }, [.33], { def: .18, reflect: .15 }],
@@ -49,13 +49,13 @@
       { halo: ['#e8c448', '#fff8c0'], frost: '#fff4a0', hem: '#e8c448', belt: '#fff0a0', ribbon: ['#202a74', '#e8c448'], gem: '#80e0ff' }, [.33], { mp: .3, def: .18, dodge: .12, mpr: .3 }],
     ['Hư Không Đạo Bào', 'g14', [6, 0], 'Đạo bào hư không, hai vành nguyệt xanh sau lưng.',
       { robe: R('#061018', '#0e2034', '#183452', '#244c74', '#346a98'), inner: R('#2a6a8a', '#48a0c0', '#88e0f0'), trim: R('#04202c', '#083848', '#105868', '#1c8090'), sash: R('#0a4a60', '#147890', '#2cb0c8'), lower: R('#040a12', '#081422', '#102238', '#183250'), collar: '#a0f4ff', tassel: '#40e0f0' },
-      { moon: ['#1c8090', '#80f0ff'], plate: ['#0c2838', '#1c5068', '#3c8ca8', '#b0f0ff'], frost: '#c8f8ff', hem: '#48d0e8', belt: '#a0f4ff', tails: '#1c7088', gem: '#c0ffff' }, [.34], { dodge: .18, def: .22, reflect: .15 }],
+      { moon: ['#1c8090', '#80f0ff'], cape: ['#081826', '#12304a', '#2cb0c8'], plate: ['#0c2838', '#1c5068', '#3c8ca8', '#b0f0ff'], frost: '#c8f8ff', hem: '#48d0e8', belt: '#a0f4ff', tails: '#1c7088', gem: '#c0ffff' }, [.34], { dodge: .18, def: .22, reflect: .15 }],
   ];
   // where each goes in OUTFITS: the seven of the first batch over the old realm robes; of the second, three over the next
   // realm robes and four after the sect uniforms (new places, so nobody's saved choice moves)
   const SLOT = [2, 3, 4, 5, 6, 7, 8, 9, 24, 25, 10, 26, 27, 11];
   ROBES_N.forEach(([n, key, at, line, look, mark, st, gift], i) => {
-    LOOK[key] = { ...look, gear: { ...mark, icon: i } };
+    LOOK[key] = { ...look, cut: key === 'g7' || key === 'g12' ? 'vo' : '', gear: { ...mark, icon: i } };
     OUTFITS[SLOT[i]] = [n, key, at, line];
     OUT_ST[SLOT[i]] = [st[0], st[1], st[2], gift];
   });
@@ -65,7 +65,7 @@
   const IMG = tallImg('gear');
   const piece = (x, y, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d'); if (IMG.complete && IMG.naturalWidth) q.drawImage(IMG, x, y, w, h, 0, 0, w, h); return c; };
   const cache = {}, mem = (k, f) => IMG.complete && IMG.naturalWidth ? cache[k] || (cache[k] = f()) : f();
-  window.gearRobeIcon = key => LOOK[key] && LOOK[key].gear && mem('r' + key, () => piece(LOOK[key].gear.icon * 34, 96, 34, 34));
+  window.gearRobeIcon = key => LOOK[key] && LOOK[key].gear && LOOK[key].gear.icon !== undefined && mem('r' + key, () => piece(LOOK[key].gear.icon * 34, 96, 34, 34));
 
   // [key, name, grade, kind, line, [r, s], price in bạc, hold, grip from the butt, height, gifts]
   const WEPS7 = [
@@ -102,38 +102,47 @@
   window.weaponSmall = k => !W[k] ? s4(k) : art(k, .55);
   window.heldWeapon = k => { const w = W[k]; if (!w) return h4(k); const c = w.col; return { img: art(k, 1), grip: w.grip, kind: w.kind, grade: w.i < 2 ? 1 : w.i < 4 ? 2 : w.i < 10 ? 3 : 4, col: [c, c, c] }; };
 }
-// the marks of a robe on the tall figure, placed from the part map of the frame (so every pose and both sexes carry them)
-function tallGear(c, m, sx, sy, view) {
-  const M = tallPixels('tall_map'), W = TALL.FW, H = TALL.FH, q = c.getContext('2d');
-  const part = (x, y) => { const i = ((sy + y) * M.w + sx + x) * 4; return M.d[i + 3] ? M.d[i] / 20 | 0 : 0; };
-  const robe = p => p === 3 || p === 4 || p === 5 || p === 6;
-  const span = y => { let l = -1, r = -1; for (let x = 0; x < W; x++) if (robe(part(x, y))) { if (l < 0) l = x; r = x; } return [l, r]; };
-  let top = -1; for (let y = 34; y < H - 30 && top < 0; y++) { const [l, r] = span(y); let n = 0; for (let x = 0; x < W; x++) if (robe(part(x, y))) n++; if (l >= 0 && r - l >= 13 && n >= 8) top = y; } // the shoulders; the hair above holds stray cloth pixels
-  if (top < 0) return c;
-  let belt = -1; for (let y = top + 6; y < H - 20 && belt < 0; y++) { let n = 0; for (let x = 0; x < W; x++) if (part(x, y) === 6) n++; if (n >= 4) belt = y; }
-  if (belt < 0) belt = top + 18;
-  const [l, r] = span(top + 2), cx = Math.round((l + r) / 2), side = view === 2, front = view === 0;
-  const px = (x, y, col, w = 1, h = 1) => { q.fillStyle = col; q.fillRect(x, y, w, h); };
-  const over = (x, y, col) => { if (x >= 0 && x < W && y >= 0 && y < H && robe(part(x, y))) px(x, y, col); };
+// the older robes, drawn on the body as their lines in OUTFITS describe them (Ahn 31/12: áo mặc trên người)
+{
+  const GOLD = ['#5a4008', '#a07810', '#e0b428', '#fff088'], SILV = ['#23262c', '#5c636e', '#9aa4b0', '#eef2f6'], RED = ['#2a0406', '#6a0c10', '#b42420', '#f07850'];
+  const MARK = { y1: { cuff: '#22252a' }, o5: { cuff: '#901818', belt: '#e05040' }, o9: { hem: '#c8d8c0', frost: '#8ac09a' }, o12: { hem: '#d8b048', frost: '#d8b048' }, o1: { hem: '#b8c4d4', belt: '#ffffff', frost: '#a8b8cc' }, o0: { hem: '#c8c8dc', frost: '#e8e4f8' },
+    o4: { hem: '#5a90d0', belt: '#ffe080', gem: '#60a0ff' }, o14: { hem: '#e0b040', belt: '#ffe080' }, o15: { plate: SILV, hem: '#9aa4b0', belt: '#eef2f6' }, o11: { hem: '#70b8e8', frost: '#8ad0ff', ribbon: ['#5a9acc', '#c8ecff'], gem: '#60ffd0' }, o10: { plate: GOLD, chest: 1, hem: '#e0b428', belt: '#fff088' },
+    o3: { plate: SILV, big: 1, chest: 1, hem: '#5a5a68', belt: '#eef2f6', cape: ['#16161c', '#2a2a34', '#9aa4b0'] }, o6: { hem: '#e0b428', belt: '#ffe080' }, o2: { hem: '#e0b428', belt: '#ffe080', frost: '#c89a30' }, o8: { plate: GOLD, chest: 2, belt: '#fff088' }, o7: { plate: RED, spikes: 1, hem: '#c83020', frost: '#e8a030', tails: '#b42420' },
+    rb3: { hem: '#e0b428', belt: '#ffe080' }, rb4: { hem: '#e0b428', belt: '#ffe080' }, uf_hangnhac: { hem: '#d8e4f0' }, uf_huyendao: { hem: '#e0b428', belt: '#ffe080' }, uf_thiam: { hem: '#50b890', belt: '#a0f0d0' } };
+  for (const k in MARK) if (LOOK[k]) LOOK[k].gear = MARK[k];
+  for (const k of ['hero', 'y1', 'o5', 'o8']) LOOK[k].cut = 'vo';
+}
+// the marks of a robe on the tall figure, placed from the part map and the neck of the frame, so every pose and every body carries them;
+// the figure stands three quarters, its near shoulder on the left. Behind it hang the cape, silks, halo and moons
+function tallGear(c, m, sx, sy, back) {
+  const M = tallPixels('tall_map'), W = TALL.FW, H = TALL.FH, q = c.getContext('2d'), col = sx / W, [nx, ny] = TALL_HEAD[sy / H][col], ph = col < 4 ? col * 1.57 : col * 1.047, wind = col < 4 ? 3 : col < 16 ? 11 : 15;
+  const part = (x, y) => { const i = ((sy + y) * M.w + sx + x) * 4; return x >= 0 && x < W && y >= 0 && y < H && M.d[i + 3] ? M.d[i] / 20 | 0 : 0; };
+  const robe = p => p === 3 || p === 4 || p === 6;
+  const px = (x, y, k, w = 1, h = 1) => { q.fillStyle = k; q.fillRect(Math.round(x), Math.round(y), w, h); };
+  const over = (x, y, k) => { x = Math.round(x); y = Math.round(y); if (robe(part(x, y))) px(x, y, k); };
   const behind = f => { q.save(); q.globalCompositeOperation = 'destination-over'; f(); q.restore(); };
-  if (m.chest) for (let y = top + 3; y < belt - 1; y++) { const [a, b] = span(y), half = side ? 4 : m.chest > 1 ? 7 : 6; for (let x = Math.max(a + 2, cx - half); x <= Math.min(b - 2, cx + half); x++) { const s = (x + (y >> 1) * 2) % 4; if (y % 2 === 0) over(x, y, s ? m.plate[2] : m.plate[3]); else over(x, y, s === 2 ? m.plate[0] : m.plate[1]); } }
-  if (m.hem) { for (let x = 0; x < W; x++) for (let y = H - 2; y > belt + 8; y--) { const p = part(x, y); if (p === 3 || p === 4) { px(x, y - 1, m.hem, 1, 2); break; } } }
-  if (m.belt) { for (let x = 0; x < W; x++) if (part(x, belt) === 6) px(x, belt, m.belt); if (front) { px(cx - 1, belt - 1, m.belt, 3, 4); } }
-  if (m.cuff) for (let y = belt - 4; y < belt + 3; y++) { const [a, b] = span(y); if (a >= 0) { px(a, y, m.cuff, 3, 1); if (!side) px(b - 2, y, m.cuff, 3, 1); } }
-  if (m.gem && front) { px(cx - 1, top + 8, '#1a1408', 4, 5); px(cx, top + 9, m.gem, 2, 3); px(cx, top + 9, '#ffffff'); }
-  if (m.frost) for (const [dx, dy] of [[-6, 9], [4, 15], [-3, 27], [7, 31], [-8, 36], [2, 40]]) over(cx + dx, top + dy, m.frost);
-  if (m.tails && !side) for (const d of [-3, 2]) { for (let k = 0; k < 20; k++) px(cx + d + (k > 10 ? Math.sign(d) : 0), belt + 3 + k, k % 6 === 5 ? m.belt || m.tails : m.tails, 2, 1); }
-  if (m.plate) { const P = m.plate, big = m.big ? 1 : 0, ends = side ? [[cx, 1]] : [[l + 1, -1], [r - 1, 1]];
-    for (const [ex, d] of ends) { const w = 9 + big * 2, x0 = Math.round(ex - w / 2 + d), y0 = top - 2 - big;
-      px(x0 + 1, y0, '#140e0a', w - 2, 1); px(x0, y0 + 1, '#140e0a', w, 6 + big);
-      px(x0 + 1, y0 + 1, P[3], w - 2, 1); px(x0 + 1, y0 + 2, P[2], w - 2, 2); px(x0 + 1, y0 + 4, P[1], w - 2, 1); px(x0 + 1, y0 + 5, P[2], w - 2, 1); px(x0 + 1, y0 + 6, P[0], w - 2, 1 + big);
-      if (m.spikes || m.big) for (const k of m.spikes ? [1, 4, 7] : [2, 7]) { const hx = x0 + (d < 0 ? k : w - 1 - k), n = m.spikes ? 4 : 3; for (let j = 1; j <= n; j++) px(hx + (j > 2 ? d : 0), y0 - j, P[j === n ? 3 : 2], j < 2 ? 2 : 1, 1); } } }
-  if (m.fur) { const F = m.fur, half = side ? 6 : 9; for (let x = -half; x <= half; x++) { if (!side && front && Math.abs(x) < 3) continue; const y = top - 1 + (Math.abs(x) > half - 3 ? 1 : 0); px(cx + x, y, F[x & 1], 1, 3 + (x & 1)); } }
-  if (m.ribbon) behind(() => { const [a, b] = m.ribbon; for (const d of side ? [-1] : [-1, 1]) for (let k = 0; k <= 40; k++) { const t = k / 40, x = Math.round(cx + d * (5 + Math.sin(t * 2.6) * 15)), y = Math.round(top - 1 + t * t * 40 - Math.sin(t * 3.14) * 12); px(x, y, t % .2 < .1 ? b : a, 2, 2); } });
-  if (m.wisps) behind(() => { for (const [dx, dy, n] of [[-15, 14, 6], [14, 6, 8], [-13, 40, 7], [15, 34, 5], [-9, 2, 4]]) for (let j = 0; j < n; j++) px(cx + dx + (j % 3) - 1, top + dy - j, j < 2 ? m.wisps : '#7a1018', j < n - 2 ? 2 : 1, 1); });
-  if (m.petals) for (const [ex, d] of side ? [[cx, 1]] : [[l + 1, -1], [r - 1, 1]]) { const P = m.petals; for (const [dx, h] of [[-4, 4], [0, 6], [4, 4]]) for (let j = 0; j < h; j++) { const w = j < 2 ? 3 : j < h - 1 ? 2 : 1; px(ex + dx + (dx ? Math.sign(dx) * (j >> 1) : 0) - (w >> 1) + d, top + 3 - j, j === h - 1 ? P[2] : j < 2 ? P[0] : P[1], w, 1); } }
-  if (m.bolts) behind(() => { for (const [x0, y0, d] of [[-16, 2, -1], [15, 10, 1], [-14, 30, -1], [14, 36, 1]]) { let x = cx + x0, y = top + y0; for (let j = 0; j < 9; j++) { px(x, y, j % 4 ? m.bolts[0] : m.bolts[1], 2, 1); y++; x += (j % 4 < 2 ? d : -d); } } });
-  if (m.halo) behind(() => { const [a, b] = m.halo, hy = top - 16; for (let k = 0; k < 48; k++) { const t = k / 48 * 6.283; px(Math.round(cx + Math.cos(t) * (side ? 8 : 15)), Math.round(hy + Math.sin(t) * 15), k % 6 ? a : b, k % 6 ? 1 : 2, k % 6 ? 1 : 2); } for (let k = 0; k < 8; k++) { const t = k / 8 * 6.283; px(Math.round(cx + Math.cos(t) * (side ? 10 : 18)), Math.round(hy + Math.sin(t) * 18), b, 2, 2); } });
-  if (m.moon) behind(() => { const [a, b] = m.moon; for (const d of side ? [-1] : [-1, 1]) for (let k = 0; k <= 30; k++) { const t = k / 30, an = -1.5 + t * 2.6, x = cx + d * (6 + Math.cos(an) * 14), y = top - 4 + Math.sin(an) * 15, w = 1 + Math.round(Math.sin(t * 3.14) * 3); px(Math.round(d > 0 ? x : x - w), Math.round(y), t > .25 && t < .75 ? b : a, w, 2); } });
+  const top = ny + 1, cx = nx - 2, INK = '#120c0c'; let belt = 0; for (let y = top + 10; y < H - 18 && !belt; y++) { let n = 0; for (let x = cx - 14; x < cx + 14; x++) if (part(x, y) === 6) n++; if (n >= 5) belt = y; } belt = belt || top + 24;
+  let sh = cx; while (sh > cx - 13 && robe(part(sh - 1, top + 5))) sh--; // the near shoulder's edge
+  // a strip of cloth streaming from (x, y): long, wide, dark and light side
+  const silk = (x, y, len, w, a, b, d = 0) => { for (let k = len; k >= 0; k--) { const t = k / len, X = x - wind * 1.5 * t ** 1.3 - 2.5 * Math.sin(t * 5 + ph + d) * t, ww = Math.max(1, Math.round(w * (1 - t * .55))); px(X, y + k, b, 1, 1); px(X + 1, y + k, a, ww, 1); px(X + 1 + ww, y + k, INK); px(X - 1, y + k, INK); } };
+  if (m.chest && !back) for (let y = top + 4; y < belt - 1; y++) for (let x = cx - 5; x <= cx + 8; x++) { const s = (x + (y >> 1) * 2) % 4, e = x === cx - 5 || x === cx + 8 || y === belt - 2; over(x, y, e ? m.plate[0] : y % 2 ? m.plate[s === 2 ? 0 : 1] : m.plate[s ? 2 : 3]); }
+  if (m.hem && sy !== BODY.tunic * H) for (let x = 0; x < W; x++) for (let y = H - 2; y > belt + 8; y--) { const p = part(x, y); if (p === 3) { px(x, y - 1, m.hem, 1, 2); if (x % 5 < 2) over(x, y - 4 - (x % 5), m.hem); break; } }
+  if (m.belt) { for (let x = cx - 14; x < cx + 16; x++) if (part(x, belt) === 6) px(x, belt, m.belt); if (!back && part(cx + 4, belt) === 6) { px(cx + 2, belt - 1, INK, 5, 5); px(cx + 3, belt, m.belt, 3, 3); px(cx + 4, belt + 1, m.gem || INK); } }
+  if (m.cuff) { const [a, b] = tallPalm(sy / H, Math.min(col, 23)); for (let y = b - 7; y < b - 2; y++) for (let x = a - 6; x < a + 6; x++) over(x, y, m.cuff); }
+  if (m.frost) for (const [dx, dy] of [[-6, 9], [4, 15], [-3, 27], [7, 33], [-7, 38], [2, 44], [-2, 54], [6, 50]]) { over(cx + dx, top + dy, m.frost); over(cx + dx - 1, top + dy + 1, m.frost); over(cx + dx + 1, top + dy + 1, m.frost); over(cx + dx, top + dy + 2, m.frost); }
+  if (m.gem && !back && robe(part(cx + 2, top + 11))) { px(cx + 1, top + 9, INK, 4, 5); px(cx + 2, top + 10, m.gem, 2, 3); px(cx + 2, top + 10, '#ffffff'); }
+  // shoulder plates: three rounded lames over the near arm, the rim of the far one
+  const lames = (x0, w, n) => { const P = m.plate; for (let k = n - 1; k >= 0; k--) { const y = top + 1 + k * 3, xx = x0 - k, ww = w - (k ? 1 : 2); for (let j = 0; j < 4; j++) { const cut = j === 0 ? 1 : 0; px(xx + cut, y + j, INK, ww - cut * 2, 1); } px(xx + 1, y, P[3], ww - 2); px(xx + 1, y + 1, P[2], ww - 2); px(xx + 1, y + 2, P[1], ww - 2); px(xx + ww - 3, y + 1, P[1], 2); px(xx + 2, y + 1, P[3], 2); } };
+  if (m.plate) { const w = m.big ? 14 : 12; lames(cx + 5, m.big ? 9 : 7, m.big ? 2 : 1); lames(sh - 2, w, m.big ? 4 : 3);
+    if (m.spikes) for (const [k, n] of [[1, 5], [5, 7], [9, 5]]) for (let j = 0; j < n; j++) { px(sh - 1 + k - (j >> 1), top - j, m.plate[j > n - 3 ? 3 : 2], j < 2 ? 3 : j < n - 2 ? 2 : 1); px(sh + 1 + k - (j >> 1) - (j > n - 3 ? 1 : 0), top - j, m.plate[0]); } }
+  if (m.petals) for (const [dx, h, d] of [[1, 6, -1], [5, 9, 0], [9, 6, 1]]) for (let j = 0; j < h; j++) { const w = j < 2 ? 4 : j < h - 2 ? 3 : 1, X = sh + dx + (d * j >> 1) - (w >> 1); px(X - 1, top + 5 - j, m.petals[0]); px(X, top + 5 - j, m.petals[j > h - 3 ? 2 : 1], w); px(X + w, top + 5 - j, m.petals[0]); }
+  if (m.fur) for (let x = -10; x <= 9; x++) { const y = top - 2 + (x * x >> 5), h = 5 + ((x * 7 & 3) >> 1); if (!back && x > 3 && x < 6) continue; px(cx + x, y, m.fur[(x & 3) === 1 ? 0 : 1], 1, h); px(cx + x, y + h, m.fur[0]); }
+  if (m.tails) behind(() => { silk(cx - 3, belt + 1, 30, 3, m.tails, m.belt || m.tails); silk(cx - 7, belt + 1, 24, 3, m.tails, m.tails, 1.2); });
+  if (m.ribbon) { const [a, b] = m.ribbon; behind(() => { silk(sh + 4, top + 1, 46, 3, b, a); silk(sh, top + 3, 38, 3, b, a, 1.4); }); for (let k = 0; k <= 15; k++) { const x = sh + 1 + k, y = top + 2 + Math.round(Math.sin(k / 15 * 3.14) * 5) + (back ? 0 : k >> 2); over(x, y, b); over(x, y + 1, b); over(x, y + 2, a); } }
+  if (m.cape) behind(() => { const [a, b, e] = m.cape, len = 60; for (let k = 0; k <= len; k++) { const t = k / len, y = top + 1 + k; if (y > 95) break; const L0 = sh - 1 - wind * .9 * t ** 1.4 - 4 * t - 1.6 * Math.sin(t * 5 + ph) * t, R0 = cx + 8 - 3 * t; for (let x = Math.round(L0); x <= R0; x++) { const u = x - Math.round(L0); px(x, y, u === 0 || k === len ? INK : u < 3 || k > len - 3 ? e : (u + (k >> 4)) % 6 < 2 ? a : b); } } });
+  if (m.wisps) behind(() => { for (const [dx, dy, n] of [[-18, 20, 9], [15, 10, 10], [-15, 46, 9], [17, 40, 7], [-11, 2, 6]]) for (let j = 0; j < n; j++) { const x = cx + dx + Math.sin(j * .8 + ph) * 2; px(x, top + dy - j, j < 3 ? m.wisps : '#8a1820', j < 3 ? 3 : j < n - 2 ? 2 : 1); } });
+  if (m.bolts) behind(() => { for (const [x0, y0, d] of [[-17, 2, -1], [16, 8, 1], [-16, 34, -1], [15, 38, 1]]) { let x = cx + x0, y = top + y0; for (let j = 0; j < 12; j++) { px(x, y, m.bolts[1]); px(x + 1, y, m.bolts[0]); y++; x += (j + col) % 5 < 3 ? d : -d * 2; } } });
+  if (m.halo) behind(() => { const hx = nx + 1, hy = ny - 12; for (let y = -19; y <= 19; y++) for (let x = -19; x <= 19; x++) { const r = Math.hypot(x, y), a = (Math.atan2(y, x) / 6.283 * 12 + 12) % 1; if (r > 14.5 && r < 16.5) px(hx + x, hy + y, r < 15.5 ? m.halo[1] : m.halo[0]); else if (r >= 16.5 && r < 19.5 && a < .16) px(hx + x, hy + y, m.halo[1]); } });
+  if (m.moon) behind(() => { for (const d of [-1, 1]) for (let y = -22; y <= 22; y++) for (let x = 0; x <= 24; x++) { const o = Math.hypot(x, y), n = Math.hypot(x + 7, y); if (o < 22 && n > 21.5) px(cx + d * (x + 1), top + 8 + y, o > 20.6 ? m.moon[0] : m.moon[1]); } });
   return c;
 }
