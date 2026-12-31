@@ -13,7 +13,7 @@ const lvPow = L => L <= 10 ? 1 + (L - 1) / 2 : L - 5;
 const heroLvOf = (r, s) => r === 0 ? 1 : r === 1 ? s + 1 : 11 + (r - 2) * 4 + s;
 console.assert(lvPow(1) === 1 && lvPow(10) === 5.5 && lvPow(11) === 6 && heroLvOf(1, 9) === 10 && heroLvOf(2, 3) === 14, 'levels');
 const nextOf = (r, s) => s + 1 < SUBS[r] ? [r, s + 1] : r + 1 < RLM.length ? [r + 1, 0] : null;
-const STONES = { 2: [300, 600, 1000, 1500], 3: [2000, 3000, 4000, 5000], 4: [6000, 9000, 12000, 15000], 5: [20000, 30000, 40000, 50000], 6: [60000, 90000, 120000, 150000], 7: [200000, 300000, 400000, 500000] };
+const STONES = { 2: [1200, 1500, 1700, 2000], 3: [2000, 3000, 4000, 5000], 4: [6000, 9000, 12000, 15000], 5: [20000, 30000, 40000, 50000], 6: [60000, 90000, 120000, 150000], 7: [200000, 300000, 400000, 500000] };
 // what breaking out of (r, s) asks: spirit stones, items, and the bolts of a tribulation when it opens a new realm
 function cost(r, s) {
   if (r === 0) return { stone: 0, items: { dankhi: 1 }, kiep: 0 }; // the first step out of mortality draws no bolt (Ahn 26/12)
@@ -35,6 +35,10 @@ const medRate = (r, s) => r === 1 ? needTv(r, s) / (MIN1[s] * 60 * 10) : needTv(
 const KILL_TV = 2;
 const killTv = (r, s, L) => Math.max(1, Math.round((r === 1 ? needTv(r, s) * .7 / (MIN1[s] * KPM) : medRate(r, s) * 10) * Math.min(1.5, Math.max(.3, lvPow(L) / lvPow(heroLvOf(r, s)))) * KILL_TV));
 console.assert(MIN1.reduce((a, b) => a + b) === 74 && killTv(1, 0, 1) === Math.round(needTv(1, 0) * .7 / (5 * KPM) * KILL_TV), 'pacing');
+
+// linh thạch from one beast (Ahn 31/12: rơi nhiều quá, đột phá dễ quá): three in ten carry some, a king always does and holds a hoard besides.
+// Filling a bar at a ground of your own level leaves you somewhat short of its breakthrough, so stones are hunted for, not piled up
+const stoneDrop = (P, king, sure) => (sure || Math.random() < .3 ? Math.round(P * (1 + Math.random() * .6)) : 0) + (king ? Math.round(P * 6) : 0);
 
 const ITEM = {
   // against the tribulation (Ahn, 25/12): up to two treasures and one pill are set before Độ Kiếp; treasures stay, Dẫn Lôi Trâm and the pills are used up
@@ -163,3 +167,5 @@ function offline(S) { if (!S.open.meditate) return 0; const h = Math.min(12 * 36
 
 // self-check of the tables
 (() => { let r = 0, s = 0, n = 0; while (true) { const c = cost(r, s); console.assert(c && c.stone >= 0, 'cost', r, s); for (const k in c.items) console.assert(ITEM[k], 'item', k); const nx = nextOf(r, s); if (!nx) break; [r, s] = nx; n++; } console.assert(n === 1 + 10 + 4 * 6 - 1, 'steps', n); })();
+// Trúc Cơ: a bar filled on beasts of your own level, one king to nineteen of them, must not pay for its own breakthrough
+for (let s = 0; s < 4; s++) { const L = heroLvOf(2, s), P = lvPow(L); let got = 0, n = 2000; for (let i = 0; i < n; i++) got += stoneDrop(P, i % 20 === 0, i % 20 === 0) / n; const kills = needTv(2, s) / (killTv(2, s, L) * 1.45); /* a king is worth ten */ console.assert(got * kills < cost(2, s).stone && got * kills > cost(2, s).stone * .5, 'stones', s, got * kills); }

@@ -31,6 +31,13 @@
 - `src/lands.js`: cây, bụi, đá, mái ngói, vũng bùn, núi xa. Bãi có `wall` được khép bằng vách đá (`LAND.cliffs`) thay cho hàng đá xếp ô; mảnh chắn quá nhỏ thì mở ra (`LAND.specks`).
 - Hai file nạp sau cùng và ghi đè hàm cũ (`itemIcon`, `weapon`, `tree`, `roof`, `pcEnv`...); mỗi file tự kiểm bằng `console.assert` lúc nạp.
 
+## Sao sáng, linh thạch, lời thoại Huyệt Phù, 31/12
+- Ngũ Hành Quy Nhất để lại ngôi sao không tắt: hiệu ứng lặp giờ có hạn (`life` ở `createFx`, xử lý chỗ `live` trong `src/index.html`).
+- Linh thạch rơi còn khoảng 30% (`stoneDrop` trong `src/rules.js`); đấu lại Phó/Chưởng môn trả 1/10 (`DUEL_AGAIN`); boss màu tím, vàng trả ít hơn (`CB_PAY`).
+- Đột phá Trúc Cơ: 300/600/1000/1500 lên 1200/1500/1700/2000 linh thạch (`STONES`). Các cảnh giới khác giữ giá. Tu vi khi hạ quái không đổi.
+- Từ Nguyên Anh trở lên chưa cân lại: bãi quái chương II chưa có nên gom linh thạch sẽ rất lâu.
+- Huyệt Phù Phái luyện phù (lời Phúc Lãng Khách, bản đồ thế giới), không còn ghi là tông ngự thú.
+
 ## Chưa làm (theo file `Tong_Hop_20_..._v7_CoSkill.xlsx`)
 - [ ] Đồ và vũ khí 15–20. Game mới tới Vấn Đỉnh: bậc Đại Thừa, Đạp Thiên cần thêm cảnh giới.
 - [ ] Bộ Ngũ Hành: phiên, phù, Ngũ Hành Châu (10 món) và trượng mẫu gốc.
