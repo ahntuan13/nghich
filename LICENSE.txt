@@ -45,8 +45,16 @@ Project Authors; Noto Serif, Copyright The Noto Project Authors; Charm, Copyrigh
 Fz Thư Pháp Giao Long (fonts/giao-long-subset.woff2), © Thái Hiếu, Fontzin.com, supplied by the game's owner for this
 private game and cut down to the letters of its titles. Its terms are Fontzin's, not the MIT license above.
 
+# Music in audio/
+- walk.mp3 (first part) and battle.mp3: "Lotus Pond" and "Dragon Dance" from Chinese Game Music by BiteMe Games
+  (https://bitemegames.itch.io/chinese-game-music), CC0 1.0.
+- By Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0
+  (https://creativecommons.org/licenses/by/4.0/): "Nu Flute" (menu.mp3), "Ripples" (walk.mp3, second part),
+  "Asian Drums" (cave.mp3), "Ishikari Lore" (surf.mp3), "Mountain Emperor" (epic.mp3).
+  Changes made: shortened, looped, faded and volume adjusted.
+
 # Ninja Adventure (pixel-boy, https://pixel-boy.itch.io/ninja-adventure-asset-pack), CC0 1.0
-Music (audio/*.ogg) and the falling-petal and rain-splash sprites in img/na/ come from it. Attribution is not required;
+The falling-petal and rain-splash sprites in img/na/ come from it. Attribution is not required;
 it is given here with thanks.
 
 # PVFX Foundry 1.4 (Pixel VFX Studio), CC0 1.0 — effect sheets in img/fx/

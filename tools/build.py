@@ -6,7 +6,6 @@ pathlib.Path('main.mjs').write_text(mod)
 subprocess.run(['/opt/npm-tools/node_modules/.bin/esbuild', 'main.mjs', '--bundle', '--format=iife', '--outfile=main.js', '--log-level=warning'], check=True)
 out = src.replace(m.group(0), lambda_ := '<script>' + pathlib.Path('main.js').read_text().replace('</script', '<\\/script') + '</script>')
 out = re.sub(r'<script src="([^"]+)"></script>', lambda k: '<script>' + (D/k.group(1)).read_text().replace('</script', '<\\/script') + '</script>', out)
-out = out.replace('<script>' + (D/'audio.js').read_text().replace('</script', '<\\/script') + '</script>', '<script>' + (D/'music.js').read_text() + '</script>\n<script>' + (D/'audio.js').read_text().replace('</script', '<\\/script') + '</script>', 1)
 
 import base64, re as _re
 _fc = (D/'fonts.css').read_text()
@@ -22,9 +21,9 @@ out = out.replace('<p class="sub">Đi:', '<p class="sub" hidden>Đi:', 1).replac
 for _n in ('petal', 'leaf', 'splash'):
     out = out.replace('"img/na/" + k + ".png"', 'NA_IMG[k]', 1)
 _na_img = {n: 'data:image/png;base64,' + base64.b64encode((D/'img'/'na'/(n + '.png')).read_bytes()).decode() for n in ('petal', 'leaf', 'splash')}
-_na_aud = {'na_' + n: 'data:audio/ogg;base64,' + base64.b64encode((D/'audio'/(n + '.ogg')).read_bytes()).decode() for n in ('theme_dream', 'theme_lost_village', 'theme_swamp')}
+_tunes = {f.stem: 'data:audio/mpeg;base64,' + base64.b64encode(f.read_bytes()).decode() for f in sorted((D/'audio').glob('*.mp3'))}
 import json as _json
-out = out.replace('<script>', '<script>window.NA_IMG=' + _json.dumps(_na_img) + ';window.NA_AUDIO=' + _json.dumps(_na_aud) + ';</script>\n<script>', 1)
+out = out.replace('<script>', '<script>window.NA_IMG=' + _json.dumps(_na_img) + ';window.TUNES=' + _json.dumps(_tunes) + ';</script>\n<script>', 1)
 
 _fx = {f.stem: 'data:image/png;base64,' + base64.b64encode(f.read_bytes()).decode() for f in sorted((D/'img'/'fx').glob('*.png'))}
 out = out.replace('<script>', '<script>window.FX_IMG=' + _json.dumps(_fx) + ';</script>\n<script>', 1)

@@ -133,6 +133,11 @@ File thiếu hình Huyết Kích, Linh Tiên, Phá Giới Đao (đang vẽ tạm
 - Chống lag (31/12): nền đất, nhà, cây được giữ sẵn ở đúng cỡ màn hình (`H.ground`, `H.put` trong `hd.js`), không phóng thu mỗi khung hình. Ô đất mới vẽ dần từng dải (`MUC.band`), phía đang đi tới vẽ trước. Lớp ánh sáng chỉ tính lại những dòng có vẽ (`mark`, `lo`, `hi` trong `pxfx.js`): ai ghi thẳng vào `frame.color` hay `frame.light` phải gọi `mark`. Khung vẽ rộng tối đa 2240 điểm.
 - Hình vũ khí (`src/items2.js`): `reach()` đo hình vẽ, `fit()` thu cho vừa khung, nên vũ khí mới không cần tự canh cỡ, không bị cắt góc. Bùa chỉ có một lá.
 
+## Nhạc nền, 31/12
+- Sáu bài mp3 trong `src/audio/`: `menu` (màn hình chính), `walk` (các bản đồ còn lại), `battle` (đánh nhau), `epic` (đột phá, thiên kiếp), `cave` (hang), `surf` (vùng thôn, bản đồ đầu tiên). `mood()` trong `src/index.html` chọn bài.
+- Thay bài: chép đè file cùng tên, sửa độ dài vòng lặp (giây) trong `LEN` ở `src/audio.js`, ghi nguồn vào `src/license.txt` và `LICENSE.txt`. Repo công khai nên chỉ dùng nhạc CC0 hoặc CC BY.
+- Nhạc Kevin MacLeod là CC BY 4.0: phải giữ dòng ghi công trong bảng hướng dẫn (phím H).
+
 ## Cách làm tiếp
 - Sửa trong `src/`, không sửa tay `index.html` ở gốc.
 - Làm trên nhánh riêng; chơi thử và đồng ý rồi mới đưa lên `main`.
