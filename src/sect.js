@@ -304,7 +304,7 @@ function placeSect(season, gr) {
   const hallAt = (x, y, w, big, R, name) => { put(hall(s, w, big, R, HN_WALL), x, y, [w - 6, big ? 40 : 30]); for (const [a, b] of HALL_WIN(w, big)) T.windows.push([x + a, y + b]); if (name) T.spots[name] = [x, y + 8]; };
   const cot = (x, y, w) => { put(cottage(s, w), x, y, [w + 10, 16]); for (const [a, b] of COTTAGE_WIN(w)) T.windows.push([x + a, y + b]); };
   // Sơn Môn: the gate, its lions and lanterns; the landing above the first flight, a pavilion, flags
-  put(paifangArt(s, 'hangnhac'), 1100, 2392, null); for (const dx of [-100, -46, 46, 100]) solid.push([1100 + dx - 9, 2380, 18, 12]);
+  put(paifangArt(s, 'hangnhac'), 1100, 2392, null); T.signs = [gateSign(1100, 2392, 'hangnhac')]; for (const dx of [-100, -46, 46, 100]) solid.push([1100 + dx - 9, 2380, 18, 12]);
   put(stoneLion(s), 1012, 2410, [16, 6]); put(flipped(stoneLion(s)), 1188, 2410, [16, 6]);
   for (const x of [990, 1210]) lamp(x, 2452);
   put(pavilion(s), 1266, 2126, [64, 12]); lamp(990, 2060); lamp(1210, 2060);
