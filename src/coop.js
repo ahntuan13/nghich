@@ -40,7 +40,7 @@ function coRead(it) {
   }
   CO_MEMO.set(key, o); return o;
 }
-const coItem = it => { const o = coRead(it); return o && o.robe != null && it.s < RECALL_AT ? null : o; }; // robes from before the recall (loot.js) are gone
+const coItem = it => { const o = coRead(it); return o && !o.mat && it.s < RECALL_AT ? null : o; }; // weapons and robes from before the recall (loot.js) are gone
 // what each of n members finds besides the server's one drop: { gear: place in GEAR14 or -1, items, st2, book: a bí tịch or null }
 function coExtra(w, n, rnd, bt = {}) {
   const P = Object.values(CO).find(c => c.lv === w.lv), el = w.m === 'v', each = PT_DROP[n] / n, more = (PT_DROP[n] - 1) / n, r = rnd(), gold = el ? byLv(...ELITE_Q[0], w.lv) * more : 0, pur = byLv(...(el ? ELITE_Q[1] : KING_CH), w.lv) * more;

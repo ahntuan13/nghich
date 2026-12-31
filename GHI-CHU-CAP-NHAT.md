@@ -88,6 +88,7 @@
 - Đồ trùng đổi ra bạc.
 - Bãi săn chung: đồ đọc từ thời điểm quái chết, nên tỉ lệ mới chỉ áp dụng từ `CO_NEW` (0 giờ 1/1/2027 giờ Việt Nam); đồ rơi trước đó giữ nguyên. Không đổi luật Firebase.
 - Tổ đội: `PT_XP`, `PT_DROP`. Một mình 2.00x trong file chính là `KILL_TV = 2` đã có sẵn; hệ số tổ đội nhân lên trên mức đó.
+- **Thu hồi một lần** (Ahn 31/12): lần đầu vào game sau bản này, mỗi nhân vật bị thu vũ khí, y phục và bí tịch có trong file Excel (`recall` trong `src/loot.js`), kể cả món mua ở tiệm. Giữ đồ của phái, đồ và chiêu đoạt ở võ đài, Ngũ Hành Châu, bảo vật, tiền, dược liệu. Đồ bị thu nằm trong `S.thuhoi`, trả lại được. Đồ bãi săn chung rơi trước `RECALL_AT` thì `coItem` không đọc nữa, sổ Firebase giữ nguyên.
 - Hai áo đầu (Thanh Mộc, Xích Hỏa) nay cũng phải săn; bản lưu cũ đã có thì giữ (`S.gv = 2`).
 
 ## Chưa làm (theo file `Tong_Hop_20_..._v9.xlsx`)
