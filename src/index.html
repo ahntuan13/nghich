@@ -606,7 +606,7 @@ const FIELD = {
   hangnhen: { n: 'Hang nhện', door: [1450, 650], back: [1396, 664], cave: 1, gl: [700, 450, 600, 330, .45], trees: [], plants: [], rocks: 20, rockSet: ['rockD', 'rockTallD', 'pebD'],
     lv: 9, mon: [['nhenbach', 10, 0]], cb: ['spider', 'bat', 'hacbuc'] },
   // the talisman sect: purple roofs, pale walls and dark stone under a gloomy sky; its beasts are kept in a fenced valley to the east
-  hdt: { n: 'Huyệt Phù Phái', sect: 'huyendao', door: [1600, 805], back: [1540, 800], req: [1, 0], w: 1800, h: 1400, gl: [900, 720, 840, 520, .18], tint: [58, 64, 86, .42], patch: 'hdt', trees: ['pine', 'bonsai', 'pine', 'willow'], plants: ['sprout', 'fern', 'leafy'], rocks: 14, rockSet: ['rockD', 'pebD'],
+  hdt: { n: 'Huyệt Phù Phái', sect: 'huyendao', door: [1600, 805], back: [1540, 800], req: [1, 0], w: 1800, h: 1400, gl: [900, 720, 840, 520, .18], tint: [110, 186, 96, .24], patch: 'hdt', trees: ['oak', 'willow', 'oak', 'oak', 'willow'], plants: ['sprout', 'fern', 'leafy'], rocks: 14, rockSet: ['rockD', 'pebD'],
     mon: [],
     npc: [{ who: 'pho_hd', x: 974, y: 602, n: 'Phó chưởng môn Huyệt Phù', fw: 'phuto', teach: 'fly', sk: 'huyendao', line: '' }, { who: 'hd1', x: 900, y: 692, n: 'Đại đệ tử Huyệt Phù', teach: 'phong', sk: 'huyendao', line: '' },
       { who: 'phuclang', x: 826, y: 602, fw: 'phuto', n: 'Phúc Lãng Khách', line: 'Huyệt Phù Phái luyện phù: bùa vẽ bằng huyết mực, tung ra là nổ. Muốn thử bùa thì vào Thú Cốc phía tây Ngoại Môn, Thương Giao ở cuối cốc chưa ai hạ nổi.' },
@@ -715,7 +715,7 @@ function makeField(id) {
   const slab = (x, y, sw, sh, P) => { const row = Math.floor(y / sh), xo = (row & 1) * (sw >> 1), col = Math.floor((x + xo) / sw), lx = x + xo - col * sw, ly = y - row * sh, h = hash(col * 7 + 3, row * 13 + 1);
     if (lx === 0 || ly === 0) return P[0]; let c = mixv(P[2], P[3], h * .85 + noise(x / 7, y / 7) * .3);
     if (lx === 1 || ly === 1) c = mixv(c, P[4], .55); else if (lx === sw - 1 || ly === sh - 1) c = mixv(c, P[1], .5); if (hash(x, y) > .97) c = mixv(c, P[1], .35); return c; };
-  const SP = TA ? [[22, 24, 28], [48, 52, 58], [70, 74, 80], [84, 88, 92], [112, 118, 120]] : [[40, 34, 46], [74, 68, 82], [104, 98, 112], [118, 112, 126], [150, 146, 160]]; // paving: grey-green for Âm Phiến, lilac-grey for Huyệt Phù
+  const SP = TA ? [[22, 24, 28], [48, 52, 58], [70, 74, 80], [84, 88, 92], [112, 118, 120]] : [[120, 112, 104], [176, 170, 160], [206, 200, 188], [220, 214, 202], [242, 238, 228]]; // paving: grey-green for Âm Phiến, pale stone for Huyệt Phù (Ahn 31/12: tường trắng mái tím, không u ám như Âm Phiến)
   const CP = SP.map(c => mixv(c, [235, 228, 210], .22)), RF2 = TA ? [[14, 18, 16], [30, 36, 32], [46, 54, 48], [56, 64, 58], [80, 92, 84]] : [[30, 26, 36], [52, 46, 60], [72, 66, 84], [84, 78, 96], [110, 104, 122]];
   const paved = t => t === 2 || t === 4 || t === 5;
   const peaks = (x, y) => hdt && !zAt(x, y) && y < 170 + noise(x / 90, 3) * 70 + Math.abs(Math.sin(x / 160)) * 40; // mountains closing the north of the sect
@@ -768,12 +768,14 @@ function makeField(id) {
       else if (t === 8) { c = x % 6 === 0 ? WOOD[0] : WOOD[2]; const ed = ZM[(y - 4) * FW + x] !== 8 || ZM[(y + 4) * FW + x] !== 8; if (ed) { c = x % 20 < 4 ? WOOD[4] : ZM[(y - 1) * FW + x] !== 8 || ZM[(y + 1) * FW + x] !== 8 ? WOOD[0] : WOOD[3]; k = 1; } } // planks; a rail with posts along both sides
       else if (!t && wd > WH) { // the slopes between terraces: grass, and mossy rock breaking through, lit on its upper edge
         const rk = r => noise(x / 46 + 3, r / 46) + noise(x / 15, r / 15) * .35, r0 = rk(y);
-        if (r0 > .47) { c = mixv(RF2[3], RF2[1], noise(x / 9, y / 9) * .8); if (rk(y - 3) <= .47) c = mixv(RF2[4], [200, 210, 190], .15); else if (rk(y + 3) <= .47) c = RF2[0]; if (r0 < .5) c = mixv(c, [60, 96, 50], .45); }
+        if (!TA && r0 > .47) { c = mixv([58, 132, 64], [30, 88, 44], noise(x / 7, y / 7) * .9); if (rk(y - 3) <= .47) c = [120, 190, 96]; else if (rk(y + 3) <= .47) c = [20, 56, 30]; } // Huyệt Phù: clipped green hedges where the other has rock
+        else if (r0 > .47) { c = mixv(RF2[3], RF2[1], noise(x / 9, y / 9) * .8); if (rk(y - 3) <= .47) c = mixv(RF2[4], [200, 210, 190], .15); else if (rk(y + 3) <= .47) c = RF2[0]; if (r0 < .5) c = mixv(c, [60, 96, 50], .45); }
         else { c = mixv(c, [8, 14, 10], .2 + noise(x / 30, y / 30) * .15); if (hash(x, y) > .993) c = TA ? [160, 220, 190] : [220, 200, 240]; } } // and a few small flowers in the grass
       if (TA && !t) { const fog = noise(x / 70 + 9, y / 50) + noise(x / 23, y / 17) * .3 - .45; if (fog > 0) c = mixv(c, [150, 176, 166], Math.min(.55, fog * 1.1)); }
       if (!t && wd <= WH) { // the cliff under each terrace: a lit coping, big rough stones darkening downward, its foot in shadow
-        const st = (hash(x >> 4, 77) * 9) | 0; c = brick(x, wd + st, 18, 10, RF2); c = mixv(c, RF2[0], (wd / WH) * .55);
-        if ((x * 13 + (wd >> 3) * 7) % 41 === 0) c = RF2[0]; if (wd < 3) c = CP[4]; else if (wd < 5) c = SP[0]; else if (wd > WH - 4) c = mixv(c, [4, 6, 4], .55); k = 1; } }
+        if (!TA) { c = mixv([244, 240, 232], [196, 190, 184], wd / WH * .8 + noise(x / 30, wd / 8) * .15); if (wd < 3) c = [96, 76, 120]; else if (wd < 6) c = x % 6 < 3 ? [62, 46, 82] : [78, 60, 100]; else if (wd < 8) c = [40, 30, 50]; else if (wd > WH - 4) c = [120, 116, 110]; else if (wd > WH - 7) c = [150, 146, 140]; k = 1; } // a white wall, purple tile coping, grey plinth
+        else { const st = (hash(x >> 4, 77) * 9) | 0; c = brick(x, wd + st, 18, 10, RF2); c = mixv(c, RF2[0], (wd / WH) * .55);
+        if ((x * 13 + (wd >> 3) * 7) % 41 === 0) c = RF2[0]; if (wd < 3) c = CP[4]; else if (wd < 5) c = SP[0]; else if (wd > WH - 4) c = mixv(c, [4, 6, 4], .55); k = 1; } } }
     if (inR(x, y)) { c = mixv(TA ? [24, 60, 58] : [34, 70, 96], TA ? [8, 26, 26] : [14, 34, 56], Math.min(1, [4, 8, 12, 16].filter(m => inR(x, y, -m)).length / 3)); k = 2;
       if (!inR(x, y - 5)) c = mixv(c, [4, 8, 10], .5); else if (y % 9 === 0 && (x + ((noise(x / 30, y / 9) * 40) | 0)) % 26 < 7) c = mixv(c, [170, 220, 230], .35); }
     else if (inR(x, y, 7)) c = inR(x, y + 3, 7) && !inR(x, y - 3, 7) ? CP[4] : slab(x, y, 10, 7, CP);
@@ -788,7 +790,7 @@ function makeField(id) {
     d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; if (k) { const bi = (y >> 2) * (FW >> 2) + (x >> 2); block[bi] = Math.max(block[bi], k); } }
   if (F.wall) LAND.specks(d, GM, block, FW, FH), LAND.cliffs(d, GM, FW, FH, F.wall[0].slice(-1), S0.grass.map(c => F.tint ? mixv(c, F.tint.slice(0, 3), F.tint[3]) : c), snow);
   g2.putImageData(im, 0, 0);
-  const P = [], T = { lamps: [], windows: [], exit: EX.slice() }, TRF = {}, trf = (k, z, v = 0) => { z = Math.round(z * 10) / 10; return TRF[k + z + v] || (TRF[k + z + v] = tree(s, k, z, v)); };
+  const P = [], T = { lamps: [], windows: [], exit: EX.slice() }, TRF = {}, trf = (k, z, v = 0) => { z = Math.round(z * 10) / 10; return TRF[k + z + v] || (TRF[k + z + v] = tree(F.sect === 'huyendao' && !snow ? 'summer' : s, k, z, v)); }; // Huyệt Phù's gardens stay green the year round (Ahn 31/12)
   const VALLEY = hdt ? [40, 236, 800, 1140] : null, inValley = (x, y) => VALLEY && x > VALLEY[0] && x < VALLEY[1] && y > VALLEY[2] && y < VALLEY[3];
   const blk = (x, y) => block[(y >> 2) * (FW >> 2) + (x >> 2)];
   const freeF = (x, y) => x > 20 && y > 20 && x < FW - 20 && y < FH - 20 && !blk(x, y) && Math.abs(x - pathX(y)) > 26 && Math.hypot(x - EX[0], y - EX[1]) > 70 && !inPlaza(x, y) && !(hdt && (((x - 900) / 96) ** 2 + ((y - 955) / 62) ** 2 < 1 || Math.hypot(x - 1090, y - 1300) < 120));
@@ -935,7 +937,7 @@ function makeField(id) {
       if (Math.abs(x - pathX(y)) < 80 || Math.hypot(x - EX[0], y - EX[1]) < 200 || T.seclude && Math.hypot(x - T.seclude.x, y - T.seclude.y) < 160 || P.some(p => Math.abs(p[1] - x) < 76 && Math.abs(p[2] - y - 20) < 46) || mon.some(w => Math.hypot(w.x - x, w.y - y) < 90)) continue; best = d; at = [x, y]; }
     if (at) { const [x, y] = at; g2.fillStyle = '#2c7a9c'; g2.beginPath(); g2.ellipse(x, y + 20, 62, 24, 0, 0, 7); g2.fill(); for (let b = -24; b <= 24; b += 4) for (let a = -62; a <= 62; a += 4) if ((a / 62) ** 2 + (b / 24) ** 2 < 1) block[((y + 20 + b) >> 2) * (FW >> 2) + ((x + a) >> 2)] = 2; T.fall = mkFall({ x, y: y + 14, height: 124, width: 42 }); T.lamps.push([x, y - 40, '#9adcf4', 70]); } }
   const wet = (i, x, y) => block[(y >> 2) * (FW >> 2) + (x >> 2)] === 2, E = F.cave ? { rock: { G: EARTH.cov(FW, FH, i => GM[i]), L: EARTH.cov(FW, FH, wet), up: 1, H: 150, dark: 1, lava: F.lava, C: F.lava ? ramp('#0c0506', '#2a100e', '#54221c', '#84392a', '#b05c3c', '#e09a66') : F.tint ? CAVE_C.map(c => mixv(c, F.tint.slice(0, 3), F.tint[3] * .7)) : CAVE_C, keep: [T.seclude && [T.seclude.x, T.seclude.y, 62, 40]].filter(Boolean) } }
-    : hdt ? { cliffs: [{ G: EARTH.cov(FW, FH, i => ZM[i]), off: (x, y) => zAt(x, y) === 8, H: WH, C: RF2 }], paint: TZ.filter(z => z[0] === 4).map(([, a, b, c, e]) => EARTH.steps(a + 6, b, c - 6, e, Math.round((e - b) / 8), 6, TA ? ['#c4ccc8', '#6f7a7a', '#a3adab'] : undefined)) } : {};
+    : hdt ? { cliffs: TA ? [{ G: EARTH.cov(FW, FH, i => ZM[i]), off: (x, y) => zAt(x, y) === 8, H: WH, C: RF2 }] : [], /* Huyệt Phù's terraces stand on white walls, not rock */ paint: TZ.filter(z => z[0] === 4).map(([, a, b, c, e]) => EARTH.steps(a + 6, b, c - 6, e, Math.round((e - b) / 8), 6, TA ? ['#c4ccc8', '#6f7a7a', '#a3adab'] : undefined)) } : {};
   return { cv, block, bins, T, mini, w: FW, h: FH, field: id, name: F.n, mon, npc: (F.npc || []).map(n => ({ ...n })), ...E };
 }
 // ---------- the arenas: one round court per sect, after Ahn's pictures ----------
