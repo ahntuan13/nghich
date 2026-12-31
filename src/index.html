@@ -311,7 +311,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
   <div id="create" hidden></div>
   <div id="areaMap" hidden><canvas id="amC" width="1663" height="945"></canvas><div class="amBar"><button id="amW">Bản đồ thế giới (M)</button><button id="amX">Đóng (Esc)</button></div></div>
   <div id="worldMap" hidden><canvas id="wmC" width="1663" height="945"></canvas><svg id="wmR" viewBox="0 0 480 270" preserveAspectRatio="none" aria-hidden="true"></svg><div id="wmL"></div><div class="wmTitle">Thế giới · Tiên Nghịch</div><button id="wmX">Đóng (M)</button><div class="wmFoot">Bấm vào một nơi để xem. Càng xa Triệu Quốc, cảnh giới càng cao.</div><div id="wmCard" hidden></div></div>
-  <div id="miniBox"><canvas id="mini" width="200" height="200"></canvas><div id="miniCap"><b id="zoneN"></b><span id="xyT"></span><span id="clock"></span><span id="cbT"></span></div></div>
+  <div id="miniBox"><canvas id="mini" width="200" height="200"></canvas><div id="miniCap"><b id="zoneN"></b><span id="xyT"></span><span id="clock"></span><span id="cbT"></span><span id="verT" style="opacity:.6"></span></div></div>
   <div id="zoneBan"></div>
   <div id="log" aria-live="polite"></div>
   <input id="chatIn" maxlength="80" hidden placeholder="Nói với người cùng map (Enter gửi, Esc thôi)" autocomplete="off">
@@ -2495,7 +2495,7 @@ function creation() {
   upd(); C.hidden = false; requestAnimationFrame(frame2); setTimeout(() => inp.focus(), 50);
 }
 let menuOn = false, acct = '';
-const $m = id => document.getElementById(id);
+const $m = id => document.getElementById(id); $m('verT').textContent = 'Bản ' + (window.BUILD || 'nháp'); // under the minimap all through the game, to compare machines at a glance (Ahn 31/12)
 function drawMenu() { if (!menuOn) return; Snd.music('menu'); $m('menu').classList.toggle('chars', !$m('mChars').hidden); setTimeout(() => requestAnimationFrame(drawMenu), 80); }
 document.querySelector('#mLogin .sframe').innerHTML = scrollSVG(660, 330); document.querySelector('#mChars .sframe').innerHTML = scrollSVG(860, 490);
 document.querySelector('#kban .kart').innerHTML = koiBanner(380, 56); document.getElementById('mPlum').innerHTML = plumSVG();
