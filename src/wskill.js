@@ -5,7 +5,7 @@
 // colour: written 0 here and set below from the number of gifts (wskFeat), as for weapons and robes (byN in loot.js): 1 trắng ... 5 and more vàng; whatever asks for Nguyên Anh or more has at least four
 // marks on the foe: slow, stun (seconds; half on a boss), dot [% ATK a second, seconds], pile (the dot adds up, three times at most), weak [share more it takes, seconds], push (px, minus pulls in), max (foes struck),
 //   purge (a boss stops healing), noheal (its healing a third less, seconds)
-// marks on the blow: pierce, beast, ghost, vsBoss, high (over 80% khí huyết), low (under half), lost (up to that much more as khí huyết runs out), crit (chance to double), haste (a crit takes seconds off the wait), burst (a kill bursts on those near)
+// marks on the blow: pierce, beast, ghost, vsBoss, high (over 80% khí huyết), low (under half), lost (up to that much more as khí huyết runs out), crit (chance to double), haste (a crit gives back a quarter of the cost), burst (a kill bursts on those near)
 // marks on the hero: heal, shield (shares of khí huyết), hot [share a second, seconds], mp (share of linh lực), mpHit (the same for each foe struck), up [share, seconds], dodge, guard [share, seconds], sure (the next blow crits), blink, thrift (cost times)
 // The game has no armour, so xuyên giáp and phá giáp are that much more damage; nothing pushes, freezes or shields but the hero, so miễn đẩy lùi, miễn băng giá and phá khiên have nothing to act on yet.
 'use strict';
@@ -51,7 +51,7 @@ const WSK = {
   bt39: ['Vạn Quỷ Dạ Hành', 'Bầy quỷ tràn qua, hút khí huyết về.', 'ma', 'ring', 100, 2, 66, 'impacts-death-poof', { heal: .05 }, 0, [1, 6], 'phientim'],
   bt40: ['Chấn Nhạc Nhất Kích', 'Đất quanh mình rung lên, làm choáng cả đám.', 'tho', 'nova', 180, 1, 100, 'nature-earth-spike', { stun: 1 }, 0, [2, 3], 'g_nhac'],
 };
-const WSK_CD = 4; // seconds between two casts, the same for all and shared by the three keys: Ahn's table gives none, and with none a 2 s root would hold a foe for good
+// no wait between casts (Ahn 31/12: linh lực is the price); a foe cannot be held for good because stun and root leave it immune for a while (stunFor in index.html)
 const WSK_ATK = 32; // four flying swords of 8
 const WSK_MAX = 3, WSK_UP = .2; // the same book again: the skill climbs a tầng, a fifth stronger each
 const WSK_KEYS = 3; // skills carried at once: keys 3, 4, 5
@@ -68,12 +68,12 @@ function wskPct(k) {
 const pc_ = x => String(Math.round(x * 1000) / 10).replace('.', ',') + '%', sec_ = x => String(x).replace('.', ',') + ' giây';
 const WSK_SAY = { slow: v => `làm chậm ${sec_(v)}`, stun: v => `choáng ${sec_(v)}`, dot: v => `gây thương tích ${v[0]}% ATK mỗi giây trong ${sec_(v[1])}`, pile: () => 'thương tích cộng dồn 3 lần', weak: v => `giảm ${pc_(v[0])} phòng thủ địch trong ${sec_(v[1])}`,
   push: v => v < 0 ? 'hút địch lại gần' : 'đẩy lùi', purge: () => 'xóa phép hồi máu của địch', noheal: () => 'giảm 35% hồi máu của địch', pierce: v => `xuyên giáp ${pc_(v)}`, beast: v => `+${pc_(v)} lên yêu thú`, ghost: v => `+${pc_(v)} lên Ma, Quỷ`, vsBoss: v => `+${pc_(v)} lên boss`,
-  high: v => `+${pc_(v)} khi máu trên 80%`, low: v => `+${pc_(v)} khi máu dưới một nửa`, lost: () => 'càng mất máu đánh càng đau', crit: v => `${pc_(v)} chí mạng`, haste: v => `chí mạng thì hồi chiêu nhanh hơn ${sec_(v)}`, burst: () => 'hạ gục thì nổ lan', crush: () => 'chí mạng xuyên thêm giáp', blast: () => 'nổ kiếm khí ra xung quanh',
+  high: v => `+${pc_(v)} khi máu trên 80%`, low: v => `+${pc_(v)} khi máu dưới một nửa`, lost: () => 'càng mất máu đánh càng đau', crit: v => `${pc_(v)} chí mạng`, haste: () => 'chí mạng thì hoàn 25% linh lực', burst: () => 'hạ gục thì nổ lan', crush: () => 'chí mạng xuyên thêm giáp', blast: () => 'nổ kiếm khí ra xung quanh',
   heal: v => `hồi ${pc_(v)} khí huyết`, shield: v => `khiên ${pc_(v)} khí huyết`, hot: v => `hồi ${pc_(v[0])} khí huyết mỗi giây trong ${sec_(v[1])}`, mp: v => `hồi ${pc_(v)} linh lực`, mpHit: v => `hồi ${pc_(v)} linh lực mỗi mục tiêu`, up: v => `+${pc_(v[0])} sát thương trong ${sec_(v[1])}`,
   dodge: v => `+${pc_(v[0])} né trong ${sec_(v[1])}`, guard: v => `bớt ${pc_(v[0])} sát thương nhận trong ${sec_(v[1])}`, sure: () => 'chiêu sau chắc chắn chí mạng', blink: () => 'dịch chuyển tới mục tiêu', thrift: v => `tốn ít linh lực hơn ${pc_(1 - v)}` };
 const wskFeat = k => { const [, , , shape, , n, R, , E] = WSK[k]; return [shape === 'one' ? '' : shape === 'line' ? (E.far ? 'xuyên cả bản đồ' : 'xuyên thẳng một hàng') : shape === 'fan' ? 'xuyên qua, yếu dần 30%' : E.max ? `đánh lan ${E.max} mục tiêu` : R > 200 ? 'đánh khắp màn hình' : 'đánh lan', n > 1 ? `${n} nhát liên tiếp` : '', ...Object.keys(E).filter(m => WSK_SAY[m]).map(m => WSK_SAY[m](E[m]))].filter(Boolean); };
 for (const k in WSK) WSK[k][9] = byN(wskFeat(k).length);
-const wskText = k => { const r = WSK[k], F = wskFeat(k); return `${r[3] === 'fan' ? '3 rồng, mỗi rồng ' : r[5] > 1 ? r[5] + '×' : ''}${r[4]}% ATK, tốn ${wskPct(k)}% linh lực, hồi ${WSK_CD} giây. ${F.length} tính năng: ${F.join('; ')}.`; };
+const wskText = k => { const r = WSK[k], F = wskFeat(k); return `${r[3] === 'fan' ? '3 rồng, mỗi rồng ' : r[5] > 1 ? r[5] + '×' : ''}${r[4]}% ATK, tốn ${wskPct(k)}% linh lực. ${F.length} tính năng: ${F.join('; ')}.`; };
 // who is struck: L foes, w the one aimed at, h the hero
 function wskHits(k, L, w, h) {
   const [, , , shape, , , R, , E] = WSK[k], near = (o, c) => Math.hypot(o.x - c.x, o.y - c.y) <= R; if (shape === 'one') return [w]; if (shape === 'fan') return [...wskFan(L, w, h).keys()];
