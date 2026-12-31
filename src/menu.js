@@ -30,20 +30,4 @@ function loginArt(cv) {
   g.strokeStyle = '#c8a050'; g.lineWidth = 1.5; for (const [x, y] of [[40, 40], [300, 52], [70, 116], [290, 120], [cx - 40, 128], [cx + 40, 132]]) { const xx = (x + T * 4) % (MW + 60) - 30; g.beginPath(); g.arc(xx, y, 6, Math.PI, 0); g.arc(xx + 10, y, 4, Math.PI, 0); g.arc(xx + 18, y + 1, 3, Math.PI, 0); g.stroke(); }
   B.forEach(([a], i) => { g.strokeStyle = a; g.lineWidth = 3; g.beginPath(); for (let x = 0; x <= MW; x += 4) { const y = 168 + i * 4 + Math.sin(x * .03 + i + T) * 5; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); });
 }
-function vistaArt(cv) {
-  cv.width = MW; cv.height = MH; const g = cv.getContext('2d'), T = performance.now() / 1000, sx = MW / 2, sy = 66;
-  const sky = g.createRadialGradient(sx, sy, 6, sx, sy, 260); sky.addColorStop(0, '#fff6c0'); sky.addColorStop(.2, '#f8c860'); sky.addColorStop(.5, '#d8782a'); sky.addColorStop(1, '#3a2a40'); g.fillStyle = sky; g.fillRect(0, 0, MW, MH);
-  for (let k = 0; k < 18; k++) { const a = k / 18 * 6.283 + T * .05; g.fillStyle = 'rgba(255,240,180,.08)'; g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + Math.cos(a) * 300, sy + Math.sin(a) * 300); g.lineTo(sx + Math.cos(a + .12) * 300, sy + Math.sin(a + .12) * 300); g.fill(); }
-  // swirling cloud bands, teal and amber
-  for (let b = 0; b < 9; b++) { const side = b % 2 ? 1 : -1, y0 = 30 + b * 18; g.strokeStyle = b % 3 ? 'rgba(70,170,160,.55)' : 'rgba(250,190,110,.5)'; g.lineWidth = 5 - b * .3; g.beginPath();
-    for (let t = 0; t <= 1; t += .02) { const x = sx + side * (40 + t * 160), y = y0 + Math.sin(t * 6 + b + T * .6) * 8 - t * 10; t ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
-  g.fillStyle = '#fffbe8'; g.beginPath(); g.arc(sx, sy, 20, 0, 7); g.fill(); g.fillStyle = 'rgba(255,250,220,.4)'; g.beginPath(); g.arc(sx, sy, 30, 0, 7); g.fill();
-  // peaks on both sides and a spirit bird circling the sun
-  for (const [x, w, h, c] of [[30, 70, 120, '#2a3a48'], [90, 60, 80, '#3a4a58'], [330, 70, 130, '#2a3a48'], [270, 60, 86, '#3a4a58'], [220, 40, 50, '#6a4a3a']]) { g.fillStyle = c; g.beginPath(); g.moveTo(x - w, MH); g.lineTo(x - w * .2, MH - h); g.lineTo(x + w * .1, MH - h + 10); g.lineTo(x + w, MH); g.fill(); g.fillStyle = 'rgba(120,200,200,.25)'; g.beginPath(); g.moveTo(x - w * .2, MH - h); g.lineTo(x - w * .05, MH - h + 30); g.lineTo(x - w * .4, MH - h + 40); g.fill(); }
-  const ba = T * .4, bx = sx + Math.cos(ba) * 70, by = sy + Math.sin(ba) * 26; g.fillStyle = '#7ae0d0'; g.beginPath(); g.moveTo(bx - 10, by); g.quadraticCurveTo(bx, by - 8 - Math.sin(T * 6) * 4, bx + 10, by); g.quadraticCurveTo(bx, by - 2, bx - 10, by); g.fill();
-  // the cliff with the party on it
-  g.fillStyle = '#1a1a24'; g.beginPath(); g.moveTo(110, MH); g.lineTo(140, 168); g.lineTo(200, 162); g.lineTo(230, 172); g.lineTo(250, MH); g.fill();
-  for (const [x, h] of [[160, 14], [168, 12], [176, 15], [185, 13], [194, 12]]) { g.fillRect(x - 2, 162 - h, 4, h); g.beginPath(); g.arc(x, 162 - h - 2, 2.4, 0, 7); g.fill(); }
-  g.fillRect(175, 140, 1, 10);
-}
 console.assert(typeof hash === 'function', 'menu needs art.js');

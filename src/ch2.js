@@ -73,7 +73,7 @@ for (const i in GEAR14) if (GEAR14[i].at[0] <= GEAR_OPEN) { const r = CX_WEP.fin
 
 // ---------- the maps ----------
 const C2_IM = {}; for (const k of ['skull', 'ribs', 'cone', 'titan', 'sword', 'stele', 'coral', 'jelly', 'jade', 'phoenix', 'forge', 'boat', 'totem']) { const im = new Image(); im.src = (window.XP_IMG && XP_IMG['c2_' + k]) || 'img/xp/c2_' + k + '.png'; C2_IM[k] = im; }
-const c2Pic = k => { const im = C2_IM[k], c = document.createElement('canvas'); c.width = im.naturalWidth || 1; c.height = im.naturalHeight || 1; if (im.naturalWidth) c.getContext('2d').drawImage(im, 0, 0); return c; };
+let c2Pic = k => { const im = C2_IM[k], c = document.createElement('canvas'); c.width = im.naturalWidth || 1; c.height = im.naturalHeight || 1; if (im.naturalWidth) c.getContext('2d').drawImage(im, 0, 0); return c; };
 // a shape painted at half size and asked pixel by pixel; its rim wanders by `wob` so nothing is ruler-straight
 function c2Mask(w, h, wob, draw) {
   const W = w >> 1, H = h >> 1, c = document.createElement('canvas'); c.width = W; c.height = H; const q = c.getContext('2d', { willReadFrequently: true }); q.scale(.5, .5); q.fillStyle = q.strokeStyle = '#fff'; q.lineCap = q.lineJoin = 'round';
@@ -148,7 +148,7 @@ function c2Map(id, E) {
   for (const [x, y, rx, ry] of M.rings || []) { const col = M.glow; g2.strokeStyle = col; for (const [z, lw, al] of [[1, 5, .25], [1, 2, .9], [.82, 1.5, .8], [.4, 1.5, .8]]) { g2.globalAlpha = al; g2.lineWidth = lw; g2.beginPath(); g2.ellipse(x, y, rx * z, ry * z, 0, 0, 7); g2.stroke(); }
     g2.globalAlpha = .7; g2.lineWidth = 1.5; for (let j = 0; j < 8; j++) { const a = j / 8 * 6.283, b = a + 6.283 * 3 / 8; g2.beginPath(); g2.moveTo(x + Math.cos(a) * rx * .82, y + Math.sin(a) * ry * .82); g2.lineTo(x + Math.cos(b) * rx * .82, y + Math.sin(b) * ry * .82); g2.stroke(); } g2.globalAlpha = 1;
     for (let j = 0; j < 6; j++) { const a = j / 6 * 6.283; T.glows.push([x + Math.cos(a) * rx * .9, y + Math.sin(a) * ry * .9, rgb(col), 20]); } }
-  if (F.land) { const pa = BLD.cityPortal(), x = EX[0] - (id === 'hoaquoc' ? 0 : 130), y = EX[1] - (id === 'hoaquoc' ? 100 : 90), [px, py] = E.pad = [x, y]; g2.drawImage(pa, px - pa.width / 2, py - pa.height / 2); T.portal = [px, py]; T.portalTh = 'city'; T.portalFire = pa.fire; T.lamps.push([px, py, '#ffd27a', 40]); }
+  if (F.land) { const pa = BLD.cityPortal(), x = EX[0] - (id === 'hoaquoc' ? 0 : 130), y = EX[1] - (id === 'hoaquoc' ? 100 : 90), [px, py] = E.pad = [x, y]; pad(g2, T, pa, px - pa.width / 2, py - pa.height / 2); T.portal = [px, py]; T.portalTh = 'city'; T.portalFire = pa.fire; T.lamps.push([px, py, '#ffd27a', 40]); }
   const roof = Object.assign(id === 'dauta' ? ramp('#0a0812', '#16101f', '#261a34', '#38284a', '#4e3a62', '#6c5684') : ramp('#3a0a06', '#5e140c', '#8a2214', '#b0361e', '#d2562e', '#f08a50'), { style: id === 'dauta' ? 'double' : 'gable' }), wall = { wall: ramp('#8a6a50', '#a88666', '#c4a280', '#dcc0a0', '#f0dcc0'), pillar: ramp('#3a0e0a', '#5a1a12', '#7a2818', '#9a3a22', '#f0c860') };
   for (const [x, y, wd, big, name] of M.halls || []) { put(hall(s, wd, !!big, roof, wall), x, y, wd - 6, big ? 44 : 32); for (const [a, b] of HALL_WIN(wd, big)) T.windows.push([x + a, y + b]); if (name) T.names.push([x, y, name, big ? 128 : 84]); }
   for (const [x, y] of M.towers || []) { const pg = BLD.pagoda(s, 'city'); put(pg, x, y, pg.fw, 36); for (const [a, b] of pg.win) T.windows.push([x + a, y + b]); T.lamps.push([x, y - 120, M.glow, 40]); }
@@ -170,7 +170,9 @@ function c2Map(id, E) {
   const bins = new Map(); for (const p of P) { const k = (p[1] >> 8) + ',' + (p[2] >> 8); (bins.get(k) || bins.set(k, []).get(k)).push(p); }
   const mini = document.createElement('canvas'); mini.width = 240; mini.height = Math.round(240 * h / w); PL.ground(cv, block, P, s, false); mini.getContext('2d').drawImage(cv, 0, 0, mini.width, mini.height);
   T.glint = M.liq === LAVA_R ? [] : E.glintsOn(w, h, (x, y) => blk(x, y) === 2);
-  return { cv, block, bins, T, mini, w, h, field: id, name: F.n, mon, npc: (F.npc || []).map(n => ({ ...n })) };
+  const rock = { G: EARTH.cov(w, h, i => G[i]), L: EARTH.cov(w, h, i => L[i]), R: EARTH.cov(w, h, i => R[i] || B[i] && !G[i]), up: M.walls ? 1 : 0, H: M.dark ? 140 : M.walls ? M.walls * 1.35 : M.drop, dark: M.dark, mist: M.sky === 'cloud', lava: M.liq === LAVA_R || M.liq === GOLD_R, C: M.dark ? M.cliff.map(c => c.map(v => Math.min(255, v * 1.6))) : M.cliff,
+    off: (x, y) => at(L, x | 0, y | 0) || at(B, x | 0, y | 0), keep: [...(M.rings || []).map(([x, y, a, b]) => [x, y, a + 5, b + 5]), T.portal && [...T.portal, 76, 50]].filter(Boolean) };
+  return { cv, block, bins, T, mini, w, h, field: id, name: F.n, mon, npc: (F.npc || []).map(n => ({ ...n })), rock };
 }
 // a common beast has just fallen at (x, y): now and then the elite of the ground answers. True when it comes
 function c2Lure(mon, x, y, now, r = Math.random()) { const e = mon.find(w => w.boss && w.boss.lure); if (!e || !e.dead || r >= C2_ELITE.ch) return null; Object.assign(e, { dead: 0, hp: 1, x, y, hx: x, hy: y, aggro: 0, picked: 0, provoked: 0, ice: 0, burn: 0, till: now + C2_ELITE.stay }); return e; }

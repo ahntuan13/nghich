@@ -8,7 +8,7 @@ const HD = (() => {
   const up = new WeakMap();
   // the fine picture of c: { cv, p }: p is the margin the painting takes beyond the small one, in scene pixels
   H.of = c => { if (c.hd) return c.hd; let m = up.get(c); if (m) return m; const w = c.naturalWidth || c.width, h = c.naturalHeight || c.height;
-    if (c.hdp) { const p = c.hdp.p == null ? 6 : c.hdp.p; try { m = { cv: painted(c, w, h, p, K), p }; } catch (e) { console.error(e); } }
+    if (c.hdp) { const p = c.hdp.p == null ? 6 : c.hdp.p; try { m = { cv: painted(c, w, h, p, c.hdp.k || K), p }; } catch (e) { console.error(e); } }
     if (!m) m = { cv: MUC.pic(c, K), p: 0 }; up.set(c, m); return m; };
   // c.hdp painted k times as large with a margin of p. f: a painter of paint.js or figure.js; vec: the drawing of a small vector picture (vecSprite),
   // done again at this size with a line of ink round it; of: a resized or tinted copy of another
@@ -23,7 +23,7 @@ const HD = (() => {
   // the panels show the same pictures: a painted one is painted again at the size they ask for
   const pic0 = MUC.pic, big = new WeakMap(); MUC.pic = (c, k = 2) => { if (!MUC.on || !c || !c.hdp) return pic0(c, k); let m = big.get(c); if (!m || m.k !== k) big.set(c, m = { k, cv: painted(c, c.width, c.height, 0, k) }); return m.cv; };
   const still = c => c.width && !c.live && c !== H.cv && (c.nodeName !== 'IMG' || c.complete && c.naturalWidth) && (c.naturalWidth || c.width) * (c.naturalHeight || c.height) < 4e5;
-  H.init = fx => { H.cv = document.createElement('canvas'); const dr = CanvasRenderingContext2D.prototype.drawImage; H.g = H.cv.getContext('2d'); H.raw = (...a) => dr.apply(H.g, a);
+  H.init = fx => { if (MUC.on) BRUTE.wire(); H.cv = document.createElement('canvas'); const dr = CanvasRenderingContext2D.prototype.drawImage; H.g = H.cv.getContext('2d'); H.raw = (...a) => dr.apply(H.g, a);
     for (const g of [H.g, fx]) g.drawImage = (c, ...a) => { if (!still(c)) return dr.call(g, c, ...a); const m = H.of(c), p = m.p, w = c.naturalWidth || c.width, h = c.naturalHeight || c.height, k = m.cv.width / (w + 2 * p);
       if (a.length < 3) dr.call(g, m.cv, a[0] - p, a[1] - p, w + 2 * p, h + 2 * p);
       else if (a.length < 5) { const u = a[2] / w, v = a[3] / h; dr.call(g, m.cv, a[0] - p * u, a[1] - p * v, (w + 2 * p) * u, (h + 2 * p) * v); }
@@ -38,10 +38,11 @@ const HD = (() => {
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = i + ',' + j; let t = T.get(k); if (!t) { T.set(k, t = { cv: tile(W, i, j) }); made++; } t.n = H.n; H.raw(t.cv, i * TS - cx, j * TS - cy, TS, TS); }
     if (!made) for (let j = j0 - 1; j <= j1 + 1 && !made; j++) for (let i = i0 - 1; i <= i1 + 1; i++) { const k = i + ',' + j; if (i < 0 || j < 0 || i * TS >= W.w || j * TS >= W.h || T.has(k)) continue; T.set(k, { cv: tile(W, i, j), n: H.n }); made = 1; break; } // one a frame ahead of the walker
     if (T.size > 72) { let o = null, n = 1e9; for (const [k, t] of T) if (t.n < n) { n = t.n; o = k; } T.get(o).cv.width = 0; T.delete(o); } };
+  H.tileOf = (W, i, j) => { const t = W.hdT && W.hdT.get(i + ',' + j); return t ? t.cv : tile(W, i, j); };
   function tile(W, i, j) { const X = i * TS, Y = j * TS;
     if (W.sect === 'hangnhac' && W.Z && !W.hdOps) W.hdOps = sectGround(W);
     if (W.hdOps) { const c = mkc(TS * K, TS * K), q = c.getContext('2d'); q.setTransform(K, 0, 0, K, -X * K, -Y * K); q.lineJoin = 'round'; for (const [x0, y0, x1, y1, f, s] of W.hdOps) if (x1 > X && x0 < X + TS && y1 > Y && y0 < Y + TS) { q.save(); BR.on(q, s); f(q); q.restore(); } return c; }
-    const m = 8, s = mkc(TS + 2 * m, TS + 2 * m); s.getContext('2d').drawImage(W.cv, m - X, m - Y); const b = MUC.land(s, K), c = mkc(TS * K, TS * K); c.getContext('2d').drawImage(b, -m * K, -m * K); if (!W.cave) soften(W, c, s, X, Y, m); return c; }
+    const m = 8, s = mkc(TS + 2 * m, TS + 2 * m); s.getContext('2d').drawImage(W.cv, m - X, m - Y); const b = MUC.land(s, K); let c = mkc(TS * K, TS * K); c.getContext('2d').drawImage(b, -m * K, -m * K); if (W.rock) c = EARTH.ground(W, c, s, X, Y); else if (!W.cave) soften(W, c, s, X, Y, m); if (W.rock || W.cliffs || W.paint || W.T.pads) EARTH.faces(W, c, X, Y); return c; }
 
   // grass and water of the other maps: the speckle of the small picture goes under a wash, a line of ink runs where they end, tufts of grass are drawn on
   const LAYER = [[(r, g, b) => g > r * .86 && g > b * 1.22 && g > 40, 'rgba(203,216,172,.5)'], [null, 'rgba(158,202,208,.5)']];
@@ -59,7 +60,7 @@ const HD = (() => {
       q.restore(); }); }
 
   // small moving ripples on whatever water is in sight (T.glint marks it)
-  H.water = (W, cx, cy, VW, VH, T) => { const L = W.T.glint; if (!L) return; const g = H.g; g.lineWidth = 1; g.lineCap = 'round'; for (const [x, y, ph] of L) { const a = Math.sin(T * 1.3 + ph); if (a < 0 || x < cx - 20 || x > cx + VW + 20 || y < cy || y > cy + VH) continue; const X = x - cx + Math.sin(T * .5 + ph) * 4, Y = y - cy; g.strokeStyle = `rgba(255,255,255,${a * .7})`; g.beginPath(); g.moveTo(X - 5, Y); g.quadraticCurveTo(X, Y - 2, X + 6, Y); g.stroke(); } };
+  H.water = (W, cx, cy, VW, VH, T) => { for (const F of W.T.flow || []) EARTH.flow(H.g, F, cx, cy, VW, VH, T, (x, y) => W.block[(y >> 2) * (W.w >> 2) + (x >> 2)] === 2); const L = W.T.glint; if (!L) return; const g = H.g; g.lineWidth = 1; g.lineCap = 'round'; for (const [x, y, ph] of L) { const a = Math.sin(T * 1.3 + ph); if (a < 0 || x < cx - 20 || x > cx + VW + 20 || y < cy || y > cy + VH) continue; const X = x - cx + Math.sin(T * .5 + ph) * 4, Y = y - cy; g.strokeStyle = `rgba(255,255,255,${a * .7})`; g.beginPath(); g.moveTo(X - 5, Y); g.quadraticCurveTo(X, Y - 2, X + 6, Y); g.stroke(); } };
 
   // Hằng Hà's ground from the same plan the game walks on (HNZ, HN_CURVES): terraces of pale stone and grass on cliffs, among peaks in a sea of mist
   function sectGround(W) {
@@ -129,6 +130,21 @@ const HD = (() => {
     const hu = BLD.hut; BLD.hut = (sn, v = 0) => { const c = hu(sn, v), sw = sn === 'winter'; return name(c, (W, HH) => v % 4 === 2 ? B.hall(W, HH, { roof: ['#7f97a8', '#40566a', '#40566a'], wall: '#e8dfc8', pillar: '#8a5f3e' }) : B.hut(W, HH, { wall: ['#e6dcc0', '#ecdcb4', '', '#d9b98c'][v % 4], roof: sw ? ['#f4f6f4', '#c4d2d6', '#a9bcc2'] : null }), { p: 6, s: 5 + v }); };
     const ts = BLD.templeSmall; BLD.templeSmall = (sn, th) => { const c = ts(sn, th); return th ? c : name(c, (W, HH) => B.tower(W * .92, HH, 2, { roof: ['#6f9a8c', '#3a6658', '#3a6658'] }), { p: 6 }); };
     const th0 = BLD.townHouse; BLD.townHouse = (sn, k, ...a) => { const c = th0(sn, k, ...a); return name(c, (W, HH) => B.hall(W, HH, { fl: k === 0 ? 2 : 1, roof: [['#8397a4', '#465c6c', '#465c6c'], ['#7f8f94', '#414f56', '#414f56'], ['#9a8570', '#5a4636', '#5a4636'], ['#8aa39a', '#48665e', '#48665e']][k % 4], wall: k === 2 ? '#ecd9b0' : '#f1ecdf' }), { p: 6, s: 9 + k }); };
+    // the things of things.js: a maker of small pictures, and what it shows
+    const T = (f, k, o) => (...a) => asThing(f(...a), typeof k === 'function' ? k(...a) : k, typeof o === 'function' ? o(...a) : o), GOLD = { c: '#e0a83a' };
+    bigCenser = T(bigCenser, 'pot', k => k === 'thiam' ? { c: '#3a4a4c', gem: '#5affb0', face: 1, p: 14 } : k === 'huyendao' ? { ...GOLD, lid: ['#7a4ab0', '#4a2a78', '#4a2a78'], eye: 1 } : { c: '#4a9a84' }); burner = T(burner, 'pot', { c: '#d89a3a' }); ding = T(ding, 'pot', { c: '#4a9a84' }); BLD.cauldron = T(BLD.cauldron, 'pot', { c: '#b8843a' });
+    field = T(field, 'plot', (sn, st) => ({ rows: 6, snow: sn === 'winter', st: sn === 'winter' ? 0 : st ? 2 : 1, fl: st === 2 ? '#f8f4e6' : null })); herbPlot = T(herbPlot, 'herbbed'); danLo = T(danLo, 'oven', { p: 14 }); caveMouth = T(caveMouth, 'cavemouth'); caveDoor = T(caveDoor, 'cavemouth', { c: '#7a7484' }); medRock = T(medRock, 'slab');
+    for (const [f, k, o] of [['cart'], ['jars'], ['haystack'], ['board'], ['woodpile', 'logs'], ['logPile', 'logs', { r: 2, n: 3 }], ['logSeat', 'logseat'], ['chopBlock', 'chop'], ['bambooFence', 'bamboofence'], ['bambooLantern', 'bamboolamp', { p: 14 }], ['stoneLion', 'lion'], ['stalagmite'], ['torchArt', 'torch', { p: 14 }], ['mushroom', 'mushrooms', { glow: 1 }], ['bones'], ['stele'], ['dummy'], ['banner', 'hangflag'], ['signpost'], ['hangLamp', 'redlamp', { p: 14 }], ['webArt', 'web', { flip: true, p: 2 }]]) { const m = T(eval(f), k || f, o); eval(f + ' = m'); }
+    flagPole = T(flagPole, 'pennant', R => ({ c: '#' + R[3].map(v => Math.round(v).toString(16).padStart(2, '0')).join('') })); for (const k in FLAG) asThing(flagOf(k), 'sectflag', { k }); marketStall = T(marketStall, 'stall', k => ({ k })); nhDeco = T(nhDeco, 'deco', (el, v) => ({ el, v, p: 14, s: 9 + v }));
+    crystal = T(crystal, 'crystal', (n, v) => ({ c: v ? '#8f7af0' : '#3ac8be', p: 14, s: 5 + n })); crystalArt = T(crystalArt, 'crystal', c => ({ c, p: 14 })); arenaProp = T(arenaProp, k => ({ lion: 'lion', brazier: 'brazier', pillar: 'redpillar', orb: 'x', cloudtower: 'x' })[k] || (k.startsWith('statue_') ? 'statue' : 'x'), k => ({ k: k.slice(7), p: 14 }));
+    { const a0 = arenaProp; arenaProp = (k, ...a) => { const c = a0(k, ...a); if (k.startsWith('statue_') && c.hdp && !c.hdp.f) { delete c.hdp; asThing(c, 'statue', { k: k.slice(7), p: 14 }); } return c; }; }
+    portalArt = T(portalArt, (sn, k) => k ? 'dais' : 'ring', (sn, k) => ({ k, snow: sn === 'winter', p: 0 })); BLD.cityPortal = T(BLD.cityPortal, 'ring', { city: 1, p: 0 }); BLD.baguaCourt = T(BLD.baguaCourt, 'bagua', { p: 0 });
+    BLD.paling = T(BLD.paling, 'paling'); BLD.whiteWall = T(BLD.whiteWall, 'citywall', { p: 0 });
+    const pr = prop; prop = (k, sn) => asThing(pr(k, sn), { barrel: 'barrel', jar: 'jar', crate: 'crate', wood: 'logs', fence: 'paling', lamp: 'bamboolamp', rack: 'line', well: 'well', reed: 'reed', plot: 'plot' }[k], k === 'wood' ? { r: 3, n: 3 } : k === 'plot' ? { st: sn === 'winter' ? 0 : 2 } : {});
+    const pe = pcEnv; pcEnv = k => { const c = pe(k); return /^twigs/.test(k) ? asThing(c, 'deadbush', { s: h32(k), p: 4 }) : /^mush/.test(k) ? asThing(c, 'mushrooms', { one: 1, c: k === 'mush' ? '#e8902a' : k === 'mushR' ? '#d8482e' : '#3a9ad0' }) : /^foxglove/.test(k) ? name(c, (W, HH) => B.spike(W, HH), { p: 2, s: h32(k) }) : c; };
+    { const s0 = SC, M = { rocks: 'scholar', stone: 'scholar', pond: 'pond', orchid: 'orchid', lingzhi: 'lingzhi', shoots: 'shoots', petals: 'petals', bowl: 'lotusbowl', pillar: 'dragonpillar', lotus: 'throne' }; SC = (k, sn, ...a) => { const c = s0(k, sn, ...a); return M[k] ? asThing(c, M[k], { s: 7 + h32(k) % 99 }) : k === 'pine' || k === 'willow' || k === 'peach' || k === 'blossom' ? name(c, (w, h) => B.old(h * 1.02, 1, sn === 'winter' ? C.winter : k === 'pine' ? C.pine : k === 'willow' ? C.summer : sn === 'autumn' ? C.gold : C.spring, k !== 'pine', 1), { p: 14, tree: 1 }) : c; }; }
+    c2Pic = T(c2Pic, k => ({ skull: 'hornskull', cone: 'volcano', sword: 'c2sword', stele: 'lavastele', forge: 'furnace' })[k] || k, { p: 14 });
+    { const p0 = portrait; portrait = who => { const c = p0(who); return name(c, (W, HH, q) => q.drawImage(who === 'player' || who === 'hero' ? playerBust(LOOK.player || LOOK.hero) : FACE.of(FACE_WHO[who] || faceOf({ who, n: '' }), 0), -W * .74, -HH * 1.12, W * 1.5, W * 1.5 * 384 / 432), { p: 0 }); }; }
     const f0 = flipped; flipped = c => { const m = f0(c); if (c.hdp && !m.hdp) m.hdp = { ...c.hdp, flip: !c.hdp.flip }; return m; };
   };
   const h32 = s => { let h = 7; for (const c of String(s)) h = h * 31 + c.charCodeAt(0) >>> 0; return h; };

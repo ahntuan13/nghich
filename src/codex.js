@@ -33,7 +33,7 @@ const CX_WEP = [ // the weapons Ahn keeps (by element) are added in weapons3.js;
 const CX_BEAST = [['baho', 'Bạch hổ', 3, 'Bãi gấu tây', 'Da bạch hổ'], ['nhenbach', 'Nhện bạch', 3, 'Hang nhện', 'Tơ bạch chu'], ['nganmao', 'Ngân Mao Hống', 3, 'Bãi sói gió', 'Ngân mao, nanh sói'], ['songduc', 'Song Dực Ma Báo', 6, 'Bãi sói gió (đầu đàn)', 'Ma báo dực'], ['uminh', 'U Minh Cự Mãng', 4, 'Hốc rắn', 'Vảy, xà đảm'], ['grey', 'Sói gió', 1, 'Triệu Quốc', 'Nanh sói, da sói'], ['frost', 'Hàn sương lang', 2, 'Triệu Quốc, Tuyết Vực', 'Băng phách'], ['blood', 'Huyết lang', 3, 'Triệu Quốc (bên kia núi)', 'Nanh sói vương'], ['boar', 'Thiết bối trư', 1, 'Triệu Quốc', 'Thịt lợn rừng, gai lưng'], ['bear', 'Hắc nguyệt hùng', 2, 'Triệu Quốc', 'Da gấu, mật gấu'], ['snake', 'Thanh lân xà', 2, 'Triệu Quốc, Tu Ma Hải', 'Vảy thủy mãng, túi độc'], ['mosquito', 'Văn thú', 2, 'Triệu Quốc, ven sông', 'Cánh văn thú'], ['bat', 'Huyết bức', 1, 'Hang viên châu', 'Cánh dơi'], ['spider', 'Quỷ diện chu', 3, 'Hang viên châu, Tu Ma Hải', 'Tơ nhện, túi độc'], ['scorpion', 'Xích vĩ hạt', 3, 'Hang viên châu, Sở Quốc', 'Đuôi độc'], ['bull', 'Man Ngưu Yêu', 5, 'Triệu Quốc (bên kia núi), Thiên Ngưu Châu', 'Sừng ngưu, yêu đan bậc 2']];
 
 const robeIcon = col => { const s = Spr(20, 20), C = hexv(col), R = [mixv(C, [0, 0, 0], .5), mixv(C, [0, 0, 0], .25), C, mixv(C, [255, 255, 255], .3)]; s.poly([[6, 2], [14, 2], [19, 7], [16, 9], [15, 18], [5, 18], [4, 9], [1, 7]], (nx, ny) => lit(R, nx, ny, .1)); s.line(8, 2, 10, 8, R[0]); s.line(12, 2, 10, 8, R[3]); s.rect(5, 10, 10, 1, hexv('#d8b040')); return s.done(); };
-const bossIcon = el => { const s = Spr(20, 20), B = ramp('#6a6058', '#a8a090', '#e0d8c8'); s.ell(10, 9, 7, 7, (nx, ny) => lit(B, nx, ny)); s.rect(6, 8, 3, 3, hexv(CX_ELC[el])); s.rect(11, 8, 3, 3, hexv(CX_ELC[el])); s.rect(7, 14, 6, 3, B[1]); for (let x = 7; x < 13; x += 2) s.px(x, 15, hexv('#202020')); s.poly([[3, 4], [1, -1], [6, 3]], B[2]); s.poly([[17, 4], [19, -1], [14, 3]], B[2]); return s.done(); };
+const bossIcon = el => { const s = Spr(20, 20), B = ramp('#6a6058', '#a8a090', '#e0d8c8'); s.ell(10, 9, 7, 7, (nx, ny) => lit(B, nx, ny)); s.rect(6, 8, 3, 3, hexv(CX_ELC[el])); s.rect(11, 8, 3, 3, hexv(CX_ELC[el])); s.rect(7, 14, 6, 3, B[1]); for (let x = 7; x < 13; x += 2) s.px(x, 15, hexv('#202020')); s.poly([[3, 4], [1, -1], [6, 3]], B[2]); s.poly([[17, 4], [19, -1], [14, 3]], B[2]); return asThing(s.done(), 'bossmask', { c: CX_ELC[el], p: 0 }); };
 // a map thumbnail: ground in the region's element, a hint of its land
 const zoneThumb = (el, seed) => { const s = Spr(40, 26), base = { moc: ramp('#2a4a1a', '#3a6a24', '#5a8a34', '#7aa848'), hoa: ramp('#3a1410', '#6a2414', '#a8401a', '#e07a2a'), thuy: ramp('#a8b8c8', '#c8d4e0', '#e4ecf4', '#ffffff'), tho: ramp('#6a4a24', '#8a6a34', '#b08a48', '#d0aa64'), kim: ramp('#3a3a44', '#5a5a68', '#8a8a98', '#c0c0cc') }[el];
   s.rect(0, 0, 40, 26, (x, y) => base[clamp(Math.floor(1.6 + noise(x / 7 + seed, y / 7) * 1.4 + hash(x, y) * .5), 0, 3)]);
@@ -42,7 +42,7 @@ const zoneThumb = (el, seed) => { const s = Spr(40, 26), base = { moc: ramp('#2a
   if (el === 'thuy') for (let k = 0; k < 5; k++) s.poly([[k * 9, 26], [k * 9 + 4, 10 + hash(k, seed) * 6], [k * 9 + 8, 26]], (nx) => nx < 0 ? hexv('#ffffff') : hexv('#a8bccc'));
   if (el === 'tho') s.rect(12, 8, 16, 10, (x, y) => (x + y) % 4 ? hexv('#c8a060') : hexv('#8a6a3a'));
   if (el === 'kim') for (let k = 0; k < 4; k++) s.line(8 + k * 8, 22, 9 + k * 8, 5, hexv('#e0e4f0'));
-  return s.done(); };
+  return asThing(s.done(), 'zone', { el, s: 7 + seed * 13, p: 0 }); };
 
 function buildCodex(root, { beastSprite, toast, equip, ult, outfit }) {
   const E = [], add = (cat, name, sub, icon, sections, rows, how, extra) => E.push({ cat, name, sub, icon, sections, rows, how, extra });
@@ -60,7 +60,7 @@ function buildCodex(root, { beastSprite, toast, equip, ult, outfit }) {
   root.innerHTML = '<nav class="cx-cats"></nav><div class="cx-mid"><input class="cx-q" type="search" placeholder="Tìm theo tên hoặc công dụng" aria-label="Tìm trong Bách khoa"><div class="cx-grid"></div></div><article class="cx-det" aria-live="polite"></article>';
   const nav = root.querySelector('.cx-cats'), grid = root.querySelector('.cx-grid'), det = root.querySelector('.cx-det'), q = root.querySelector('.cx-q');
   let cat = 'map', sel = E.find(e => e.cat === 'map');
-  const cv = (e, px) => { const c = document.createElement('canvas'), s = e.icon(); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); c.style.cssText = `width:${px}px;height:${px}px;object-fit:contain;image-rendering:pixelated`; return c; };
+  const cv = (e, px) => { const c = document.createElement('canvas'), s = MUC.pic(e.icon(), 3); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); c.style.cssText = `width:${px}px;height:${px}px;object-fit:contain;image-rendering:${MUC.on ? 'auto' : 'pixelated'}`; return c; };
   const show = e => {
     sel = e; det.innerHTML = '';
     const head = document.createElement('div'); head.className = 'cx-head'; const fr = document.createElement('div'); fr.className = 'cx-ic big'; fr.append(cv(e, 60)); if (e.extra) fr.style.setProperty('--g', e.extra.glow);

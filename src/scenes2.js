@@ -1,7 +1,7 @@
 // The Xianxia Pixel Pack's trees, houses and ornaments on the maps (Ahn 31/12: vẽ lại thôn, phái, thành, cây cối), in the colours of
 // the season: the pictures are in scenepics.js, SC gives one ready to stand on the ground at its bottom centre.
 'use strict';
-const SC = (() => {
+let SC = (() => {
   const C = {}, NOPE = [0, 0, 0], H6 = x => [0, 2, 4].map(i => parseInt(x.slice(i, i + 2), 16)), lum = c => c[0] * .3 + c[1] * .59 + c[2] * .11;
   const LEAF = {
     blossom: { spring: ['#6a2448', '#a4406e', '#d86a98', '#f094b8', '#ffc0d6', '#fff0f6'], autumn: ['#4a0c10', '#7c1c14', '#b83a1a', '#e2661e', '#f89a38', '#ffd070'] },

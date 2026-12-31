@@ -97,7 +97,7 @@ function tallSprite(L, pose, f, view) {
 }
 // the detailed bust for the HUD, the slots and the talk box: the portrait the head was cut from, in the wearer's colours
 const AVA_X = { scholar: 71, demonlord: 79, taoist: 76, fairy: 79, maid: 66 };
-function tallAva(L) { const c = tallAva0(L); if (c && !c.hdp) c.hdp = { p: 0, s: 5, f: (w, h, q) => { q.translate(-3, 214); q.scale(2.1, 2.1); FIG.draw(L, tallBody(L), 'stand', 0, 'side', q); } }; return c; }
+function tallAva(L) { const c = tallAva0(L); if (c && !c.hdp) c.hdp = { p: 0, s: 5, f: (w, h, q) => q.drawImage(playerBust(L), -w * .74, -h * 1.12, w * 1.5, w * 1.5 * 384 / 432) }; return c; }
 function tallAva0(L) {
   if (!L || !TALL.ready()) return null;
   let m = TALL_C.get(L); if (!m) TALL_C.set(L, m = {}); if (m.ava) return m.ava;
