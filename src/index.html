@@ -439,7 +439,7 @@ const onFx = f => { const o = g; if (MUC.on) g = fxg; try { f(); } finally { g =
 const toastEl = document.getElementById('toast'); let toastT = 0;
 const logEl = document.getElementById('log');
 // chat with the players on the same map: Enter opens the box; the line rides on the presence record, so no new database path is needed (Ahn 27/12)
-let chatM = null; const OSHOTS = [], chatIn = document.getElementById('chatIn');
+let chatM = null; const chatIn = document.getElementById('chatIn');
 const openChat = () => { chatIn.hidden = false; chatIn.value = ''; chatIn.focus(); };
 chatIn.onkeydown = e => { e.stopPropagation(); if (e.key === 'Escape') { chatIn.hidden = true; chatIn.blur(); } if (e.key !== 'Enter') return; const t = chatIn.value.replace(/\s+/g, ' ').trim().slice(0, 80); chatIn.hidden = true; chatIn.blur(); if (!t || !S) return; chatM = { i: (chatM ? chatM.i : 0) + 1, t, mt: Date.now() }; hero.bub = { t, T: T + 6 }; say(S.name, t); };
 // every message also goes to the log in the corner, the last five kept, older ones fading
@@ -1439,10 +1439,10 @@ function basic() {
   if (!S || hero.atk > 0 || hero.fly) return; hero.atk = .45 / (1 + .1 * rkN()) / (wepGift().spd || 1); hero.ring = .6; stopMed(); src = 'Đánh thường';
   if (reachOf() < 100) { // a mortal's fists
     const arm = S.r >= 1 && hero.weapon, w = focus(arm ? 52 : 44); hero.atk = (arm ? .4 : .5) / (wepGift().spd || 1); hero.cast = .25; hero.pose = 'strike'; Snd.play('hit'); // with a weapon in hand the blow lands harder and a little farther
-    if (w) { face(w); hero.atkN = (hero.atkN || 0) + 1; hero.atkTo = [Math.round(w.x), Math.round(w.y - 16)]; const [ux, uy] = dirTo(w); add(X.swordSlash, { x: hero.x + ux * 10, y: hero.y - 16 + uy * 6, radius: arm ? 14 : 10, palette: ['#2a2a2a', '#5a5a5a', '#8a8a8a', '#b8b8b8', '#e0e0e0', '#ffffff', '#ffffff'], ...aim(ux, uy) }); hurt(w, arm ? 20 : 12); }
+    if (w) { face(w); hero.atkN = (hero.atkN || 0) + 1; hero.atkTo = [Math.round(w.x), Math.round(w.y - 16), 0]; const [ux, uy] = dirTo(w); add(X.swordSlash, { x: hero.x + ux * 10, y: hero.y - 16 + uy * 6, radius: arm ? 14 : 10, palette: ['#2a2a2a', '#5a5a5a', '#8a8a8a', '#b8b8b8', '#e0e0e0', '#ffffff', '#ffffff'], ...aim(ux, uy) }); hurt(w, arm ? 20 : 12); }
     return; }
   // from Ngưng Khí the weapon leaves the hand, flies at the foe and strikes
-  const w = focus(reachOf()); hero.atk = .2 / (1 + .1 * rkN()) / (wepGift().spd || 1); if (!w) return; face(w); hero.cast = .3; hero.pose = 'cast'; Snd.play('sword'); hero.atkN = (hero.atkN || 0) + 1; hero.atkTo = [Math.round(w.x), Math.round(w.y - 16)];
+  const w = focus(reachOf()); hero.atk = .2 / (1 + .1 * rkN()) / (wepGift().spd || 1); if (!w) return; face(w); hero.cast = .3; hero.pose = 'cast'; Snd.play('sword'); hero.atkN = (hero.atkN || 0) + 1; hero.atkTo = [Math.round(w.x), Math.round(w.y - 16), flyN()];
   const [ux, uy] = dirTo(w), n = flyN(); for (let i = 0; i < n; i++) shots.push({ kind: 'fly', wep: hero.weapon, w, x: hero.x + ux * 10, y: hero.y - 30 - hero.alt, side: [0, 140, -140, 260][i], sp: 380 * (1 + .1 * rkN()), delay: i * .06, fx: null, t: 0, a: Math.atan2(uy, ux), sk: isGift(hero.weapon) && hasBT(hero.weapon) && i === 0 ? heMain() : null });
 }
 // the skill of the sect's weapon, on the first sword of each volley (Ahn's sheet, column Q)
@@ -1481,15 +1481,20 @@ function castOrb(auto) {
   const w = auto ? focus(reachOf()) : clickMon && !clickMon.dead && W.mon.includes(clickMon) ? clickMon : near(reachOf() + 80); if (!w) { if (!auto) toast('Không có quái trong tầm.'); return false; }
   hero.mp -= c; hero.orbT = T + ORB_CD; stopMed(); face(w); hero.cast = .45; hero.pose = 'cast'; hero.ring = .8; Snd.play('sword');
   floats.push({ x: hero.x, y: hero.y - 90, s: ORB_SK, c: '#ffd870', t: 0 });
-  const x0 = hero.x + hero.f * 10, y0 = hero.y - 36, kimN = Math.min(3, 1 + (w.lv > heroLv() ? 1 : 0) + (w.lv >= heroLv() + 4 ? 1 : 0));
-  let hit = 0; const fly = .38;
-  wfx({ W, dur: fly + .25, upd(e) { if (hit || e.t < fly) return; hit = 1; const tx = w.x, ty = w.y - 20;
-      boom(X.sunburst, { x: tx, y: ty, size: .7, life: .35 }); boom(X.smallExplosion, { x: tx, y: ty + 6, size: .7 }); burstAt(tx, w.y, '#ffd870', 96); sheet('xf-taiji', tx, ty); shake = Math.max(shake, .25);
+  const kimN = Math.min(3, 1 + (w.lv > heroLv() ? 1 : 0) + (w.lv >= heroLv() + 4 ? 1 : 0));
+  tell('chau:' + has, [w]); orbStreak(hero, w, has, (tx, ty) => { shake = Math.max(shake, .25);
       const s0 = src; src = ORB_SK; // the crit check in hurt() keys on this, read when hurt() is called
       for (const o of W.mon.filter(o => !o.dead && (o === w || !auto && !o.duel && Math.hypot(o.x - tx, o.y - ty) < 60))) hurt(o, o === w ? 10 + has.length * 3 : 8, 0, () => {
         if (orbOn('kim')) { o.slow = 3; o.slowN = Math.min(3, (o.slowN || 0) + (o === w ? kimN : 1)); } });
       src = s0;
-      if (orbOn('kim') && kimN > 1) floats.push({ x: tx, y: ty - 50, s: 'Chậm ×' + kimN, c: NH.kim[1], t: 0 }); },
+      if (orbOn('kim') && kimN > 1) floats.push({ x: tx, y: ty - 50, s: 'Chậm ×' + kimN, c: NH.kim[1], t: 0 }); });
+  return true;
+}
+function orbStreak(h, w, has, land) { // the picture of it, for the one who casts and for those who look on; land: what it does on arrival
+  const x0 = h.x + h.f * 10, y0 = h.y - 36;
+  let hit = 0; const fly = .38;
+  wfx({ W, dur: fly + .25, upd(e) { if (hit || e.t < fly) return; hit = 1; const tx = w.x, ty = w.y - 20;
+      boom(X.sunburst, { x: tx, y: ty, size: .7, life: .35 }); boom(X.smallExplosion, { x: tx, y: ty + 6, size: .7 }); burstAt(tx, w.y, '#ffd870', 96); sheet('xf-taiji', tx, ty); land && land(tx, ty); },
     draw(e, cx, cy) { // the streak: a gold comet from the hand to the foe, the owned orbs strung along it in rings
       const k = Math.min(1, e.t / fly), tx = w.x, ty = w.y - 20, hx = x0 + (tx - x0) * k, hy = y0 + (ty - y0) * k, dx = tx - x0, dy = ty - y0, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
       const run = L * k, tail = Math.min(run, 30 + has.length * 22), sx = hx - ux * tail, sy = hy - uy * tail, a = e.t < fly ? 1 : Math.max(0, 1 - (e.t - fly) / .25);
@@ -1501,15 +1506,17 @@ function castOrb(auto) {
         g.strokeStyle = 'rgba(255,214,120,.8)'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(ox - cx, oy - cy, 3.5, 10, Math.atan2(uy, ux), 0, 6.283); g.stroke();
         if (im && im.complete && im.naturalWidth) g.drawImage(im, Math.round(ox - 8 - cx), Math.round(oy - 8 - cy), 16, 16); });
       g.globalAlpha = 1; } });
-  return true;
 }
+const skShow = (e, h, w) => { burstAt(w.x, w.y, NH[e][1], 78); sheet(SKF[e], w.x, w.y + 6, { s: .9 }); sheet('arcane-magic-circle', w.x, w.y + 2, { tint: NH[e][1] }); /* the circle in the element's colour, not always purple */ floats.push({ x: h.x, y: h.y - 90, s: SKN[e], c: NH[e][1], t: 0 }); };
+// tells the others on this map what was just cast and on whom, the one aimed at first (Cloud.pres sends hero.told, seenCast shows it)
+const tell = (k, L) => { hero.told = [(hero.told ? hero.told[0] : 0) + 1, k, ...L.slice(0, 5).flatMap(o => [Math.round(o.x), Math.round(o.y)])]; };
 function castSkill(auto) {
   if (!S || hero.fly || hero.cast > 0) return false; const e = heMain && heMain();
   if (S.r < 1 || !e) { if (!auto) toast('Vào môn phái, có linh căn mới dùng được tuyệt kỹ.'); return false; }
   const c = skCost(); if ((hero.mp || 0) < c) { if (!auto) toast(`Thiếu linh lực (cần ${c}). Uống Hồi Linh Đan (R) hoặc ngồi thiền (Q).`); return false; }
   const w = auto ? focus(reachOf()) : clickMon && !clickMon.dead && W.mon.includes(clickMon) ? clickMon : near(reachOf()); if (!w) { if (!auto) toast('Không có quái trong tầm.'); return false; }
-  hero.mp -= c; stopMed(); face(w); hero.cast = .4; hero.pose = 'cast'; hero.ring = .8; Snd.play('sword'); src = SKN[e]; hero.atkN = (hero.atkN || 0) + 1; hero.atkTo = [Math.round(w.x), Math.round(w.y - 16)];
-  burstAt(w.x, w.y, NH[e][1], 78); sheet(SKF[e], w.x, w.y + 6, { s: .9 }); sheet('arcane-magic-circle', w.x, w.y + 2, { tint: NH[e][1] }); /* the circle in the element's colour, not always purple */ floats.push({ x: hero.x, y: hero.y - 90, s: SKN[e], c: NH[e][1], t: 0 });
+  hero.mp -= c; stopMed(); face(w); hero.cast = .4; hero.pose = 'cast'; hero.ring = .8; Snd.play('sword'); src = SKN[e]; tell('he', [w]);
+  skShow(e, hero, w);
   for (const o of W.mon.filter(o => !o.dead && (o === w || !auto && !o.duel && Math.hypot(o.x - w.x, o.y - w.y) < 70))) { hurt(o, isGift(hero.weapon) ? 22 : 14); if (isGift(hero.weapon) && hasBT(hero.weapon)) giftHit(o, e, auto); }
   return true;
 }
@@ -1532,23 +1539,44 @@ const dragon = (x, y, a, col, off = 0) => wfx({ W, dur: .55, draw: (e, cx, cy) =
   const M = FXS[TL], im = FXIMG[TL]; if (FXP.has(TL)) FXP.draw(c, TL, (u + off * 1.7 + 1) % 1, 0, 0, off ? .92 : 1.12); else if (M && im.complete) { const f = M.f[Math.min(M.f.length - 1, u * M.f.length | 0)]; c.drawImage(im, f[0], f[1], M.w, M.h, -M.px, -M.py, M.w, M.h); }
   else { const q = c.createLinearGradient(-64, 0, 14, 0); q.addColorStop(0, 'rgba(240,200,90,0)'); q.addColorStop(.6, '#f4d878'); q.addColorStop(1, '#ffffff'); c.fillStyle = q; c.beginPath(); c.moveTo(14, 0); c.quadraticCurveTo(-4, -11, -64, 0); c.quadraticCurveTo(-4, 11, 14, 0); c.fill(); }
   c.restore(); } });
+const wskTint = k => /^(melee|impacts|wind)/.test(WSK[k][7]) ? { tint: WSK_COL[WSK[k][2]] } : {};
+const wskLand = (k, o) => sheet(WSK[k][7], o.x, o.y + (/slash|hit|claw/.test(WSK[k][7]) ? -20 : 2), { until: performance.now() + 1100, ...wskTint(k) }); // on each one struck
+function wskShow(k, h, w) { // the cast itself: h the caster, w the one aimed at
+  const row = WSK[k], shape = row[3], fx = row[7], col = WSK_COL[row[2]], tint = wskTint(k); floats.push({ x: h.x, y: h.y - 90, s: row[0], c: col, t: 0 });
+  if (shape === 'fan') { const a = Math.atan2(w.y - h.y, w.x - h.x); for (const d of FAN) dragon(h.x, h.y - 18, a + d, col, d); } else if (shape === 'nova') burstAt(h.x, h.y, col, Math.min(200, row[6])); else if (shape !== 'one') burstAt(w.x, w.y, col, 78); if (shape === 'fan' && FXS[TL + '-tu']) sheet(TL + '-tu', h.x, h.y + 2); else sheet('arcane-magic-circle', shape === 'nova' || shape === 'fan' ? h.x : w.x, (shape === 'nova' || shape === 'fan' ? h.y : w.y) + 2, { tint: col });
+  if (shape === 'line') for (let i = 1; i < 4; i++) sheet(fx, h.x + (w.x - h.x) * i / 4, h.y + (w.y - h.y) * i / 4 - 14, { until: performance.now() + 700, ...tint });
+}
+const wepPose = k => { const G = GEAR_WEP[k]; return G && /thuong|riu/.test(G.kind) ? 'strike' : 'cast'; };
+// another player on this map (o, from Cloud.others) struck or cast: only the picture, what it does is counted on their side. Their data is untrusted
+const oPose = (o, x, pose, t) => { o.atk0 = T; o.atkT = T + t; o.atF = x > o.x ? 1 : -1; o.pose = pose; };
+function seenStrike(o, at) {
+  if (!Array.isArray(at) || !Number.isFinite(at[0]) || !Number.isFinite(at[1])) return; const w = { x: at[0], y: at[1] + 16 }, n = Math.min(4, at[2] ?? 1), a = Math.atan2(w.y - o.y, w.x - o.x);
+  oPose(o, w.x, n > 0 ? 'cast' : 'strike', .3); if (!(n > 0)) return sheet('impacts-hit-spark', w.x, w.y - 16);
+  for (let i = 0; i < n; i++) shots.push({ kind: 'fly', seen: 1, he: o.he, wep: o.wep || 'thanhcuong', w, x: o.x + Math.cos(a) * 10, y: o.y - 30, side: [0, 140, -140, 260][i], sp: 380, delay: i * .06, fx: null, t: 0, a });
+}
+function seenCast(o, c) {
+  if (!Array.isArray(c) || typeof c[1] !== 'string') return; const k = c[1], L = []; for (let i = 2; i < 12; i += 2) if (Number.isFinite(c[i]) && Number.isFinite(c[i + 1])) L.push({ x: c[i], y: c[i + 1] });
+  const w = L[0], W0 = W, row = Object.hasOwn(WSK, k) && WSK[k]; if (!w) return;
+  if (row && row[8].blink) { o.x = o.d.x; o.y = o.d.y; } oPose(o, w.x, row ? wepPose(o.wep) : 'cast', .45); const h = { x: o.x, y: o.y, f: o.atF };
+  if (k === 'he') { if (o.he) skShow(o.he, h, w); } else if (k.startsWith('chau:')) { floats.push({ x: h.x, y: h.y - 90, s: ORB_SK, c: '#ffd870', t: 0 }); orbStreak(h, w, ORB_K.filter(e => k.includes(e))); }
+  else if (row) { const fan = row[3] === 'fan'; wskShow(k, h, w);
+    for (const p of L) for (let i = 0; i < row[5]; i++) setTimeout(() => { if (W !== W0) return; wskLand(k, p); if (fan && p === w && Math.sin(FAN[2]) * Math.hypot(w.x - h.x, w.y - h.y) <= row[6]) sheet(TL + '-no', w.x, w.y); }, fan ? 100 + Math.hypot(p.x - h.x, p.y - h.y) * 2 : i * 130); }
+}
 function castWep(i = 0, auto) {
   const k = btSet()[i], row = WSK[k]; if (!S || !row || S.r < 1 || hero.fly || hero.cast > 0) return false;
   if ((hero.wskT || 0) > T) { if (!auto) toast(`Còn hồi chiêu ${Math.ceil(hero.wskT - T)} giây.`); return false; }
   const c = wskCost(k); if ((hero.mp || 0) < c) { if (!auto) toast(`Thiếu linh lực (cần ${c}). Uống Hồi Linh Đan (R) hoặc ngồi thiền (Q).`); return false; }
   const w = auto ? focus(reachOf()) : clickMon && !clickMon.dead && W.mon.includes(clickMon) ? clickMon : near(reachOf()); if (!w || Math.hypot(w.x - hero.x, w.y - hero.y) > 260) { if (!auto) toast('Không có quái trong tầm.'); return false; }
-  const [name, , he, shape, pct, n, , fx, E] = row, G = GEAR_WEP[hero.weapon], col = WSK_COL[he], W0 = W, tint = /^(melee|impacts|wind)/.test(fx) ? { tint: col } : {}, foes = auto ? [w] : W.mon.filter(o => !o.dead && (o === w || !o.duel)); // on its own it strikes only the foe it is fighting
+  const [name, , he, shape, pct, n, , , E] = row, col = WSK_COL[he], W0 = W, foes = auto ? [w] : W.mon.filter(o => !o.dead && (o === w || !o.duel)); // on its own it strikes only the foe it is fighting
   if (E.blink && !pvp) { const d = Math.hypot(w.x - hero.x, w.y - hero.y) || 1, x = w.x - (w.x - hero.x) / d * 30, y = w.y - (w.y - hero.y) / d * 30; if (d > 40 && walkable(x | 0, y | 0)) { sheet('arcane-teleport-in', hero.x, hero.y + 2); hero.x = x; hero.y = y; hero.tx = hero.path = null; } }
   const L = wskHits(k, foes, w, hero), fan = shape === 'fan' && wskFan(foes, w, hero), s0 = src, m0 = skMul, hp = hero.hp / hpMax(), sure = wb('sure');
-  hero.mp = Math.min(mpMax(), hero.mp - c + ((E.mp || 0) + (E.mpHit || 0) * Math.min(5, L.length)) * mpMax()); hero.wskT = T + WSK_CD; stopMed(); face(w); hero.cast = .4; hero.pose = G && /thuong|riu/.test(G.kind) ? 'strike' : 'cast'; hero.ring = .8; Snd.play('sword'); hero.atkN = (hero.atkN || 0) + 1; hero.atkTo = [Math.round(w.x), Math.round(w.y - 16)];
+  hero.mp = Math.min(mpMax(), hero.mp - c + ((E.mp || 0) + (E.mpHit || 0) * Math.min(5, L.length)) * mpMax()); hero.wskT = T + WSK_CD; stopMed(); face(w); hero.cast = .4; hero.pose = wepPose(hero.weapon); hero.ring = .8; Snd.play('sword'); tell(k, [w, ...L.filter(o => o !== w)]);
   if (sure) hero.wb.sure = 0;
   if (!pvp) { if (E.heal) hero.hp = Math.min(hpMax(), hero.hp + hpMax() * E.heal); const B = hero.wb = { ...hero.wb }; for (const m of ['up', 'dodge', 'guard', 'hot']) if (E[m]) B[m] = [E[m][0], T + E[m][1]]; if (E.shield) B.shield = [Math.round(hpMax() * E.shield), T + 8]; if (E.sure) B.sure = [1, T + 12]; }
-  floats.push({ x: hero.x, y: hero.y - 90, s: name, c: col, t: 0 }); src = name; skMul = wskMul(btLv(k));
+  wskShow(k, hero, w); src = name; skMul = wskMul(btLv(k));
   const dmg = pct / 100 * WSK_ATK * (1 + (E.pierce || 0) + (E.high && hp > .8 ? E.high : 0) + (E.low && hp < .5 ? E.low : 0) + (E.lost || 0) * (1 - hp)), dot = E.dot && E.dot[0] / 100 * WSK_ATK * skMul;
-  if (fan) { const a = Math.atan2(w.y - hero.y, w.x - hero.x); for (const d of FAN) dragon(hero.x, hero.y - 18, a + d, col, d); } else if (shape === 'nova') burstAt(hero.x, hero.y, col, Math.min(200, row[6])); else if (shape !== 'one') burstAt(w.x, w.y, col, 78); if (fan && FXS[TL + '-tu']) sheet(TL + '-tu', hero.x, hero.y + 2); else sheet('arcane-magic-circle', shape === 'nova' || fan ? hero.x : w.x, (shape === 'nova' || fan ? hero.y : w.y) + 2, { tint: col });
-  if (shape === 'line') for (let i = 1; i < 4; i++) sheet(fx, hero.x + (w.x - hero.x) * i / 4, hero.y + (w.y - hero.y) * i / 4 - 14, { until: performance.now() + 700, ...tint });
   for (const o of L) for (let i = 0; i < n; i++) { const cr = sure || (E.crit && Math.random() < E.crit), all = fan && fan.get(o)[0] === FAN.length, soft = !o.duel && !o.pvp; if (cr && E.haste && o === w) hero.wskT -= E.haste;
-    hurt(o, dmg * (fan ? fan.get(o)[1] : 1) * (cr ? 2 + (E.crush || 0) : 1) * (soft ? 1 + (E.beast || 0) + (E.ghost && GHOSTS.test(o.k) ? E.ghost : 0) + (E.vsBoss && o.boss ? E.vsBoss : 0) : 1), fan ? .1 + Math.hypot(o.x - hero.x, o.y - hero.y) / 500 : i * .13, () => { if (W !== W0) return; sheet(fx, o.x, o.y + (/slash|hit|claw/.test(fx) ? -20 : 2), { until: performance.now() + 1100, ...tint });
+    hurt(o, dmg * (fan ? fan.get(o)[1] : 1) * (cr ? 2 + (E.crush || 0) : 1) * (soft ? 1 + (E.beast || 0) + (E.ghost && GHOSTS.test(o.k) ? E.ghost : 0) + (E.vsBoss && o.boss ? E.vsBoss : 0) : 1), fan ? .1 + Math.hypot(o.x - hero.x, o.y - hero.y) / 500 : i * .13, () => { if (W !== W0) return; wskLand(k, o);
       if (cr) floats.push({ x: o.x, y: o.y - 74, s: 'Chí mạng!', c: col, t: 0 }); if (o.pvp) return;
       if (E.burst && o.hp <= 0 && !auto) splash(o, E.burst, 100, '#ff3a2a');
       if (i) return; const b = o.boss ? .5 : 1; if (E.slow) o.slow = Math.max(o.slow || 0, E.slow); if (E.stun && (!fan || all)) o.ice = Math.max(o.ice || 0, E.stun * b); if (E.weak) o.weak = [E.weak[0], T + E.weak[1]]; if (E.noheal) o.nohealT = T + E.noheal; if (E.purge && o.boss) o.boss.regen = false;
@@ -2130,7 +2158,7 @@ function play(dt) {
   ambStep(dt);
   if ((hudT -= dt) <= 0) { hudT = .2; hud(); cbTick(); mood(.2); }
   if ((saveT -= dt) <= 0) { saveT = 5; save(); }
-  Cloud.pres(S && !menuOn ? mapKey() : null, S && { x: Math.round(hero.x), y: Math.round(hero.y), f: hero.f < 0 ? -1 : 1, v: hero.view, p: hero.fly ? 'fly' : hero.med || asc ? 'sit' : hero.pose === 'walk' ? 'walk' : 'stand', n: S.name, r: S.r, s: S.s, l: S.look, sk: S.sect || 0, rk: S.rk || 0, he: window.heMain() || 0, a: hero.atkN || 0, at: hero.atkTo || 0, m: chatM || 0 }); // a, at: each strike and where it went, so others see the fight; m: the last chat line
+  Cloud.pres(S && !menuOn ? mapKey() : null, S && { x: Math.round(hero.x), y: Math.round(hero.y), f: hero.f < 0 ? -1 : 1, v: hero.view, p: hero.fly ? 'fly' : hero.med || asc ? 'sit' : hero.pose === 'walk' ? 'walk' : 'stand', n: S.name, r: S.r, s: S.s, l: S.look, sk: S.sect || 0, rk: S.rk || 0, he: window.heMain() || 0, a: hero.atkN || 0, at: hero.atkTo || 0, c: hero.told || 0, w: hero.weapon || 0, m: chatM || 0 }); // a, at: each strike, where it went and how many swords flew; c: the last skill and whom it struck; w: the weapon; m: the last chat line
   for (const f of floats) f.t += dt; for (let i = floats.length; i--;) if (floats[i].t > 1.4) floats.splice(i, 1);
 }
 const $ = id => document.getElementById(id), tagsEl = $('tags'), zoneBan = $('zoneBan'); let lastZone = '', lastQ = -1, lastRobes = -1, lastRank = '';
@@ -2947,6 +2975,7 @@ const isSwordW = k => window.isKiem ? isKiem(k) : false; // a blade that can fly
 const HELD_K = .7, HELD_S = { kiem: .44, thuong: .46, phien: .46 }; // Ahn 28/12: beside the figure they were too big; 31/12: shorter and slighter still in the air
 // a cultivator's weapon hangs in the air beside its owner and strikes by itself (Ahn 31/12: vũ khí bay lơ lửng bên người, không cầm).
 // x, y: the owner's feet; a: 0 points up, turning forward. It is laid on the people layer, so it is as fine as they are
+const asHe = (e, f) => { const o = window.heMain; window.heMain = () => e || 'kim'; try { return f(); } finally { window.heMain = o; } }; // a sect's weapon takes its bearer's element: another player's is drawn in theirs
 function floatAt(k, x, y, f, a, cx, cy, z = 1) { const H = heldWeapon(k), im = H ? H.img : WV(k), s = (H && HELD_S[H.kind] || .52) * TALL_K * z; im.foot = [im.width / 2, im.height / 2]; tallQ(g, im, Math.round(x - cx), Math.round(y - cy), f, VW, VH, null, { rot: a, kx: s, ky: s, al: 1 }); }
 // at rest: behind the shoulder, point up and leaning back, rising and sinking a little
 function holdAt(k, x, y, f, view, pose, fr, cx, cy, L, t = T + x * .01) { const back = view === 'back' ? -1 : 1; floatAt(k, x - f * (19 + Math.sin(t * 1.3) * 1.5), y - 40 + Math.sin(t * 2.1) * 3, f, -.32 * back + Math.sin(t * 1.7) * .05, cx, cy); }
@@ -3061,7 +3090,7 @@ function step(dt) {
     const vx = dx / d * s.sp - dy / d * sp, vy = dy / d * s.sp + dx / d * sp; s.x += vx * dt; s.y += vy * dt; s.a = Math.atan2(vy, vx);
     if (s.fx) { s.fx.update(dt); Object.assign(s.fx.options, { x: s.x, y: s.y }, aim(vx, vy)); }
     if (d < 12) {
-      shots.splice(i, 1);
+      shots.splice(i, 1); if (s.seen) { sheet('impacts-hit-spark', w.x, w.y - 16); continue; } // another player's: only to be seen
       if (s.kind === 'fire') { boom(X.smallExplosion, { x: w.x, y: w.y + 2, size: .8 }); hurt(w, 120, 0, () => w.burn = 2.5); }
       if (s.kind === 'ice') { if (!live.some(f => f.meta === X.frostNova.meta && f.t < .5)) boom(X.frostNova, { x: w.x, y: w.y + 2, reach: 70 }); hurt(w, 38, 0, () => w.ice = 3); }
       if (s.kind === 'fly') { sheet('impacts-hit-spark', w.x, w.y - 16); if (s.sk) giftHit(w, s.sk, true); else hurt(w, 8); }
@@ -3207,17 +3236,21 @@ function render() {
     if (w.he && NH[w.he]) PL.qi(MUC.on ? fxg : g, px, py - fly, NH[w.he][1], T + (w.hx || 0), w.boss ? 14 : 5, w.boss ? 60 * sc : 34, .8);
   }]);
   for (const [uid, o] of Cloud.others) { // other players online on this map, eased toward where they last said they were
-    const d = o.d, w = 'pl_' + uid; if (d !== o.seen) { o.seen = d; const lk = JSON.stringify([d.l, d.sk, d.rk]); if (lk !== o.lk) { o.lk = lk; try { LOOK[w] = lookOf(d.l, d.sk, d.rk); o.bad = 0; } catch (e) { o.bad = 1; } for (const k in pc) if (k.startsWith(w)) delete pc[k]; } }
-    const dx = d.x - o.x, dy = d.y - o.y, e = 1 - Math.exp(-12 * (T - (o.t ?? T))); o.t = T; o.mv = Math.hypot(dx, dy) > 1; o.x += dx * e; o.y += dy * e;
-    if (d.a !== o.a) { const first = o.a === undefined; o.a = d.a; if (!first && Array.isArray(d.at) && Number.isFinite(d.at[0]) && Number.isFinite(d.at[1])) { o.atkT = T + .3; o.atF = d.at[0] > o.x ? 1 : -1; OSHOTS.push({ x: o.x, y: o.y - 30, tx: d.at[0], ty: d.at[1], t0: T, c: (NH[d.he] || NH.kim)[1] }); } } // their strike flies to what they hit (only to be seen: the damage is theirs)
+    const d = o.d, w = 'pl_' + uid; if (d !== o.seen) { o.seen = d; const lk = JSON.stringify([d.l, d.sk, d.rk]); if (lk !== o.lk) { o.lk = lk; try { LOOK[w] = lookOf(d.l, d.sk, d.rk); o.bad = 0; } catch (e) { o.bad = 1; } for (const k in pc) if (k.startsWith(w)) delete pc[k]; }
+      o.he = NH_K.includes(d.he) ? d.he : null; o.wep = CX_WEP.some(r => r[0] === d.w) ? d.w : null; o.sp = Math.max(30, Math.hypot(d.x - o.x, d.y - o.y) / .38); } // a little slower than the 0.33 s between two messages, so they walk without stopping
+    const dx = d.x - o.x, dy = d.y - o.y, far = Math.hypot(dx, dy), e = far > .5 ? Math.min(1, o.sp * (T - (o.t ?? T)) / far) : 1; o.t = T; o.mv = far > 1 || d.p === 'walk'; o.x += dx * e; o.y += dy * e;
+    if (d.a !== o.a) { if (o.a !== undefined && inView(o.x, o.y)) seenStrike(o, d.at); o.a = d.a; }
+    { const n = Array.isArray(d.c) ? d.c[0] : 0; if (n !== o.c) { if (o.c !== undefined && n) seenCast(o, d.c); o.c = n; } }
     if (d.m && typeof d.m.t === 'string' && d.m.i !== o.mi) { const first = o.mi === undefined; o.mi = d.m.i; if (!first || Date.now() - (+d.m.mt || 0) < 15000) { const t = d.m.t.slice(0, 80); o.bub = { t, T: T + 6 }; say(String(d.n || 'Đạo hữu').slice(0, 16), t); } }
     if (o.bad || !inView(o.x, o.y)) continue;
-    D.push([o.y, () => { try { const fly = d.p === 'fly', hit = T < (o.atkT || 0) && !fly, pose = hit ? 'cast' : fly ? 'fly' : d.p === 'sit' ? 'sit' : o.mv ? 'walk' : 'stand', fr = pose === 'walk' ? ((T * 19) | 0) % 12 : pose === 'fly' ? ((T * 4) | 0) % 6 : pose === 'stand' ? ((T * 3) | 0) % 4 : 0;
-      const v = hit ? 'side' : fly || pose === 'sit' ? 'front' : ['front', 'back', 'side'].includes(d.v) ? d.v : 'front', y = o.y - (fly ? 14 : 0);
-      shadow(o.x, o.y, fly ? 5 : 6); if (d.r >= 2 && d.r < 8) PL.qi(MUC.on ? fxg : g, o.x - cx, y - cy, (NH[d.he] || ['', '#f0e0a0'])[1], T, 3 + d.r * 2, 58, .75); if (fly) draw(BIG, o.x, y + 6, d.f); drawP(w, pose, hit ? Math.min(3, (3 - (o.atkT - T) / .1) | 0) : fr, v, o.x, y + 2, hit ? o.atF : d.f < 0 ? -1 : 1); } catch (e) { o.bad = 1; } }]);
+    D.push([o.y, () => { try { const fly = d.p === 'fly', hit = T < (o.atkT || 0) && !fly, pose = hit ? o.pose : fly ? 'fly' : o.mv ? 'walk' : d.p === 'sit' ? 'sit' : 'stand', pt = T - o.atk0, fr = hit ? Math.min(3, pt / (pose === 'strike' ? .06 : .11) | 0) : pose === 'walk' ? ((T * 19) | 0) % 12 : pose === 'fly' ? ((T * 4) | 0) % 6 : pose === 'stand' ? ((T * 3) | 0) % 4 : 0;
+      const v = hit ? 'side' : fly || pose === 'sit' ? 'front' : ['front', 'back', 'side'].includes(d.v) ? d.v : 'front', y = o.y - (fly ? 14 : 0), f = hit ? o.atF : d.f < 0 ? -1 : 1;
+      shadow(o.x, o.y, fly ? 5 : 6); if (d.r >= 2 && d.r < 8) PL.qi(MUC.on ? fxg : g, o.x - cx, y - cy, (NH[d.he] || ['', '#f0e0a0'])[1], T, 3 + d.r * 2, 58, .75); if (fly) draw(BIG, o.x, y + 6, d.f);
+      const k = fly || pose === 'sit' ? null : o.wep, held = k && (!hit || isPhu(k)), behind = held && (k.startsWith('phien') || k === 'amthi' || v !== 'back'), hold = () => asHe(o.he, () => holdAt(k, o.x, y, f, v, pose, fr, cx, cy)); // the weapon as the hero's own is drawn below
+      if (behind) hold(); drawP(w, pose, fr, v, o.x, y + 2, f); if (held && !behind) hold();
+      if (k && !held) asHe(o.he, () => { if (pose === 'cast') return floatAt(k, o.x + f * 24, y - 46, f, k.startsWith('phien') || k === 'amthi' ? .25 : 1.35, cx, cy); const u = Math.min(1, pt / .2), a = -1 + 3 * u * u * (3 - 2 * u); floatAt(k, o.x + f * (8 + Math.sin(a) * 30), y - 32 - Math.cos(a) * 30, f, a, cx, cy, 1.1); });
+    } catch (e) { o.bad = 1; console.warn('other player', e); } }]);
   }
-  for (let i = OSHOTS.length; i--;) { const q = OSHOTS[i], p = (T - q.t0) / .22; if (p >= 1 || p < 0) { if (p >= 1) sheet('impacts-hit-spark', q.tx, q.ty); OSHOTS.splice(i, 1); continue; }
-    const X = q.x + (q.tx - q.x) * p, Y = q.y + (q.ty - q.y) * p; D.push([Y + 30, () => { g.strokeStyle = q.c; g.globalAlpha = .55; g.lineWidth = 2; g.beginPath(); g.moveTo(Math.round(X - (q.tx - q.x) * .18 - cx), Math.round(Y - (q.ty - q.y) * .18 - cy)); g.lineTo(Math.round(X - cx), Math.round(Y - cy)); g.stroke(); g.globalAlpha = 1; g.fillStyle = '#fff'; g.fillRect(Math.round(X - cx) - 1, Math.round(Y - cy) - 1, 3, 3); }]); }
   D.push([hero.y, () => {
     const y = hero.y - hero.alt + (hero.fly ? Math.round(Math.sin(T * 3) * 1.5) : 0);
     shadow(hero.x, hero.y, hero.fly ? 5 : 6);
@@ -3257,7 +3290,7 @@ function render() {
   onFx(() => { naFx(cx, cy, night); sheetDraw(cx, cy); wfxDraw(cx, cy); });
   onFx(() => { for (const s of shots) if (s.delay <= 0 && (s.kind === 'fly' || s.kind === 'blade')) { const L = 64, ex = Math.cos(s.a), ey = Math.sin(s.a), X = s.x - cx, Y = s.y - cy, gr = g.createLinearGradient(X - ex * L, Y - ey * L, X, Y); // a streak of light behind each flying sword
     gr.addColorStop(0, 'rgba(150,235,255,0)'); gr.addColorStop(1, 'rgba(210,250,255,.75)'); g.strokeStyle = gr; g.lineCap = 'round'; g.lineWidth = 5; g.beginPath(); g.moveTo(X - ex * L, Y - ey * L); g.lineTo(X, Y); g.stroke(); g.lineWidth = 1.5; g.strokeStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.moveTo(X - ex * L * .5, Y - ey * L * .5); g.lineTo(X, Y); g.stroke(); g.lineCap = 'butt'; }
-  for (const s of shots) if (s.delay <= 0 && s.kind === 'fly') { const sk = s.wep && (s.wep.startsWith('phien') || s.wep === 'amthi'), c = sk ? skullOf(heMain() || 'kim') : elShot(s.wep, heMain()); const SK = 1.7; /* flying swords, talismans and skulls drawn larger (Ahn 27/12: kiếm bắn ra quá nhỏ) */ if (sk) { g.drawImage(c, Math.round(s.x - c.width * SK / 2 - cx), Math.round(s.y - c.height * SK / 2 - cy), Math.round(c.width * SK), Math.round(c.height * SK)); continue; } g.save(); g.translate(Math.round(s.x - cx), Math.round(s.y - cy)); g.rotate(s.a + Math.PI / 2); g.scale(SK, SK); g.drawImage(c, -c.width / 2 | 0, -c.height / 2 | 0); g.restore(); }
+  for (const s of shots) if (s.delay <= 0 && s.kind === 'fly') { const sk = s.wep && (s.wep.startsWith('phien') || s.wep === 'amthi'), he = s.seen ? s.he : heMain(), c = sk ? skullOf(he || 'kim') : asHe(he, () => elShot(s.wep, he)); const SK = 1.7; /* flying swords, talismans and skulls drawn larger (Ahn 27/12: kiếm bắn ra quá nhỏ) */ if (sk) { g.drawImage(c, Math.round(s.x - c.width * SK / 2 - cx), Math.round(s.y - c.height * SK / 2 - cy), Math.round(c.width * SK), Math.round(c.height * SK)); continue; } g.save(); g.translate(Math.round(s.x - cx), Math.round(s.y - cy)); g.rotate(s.a + Math.PI / 2); g.scale(SK, SK); g.drawImage(c, -c.width / 2 | 0, -c.height / 2 | 0); g.restore(); }
   for (const s of shots) if (s.delay <= 0 && s.kind !== 'fire' && s.kind !== 'fly') { const c = s.kind === 'ice' ? ICE : BLADE; g.save(); g.translate(Math.round(s.x - cx), Math.round(s.y - cy)); g.rotate(s.a); g.drawImage(c, -c.width / 2 | 0, -c.height / 2 | 0); g.restore(); } });
   for (const m of motes) {
     m.y += (season === 'winter' ? 14 : season === 'summer' ? -3 : 10) * m.v / 60; m.x += Math.sin(T + m.p) * .15 + (season === 'autumn' ? .1 : 0);

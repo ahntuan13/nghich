@@ -44,6 +44,14 @@
 - Từ Nguyên Anh trở lên chưa cân lại: bãi quái chương II chưa có nên gom linh thạch sẽ rất lâu.
 - Huyệt Phù Phái luyện phù (lời Phúc Lãng Khách, bản đồ thế giới), không còn ghi là tông ngự thú.
 
+## Thấy nhau online, 31/12 (`src/cloud.js`, `src/index.html`)
+- Máy chủ vẫn là Firebase Realtime Database, mục `pres/{map}/{uid}`; không đổi luật, không phải dán gì thêm. Phải đăng nhập Google mới thấy nhau.
+- Mỗi người gửi thêm: `w` vũ khí, `at` chỗ đánh và số kiếm bay, `c` chiêu vừa dùng và tối đa 5 mục tiêu (gửi ngay, không đợi nhịp 0,33 giây). Máy bên kia vẽ lại bằng `seenStrike`, `seenCast`; chỉ là hình, sát thương tính ở máy người đánh.
+- Hình của chiêu nằm riêng ở `skShow`, `orbStreak`, `wskShow`, `wskLand`, dùng chung cho mình và người khác. Thêm chiêu mới thì gọi `tell(tên, mục tiêu)`.
+- Rớt mạng rồi có lại: tự vào lại map (`.info/connected` trong `room`).
+- Quái thường vẫn chạy riêng từng máy, nên có thể thấy bạn đánh vào chỗ không có quái. Chỉ quái ở ba bãi săn chung là chung.
+- Thử hai người trên máy giả lập: `node firebase/two-players.mjs` (cách chạy ghi ở đầu file).
+
 ## Bãi săn chung, tổ đội, giao dịch, 31/12 (`src/coop.js`, `firebase/`)
 - **Phải dán luật vào Firebase trước khi đưa bản này lên**: Console, Realtime Database, Rules, chép các mục trong `firebase/coop.rules.json` vào trong `"rules"` đang có, giữ nguyên mục cũ. Thiếu luật thì ba bãi săn chung, tổ đội và giao dịch không chạy, phần còn lại của game vẫn chạy.
 - Ba bãi (Trúc Cơ, Kết Đan, Nguyên Anh): 5 boss vương, 1 tinh anh (khóa máy chủ vẫn là `t0..t4` và `v`), máu chung cho mọi người. Số liệu ở `CO_ROWS`, tỉ lệ rơi ở `coItem`.
