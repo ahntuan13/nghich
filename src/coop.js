@@ -71,7 +71,7 @@ const Coop = (() => {
     } catch (e) { me = null; retry = X.T() + 20; console.warn('coop', e); } finally { starting = false; }
   }
   let retry = 0;
-  function stop() { ground(null); leave(); if (trade) cancel(); offU.forEach(f => f()); offU = []; mine = {}; haveMine = false; me = null; }
+  function stop() { room(null); mOff = false; ground(null); leave(); if (trade) cancel(); offU.forEach(f => f()); offU = []; mine = {}; haveMine = false; me = null; }
 
   // ---------- the shared ground ----------
   let g = null, st = {}, pos = {}, offG = [], first = true;
@@ -94,6 +94,7 @@ const Coop = (() => {
   function step(dt, id) { // every frame, after the beasts have moved
     if ((Cloud.user && Cloud.user.uid || null) !== me && X.T() > retry) start(); if (!me) return;
     if (id !== g) ground(id); keepParty(); if (trade && trade.panel.hidden) cancel();
+    { const k = g || mOff || X.W().arena ? null : X.mapKey(); if (k !== mk) room(k); if (mk) mobs(dt); }
     if (!g) return; const W = X.W(), hero = X.hero; if (!W.mon.some(w => w.co)) spawn(W);
     for (const w of W.mon) { if (!w.co) continue; const v = st[w.m];
       if (gone(v, w.m)) { if (!w.dead) { w.dead = 1e9; w.deadT = X.T(); w.aggro = w.picked = 0; w.pend = 0; } continue; }
@@ -104,7 +105,7 @@ const Coop = (() => {
       const p = pos[w.m]; if (p && p.u !== me && now() - p.t < 2500) { const e = 1 - Math.exp(-10 * dt); w.x += (p.x - w.x) * e; w.y += (p.y - w.y) * e; }
       else if (w.aggro && Date.now() - (w.told || 0) > 400) { w.told = Date.now(); d.set(ref(`mv/${g}/${w.m}`), { u: me, x: Math.round(w.x), y: Math.round(w.y), t: d.serverTimestamp() }).catch(() => {}); } }
   }
-  const hit = (w, dmg) => { w.pend += dmg / w.max * 1000; };
+  const hit = (w, dmg) => { w.pend = (w.pend || 0) + dmg / w.max * 1000; };
   function strike(w) { // the blows of the last half second go up as one
     const dmg = Math.min(w.pend, HUNT.cap(w.m)), m = w.m, at = g; w.busy = 1;
     d.runTransaction(ref(`hunt/${at}/${m}`), v => { if (gone(v, m)) return; const up = !v || v.dead, hp = Math.max(0, (up ? 1000 : v.hp) - dmg);
@@ -122,6 +123,45 @@ const Coop = (() => {
     const n = party && v.p === party.id ? Math.max(1, Object.entries(party.m).filter(([u, o]) => u === me || o.w === g).length) : 1;
     if (ours) X.reward(w, m === 'v' ? 40 : 4, n, v.k === me);
     if (v.k !== me) X.toast(`${short(v.kn)} hạ ${w.n}` + (ours ? `, tổ đội ${n} người chia tu vi.` : '.'));
+  }
+
+  // ---------- every other map: its beasts and kings are everyone's too (Ahn 31/12: mọi bãi đều chung quái) ----------
+  // mob/{map}/{i} = { hp of 1000, h: {uid: last blow}, dead, k, kn, p }, as on the shared grounds; i is the beast's place in the map's list, the same on every machine
+  // (maps are drawn from a fixed seed). mobp/{map}/{i} = { u, x, y, t }: whoever a beast chases says where it is. The colour bosses, the lured elites and the arena stay
+  // each player's own. Signed out, or the rules not up yet (mOff): every machine keeps its own beasts, as before
+  let mk = null, ms = {}, mp = {}, offM = [], mOff = false, mW = null, firstM = true;
+  const own = w => w.co || w.pvp || w.duel || (w.boss && (w.boss.cb != null || w.boss.lure));
+  const back = w => (w.boss ? w.boss.back || (w.boss.tier === 3 ? 900 : BOSS_RESPAWN) : 25) * 1000; // as kill() in index.html keeps them down
+  const down = (w, v) => v && v.dead && now() < v.dead + back(w) + 1500;
+  const off = e => { console.warn('coop mobs', e); mOff = true; room(null); };
+  function room(k) {
+    offM.forEach(f => f()); offM = []; mk = k; ms = {}; mp = {}; firstM = true; if (!k) return; mW = X.W(); mW.mon.forEach((w, i) => { if (!own(w)) w.sid = i; });
+    offM = [d.onValue(ref('mob/' + k), s => { const was = ms; ms = s.val() || {}; if (!firstM) for (const i in ms) { const v = ms[i], w = mW.mon[i]; if (w && w.sid == +i && v.dead && v.k !== me && !(was[i] && was[i].dead === v.dead)) fellMob(w, v); } firstM = false; }, off),
+      d.onValue(ref('mobp/' + k), s => { mp = s.val() || {}; }, () => {})];
+  }
+  const share = w => !w.co && w.sid != null && mk && X.W() === mW && !mOff; // true: hurt() hands the blow here instead of taking it off locally
+  function mobs(dt) { // every frame, after the beasts have moved
+    if (X.W() !== mW) return; const t = now();
+    for (const w of mW.mon) { if (w.sid == null || own(w)) continue; const v = ms[w.sid];
+      if (down(w, v)) { if (!w.dead) { w.dead = 1e9; w.deadT = X.T(); w.aggro = w.picked = 0; } w.pend = 0; w.held = 1; continue; }
+      if (w.held) { w.held = 0; if (w.dead && !w.rotOff) { w.dead = 0; w.aggro = w.picked = w.provoked = 0; w.x = w.hx; w.y = w.hy; } } // back with everyone else's
+      if (w.dead) continue;
+      w.hp = Math.max(.001, ((v && !v.dead ? v.hp : 1000) - (w.pend || 0)) / 1000);
+      if (w.pend > 0 && !w.busy && Date.now() - (w.sent || 0) > HUNT.every) blow(w);
+      const p = mp[w.sid]; if (p && p.u !== me && t - p.t < 2500) { const e = 1 - Math.exp(-10 * dt); w.x += (p.x - w.x) * e; w.y += (p.y - w.y) * e; }
+      else if (w.aggro && Date.now() - (w.told || 0) > 500) { w.told = Date.now(); d.set(ref(`mobp/${mk}/${w.sid}`), { u: me, x: Math.round(w.x), y: Math.round(w.y), t: d.serverTimestamp() }).catch(() => {}); } }
+  }
+  function blow(w) { // the blows of the last half second go up as one; the one whose blow brings it down gets the kill and the drop
+    const dmg = Math.min(w.pend, 1000), at = mk; w.busy = 1;
+    d.runTransaction(ref(`mob/${at}/${w.sid}`), v => { if (down(w, v)) return; const up = !v || v.dead, hp = Math.max(0, (up ? 1000 : v.hp) - dmg); // not rounded: a king's thousandth is a whole blow
+      return { hp, h: { ...(up ? {} : v.h), [me]: d.serverTimestamp() }, ...(hp ? {} : { dead: d.serverTimestamp(), k: me, kn: short(S().name), ...(party ? { p: party.id } : {}) }) }; }, { applyLocally: false })
+      .then(r => { w.pend = r.committed ? Math.max(0, w.pend - dmg) : 0; const v = r.snapshot.val(); if (r.committed && v && v.hp === 0 && v.k === me && mk === at) X.kill(w); })
+      .catch(e => { w.pend = 0; console.warn('coop mobs', e); }) /* a refused blow is lost, as on the shared grounds; no rules at all shows as the read refused (off) */.finally(() => { w.busy = 0; w.sent = Date.now(); });
+  }
+  const mates = () => party ? Math.max(1, Object.entries(party.m).filter(([u, o]) => u === me || o.w === X.mapKey()).length) : 1; // the party on this map shares the tu vi
+  function fellMob(w, v) { // someone else's blow: it falls here too; the party shares its tu vi, the drops are the killer's
+    X.sheet('impacts-death-poof', w.x, w.y - 8); w.dead = 1e9; w.deadT = X.T(); w.aggro = w.picked = 0; w.held = 1;
+    if (party && v.p === party.id) X.mobShare(w, mates()); if (w.boss) X.toast(`${short(v.kn)} hạ ${w.n}.`);
   }
 
   // ---------- parties: up to five, for as long as they play ----------
@@ -215,5 +255,5 @@ const Coop = (() => {
     }
     el('button', 'Đóng', R(), () => { m.hidden = true; });
   }
-  return { init(x) { X = x; }, step, hit, open, bag, wep: coWep, robe: coRobe, worn, get me() { return me; }, get mine() { return mine; }, get party() { return party; }, get trade() { return trade; }, get st() { return st; } };
+  return { init(x) { X = x; }, step, hit, share, mates: w => share(w) ? mates() : 1, open, bag, wep: coWep, robe: coRobe, worn, get me() { return me; }, get mine() { return mine; }, get party() { return party; }, get trade() { return trade; }, get st() { return st; } };
 })();

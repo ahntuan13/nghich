@@ -23,7 +23,7 @@ const seen = () => B.evaluate(() => { const o = Cloud.others.get('A'); return o 
 const until = async (what, f) => { for (let i = 0; i < 40; i++) { const o = await seen(); if (f(o)) return o; await sleep(200); } assert.fail(what + ': ' + JSON.stringify(await seen())); };
 await until('A is there, weapon beside', o => o && o.wep === 'thanhcuong' && o.he === 'kim' && !o.bad);
 
-await A.keyboard.press('x'); await A.evaluate(() => { const h = dbg.hero; h.path = null; h.tx = h.x + 130; h.ty = h.y; }); // x: no fighting on its own
+await A.keyboard.press('x'); await B.keyboard.press('x'); await A.evaluate(() => { const h = dbg.hero; h.path = null; h.tx = h.x + 130; h.ty = h.y; }); // x: no fighting on its own
 const walk = await B.evaluate(async () => { const o = Cloud.others.get('A'), L = [], t0 = performance.now(); let was = o.x, still = 0; while (performance.now() - t0 < 1900) { await new Promise(requestAnimationFrame); if (o.x > 700 && o.x < 790) { L.push(o.x - was); if (o.x === was) still++; } was = o.x; } return { n: L.length, still }; });
 assert.ok(walk.n > 3 && walk.still <= walk.n * .2, 'walks without stopping: ' + JSON.stringify(walk)); await until('arrived', o => o.x > 810);
 
@@ -32,12 +32,28 @@ for (const [name, k, go] of [['strike', null, () => document.dispatchEvent(new K
   ['orbs', 'chau:moc,kim', () => document.dispatchEvent(new KeyboardEvent('keydown', { key: '2', bubbles: true }))], ['dragons', 'bt33', () => dbg.castWep(0)], ['book', 'bt5', () => dbg.castWep(1)]]) {
   const was = await seen(); await A.evaluate(() => { const h = dbg.hero; Object.assign(h, { mp: 1e6, cast: 0, atk: 0, wskT: 0, orbT: 0, hp: 400 }); Object.assign(__m, { dead: 0, hp: 1, x: h.x + 90, y: h.y, hx: h.x + 90, hy: h.y }); });
   await A.evaluate(go); await until(name + ' seen', o => k ? o.c > (was.c || 0) && o.k === k : o.a > (was.a || 0)); if (OUT) await Promise.all([[A, 'A'], [B, 'B']].map(([p, w]) => p.screenshot({ path: `${OUT}/${name}-${w}.png` })));
-  await sleep(700); assert.ok(await A.evaluate(() => __m.hp < 1 || __m.dead), name + ' still hurts its foe');
+  await sleep(700); assert.ok(await A.evaluate(() => __m.hp < 1 || __m.dead), name + ' still hurts its foe ' + JSON.stringify(await A.evaluate(() => [__m.hp, __m.dead, __m.sid, __m.pend, __m.busy, Coop.share(__m)])) + JSON.stringify(errs.slice(-3)));
 }
 await A.evaluate(() => __line(false)); await until('gone when the line drops', o => !o); await A.evaluate(() => __line(true)); await until('back, whole', o => o && !o.bad && o.wep === 'thanhcuong');
 
+// one beast for both on an ordinary ground: A's blow is seen on B's side, A alone gets the kill, it comes back for both
+for (const p of [A, B]) await p.evaluate(() => { dbg.enter('soi'); const h = dbg.hero; h.x = 1000; h.y = 520; });
+const wolf = await A.evaluate(() => { const L = dbg.W().mon.map((w, i) => [i, w]).filter(([, w]) => !w.boss && w.sid != null && Math.hypot(w.x - 1000, w.y - 520) < 600); return L.length ? L[0][0] : -1; }); assert.ok(wolf >= 0, 'a wolf near');
+const beast = p => p.evaluate(i => { const w = dbg.W().mon[i]; return { hp: w.hp, dead: w.dead, tv: dbg.S().tv }; }, wolf);
+const tv0 = await B.evaluate(() => dbg.S().tv), mid = await A.evaluate(i => { const w = dbg.W().mon[i], h = dbg.hero; h.x = w.x - 40; h.y = w.y; Object.assign(h, { cast: 0, atk: 0 }); dbg.mobHit(w, w.max * .4); return w.max; }, wolf);
+for (let i = 0; i < 20 && (await beast(B)).hp > .7; i++) await sleep(150); assert.ok(Math.abs((await beast(B)).hp - .6) < .02, 'B sees the wound: ' + JSON.stringify(await beast(B)));
+await A.evaluate(i => { const w = dbg.W().mon[i]; dbg.mobHit(w, w.max); }, wolf);
+for (let i = 0; i < 20 && !(await beast(B)).dead; i++) await sleep(150); const [a1, b1] = [await beast(A), await beast(B)]; assert.ok(a1.dead && b1.dead, 'down for both');
+assert.equal(b1.tv, tv0, 'B, not in A\'s party, gets nothing'); assert.equal((await db('GET', `mob/soi/${wolf}`).then(r => r.json())).k, 'A');
+await db('PATCH', `mob/soi/${wolf}`, JSON.stringify({ dead: Date.now() - 40000 })); for (let i = 0; i < 20 && (await beast(B)).dead; i++) await sleep(150); assert.ok(!(await beast(B)).dead, 'back for B');
+
 // someone else's data must not break the game
-await db('PUT', 'pres/thon/evil', JSON.stringify({ x: 740, y: 640, n: '<b>x', l: { g: 'nam', hs: 0, hc: 0, robe: 1 }, r: 2, s: 0, w: 'constructor', he: 'toString', a: 1, at: 0, c: [1, 'x', 1, 2] })); await sleep(300);
-let a = 1; for (const c of [[2, 'toString', 750, 640], [3, 'bt33', null, 'a'], [4, 'chau:<x>', 750, 640], 'zz', [6, 'he', 750, 640], [7, 'bt33', 750, 640, 1e99, 3]]) { await db('PATCH', 'pres/thon/evil', JSON.stringify({ c, a: ++a, at: [1, 2, 99] })); await sleep(150); }
+await db('PUT', 'pres/soi/evil', JSON.stringify({ x: 740, y: 640, n: '<b>x', l: { g: 'nam', hs: 0, hc: 0, robe: 1 }, r: 2, s: 0, w: 'constructor', he: 'toString', a: 1, at: 0, c: [1, 'x', 1, 2] })); await sleep(300);
+let a = 1; for (const c of [[2, 'toString', 750, 640], [3, 'bt33', null, 'a'], [4, 'chau:<x>', 750, 640], 'zz', [6, 'he', 750, 640], [7, 'bt33', 750, 640, 1e99, 3]]) { await db('PATCH', 'pres/soi/evil', JSON.stringify({ c, a: ++a, at: [1, 2, 99] })); await sleep(150); }
 await sleep(500); assert.deepEqual(await B.evaluate(() => { const o = Cloud.others.get('evil'); return [o.wep, o.he, o.bad]; }), [null, null, 0]);
-assert.deepEqual(errs, []); await browser.close(); console.log('two players see each other');
+// before the new rules are pasted, beasts are each player's own again and still die
+assert.deepEqual(errs, []);
+await db('PUT', '.settings/rules', JSON.stringify({ rules: { pres: { $m: { '.read': 'auth != null', $u: { '.write': 'auth != null && auth.uid == $u' } } } } }));
+await B.evaluate(() => { dbg.enter('heo'); }); await sleep(1500); const solo = await B.evaluate(() => { const w = dbg.W().mon.find(w => !w.boss); dbg.mobHit(w, w.max * 2); return [w.dead > 0, w.sid != null]; }); await sleep(800);
+assert.ok((await B.evaluate(() => dbg.W().mon.filter(w => !w.boss && w.dead).length)) >= 1, 'a beast still dies without the rules: ' + solo);
+assert.ok(errs.every(e => /permission_denied/.test(e)), errs.join('\n')); await browser.close(); console.log('two players see each other');

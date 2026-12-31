@@ -39,6 +39,13 @@ def offer(s): # what one side puts in: only that side, only its own things, only
 def agree(s): return both('auth != null', f"{T}.child('{s}').val() === auth.uid", 'newData.val() === true', f"{T}.child('st').val() === 'open'", f"{N}.child('st').val() === 'open'")
 side = f"({T}.child('a').val() === auth.uid || {T}.child('b').val() === auth.uid)"
 
+# every other map's beasts (coop.js, mob and mobp): the same blow, but no cap on it, since a common beast falls to two or three; down at least 15 s
+MAP, ONE = "$m.matches(/^[a-z0-9_]{2,24}$/) && !$m.matches(/^co_/)", "$i.matches(/^[0-9]{1,3}$/)"
+mob = both('auth != null', MAP, ONE, "newData.child('hp').isNumber()", "newData.child('hp').val() >= 0",
+  f"newData.{me_h}.val() === now", f"!data.{me_h}.exists() || data.{me_h}.val() + {GAP} <= now",
+  "data.child('dead').exists() ? (data.child('dead').val() + 15000 < now && newData.child('hp').val() < 1000) : (data.exists() ? newData.child('hp').val() < data.child('hp').val() : newData.child('hp').val() < 1000)",
+  "newData.child('hp').val() === 0 ? (newData.child('dead').val() === now && newData.child('k').val() === auth.uid) : (!newData.child('dead').exists() && !newData.child('k').exists())")
+
 R = {
   'hunt': {'$g': {'.read': 'auth != null', '$m': {'.write': hit,
     'hp': {'.validate': True}, 'dead': {'.validate': True}, 'k': {'.validate': True},
@@ -58,6 +65,13 @@ R = {
     'oa': {'.write': agree('a')}, 'ob': {'.write': agree('b')}, 'ao': {'$id': {'.write': offer('a')}}, 'bo': {'$id': {'.write': offer('b')}}}},
   'mv': {'$g': {'.read': 'auth != null', '$m': {'.write': both('auth != null', OK_G, OK_M, "newData.child('u').val() === auth.uid", "newData.child('t').val() === now",
     "newData.child('x').isNumber() && newData.child('y').isNumber()", "!data.exists() || data.child('u').val() === auth.uid || data.child('t').val() + 2500 < now")}}},
+  'mob': {'$m': {'.read': 'auth != null', '$i': {'.write': mob,
+    'hp': {'.validate': True}, 'dead': {'.validate': True}, 'k': {'.validate': True},
+    'kn': {'.validate': 'newData.isString() && newData.val().length <= 16'}, 'p': {'.validate': 'newData.isString() && newData.val().length <= 40'},
+    'h': {'$u': {'.validate': 'newData.val() === data.val() || ($u === auth.uid && newData.val() === now)'}}, '$x': {'.validate': False}}}},
+  'mobp': {'$m': {'.read': 'auth != null', '$i': {'.write': both('auth != null', MAP, ONE, "newData.child('u').val() === auth.uid", "newData.child('t').val() === now",
+    "newData.child('x').isNumber() && newData.child('y').isNumber()", "!data.exists() || data.child('u').val() === auth.uid || data.child('t').val() + 2500 < now"),
+    'u': {'.validate': True}, 't': {'.validate': True}, 'x': {'.validate': True}, 'y': {'.validate': True}, '$x': {'.validate': False}}}},
   'pt': {'$p': {'.read': "auth != null && (data.child('m/' + auth.uid).exists() || data.child('i/' + auth.uid).exists())",
     'm': {'$u': {'.write': both('auth != null', '$u === auth.uid', "!newData.exists() || data.exists() || !data.parent().exists() || data.parent().parent().child('i/' + auth.uid).exists()"),
       '.validate': "newData.child('n').isString() && newData.child('n').val().length <= 16"}},

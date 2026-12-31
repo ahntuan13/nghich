@@ -49,7 +49,10 @@
 - Mỗi người gửi thêm: `w` vũ khí, `at` chỗ đánh và số kiếm bay, `c` chiêu vừa dùng và tối đa 5 mục tiêu (gửi ngay, không đợi nhịp 0,33 giây). Máy bên kia vẽ lại bằng `seenStrike`, `seenCast`; chỉ là hình, sát thương tính ở máy người đánh.
 - Hình của chiêu nằm riêng ở `skShow`, `orbStreak`, `wskShow`, `wskLand`, dùng chung cho mình và người khác. Thêm chiêu mới thì gọi `tell(tên, mục tiêu)`.
 - Rớt mạng rồi có lại: tự vào lại map (`.info/connected` trong `room`).
-- Quái thường vẫn chạy riêng từng máy, nên có thể thấy bạn đánh vào chỗ không có quái. Chỉ quái ở ba bãi săn chung là chung.
+- Quái chung ở mọi map (31/12, `src/coop.js`, mục "every other map"): máu và cái chết của từng con ở `mob/{map}/{số thứ tự}`, chỗ đứng của con đang đuổi ai ở `mobp/...`. Số thứ tự là vị trí trong `W.mon` lúc dựng map; map dựng từ hạt giống cố định nên mọi máy giống nhau (đã thử). Boss màu, Tinh Anh chương II hiện ngẫu nhiên, võ đài và bãi săn chung không nằm trong đây.
+- Người kết liễu nhận đồ và chạy `kill()`; tổ đội cùng map chia đều tu vi (`mobTv`, `mobShare`). Quái chung không tự hồi máu khi bị bỏ lại.
+- **Phải dán luật mới** (`mob`, `mobp`): bản đầy đủ ở `/mnt/project-files/firebase/luat-day-du.txt`. Chưa dán thì quái lại riêng từng máy như cũ, game vẫn chạy.
+- Dữ liệu đo trên máy giả lập: hai người đánh liên tục, mỗi máy nhận khoảng 0,65 KB/giây. Năm người cùng map ước chừng 30 MB mỗi giờ cho cả nhóm, gói miễn phí 10 GB/tháng đủ khoảng 300 giờ chơi kiểu đó.
 - Thử hai người trên máy giả lập: `node firebase/two-players.mjs` (cách chạy ghi ở đầu file).
 
 ## Bãi săn chung, tổ đội, giao dịch, 31/12 (`src/coop.js`, `firebase/`)
