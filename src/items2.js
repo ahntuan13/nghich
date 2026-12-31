@@ -201,11 +201,11 @@
   const wide = { g_bang: 58, g_roi: 40, g_cuong: 52, g_kich: 42 }; // how much room the picture takes when it is not a slim blade
   const slot40 = k => mem('w' + k + elem(), () => k === 'tulong' ? tilted(oldHeld(k).img) : vecSprite(N, N, g => { const h = WEP[k][0], kind = oldHeld(k).kind, flat = kind === 'phien' || kind === 'phu' || kind === 'quat', lng = kind === 'thuong' || kind === 'phien' ? Math.min(h, 66) : h, z = flat ? 38 / Math.max(lng, wide[k] || 0) : (k === 'g_nhac' ? 42 : 50) / lng; // the hammer's head is wide
     g.translate(20, 20); if (!flat) g.rotate(Math.PI / 4); g.scale(z, z); g.translate(0, kind === 'thuong' || kind === 'phien' ? -lng / 2 : -h / 2); WEP[k][1](g, col(k)); })); // long arms show their heads; the shaft runs out of the slot
-  const tilted = b => { const c = document.createElement('canvas'); c.width = c.height = N; const q = c.getContext('2d'), z = 52 / b.height; q.imageSmoothingQuality = 'high'; q.translate(20, 20); q.rotate(Math.PI / 4); q.drawImage(b, -b.width * z / 2, -b.height * z / 2, b.width * z, b.height * z); return c; }; // Tử Long keeps the dragon Ahn asked for
+  const tilted = b => { const c = document.createElement('canvas'); c.width = c.height = N; const q = c.getContext('2d'), z = 52 / b.height; q.imageSmoothingQuality = 'high'; q.translate(20, 20); q.rotate(Math.PI / 4); q.drawImage(b, -b.width * z / 2, -b.height * z / 2, b.width * z, b.height * z); if (b.hdp) c.hdp = { p: 0, vec: g => { g.translate(20, 20); g.rotate(Math.PI / 4); g.scale(z, z); g.translate(-b.width / 2, -b.height / 2); b.hdp.vec(g); } }; return c; }; // Tử Long keeps the dragon Ahn asked for
   const SHOT = { kiem: .5, phien: .5, phu: .72 }, has = k => !!WEP[k];
   weapon = (k, vert = false) => vert ? has(k) ? up(k, 1) : oldWep(k, vert) : has(k) || k === 'tulong' ? slot40(k) : oldWep(k);
   window.weaponSmall = k => has(k) ? up(k, k.startsWith('g_') ? .55 : SHOT[oldHeld(k).kind]) : oldSmall(k);
-  window.heldWeapon = k => { const h = oldHeld(k); return h && has(k) ? { ...h, img: up(k, 1) } : h; };
+  window.heldWeapon = k => { const h = oldHeld(k); if (!h) return h; const img = has(k) ? up(k, 1) : h.img; if (img.hdp && !img.hdp.glow) { img.hdp.glow = h.col[1]; img.hdp.p = 12; } return { ...h, img }; }; // the fine picture in the air has the light of its element round it (hd.js)
 
   itemIcon = k => mem('i' + k, () => { const pic = (f, a) => vecSprite(N, N, g => f(g, a)), t = +k.slice(-1);
     if (DROPPED[k]) return pic(robe, LOOK[DROPPED[k]]); if (CORE[k]) return pic(ART.core, CORE[k]); if (/^lt[0-3]$/.test(k)) return pic(ART.lt, t); if (/^(tiloi|huyenvu)[1-3]$/.test(k)) return pic(ART[k.slice(0, -1)], t - 1);

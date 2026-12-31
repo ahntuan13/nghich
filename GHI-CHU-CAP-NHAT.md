@@ -27,7 +27,7 @@
 - Chạy lại tool cần bộ pack đã giải nén: `XPACK=<thư mục pack> python3 tools/beastgen/full.py src/img/xp`, `python3 -I tools/tall/pose.py <pack> src/img/xp`, `python3 -I tools/xpack/make.py <pack> src`.
 
 ## Một bộ dáng cho mọi hướng, NPC và cảnh từ Xianxia Pixel Pack (CC0), 31/12
-- Người: `tools/tall/pose.py` ra `tall.png`, `tall_map.png`, `heads.png`. Đứng, đi, đánh, ngồi và nhìn sau lưng đều từ một bộ thân và đầu, nên không còn lệch giữa các hướng. Không có dáng chính diện riêng.
+- Người: `tools/tall/pose.py` ra `tall.png`, `tall_map.png`, `heads.png`. Đứng, đi ngang, đánh, ngồi đều từ một bộ thân và đầu. Sau lưng và đi thẳng về phía người chơi do `tools/tall/back.py` vẽ riêng (gói không có): chạy `python3 -I tools/tall/back.py src/img/xp` SAU `pose.py`, dán hàng in ra vào `TALL_HAND` (từ hàng 5) và `TALL_HEAD` (từ hàng 5) trong `src/tall.js`. Đầu mới trong `HEADS` phải thêm kiểu gáy vào `KIND`.
 - NPC: `folk(n)` (`src/faces.js`) lấy đầu của chân dung hội thoại (`FACE_NAME`, `FACE_WHO`) đặt lên thân. NPC mới chỉ cần có tên trong hai bảng đó.
 - Áo mặc trên người: `tallGear` (`src/gear.js`) vẽ giáp, choàng, lụa, hào quang theo `marks`.
 - Cảnh: `python3 -I tools/xpack/scene.py <pack> > src/scenepics.js`, dùng bằng `SC(tên, mùa, cao, lật)` trong `src/scenes2.js`. Gia súc: `tools/farm.py` ra `src/farm.js`.
@@ -96,7 +96,8 @@ File thiếu hình Huyết Kích, Linh Tiên, Phá Giới Đao (đang vẽ tạm
 - Chưa thử: điện thoại, đấu người chơi, mua vũ khí ở tiệm.
 
 ## Thủy mặc (31/12)
-- `src/ink.js` (biến toàn cục `MUC`): game vẫn vẽ các khung hình nhỏ như trước, card đồ họa vẽ lại cả khung thành nét cọ có viền mực, giữ màu gốc rõ và đậm (bản đầu bị nhạt, Ahn không chịu). Đất, người và quái, hiệu ứng là ba lớp riêng (`base`, `#ppl`, `fxCv`). Độ đậm của màu: hàm `paint` trong shader `FS`; cỡ nét cọ: `daub`.
+- `src/ink.js` (biến toàn cục `MUC`): game vẫn vẽ các khung hình nhỏ như trước, card đồ họa phóng lên đúng độ phân giải màn hình (tối đa 2560) với viền sắc, giữ màu gốc rõ và đậm (bản đầu bị nhạt, bản sau bị nhòe, Ahn không chịu). Đất, người và quái, hiệu ứng là ba lớp riêng (`base`, `#ppl`, `fxCv`). Độ đậm của màu: hàm `paint` trong shader `FS`; làm sắc viền: `crisp`. Lớp chữ `#over` vẽ theo hệ 1440x810 (`OVW`, `OVH`), thật ra là 2160x1215.
+- Kiểu tranh (Ahn chốt 31/12): khi có WebGL, cảnh vẽ trên khung to gấp đôi (`src/hd.js`, `HD`). Hình nhỏ nào có `c.hdp` thì được vẽ lại bằng nét ở cỡ lớn: nhà, cây, đá (`src/paint.js`, `BR`; bảng ghép ở `kinds()` trong hd.js), người (`src/figure.js`, `FIG`), vũ khí và vật phẩm (`vecSprite`), chiêu (`src/strokes.js`, `FXP`). Hình chưa có `hdp` (quái, quầy, cờ, lư) được phóng lên và làm mượt viền (`shapes` trong ink.js). Vẽ kiểu mới cho hình cũ: gắn `hdp` cho canvas của nó. Đất Hằng Hà do `sectGround` vẽ theo `HNZ`, map khác do `soften` làm dịu. Không có WebGL thì game giữ hình cũ.
 - Vẽ hiệu ứng mới: vẽ trong `onFx(() => …)` hoặc lên `fxg` để nó thành mực màu; vẽ lên `g` thì nó bị coi là đất.
 - Hình nhỏ trong bảng được tô mực khi canvas được gắn vào trang; canvas nào tự vẽ lại liên tục thì thêm lớp `live` và tự gọi `MUC.pic`.
 - Máy không có WebGL2 hoặc tắt tăng tốc phần cứng: tự quay về hình cũ.
