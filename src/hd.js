@@ -38,10 +38,11 @@ const HD = (() => {
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = i + ',' + j; let t = T.get(k); if (!t) { T.set(k, t = { cv: tile(W, i, j) }); made++; } t.n = H.n; H.raw(t.cv, i * TS - cx, j * TS - cy, TS, TS); }
     if (!made) for (let j = j0 - 1; j <= j1 + 1 && !made; j++) for (let i = i0 - 1; i <= i1 + 1; i++) { const k = i + ',' + j; if (i < 0 || j < 0 || i * TS >= W.w || j * TS >= W.h || T.has(k)) continue; T.set(k, { cv: tile(W, i, j), n: H.n }); made = 1; break; } // one a frame ahead of the walker
     if (T.size > 72) { let o = null, n = 1e9; for (const [k, t] of T) if (t.n < n) { n = t.n; o = k; } T.get(o).cv.width = 0; T.delete(o); } };
+  H.tileOf = (W, i, j) => { const t = W.hdT && W.hdT.get(i + ',' + j); return t ? t.cv : tile(W, i, j); };
   function tile(W, i, j) { const X = i * TS, Y = j * TS;
     if (W.sect === 'hangnhac' && W.Z && !W.hdOps) W.hdOps = sectGround(W);
     if (W.hdOps) { const c = mkc(TS * K, TS * K), q = c.getContext('2d'); q.setTransform(K, 0, 0, K, -X * K, -Y * K); q.lineJoin = 'round'; for (const [x0, y0, x1, y1, f, s] of W.hdOps) if (x1 > X && x0 < X + TS && y1 > Y && y0 < Y + TS) { q.save(); BR.on(q, s); f(q); q.restore(); } return c; }
-    const m = 8, s = mkc(TS + 2 * m, TS + 2 * m); s.getContext('2d').drawImage(W.cv, m - X, m - Y); const b = MUC.land(s, K); let c = mkc(TS * K, TS * K); c.getContext('2d').drawImage(b, -m * K, -m * K); if (W.rock) c = EARTH.ground(W, c, s, X, Y); else if (!W.cave) soften(W, c, s, X, Y, m); if (W.rock || W.cliffs || W.paint) EARTH.faces(W, c, X, Y); return c; }
+    const m = 8, s = mkc(TS + 2 * m, TS + 2 * m); s.getContext('2d').drawImage(W.cv, m - X, m - Y); const b = MUC.land(s, K); let c = mkc(TS * K, TS * K); c.getContext('2d').drawImage(b, -m * K, -m * K); if (W.rock) c = EARTH.ground(W, c, s, X, Y); else if (!W.cave) soften(W, c, s, X, Y, m); if (W.rock || W.cliffs || W.paint || W.T.pads) EARTH.faces(W, c, X, Y); return c; }
 
   // grass and water of the other maps: the speckle of the small picture goes under a wash, a line of ink runs where they end, tufts of grass are drawn on
   const LAYER = [[(r, g, b) => g > r * .86 && g > b * 1.22 && g > 40, 'rgba(203,216,172,.5)'], [null, 'rgba(158,202,208,.5)']];
@@ -137,6 +138,7 @@ const HD = (() => {
     flagPole = T(flagPole, 'pennant', R => ({ c: '#' + R[3].map(v => Math.round(v).toString(16).padStart(2, '0')).join('') })); for (const k in FLAG) asThing(flagOf(k), 'sectflag', { k }); marketStall = T(marketStall, 'stall', k => ({ k })); nhDeco = T(nhDeco, 'deco', (el, v) => ({ el, v, p: 14, s: 9 + v }));
     crystal = T(crystal, 'crystal', (n, v) => ({ c: v ? '#8f7af0' : '#3ac8be', p: 14, s: 5 + n })); crystalArt = T(crystalArt, 'crystal', c => ({ c, p: 14 })); arenaProp = T(arenaProp, k => ({ lion: 'lion', brazier: 'brazier', pillar: 'redpillar', orb: 'x', cloudtower: 'x' })[k] || (k.startsWith('statue_') ? 'statue' : 'x'), k => ({ k: k.slice(7), p: 14 }));
     { const a0 = arenaProp; arenaProp = (k, ...a) => { const c = a0(k, ...a); if (k.startsWith('statue_') && c.hdp && !c.hdp.f) { delete c.hdp; asThing(c, 'statue', { k: k.slice(7), p: 14 }); } return c; }; }
+    portalArt = T(portalArt, (sn, k) => k ? 'dais' : 'ring', (sn, k) => ({ k, snow: sn === 'winter', p: 0 })); BLD.cityPortal = T(BLD.cityPortal, 'ring', { city: 1, p: 0 }); BLD.baguaCourt = T(BLD.baguaCourt, 'bagua', { p: 0 });
     BLD.paling = T(BLD.paling, 'paling'); BLD.whiteWall = T(BLD.whiteWall, 'citywall', { p: 0 });
     const pr = prop; prop = (k, sn) => asThing(pr(k, sn), { barrel: 'barrel', jar: 'jar', crate: 'crate', wood: 'logs', fence: 'paling', lamp: 'bamboolamp', rack: 'line', well: 'well', reed: 'reed', plot: 'plot' }[k], k === 'wood' ? { r: 3, n: 3 } : k === 'plot' ? { st: sn === 'winter' ? 0 : 2 } : {});
     const pe = pcEnv; pcEnv = k => { const c = pe(k); return /^twigs/.test(k) ? asThing(c, 'deadbush', { s: h32(k), p: 4 }) : /^mush/.test(k) ? asThing(c, 'mushrooms', { one: 1, c: k === 'mush' ? '#e8902a' : k === 'mushR' ? '#d8482e' : '#3a9ad0' }) : /^foxglove/.test(k) ? name(c, (W, HH) => B.spike(W, HH), { p: 2, s: h32(k) }) : c; };

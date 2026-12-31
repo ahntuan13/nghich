@@ -49,7 +49,7 @@ const EARTH = (() => {
     for (const [x, y, rx, ry] of R.keep || []) if (x + rx > X && x - rx < X + TS && y + ry > Y && y - ry < Y + TS) { q.save(); q.beginPath(); q.ellipse(x, y, rx, ry, 0, 0, 7); q.clip(); q.drawImage(land, X, Y, TS, TS); q.restore(); }
     if (R.L) { lay(R.L); rim(q, R.L, X, Y, R.lava ? 'rgba(60,14,8,.95)' : 'rgba(14,30,40,.9)', 3); rim(q, R.L, X, Y, R.lava ? '#ffd070' : 'rgba(220,244,250,.8)', .9); }
     return c; };
-  E.faces = (W, c, X, Y) => { const q = c.getContext('2d'); q.setTransform(K, 0, 0, K, -X * K, -Y * K); for (const R of W.cliffs || [W.rock]) if (R.G) face(q, R, X, Y); for (const [x0, y0, x1, y1, f] of W.paint || []) if (x1 > X && x0 < X + TS && y1 > Y && y0 < Y + TS) { q.save(); BR.on(q, (x0 * 7919 + y0 * 31 | 0) >>> 0); f(q); q.restore(); } };
+  E.faces = (W, c, X, Y) => { const q = c.getContext('2d'); q.setTransform(K, 0, 0, K, -X * K, -Y * K); for (const R of W.cliffs || [W.rock]) if (R && R.G) face(q, R, X, Y); for (const [x0, y0, x1, y1, f] of [...W.paint || [], ...(W.T.pads || []).map(([c, x, y]) => [x, y, x + c.width, y + c.height, q => q.drawImage(HD.of(c).cv, x, y, c.width, c.height)])]) if (x1 > X && x0 < X + TS && y1 > Y && y0 < Y + TS) { q.save(); BR.on(q, (x0 * 7919 + y0 * 31 | 0) >>> 0); f(q); q.restore(); } };
 
   // ---------- painted on the ground: [x0, y0, x1, y1, painter] ----------
   // a paddy: an earth bund, then rows of rice, as the season has them: young shoots standing in water, green, ripe gold, stubble under snow

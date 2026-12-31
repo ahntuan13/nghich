@@ -246,7 +246,7 @@ function boatSprites() {
     for (let y = 11; y < 22; y += 3) { q.fillStyle = '#8a6a38'; q.fillRect(39, y, 27, 1); }
     q.fillStyle = '#1a120a'; q.fillRect(62, 14, 4, 8);                                                                    // the dark mouth of the canopy
   });
-  return BOATMAN = { man, hull };
+  return BOATMAN = { man, hull: asThing(hull, 'sampan', { p: 4 }) };
 }
 function drawBoats(g, cx, cy, VW, VH) {
   const B = boatSprites(), Tn = performance.now() / 1000, dt = Math.min(.1, Tn - (drawBoats.t || Tn)); drawBoats.t = Tn;
@@ -267,7 +267,8 @@ function drawBoats(g, cx, cy, VW, VH) {
     g.save(); g.translate(sx, sy + bob); if (s.d < 0) g.scale(-1, 1);
     g.drawImage(B.hull, -50, -24);
     const lean = push ? -1 : 0, ox = -24 + lean;                                                               // the boatman stands on the flat deck aft of the canopy, leaning into each pull
-    g.drawImage(B.man[push ? 1 : 0], ox - 18, -65);
+    const tm = MUC.on && tallSprite(LOOK.chetho, 'stand', push ? 2 : 0, 'side');
+    if (tm) g.drawImage(tm, ox - TALL_FOOT[0] / TALL_K, -1 - TALL_FOOT[1] / TALL_K, tm.width / TALL_K, tm.height / TALL_K); else g.drawImage(B.man[push ? 1 : 0], ox - 18, -65);
     const hx = ox + 3, hy = -33, ang = (push ? .95 : .7) + Math.sin(stroke * 6.283) * .12, L = 52;             // the oar: from his hands down past the stern into the water
     g.strokeStyle = '#3a2614'; g.lineWidth = 2; g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx - Math.cos(ang) * L * .55, hy + Math.sin(ang) * L); g.stroke();
     g.strokeStyle = '#8c6a40'; g.lineWidth = 1; g.beginPath(); g.moveTo(hx, hy - 1); g.lineTo(hx - Math.cos(ang) * L * .55, hy - 1 + Math.sin(ang) * L * .7); g.stroke();
