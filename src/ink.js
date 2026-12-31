@@ -69,7 +69,7 @@ const MUC = (() => {
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let v = 0; [4, 2, 1].forEach((s, k) => { const m = n / s, X = x / s, Y = y / s, i = X | 0, j = Y | 0, u = X - i, w = Y - j, at = (a, b) => R[k][(b % m) * m + a % m]; v += [.6, .28, .12][k] * ((at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - w) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * w); }); d[y * n + x] = Math.max(0, Math.min(255, (v - .5) * 1.5 * 255 + 128)); }
     return d; };
   function make(cv) {
-    const gl = cv.getContext('webgl2', { alpha: true, antialias: false, preserveDrawingBuffer: true }); if (!gl) return null;
+    const gl = cv.getContext('webgl2', { alpha: true, antialias: false, preserveDrawingBuffer: true }); if (!gl) return null; cv.addEventListener('webglcontextlost', cardLost);
     const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw Error('ink: ' + gl.getShaderInfoLog(x)); return x; };
     const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const at = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
