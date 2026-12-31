@@ -96,7 +96,7 @@ File thiếu hình Huyết Kích, Linh Tiên, Phá Giới Đao (đang vẽ tạm
 - Chưa thử: điện thoại, đấu người chơi, mua vũ khí ở tiệm.
 
 ## Thủy mặc (31/12)
-- `src/ink.js` (biến toàn cục `MUC`): game vẫn vẽ các khung hình nhỏ như trước, card đồ họa vẽ lại cả khung thành nét cọ có viền mực, giữ màu gốc rõ và đậm (bản đầu bị nhạt, Ahn không chịu). Đất, người và quái, hiệu ứng là ba lớp riêng (`base`, `#ppl`, `fxCv`). Độ đậm của màu: hàm `paint` trong shader `FS`; cỡ nét cọ: `daub`.
+- `src/ink.js` (biến toàn cục `MUC`): game vẫn vẽ các khung hình nhỏ như trước, card đồ họa phóng lên đúng độ phân giải màn hình (tối đa 2560) với viền sắc, giữ màu gốc rõ và đậm (bản đầu bị nhạt, bản sau bị nhòe, Ahn không chịu). Đất, người và quái, hiệu ứng là ba lớp riêng (`base`, `#ppl`, `fxCv`). Độ đậm của màu: hàm `paint` trong shader `FS`; làm sắc viền: `crisp`. Lớp chữ `#over` vẽ theo hệ 1440x810 (`OVW`, `OVH`), thật ra là 2160x1215.
 - Vẽ hiệu ứng mới: vẽ trong `onFx(() => …)` hoặc lên `fxg` để nó thành mực màu; vẽ lên `g` thì nó bị coi là đất.
 - Hình nhỏ trong bảng được tô mực khi canvas được gắn vào trang; canvas nào tự vẽ lại liên tục thì thêm lớp `live` và tự gọi `MUC.pic`.
 - Máy không có WebGL2 hoặc tắt tăng tốc phần cứng: tự quay về hình cũ.

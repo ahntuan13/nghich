@@ -73,7 +73,7 @@ const PL = (() => {
   // over the finished picture: cloud shadows drifting on the land by day, and the corners a little darker
   let cloud = null, edge = null;
   function sky(og, cx, cy, K, T, night, open) {
-    const w = og.canvas.width, h = og.canvas.height;
+    const w = og.canvas.width / 1.5, h = og.canvas.height / 1.5;
     if (open && night < .5) {
       if (!cloud) { cloud = mk(256, 256); const q = cloud.getContext('2d'), im = q.createImageData(256, 256);
         for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { const n = soft(x / 64, y / 64, 4) * .7 + soft(x / 25.6, y / 25.6, 10) * .3; const i = (y * 256 + x) * 4; im.data[i + 2] = 30; im.data[i + 3] = Math.max(0, Math.min(1, (n - .5) * 5)) * 62; } q.putImageData(im, 0, 0); }
