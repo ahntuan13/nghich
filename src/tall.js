@@ -97,7 +97,7 @@ function tallAva(L) {
   let m = TALL_C.get(L); if (!m) TALL_C.set(L, m = {}); if (m.ava) return m.ava;
   const hd = tallHeadOf(L), cx = AVA_X[hd]; if (!cx || !FACE_IM.complete || !FACE_IM.naturalWidth) return tallCut('ava', 'ava_map', L.g === 'nu' ? TALL.AV : 0, 0, TALL.AV, TALL.AV, L, 0);
   const A = TALL.AV, c = document.createElement('canvas'); c.width = c.height = A; const q = c.getContext('2d'); q.drawImage(FACE_IM, cx - 40, FACE_ROW.indexOf(hd) * FACE_H, A, A, 0, 0, A, A);
-  const im = q.getImageData(0, 0, A, A), d = im.data, H = L.hair !== 'black' && HAIR[L.hair], R = tallRamps(L), RR = [...R[4], ...L.robe];
+  const im = q.getImageData(0, 0, A, A), d = im.data, H = L.hair !== 'black' && HAIR[L.hair], R = tallRamps(L);
   for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const y = i / 4 / A | 0, r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = r * .3 + g * .59 + b * .11, skin = r > b + 18 && r > 104 || r > 214 && g > 180 && r >= b;
     const to = H && !skin && mx < 92 && mx - mn < 46 && y < 64 ? H[Math.min(4, Math.max(0, Math.round((l - 6) / 13)))] : y > 60 && !skin && mx > 26 ? L.robe[Math.min(4, Math.round(l / 255 * 5))] : null; if (to) { d[i] = to[0]; d[i + 1] = to[1]; d[i + 2] = to[2]; } }
   q.putImageData(im, 0, 0); return m.ava = c;

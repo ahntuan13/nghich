@@ -6,7 +6,7 @@
 
 ## Đã thay đổi trong đợt 28/12 (sau `c0a1a69`)
 1. **NPC Thôn, Thành** dùng hình người riêng; nhân vật chính có vòng vàng dưới chân.
-   `tools/npcart/`, `src/img/xp/npc.png`, `src/tall.js` (`npcSprite`), bảng `art` sau `LOOK.thanhchu` trong `src/index.html`.
+   (Từ 31/12 thay bằng `folk()` trong `src/faces.js`, xem dưới.)
 2. **Vũ khí cầm tay còn 70%** (`HELD_K` trong `src/index.html`).
 3. **Tự đánh từng con** (`focus`, `foe`); đòn tự động không lan. **Boss chỉ đánh khi bấm chọn** (`pick`, `picked`), ở bãi săn không tự gây sự.
 4. **Linh lực:** tuyệt kỹ 8% (`skCost`), Ngũ Hành 15% (`orbCost`), hồi 3%/giây, ngồi thiền 8%/giây.
@@ -25,6 +25,12 @@
 - Chân dung hội thoại: 30 người, mỗi người 3 nét mặt (`src/faces.js`, `src/img/xp/faces.png`). Gán theo tên NPC trước (`FACE_NAME`), rồi theo dáng (`FACE_WHO`); câu vui hay giận đổi nét mặt (`faceMood`).
 - Hiệu ứng chiêu tô theo hệ (`tools/xpack/make.py` ra `src/img/fx/xf-*.png`): Kim mưa kiếm, Mộc hoa sen, Thủy băng, Hỏa phượng hoàng, Thổ gai đá (`SKF`); Ngũ Hành Châu có thái cực, đột phá có cột sáng, thiên kiếp có sét mới, quái cào có vết vuốt.
 - Chạy lại tool cần bộ pack đã giải nén: `XPACK=<thư mục pack> python3 tools/beastgen/full.py src/img/xp`, `python3 -I tools/tall/pose.py <pack> src/img/xp`, `python3 -I tools/xpack/make.py <pack> src`.
+
+## Một bộ dáng cho mọi hướng, NPC và cảnh từ Xianxia Pixel Pack (CC0), 31/12
+- Người: `tools/tall/pose.py` ra `tall.png`, `tall_map.png`, `heads.png`. Đứng, đi, đánh, ngồi và nhìn sau lưng đều từ một bộ thân và đầu, nên không còn lệch giữa các hướng. Không có dáng chính diện riêng.
+- NPC: `folk(n)` (`src/faces.js`) lấy đầu của chân dung hội thoại (`FACE_NAME`, `FACE_WHO`) đặt lên thân. NPC mới chỉ cần có tên trong hai bảng đó.
+- Áo mặc trên người: `tallGear` (`src/gear.js`) vẽ giáp, choàng, lụa, hào quang theo `marks`.
+- Cảnh: `python3 -I tools/xpack/scene.py <pack> > src/scenepics.js`, dùng bằng `SC(tên, mùa, cao, lật)` trong `src/scenes2.js`. Gia súc: `tools/farm.py` ra `src/farm.js`.
 
 ## Hình vật phẩm, vũ khí, trang phục và bản đồ, 31/12 (tự vẽ bằng mã, không dùng ảnh ngoài)
 - `src/items2.js`: hình 40px riêng cho từng vật phẩm, vũ khí, trang phục; hình cầm tay vẽ cùng bảng `WEP`. Chỉ số không đổi.
@@ -46,6 +52,12 @@
 - Giao dịch: chỉ đồ rơi ở bãi săn chung, vì chỉ loại này có sổ trên máy chủ. Linh thạch, đan dược nằm trong bản lưu của từng người nên máy chủ không xác minh được.
 - Luật sinh bằng `python3 firebase/gen.py`; thử gian lận bằng `node firebase/test.mjs` (cần máy giả lập Realtime Database ở cổng 9000).
 - Sửa lỗi cũ: áo môn phái và áo boss rơi bị mất sau khi tải lại trang, do `outfits.js` không thấy bản lưu `S`.
+
+## Nhiệm vụ chiến phái khác, 31/12
+- Thêm `chienpho`, `chiencm` ở cuối `QUESTS` (`src/rules.js`). Luôn thêm nhiệm vụ mới vào cuối: bản lưu nhớ vị trí theo số thứ tự.
+- Mục tiêu `win: 'pho' | 'cm'` đếm theo `S.vd` (đã thắng ai), nên trận thắng từ trước cũng tính; `other: 1` là không tính phái mình.
+- Người chơi đứng cạnh không còn che nút F của NPC, cửa (`nearAct`, `placeAct`). Tự làm nhiệm vụ đi được tới phái cần đấu.
+- Vũ khí phái đánh kẻ bị khắc hệ: đòn đầu mỗi 4 giây từng bị mất vì lỗi, đã sửa trong `hurt`.
 
 ## Chưa làm (theo file `Tong_Hop_20_..._v7_CoSkill.xlsx`)
 - [ ] Đồ và vũ khí 15–20. Game mới tới Vấn Đỉnh: bậc Đại Thừa, Đạp Thiên cần thêm cảnh giới.
