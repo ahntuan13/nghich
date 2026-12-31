@@ -130,6 +130,7 @@ File thiếu hình Huyết Kích, Linh Tiên, Phá Giới Đao (đang vẽ tạm
 - Bí tịch: `btIcon(hệ, màu)` trong `src/items2.js` trả về hình cuộn sách tre 40x40; hệ là kim, moc, thuy, hoa, tho, loi, ma, tinh; màu 0 tới 4 là trắng tới vàng.
 - Bạch Kim Tam Long Phá: ba hiệu ứng trong `src/strokes.js`, gọi bằng `sheet()` hoặc `FXP.draw()`: `xf-tamlong-tu` (tụ lực), `xf-tamlong` (một con rồng bay sang phải, mũi ở gốc tọa độ), `xf-tamlong-no` (nổ).
 - Võ đài: `src/arena.js` (`ARENA.ops`) trả danh sách nét vẽ `[x0, y0, x1, y1, hàm vẽ, hạt giống]`; `hd.js` vẽ thẳng từng ô ở cỡ lớn nên không nhòe. Màu mỗi phái ở `LOOK`. Đường dẫn chạy tới mép bản đồ (`LED` trong `makeArena`).
+- Chống lag (31/12): nền đất, nhà, cây được giữ sẵn ở đúng cỡ màn hình (`H.ground`, `H.put` trong `hd.js`), không phóng thu mỗi khung hình. Ô đất mới vẽ dần từng dải (`MUC.band`), phía đang đi tới vẽ trước. Lớp ánh sáng chỉ tính lại những dòng có vẽ (`mark`, `lo`, `hi` trong `pxfx.js`): ai ghi thẳng vào `frame.color` hay `frame.light` phải gọi `mark`. Khung vẽ rộng tối đa 2240 điểm.
 - Hình vũ khí (`src/items2.js`): `reach()` đo hình vẽ, `fit()` thu cho vừa khung, nên vũ khí mới không cần tự canh cỡ, không bị cắt góc. Bùa chỉ có một lá.
 
 ## Cách làm tiếp

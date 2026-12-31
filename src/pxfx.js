@@ -738,6 +738,8 @@ var Painter = class {
     this.oy = f.oy | 0;
     this.C = f.color;
     this.L = f.light;
+    this.lo = f.lo;
+    this.hi = f.hi;
     this.tx = 0;
     this.ty = 0;
     this.fx = 1;
@@ -787,6 +789,7 @@ var Painter = class {
     const x = sx - this.ox, y = sy - this.oy;
     if (x < 0 || y < 0 || x >= this.w || y >= this.h) return;
     this.C[y * this.w + x] = c;
+    this.mark(x, y);
   }
   add(sx, sy, c, k = 1) {
     k *= this.fade * this.lightK;
@@ -798,6 +801,7 @@ var Painter = class {
     const g = Math.min(255, (d >>> 8 & 255) + (c >>> 8 & 255) * k) | 0;
     const b = Math.min(255, (d >>> 16 & 255) + (c >>> 16 & 255) * k) | 0;
     this.L[i] = 255 << 24 | b << 16 | g << 8 | r;
+    this.mark(x, y);
   }
   /**
    * Blend a color over what's there at alpha a (0..1), keeping the result's own alpha: soft smoke, vapour and
@@ -811,6 +815,12 @@ var Painter = class {
     const i = y * this.w + x, d = this.C[i], da = (d >>> 24) / 255, oa = a + da * (1 - a), k = a / oa;
     const ch = (s) => (c >>> s & 255) * k + (d >>> s & 255) * (1 - k) & 255;
     this.C[i] = (oa * 255 & 255) << 24 | ch(16) << 16 | ch(8) << 8 | ch(0);
+    this.mark(x, y);
+  }
+  /* NGHỊCH: how far each row is written, so that clearing and folding the light walk only there (Ahn 31/12: lag) */
+  mark(x, y) {
+    if (x < this.lo[y]) this.lo[y] = x;
+    if (x > this.hi[y]) this.hi[y] = x;
   }
   /** Translucent pixel at a local point. */
   blend(x, y, c, a) {
@@ -1232,11 +1242,17 @@ function stockActor(k = 1) {
 
 // pixelfx/core/fx.js
 function createFrame(w, h, ox = 0, oy = 0) {
-  return { w, h, ox, oy, color: new Uint32Array(w * h), light: new Uint32Array(w * h) };
+  const row = (v) => new Int16Array(h).fill(v);
+  return { w, h, ox, oy, color: new Uint32Array(w * h), light: new Uint32Array(w * h), lo: row(w), hi: row(-1), lo0: row(w), hi0: row(-1), box: null }; // lo0, hi0: the rows as last folded
 }
 function clearFrame(f) {
-  f.color.fill(0);
-  f.light.fill(0);
+  for (let y = 0; y < f.h; y++) if (f.hi[y] >= 0) {
+    const a = y * f.w + f.lo[y], b = y * f.w + f.hi[y] + 1;
+    f.color.fill(0, a, b);
+    f.light.fill(0, a, b);
+  }
+  f.lo.fill(f.w);
+  f.hi.fill(-1);
   return f;
 }
 var painters = /* @__PURE__ */ new WeakMap();
@@ -1305,7 +1321,11 @@ function composite(f, out, bg = null, lightK = 1, tint = null) {
   let TR = null, TG = null, TB = null;
   if (fast && tint) { TR = new Uint32Array(256); TG = new Uint32Array(256); TB = new Uint32Array(256);
     for (let v = 0; v < 256; v++) { TR[v] = Math.min(255, v * tint[0] + .5 | 0); TG[v] = Math.min(255, v * tint[1] + .5 | 0) << 8; TB[v] = Math.min(255, v * tint[2] + .5 | 0) << 16; } }
-  for (let i = 0; i < n; i++) {
+  let bx0 = f.w, bx1 = -1, by0 = -1, by1 = -1;
+  for (let y = 0; y < f.h; y++) {
+  let x0 = 0, x1 = f.w - 1;
+  if (bg === null) { x0 = Math.min(f.lo[y], f.lo0[y]); x1 = Math.max(f.hi[y], f.hi0[y]); f.lo0[y] = f.lo[y]; f.hi0[y] = f.hi[y]; if (x1 < 0) continue; if (by0 < 0) by0 = y; by1 = y; bx0 = Math.min(bx0, x0); bx1 = Math.max(bx1, x1); } // with no picture under it, out keeps the last frame: only what is or was lit is written
+  for (let i = y * f.w + x0, end = y * f.w + x1; i <= end; i++) {
     const c = C[i], l = L[i] & 16777215;
     if (bg === null && !c && !l) { z32[i] = 0; continue; } // NGHỊCH: most of the sheet of lights is empty (ink.js)
     if (fast) { let k = bg[i]; if (TR) k = TR[k & 255] | TG[k >>> 8 & 255] | TB[k >>> 16 & 255];
@@ -1352,6 +1372,8 @@ function composite(f, out, bg = null, lightK = 1, tint = null) {
     out[j + 2] = b;
     out[j + 3] = a;
   }
+  }
+  f.box = bg === null && by1 >= 0 ? [bx0, by0, bx1 - bx0 + 1, by1 - by0 + 1] : null;
   return out;
 }
 
