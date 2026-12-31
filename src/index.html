@@ -343,7 +343,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
   <div class="modal ht" id="bagPanel" hidden><div class="htTop"><h3>Hành Trang</h3><span id="htMoney"></span><button class="htX" data-close aria-label="Đóng (I)">✕</button></div>
     <div class="htBody"><nav class="htTabs" id="htTabs"><button data-ht="equip">Trang Bị</button><button data-ht="attr">Thuộc Tính</button><button data-ht="skill">Chiêu Thức</button><button data-ht="cult">Đột Phá</button><button data-ht="auto">Tự Động</button></nav>
       <section class="htMid" id="htMid"></section>
-      <section class="htRight"><div class="htGT" id="htGT"><button data-g="equip">Trang Bị</button><button data-g="bt">Bí Tịch</button><button data-g="items">Vật Phẩm</button><button data-g="co">Đồ Săn</button></div><div class="bag" id="bag"></div><div id="coBag" hidden></div><p id="bagInfo"></p></section></div></div>
+      <section class="htRight"><div class="htGT" id="htGT"><button data-g="equip">Trang Bị</button><button data-g="items">Vật Phẩm</button><button data-g="co">Đồ Săn</button></div><div class="bag" id="bag"></div><div id="coBag" hidden></div><p id="bagInfo"></p></section></div></div>
   <div class="modal wide" id="codexPanel" hidden><h3>Bách khoa</h3><div class="codex" id="codex"></div><div class="row2"><button data-close>Đóng (K)</button></div></div>
   <div id="toast" role="status" aria-live="polite"></div>
   <div id="chap" aria-live="polite"><small></small><b></b><p></p></div>
@@ -1267,7 +1267,7 @@ const spaceBtn = mkSlot('basic', 'Space', 'Đánh thường', () => basic(), 'ba
 const skBtn = mkSlot('basic', '1', 'Tuyệt kỹ ngũ hành: tốn linh lực, không chờ hồi chiêu', () => castSkill());
 // Ngũ Hành Châu (Ahn 26/12, second take): owning Mộc, Thủy, Thổ adds 20% to health, linh lực, defence for good;
 // any orb teaches Ngũ Hành Quy Nhất (key 2): a streak of light with the owned orbs riding it, bursting on the foe; Kim slows, Hỏa may crit
-const ORB_K = ['moc', 'thuy', 'hoa', 'kim', 'tho'], ORB_SK = 'Ngũ Hành Quy Nhất', ORB_CD = 6;
+const ORB_K = ['moc', 'thuy', 'hoa', 'kim', 'tho'], ORB_SK = 'Ngũ Hành Quy Nhất';
 const orbBtn = mkSlot('basic', '2', ORB_SK + ': vệt sáng chở các viên châu, nổ tại mục tiêu', () => castOrb()); orbBtn.hidden = true;
 { const c0 = orbBtn.querySelector('canvas'), im = IT_IM.chau_all, put = () => { const q = c0.getContext('2d'); q.clearRect(0, 0, c0.width, c0.height); q.imageSmoothingEnabled = true; q.drawImage(im, 0, 0, c0.width, c0.height); };
   if (im.complete && im.naturalWidth) put(); else im.addEventListener('load', put); }
@@ -1282,7 +1282,7 @@ const btPic = k => FXP.icon(WSK[k][7]) || itemIcon(k); // the button of a skill:
 function barIcons() {
   const armed = !!S && S.r >= 1 && !!hero.weapon, w = armed ? hero.weapon : !S || S.r < 1 ? 'fist' : 'sword', e = (S && S.r >= 1 && heMain()) || 'none';
   if (w !== barWep) { barWep = w; setIcon(spaceBtn, armed ? MUC.pic(weapon(hero.weapon), 3) : drawnIcon(w === 'fist' ? 'fist' : 'basic')); }
-  btSet().forEach((k, i) => { const b = btBtns[i]; if (!k || S.r < 1) k = ''; if (b.k === k) return; b.k = k; b.hidden = !k; if (k) { setIcon(b, btPic(k)); b.querySelector('.tip').textContent = `${WSK[k][0]}: tốn ${wskPct(k)}% linh lực, hồi ${WSK_CD} giây`; } });
+  btSet().forEach((k, i) => { const b = btBtns[i]; if (!k || S.r < 1) k = ''; if (b.k === k) return; b.k = k; b.hidden = !k; if (k) { setIcon(b, btPic(k)); b.querySelector('.tip').textContent = `${WSK[k][0]}: tốn ${wskPct(k)}% linh lực`; } });
   if (e !== barEl) { barEl = e; setIcon(skBtn, drawnIcon(e)); skBtn.querySelector('.tip').textContent = e === 'none' ? 'Tuyệt kỹ ngũ hành: vào môn phái, có linh căn mới dùng được' : `${SKN[e]} (hệ ${NH[e][0]}): tốn linh lực, không chờ hồi chiêu`; }
 }
 document.querySelectorAll('canvas[data-ic]').forEach(c => { c.width = c.height = 128; c.getContext('2d').drawImage(drawnIcon(c.dataset.ic), 0, 0); });
@@ -1464,10 +1464,10 @@ function giftHit(w, e, solo) { const m0 = skMul; if (!ownGift(hero.weapon)) skMu
 function giftHit0(w, e, solo) {
   const near = r => solo ? [] : W.mon.filter(o => o !== w && !o.dead && !o.duel && Math.hypot(o.x - w.x, o.y - w.y) < r);
   if (e === 'kim') { const cr = Math.random() < .35; hurt(w, cr ? 18 : 9); if (cr) { sheet('impacts-crit-hit', w.x, w.y - 18); floats.push({ x: w.x, y: w.y - 64, s: 'Bạo kích!', c: NH.kim[1], t: 0 }); } }
-  else if (e === 'moc') { sheet('nature-vine-snare', w.x, w.y + 2); hurt(w, 8, 0, () => { w.ice = Math.max(w.ice, 1.5); hero.hp = Math.min(hpMax(), hero.hp + hpMax() * .04); }); }
+  else if (e === 'moc') { sheet('nature-vine-snare', w.x, w.y + 2); hurt(w, 8, 0, () => { stunFor(w, w.boss ? .75 : 1.5); hero.hp = Math.min(hpMax(), hero.hp + hpMax() * .04); }); }
   else if (e === 'thuy') { sheet('ice-frost-nova', w.x, w.y + 2); for (const o of [w, ...near(60)]) { const d = Math.hypot(o.x - hero.x, o.y - hero.y) || 1, nx = o.x + (o.x - hero.x) / d * 22, ny = o.y + (o.y - hero.y) / d * 22; if (walkable(nx | 0, ny | 0)) { o.x = nx; o.y = ny; } o.slow = 2.5; if (o !== w) hurt(o, 4); } hurt(w, 8); }
   else if (e === 'hoa') { sheet('fire-fire-pillar', w.x, w.y + 2); for (const o of near(50)) hurt(o, 5, 0, () => o.burn = 2.5); hurt(w, 8, 0, () => w.burn = 2.5); }
-  else if (e === 'tho') { sheet('nature-earth-spike', w.x, w.y + 2); hurt(w, w.boss ? 10 : 8, 0, () => w.ice = Math.max(w.ice, 1)); }
+  else if (e === 'tho') { sheet('nature-earth-spike', w.x, w.y + 2); hurt(w, w.boss ? 10 : 8, 0, () => stunFor(w, w.boss ? .5 : 1)); }
 }
 // the element skill (key 1): no wait between casts, only the Linh lực it costs. It strikes the foe and all close round it with the weapon's element
 const SKN = { kim: 'Canh Kim Trảm', moc: 'Thanh Đằng Phọc', thuy: 'Huyền Băng Bạo', hoa: 'Xích Viêm Phần', tho: 'Hậu Thổ Chấn' };
@@ -1490,10 +1490,9 @@ function vanTuong(pg, x, y) {
 }
 function castOrb(auto) {
   const has = orbHave(); if (!S || !has.length || hero.fly || hero.cast > 0) return false;
-  if ((hero.orbT || 0) > T) { if (!auto) toast(`${ORB_SK} còn hồi ${Math.ceil(hero.orbT - T)} giây.`); return false; }
   const c = orbCost(); if ((hero.mp || 0) < c) { if (!auto) toast(`Thiếu linh lực (cần ${c}). Uống Hồi Linh Đan (R) hoặc ngồi thiền (Q).`); return false; }
   const w = auto ? focus(reachOf()) : clickMon && !clickMon.dead && W.mon.includes(clickMon) ? clickMon : near(reachOf() + 80); if (!w) { if (!auto) toast('Không có quái trong tầm.'); return false; }
-  hero.mp -= c; hero.orbT = T + ORB_CD; stopMed(); face(w); hero.cast = .45; hero.pose = 'cast'; hero.ring = .8; Snd.play('sword');
+  hero.mp -= c; stopMed(); face(w); hero.cast = .45; hero.pose = 'cast'; hero.ring = .8; Snd.play('sword');
   floats.push({ x: hero.x, y: hero.y - 90, s: ORB_SK, c: '#ffd870', t: 0 });
   const kimN = Math.min(3, 1 + (w.lv > heroLv() ? 1 : 0) + (w.lv >= heroLv() + 4 ? 1 : 0));
   tell('chau:' + has, [w]); orbStreak(hero, w, has, (tx, ty) => { shake = Math.max(shake, .25);
@@ -1563,6 +1562,8 @@ const dragon = (x, y, a, col, off = 0) => wfx({ W, dur: .55, draw: (e, cx, cy) =
   else { const q = c.createLinearGradient(-64, 0, 14, 0); q.addColorStop(0, 'rgba(240,200,90,0)'); q.addColorStop(.6, '#f4d878'); q.addColorStop(1, '#ffffff'); c.fillStyle = q; c.beginPath(); c.moveTo(14, 0); c.quadraticCurveTo(-4, -11, -64, 0); c.quadraticCurveTo(-4, 11, 14, 0); c.fill(); }
   c.restore(); } });
 const wskTint = k => /^(melee|impacts|wind)/.test(WSK[k][7]) ? { tint: WSK_COL[WSK[k][2]] } : {};
+// stun and root without waits between casts: once held, a foe shrugs off the next for a while (a boss longer), so no one can be locked for good
+const stunFor = (o, s) => { if ((o.ccT || 0) > T) return; o.ice = Math.max(o.ice || 0, s); o.ccT = T + s + (o.boss ? 3 : 1.5); };
 const wskLand = (k, o, h = hero) => sheet(WSK[k][7], o.x, o.y + (/slash|hit|claw/.test(WSK[k][7]) ? -20 : 2), { until: performance.now() + 1100, fl: h.x > o.x ? -1 : 1, ...wskTint(k) }); // on each one struck
 function wskShow(k, h, w) { // the cast itself: h the caster, w the one aimed at
   const row = WSK[k], shape = row[3], fx = row[7], col = WSK_COL[row[2]], tint = wskTint(k); floats.push({ x: h.x, y: h.y - 90, s: row[0], c: col, t: 0 });
@@ -1592,22 +1593,21 @@ function seenCast(o, c) {
 }
 function castWep(i = 0, auto) {
   const k = btSet()[i], row = WSK[k]; if (!S || !row || S.r < 1 || hero.fly || hero.cast > 0) return false;
-  if ((hero.wskT || 0) > T) { if (!auto) toast(`Còn hồi chiêu ${Math.ceil(hero.wskT - T)} giây.`); return false; }
   const c = wskCost(k); if ((hero.mp || 0) < c) { if (!auto) toast(`Thiếu linh lực (cần ${c}). Uống Hồi Linh Đan (R) hoặc ngồi thiền (Q).`); return false; }
   const w = auto ? focus(reachOf()) : clickMon && !clickMon.dead && W.mon.includes(clickMon) ? clickMon : near(reachOf()); if (!w || Math.hypot(w.x - hero.x, w.y - hero.y) > 260) { if (!auto) toast('Không có quái trong tầm.'); return false; }
   const [name, , he, shape, pct, n, , , E] = row, col = WSK_COL[he], W0 = W, foes = auto ? [w] : W.mon.filter(o => !o.dead && (o === w || !o.duel)); // on its own it strikes only the foe it is fighting
   if (E.blink && !pvp) { const d = Math.hypot(w.x - hero.x, w.y - hero.y) || 1, x = w.x - (w.x - hero.x) / d * 30, y = w.y - (w.y - hero.y) / d * 30; if (d > 40 && walkable(x | 0, y | 0)) { sheet('arcane-teleport-in', hero.x, hero.y + 2); hero.x = x; hero.y = y; hero.tx = hero.path = null; } }
   const L = wskHits(k, foes, w, hero), fan = shape === 'fan' && wskFan(foes, w, hero), s0 = src, m0 = skMul, hp = hero.hp / hpMax(), sure = wb('sure');
-  hero.mp = Math.min(mpMax(), hero.mp - c + ((E.mp || 0) + (E.mpHit || 0) * Math.min(5, L.length)) * mpMax()); hero.wskT = T + WSK_CD; stopMed(); face(w); hero.cast = .4; hero.pose = wepPose(hero.weapon); hero.ring = .8; Snd.play('sword'); tell(k, [w, ...L.filter(o => o !== w)]);
+  hero.mp = Math.min(mpMax(), hero.mp - c + ((E.mp || 0) + (E.mpHit || 0) * Math.min(5, L.length)) * mpMax()); stopMed(); face(w); hero.cast = .4; hero.pose = wepPose(hero.weapon); hero.ring = .8; Snd.play('sword'); tell(k, [w, ...L.filter(o => o !== w)]);
   if (sure) hero.wb.sure = 0;
   if (!pvp) { if (E.heal) hero.hp = Math.min(hpMax(), hero.hp + hpMax() * E.heal); const B = hero.wb = { ...hero.wb }; for (const m of ['up', 'dodge', 'guard', 'hot']) if (E[m]) B[m] = [E[m][0], T + E[m][1]]; if (E.shield) B.shield = [Math.round(hpMax() * E.shield), T + 8]; if (E.sure) B.sure = [1, T + 12]; }
   wskShow(k, hero, w); src = name; skMul = wskMul(btLv(k));
   const dmg = pct / 100 * WSK_ATK * (1 + (E.pierce || 0) + (E.high && hp > .8 ? E.high : 0) + (E.low && hp < .5 ? E.low : 0) + (E.lost || 0) * (1 - hp)), dot = E.dot && E.dot[0] / 100 * WSK_ATK * skMul;
-  for (const o of L) for (let i = 0; i < n; i++) { const cr = sure || (E.crit && Math.random() < E.crit), all = fan && fan.get(o)[0] === FAN.length, soft = !o.duel && !o.pvp; if (cr && E.haste && o === w) hero.wskT -= E.haste;
+  for (const o of L) for (let i = 0; i < n; i++) { const cr = sure || (E.crit && Math.random() < E.crit), all = fan && fan.get(o)[0] === FAN.length, soft = !o.duel && !o.pvp; if (cr && E.haste && o === w && !i) hero.mp = Math.min(mpMax(), hero.mp + c * .25);
     hurt(o, dmg * (fan ? fan.get(o)[1] : 1) * (cr ? 2 + (E.crush || 0) : 1) * (soft ? 1 + (E.beast || 0) + (E.ghost && GHOSTS.test(o.k) ? E.ghost : 0) + (E.vsBoss && o.boss ? E.vsBoss : 0) : 1), fan ? .1 + Math.hypot(o.x - hero.x, o.y - hero.y) / 500 : i * .13, () => { if (W !== W0) return; wskLand(k, o);
       if (cr) floats.push({ x: o.x, y: o.y - 74, s: 'Chí mạng!', c: col, t: 0 }); if (o.pvp) return;
       if (E.burst && o.hp <= 0 && !auto) splash(o, E.burst, 100, '#ff3a2a');
-      if (i) return; const b = o.boss ? .5 : 1; if (E.slow) o.slow = Math.max(o.slow || 0, E.slow); if (E.stun && (!fan || all)) o.ice = Math.max(o.ice || 0, E.stun * b); if (E.weak) o.weak = [E.weak[0], T + E.weak[1]]; if (E.noheal) o.nohealT = T + E.noheal; if (E.purge && o.boss) o.boss.regen = false;
+      if (i) return; const b = o.boss ? .5 : 1; if (E.slow) o.slow = Math.max(o.slow || 0, E.slow); if (E.stun && (!fan || all)) stunFor(o, E.stun * b); if (E.weak) o.weak = [E.weak[0], T + E.weak[1]]; if (E.noheal) o.nohealT = T + E.noheal; if (E.purge && o.boss) o.boss.regen = false;
       if (dot) o.dot = { d: E.pile && o.dot ? Math.min(dot * 3, o.dot.d + dot) : dot, till: T + E.dot[1] + .1, next: T + 1, src: name };
       if (all) sheet(TL + '-no', o.x, o.y); // all three on one foe (its picture comes with the drawing PR)
       if (E.blast && all && !auto) splash(o, E.blast[1], E.blast[0], col);
@@ -1621,7 +1621,7 @@ const btBest = w => btSet().map((k, i) => k && [i, WSK[k][4] * WSK[k][5] * wskMu
 function autoFight(dt) {
   const R = reachOf(), w = focus(R); if (!w || Math.hypot(w.x - hero.x, w.y - hero.y) > R + 10) return;
   if (w.boss && hero.cast <= 0 && castOrb(true)) return; // the orb streak on a boss whenever it is ready
-  if (hero.cast <= 0 && (hero.wskT || 0) <= T) { const b = btBest(w); if (b && castWep(b[0], true)) return; } // a skill from the books, whenever one is ready
+  if (hero.cast <= 0) { const b = btBest(w); if (b && castWep(b[0], true)) return; } // a skill from the books, whenever one is ready
   if (hero.cast <= 0 && (hero.mp || 0) >= skCost() * (w.boss ? 1 : 4) && castSkill(true)) return; // the skill when there is mana to spare, at once on a boss
   if (hero.atk <= 0) basic();
 }
@@ -2369,7 +2369,7 @@ function overlayPlay(cx, cy) {
   potBtn.querySelector('.cd').textContent = S ? HPPOT.reduce((a, [k]) => a + (S.items[k] || 0), 0) || '' : '';
   mpBtn.querySelector('.cd').textContent = S ? MPPOT.reduce((a, [k]) => a + (S.items[k] || 0), 0) || '' : '';
   { const n = S ? orbHave().length : 0, left = Math.ceil((hero.orbT || 0) - T); orbBtn.hidden = !n; if (n) { orbBtn.querySelector('.cd').textContent = left > 0 ? left + 's' : ''; orbBtn.classList.toggle('lock', left > 0 || (hero.mp || 0) < orbCost()); } }
-  barIcons(); { const left = Math.ceil((hero.wskT || 0) - T); for (const b of btBtns) if (b.k) { b.querySelector('.cd').textContent = left > 0 ? left + 's' : ''; b.classList.toggle('lock', left > 0 || (hero.mp || 0) < wskCost(b.k)); } }
+  barIcons(); for (const b of btBtns) if (b.k) b.classList.toggle('lock', (hero.mp || 0) < wskCost(b.k));
   skBtn.classList.toggle('lock', !S || S.r < 1 || !(S.hes && S.hes[0]) || (hero.mp || 0) < skCost());
 }
 // ---------- bag ----------
@@ -2411,15 +2411,15 @@ function htSkill(mid) {
   const row = (key, cv, n, t, i) => { const d = document.createElement(i == null ? 'div' : 'button'); d.className = 'skRow'; const e = document.createElement('kbd'), b = document.createElement('div'); e.textContent = key; b.innerHTML = `<b>${n}</b>${t}`; const p = document.createElement('i'); if (cv) p.append(cv); d.append(e, p, b); if (i != null) { d.setAttribute('aria-pressed', (HT.sk | 0) === i); d.onclick = () => { HT.sk = i; renderBag(); }; } mid.append(d); };
   row('Space', null, 'Đánh thường', 'Không tốn linh lực.');
   row('1', null, heMain() ? SKN[heMain()] : 'Tuyệt kỹ', heMain() ? `Tốn ${skCost()} linh lực, không hồi chiêu.` : 'Vào môn phái mới học được.');
-  if (orbHave().length) row('2', null, ORB_SK, `Tốn ${orbCost()} linh lực, hồi ${ORB_CD} giây.`);
-  btSet().forEach((k, i) => row(3 + i, k && itemIcon(k), k ? qName(wskQ(k), WSK[k][0]) : 'Trống', k ? `Tầng ${btLv(k)}/${WSK_MAX}, tốn ${wskCost(k)} linh lực.` : 'Chọn ô này rồi bấm một cuốn bí tịch.', i));
-  const p = document.createElement('p'); p.className = 'skNote'; p.textContent = 'Chọn phím 3, 4 hoặc 5, rồi bấm cuốn bí tịch bên phải. Ba phím này hồi chung ' + WSK_CD + ' giây. Bấm lại đúng cuốn đang gán để gỡ.'; mid.append(p);
+  if (orbHave().length) row('2', null, ORB_SK, `Tốn ${orbCost()} linh lực.`);
+  btSet().forEach((k, i) => row(3 + i, k && btPic(k), k ? qName(wskQ(k), WSK[k][0]) : 'Trống', k ? `Tầng ${btLv(k)}/${WSK_MAX}, tốn ${wskCost(k)} linh lực.` : 'Chọn ô này rồi bấm một chiêu bên phải.', i));
+  const p = document.createElement('p'); p.className = 'skNote'; p.textContent = 'Chọn phím 3, 4 hoặc 5, rồi bấm chiêu bên phải. Không có hồi chiêu, chỉ tốn linh lực. Bấm lại đúng chiêu đang gán để gỡ.'; mid.append(p);
 }
 function htAttr(mid) {
   const hes = (S.hes || []).filter(Boolean), dot = e => `<b style="color:${NH[e][1]}">${NH[e][0]}</b>`, by = e => NH_K.find(k => KHAC[k] === e), sect = S.sect && SECTS[S.sect], wk = hero.weapon;
   mid.innerHTML = `<div class="htAttr"><p><b style="font-size:16px">${String(S.name || '').slice(0, 20)}</b><br>${rname(S.r, S.s | 0)} · cấp ${heroLv()}<br>${sect ? `${sect.n} · bậc ${rankOf()[1]}` : 'Chưa vào môn phái'}</p>
     <p><b>Linh căn và ngũ hành</b></p><ul>${hes.length ? hes.map(e => `<li>${dot(e)}: đánh hệ ${dot(KHAC[e])} (mình khắc nó) +20%, đánh hệ ${dot(SINH[e])} (mình sinh ra nó) −20%. Bị hệ ${dot(by(e))} đánh đau hơn.</li>`).join('') : '<li>Chưa vào môn phái, chưa định hệ.</li>'}</ul>
-    <p><b>Chiêu thức</b></p><ul><li>Đánh thường (Space): ${S.r >= 1 && wk && !flyN() ? `chém gần bằng vũ khí (${S.r === 1 && S.s < 1 ? 'từ Ngưng Khí tầng 2' : 'gặp Đại đệ tử'} học phóng ${phongKind()})` : S.r >= 1 && wk ? `${flyN()} ${wepKind(wk) === 'Hồn phiên' ? 'đầu lâu nhỏ' : wepKind(wk) === 'Phù lục' ? 'linh phù' : 'phi kiếm'} bay ra` : 'quyền cước'}</li>${heMain() ? `<li>Tuyệt kỹ (phím 1): <b>${SKN[heMain()]}</b>, tốn ${skCost()} linh lực, không hồi chiêu. Đánh quái mục tiêu và mọi quái quanh nó trong 70 bước.</li>` : ''}${isGift(wk || '') ? `<li>Chiêu của ${wepName(wk)}: ${hasBT(wk) ? (GIFT_SK[heMain()] || '') + (ownGift(wk) ? '' : ' (80%)') : 'chưa có bí tịch, đoạt từ Chưởng môn trên võ đài'}</li>` : ''}${btSet().map((k, i) => k && `<li>Bí tịch (phím ${3 + i}): <b>${WSK[k][0]}</b> tầng ${btLv(k)}/${WSK_MAX}, ${wskText(k)} (${wskCost(k)} linh lực)</li>`).filter(Boolean).join('')}${orbHave().length ? `<li>${ORB_SK} (phím 2): tốn ${orbCost()} linh lực, hồi ${ORB_CD} giây. Vệt sáng chở ${orbHave().length}/5 viên châu, nổ trúng mục tiêu và quái quanh 60 bước${orbOn('kim') ? ', làm chậm' : ''}${orbOn('hoa') ? ', 20% chí mạng' : ''}.</li>` : ''}</ul></div>`;
+    <p><b>Chiêu thức</b></p><ul><li>Đánh thường (Space): ${S.r >= 1 && wk && !flyN() ? `chém gần bằng vũ khí (${S.r === 1 && S.s < 1 ? 'từ Ngưng Khí tầng 2' : 'gặp Đại đệ tử'} học phóng ${phongKind()})` : S.r >= 1 && wk ? `${flyN()} ${wepKind(wk) === 'Hồn phiên' ? 'đầu lâu nhỏ' : wepKind(wk) === 'Phù lục' ? 'linh phù' : 'phi kiếm'} bay ra` : 'quyền cước'}</li>${heMain() ? `<li>Tuyệt kỹ (phím 1): <b>${SKN[heMain()]}</b>, tốn ${skCost()} linh lực, không hồi chiêu. Đánh quái mục tiêu và mọi quái quanh nó trong 70 bước.</li>` : ''}${isGift(wk || '') ? `<li>Chiêu của ${wepName(wk)}: ${hasBT(wk) ? (GIFT_SK[heMain()] || '') + (ownGift(wk) ? '' : ' (80%)') : 'chưa có bí tịch, đoạt từ Chưởng môn trên võ đài'}</li>` : ''}${btSet().map((k, i) => k && `<li>Bí tịch (phím ${3 + i}): <b>${WSK[k][0]}</b> tầng ${btLv(k)}/${WSK_MAX}, ${wskText(k)} (${wskCost(k)} linh lực)</li>`).filter(Boolean).join('')}${orbHave().length ? `<li>${ORB_SK} (phím 2): tốn ${orbCost()} linh lực. Vệt sáng chở ${orbHave().length}/5 viên châu, nổ trúng mục tiêu và quái quanh 60 bước${orbOn('kim') ? ', làm chậm' : ''}${orbOn('hoa') ? ', 20% chí mạng' : ''}.</li>` : ''}</ul></div>`;
 }
 function renderBag() {
   const pnl = document.getElementById('bagPanel'), bag = document.getElementById('bag'); if (!bag || !S) return; bag.innerHTML = '';
@@ -2427,6 +2427,7 @@ function renderBag() {
   document.getElementById('htMoney').innerHTML = `<span>Linh thạch ${moneyHTML()}</span><span>${S.bac | 0} bạc</span>`;
   pnl.querySelectorAll('[data-ht]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.ht === HT.tab); b.onclick = () => {
     if (b.dataset.ht === 'cult') { pnl.hidden = true; return openCult(); } if (b.dataset.ht === 'auto') { setAuto(!autoOn); pnl.hidden = true; return; } HT.tab = b.dataset.ht; if (HT.tab === 'skill') HT.grid = 'bt'; renderBag(); }; });
+  HT.grid = HT.tab === 'skill' ? 'bt' : HT.grid === 'bt' ? 'items' : HT.grid; document.getElementById('htGT').hidden = HT.tab === 'skill'; // learnt skills show only on the skill board: in the bag they looked like books still there (Ahn 31/12)
   pnl.querySelectorAll('[data-g]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.g === HT.grid); b.onclick = () => { HT.grid = b.dataset.g; renderBag(); }; });
   document.getElementById('coBag').hidden = HT.grid !== 'co'; bag.hidden = info.hidden = HT.grid === 'co'; if (HT.grid === 'co') Coop.bag(document.getElementById('coBag'));
   const mid = document.getElementById('htMid'); mid.innerHTML = ''; (HT.tab === 'attr' ? htAttr : HT.tab === 'skill' ? htSkill : htEquip)(mid, show);
@@ -2440,7 +2441,7 @@ function renderBag() {
   } else if (HT.grid === 'bt') {
     const on = btSet(); for (const k of Object.keys(S.bt || {}).filter(k => WSK[k]).sort((a, b) => wskQ(b) - wskQ(a))) { n++; const i = on.indexOf(k), q = wskQ(k);
       const key = HT.tab === 'skill' ? HT.sk | 0 : Math.max(0, on.indexOf(null)); // the board: the key picked there; elsewhere the first empty one
-      add(itemIcon(k), btLv(k), WSK[k][0], `${qText(q)}, tầng ${btLv(k)}/${WSK_MAX}. ${wskText(k)}${i >= 0 ? ` <b>Đang ở phím ${3 + i}.</b>` : ''}${!btOk(k) ? ` Dùng từ ${rname(...WSK[k][10])}.` : i < 0 || (HT.tab === 'skill' && i !== key) ? ` Bấm để gán vào phím ${3 + key}.` : ' Bấm để gỡ ra.'}`, () => { if (i < 0 && !btOk(k)) return toast(`${WSK[k][0]}: dùng từ ${rname(...WSK[k][10])}.`); i < 0 || (HT.tab === 'skill' && i !== key) ? btPut(key, k) : btPut(i, null); }, q);
+      add(btPic(k), btLv(k), WSK[k][0], `${qText(q)}, tầng ${btLv(k)}/${WSK_MAX}. ${wskText(k)}${i >= 0 ? ` <b>Đang ở phím ${3 + i}.</b>` : ''}${!btOk(k) ? ` Dùng từ ${rname(...WSK[k][10])}.` : i < 0 || (HT.tab === 'skill' && i !== key) ? ` Bấm để gán vào phím ${3 + key}.` : ' Bấm để gỡ ra.'}`, () => { if (i < 0 && !btOk(k)) return toast(`${WSK[k][0]}: dùng từ ${rname(...WSK[k][10])}.`); i < 0 || (HT.tab === 'skill' && i !== key) ? btPut(key, k) : btPut(i, null); }, q);
       if (i >= 0) bag.lastChild.style.boxShadow = `0 0 0 2px ${QUAL[q][2]}`; }
   } else {
     for (const k of S.weps || []) { n++; add(weapon(k), 1, wepName(k), `${qText(wepQ(k), GEAR_WEP[k] && wepN(GEAR_WEP[k].g))}. Sát thương x${wepMul(k).toFixed(2).replace(/\.?0+$/, '')}.${gearText(k) ? ' ' + gearText(k) + '.' : ''}${k === hero.weapon ? ' Đang cầm.' : ' Bấm để cầm.'}`, () => { ownWep(k); save(); renderBag(); toast('Cầm ' + wepName(k) + '.'); }, wepQ(k)); }
@@ -2449,7 +2450,7 @@ function renderBag() {
       add(gearRobeIcon(OUTFITS[i][1]) || person('pv', 'stand', 0, 'front'), 1, name, `${qText(ROBE_Q[i] || 0, robeN(st))}. ` + line + (st[0] ? ` Khí huyết +${Math.round(st[0] * 100)}%` + (st[1] ? `, kháng ${NH[st[1]][0]} ${Math.round(st[2] * 100)}%` : '') + giftText(st[3]) + '.' : '') + (S.look.robe === i ? ' Đang mặc.' : can ? ' Bấm để mặc.' : ` Cần ${rname(...q)} mới mặc được.`), () => { if (!can) return toast(`${name}: cần ${rname(...q)} mới mặc được.`); S.look.robe = i; S.gr = null; setPlayerLook(S.look); drawAva(); save(); renderBag(); toast('Đã thay ' + name + '.'); }, ROBE_Q[i] || 0); });
   }
   for (let k = n; k < 30; k++) { const d = document.createElement('div'); d.className = 'slot empty'; bag.append(d); }
-  show(HT.grid === 'items' ? 'Vật phẩm' : HT.grid === 'bt' ? 'Bí tịch' : 'Trang bị', HT.grid === 'bt' ? `Đã học ${n}/${Object.keys(WSK).filter(k => !wskSoon(k)).length}. ${HT.tab === 'skill' ? `Đang chọn phím ${3 + (HT.sk | 0)}, bấm một cuốn để gán vào.` : 'Bấm một cuốn để gán hoặc gỡ phím.'} Nhặt trùng thì lên tầng.` : HT.grid === 'items' ? `${n} loại. Rê chuột hoặc bấm vào một ô để xem.` : 'Vũ khí và y phục đã có. Bấm để cầm hoặc mặc.');
+  show(HT.grid === 'items' ? 'Vật phẩm' : HT.grid === 'bt' ? 'Chiêu đã học' : 'Trang bị', HT.grid === 'bt' ? `Đã học ${n}/${Object.keys(WSK).filter(k => !wskSoon(k)).length}. ${HT.tab === 'skill' ? `Đang chọn phím ${3 + (HT.sk | 0)}, bấm một chiêu để gán vào.` : 'Bấm một chiêu để gán hoặc gỡ phím.'} Học sách trùng thì lên tầng.` : HT.grid === 'items' ? `${n} loại. Rê chuột hoặc bấm vào một ô để xem.` : 'Vũ khí và y phục đã có. Bấm để cầm hoặc mặc.');
 }
 // ---------- tutorial ----------
 const TUT = [
