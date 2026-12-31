@@ -1,4 +1,4 @@
-// Sound. The three tunes were written and recorded for this game and live in music.js, fetched after the first touch; every effect is made here from noise and simple tones.
+// Sound. The tunes are mp3 files in audio/ (credits in license.txt), fetched after the first touch; every effect is made here from noise and simple tones.
 const Snd=(()=>{let ac=null,out,mus,fxB,rev,noiseB,pl=[],now_=null,want='',tm=null,muted=false,noMus=false,wind=null;const last={};
 const mtof=m=>440*2**((m-69)/12);
 function noiseBuf(c,s){const b=c.createBuffer(1,c.sampleRate*s,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
@@ -20,12 +20,12 @@ function flute(t,m,d,v,to,{grace=0,bright=0}={}){const f=mtof(m);fw=fw&&fw.c===a
 function pluck(t,m,v,to,{d=1.8,bend=0}={}){const f=mtof(m);let b=pl[0];for(const x of pl)if(x.f<=f*1.45)b=x;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.setValueAtTime(f/b.f*(bend?2**(-bend/12):1),t);if(bend)s.playbackRate.setTargetAtTime(f/b.f,t+.05,.04);g.gain.setValueAtTime(v,t);g.gain.setTargetAtTime(.0001,t+d*.5,d*.22);s.connect(g);send(g,to,.35);s.start(t);s.stop(t+d+.4)}
 const gong=(t,v,to)=>{for(const[f,k,d]of[[92,1,4],[138,.7,3.4],[211,.6,3],[287,.45,2.4],[402,.3,1.8],[533,.2,1.4]])tone_(t,d,'sine',f*1.012,f,v*k,to,.6,.02);noise(t,1.8,'bandpass',700,300,.8,v*.5,to,.5,.03)};
 /* ---- music: each tune loops by starting its next pass as the last one's echo dies away ---- */
-const bufs={},pos={},bad=new Set();let lib=null;
-const fetchTunes=()=>lib||(lib=window.MUSIC?Promise.resolve(window.MUSIC):new Promise((ok,no)=>{const s=document.createElement('script');s.src='music.js';s.onload=()=>ok(window.MUSIC);s.onerror=no;document.head.append(s)}));
-// tunes named na_* are Ninja Adventure's CC0 tracks, read as files (or from window.NA_AUDIO in the one-file build)
-async function tune(k){if(bufs[k])return bufs[k];if(k.startsWith('na_')){const r=await fetch((window.NA_AUDIO&&window.NA_AUDIO[k])||('audio/'+k.slice(3)+'.ogg'));if(!r.ok)throw new Error(r.status);const b=await ac.decodeAudioData(await r.arrayBuffer());return bufs[k]={b,L:b.duration}}const M=await fetchTunes(),raw=atob(M[k][1]),u=new Uint8Array(raw.length);for(let i=0;i<u.length;i++)u[i]=raw.charCodeAt(i);const b=await ac.decodeAudioData(u.buffer);M[k][1]='';return bufs[k]={b,L:M[k][0]}}
-function stop(){if(!now_)return;const n=now_,t=ac.currentTime;now_=null;clearInterval(tm);if(n.L)pos[n.k]=((t-n.t0)%n.L+n.L)%n.L;n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.g.gain.value,t);n.g.gain.linearRampToValueAtTime(.0001,t+1.4);setTimeout(()=>{for(const s of n.src)try{s.stop()}catch{}n.g.disconnect()},1700)}
-async function start(k){const n=now_={k,g:G(.0001,mus),src:[]};let T;try{T=await tune(k)}catch(e){console.warn('Không mở được nhạc',e);if(k.startsWith('na_')){bad.add(k);if(now_===n){now_=null;want='walk';start('walk')}}return}if(now_!==n)return;const t=ac.currentTime+.08,o=k==='walk'?pos[k]||0:0;n.L=T.L;n.t0=t-o;n.next=n.t0;n.g.gain.linearRampToValueAtTime(1,t+(k==='walk'?2:.5));
+const bufs={},pos={},bad=new Set();
+// loop length in seconds of audio/<name>.mp3 (the one-file build carries them in window.TUNES); the length is fixed here because browsers disagree on trimming mp3 padding
+const LEN={menu:80.55,walk:146,battle:68.571354,epic:80,cave:97.6,surf:140.4878};
+async function tune(k){if(bufs[k])return bufs[k];const r=await fetch((window.TUNES&&window.TUNES[k])||('audio/'+k+'.mp3'));if(!r.ok)throw new Error(r.status);return bufs[k]={b:await ac.decodeAudioData(await r.arrayBuffer()),L:LEN[k]}}
+function stop(){if(!now_)return;const n=now_,t=ac.currentTime;now_=null;clearInterval(tm);if(n.L)pos[n.k]=((t-n.t0)%n.L+n.L)%n.L;if(n.k!=='walk'&&n.k!=='battle')delete bufs[n.k];n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.g.gain.value,t);n.g.gain.linearRampToValueAtTime(.0001,t+1.4);setTimeout(()=>{for(const s of n.src)try{s.stop()}catch{}n.g.disconnect()},1700)}
+async function start(k){const n=now_={k,g:G(.0001,mus),src:[]};let T;try{T=await tune(k)}catch(e){console.warn('Không mở được nhạc',e);if(k!=='walk'){bad.add(k);if(now_===n){now_=null;want='walk';start('walk')}}return}if(now_!==n)return;const t=ac.currentTime+.08,o=k==='walk'?pos[k]||0:0;n.L=T.L;n.t0=t-o;n.next=n.t0;n.g.gain.linearRampToValueAtTime(1,t+(k==='walk'?2:.5));
   const pass=(at,off)=>{const s=ac.createBufferSource();s.buffer=T.b;s.connect(n.g);s.start(at,off);n.src.push(s);if(n.src.length>3)n.src.shift();n.next=at-off+T.L};pass(t,o);tm=setInterval(()=>{if(n.next<ac.currentTime+2)pass(Math.max(n.next,ac.currentTime),0)},700)}
 /* ---- effects ---- */
 const FX={

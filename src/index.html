@@ -348,6 +348,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
   <div id="chap" aria-live="polite"><small></small><b></b><p></p></div>
   <div class="modal wide" id="guidePanel" hidden><h3>Hướng dẫn</h3><div class="guide" id="guide"></div>
     <h4>Truyện đã qua</h4><ol class="tale" id="tale"></ol>
+    <p class="sub">Nhạc: Kevin MacLeod (incompetech.com), giấy phép <a style="color:inherit" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; BiteMe Games (CC0).</p>
     <div class="row2"><button id="gIntro">Xem lại lời mở đầu</button><button id="gMus" aria-pressed="true">Nhạc: bật</button><button id="gSnd" aria-pressed="true">Tiếng: bật</button><button id="gLite" aria-pressed="false">Đồ họa: đầy đủ</button><button data-close>Đóng (H)</button></div></div>
   <div id="story" hidden><canvas id="stBg" width="1440" height="810"></canvas><div class="stBox"><p id="stT"></p><div class="row2"><button id="stSkip" class="ghost">Bỏ qua</button><button id="stNext">Tiếp ▸</button></div></div></div>
 </div>
@@ -2193,10 +2194,10 @@ $('gIntro').onclick = () => { if (S) playIntro(() => {}); }; $('helpB').onclick 
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => Snd.wake(), { capture: true });
 let hot = 0;
 function mood(dt) { // the battle tune holds a few seconds after the last beast loses interest
-  if (!S || menuOn || storyOn) return Snd.music('na_theme_dream');
+  if (!S || menuOn || storyOn) return Snd.music('menu');
   if (asc || kiep) return Snd.music('epic');
   const near = W.mon.some(w => !w.dead && w.aggro && Math.hypot(w.x - hero.x, w.y - hero.y) < 300); hot = near ? 4 : Math.max(0, hot - dt);
-  Snd.music(hot > 0 ? 'battle' : W.cave ? 'na_theme_swamp' : W === surf ? 'na_theme_lost_village' : 'walk');
+  Snd.music(hot > 0 ? 'battle' : W.cave ? 'cave' : W === surf ? 'surf' : 'walk');
 }
 // ---------- sect headwear for the people of Hằng Hà ----------
 for (const k of ['tapdich', 'tapdich2', 'dtvang']) { const L = LOOK[k]; delete L.band; L.knot = 1; LOOK[k + '_k'] = { ...L, cap: 'khan' }; LOOK[k + '_b'] = { ...L, cap: null, pin: null }; }
@@ -2486,7 +2487,7 @@ function creation() {
 }
 let menuOn = false, acct = '';
 const $m = id => document.getElementById(id);
-function drawMenu() { if (!menuOn) return; Snd.music('na_theme_dream'); $m('menu').classList.toggle('chars', !$m('mChars').hidden); setTimeout(() => requestAnimationFrame(drawMenu), 80); }
+function drawMenu() { if (!menuOn) return; Snd.music('menu'); $m('menu').classList.toggle('chars', !$m('mChars').hidden); setTimeout(() => requestAnimationFrame(drawMenu), 80); }
 document.querySelector('#mLogin .sframe').innerHTML = scrollSVG(660, 330); document.querySelector('#mChars .sframe').innerHTML = scrollSVG(860, 490);
 document.querySelector('#kban .kart').innerHTML = koiBanner(380, 56); document.getElementById('mPlum').innerHTML = plumSVG();
 function bootMenu() {
