@@ -86,14 +86,16 @@ const MUC = (() => {
     // one picture as a brush drawing k times its size. pic: a figure or a thing cut out, kept; a picture already drawn is given back as it is.
     // land: a full picture of a place, painted like the land; the caller keeps it
     pic(c, k = 2) { if (!I.on || !c || !c.width || c.inked) return c; let m = pics.get(c); if (!m && (m = brush(c, k, 0)) !== c) pics.set(c, m); return m; },
-    land(c, k = 1) { return brush(c, k, 1); } };
-  function brush(c, k, land) {
+    land(c, k = 1) { return brush(c, k, 1); },
+    // land, one band of it at a time (the i-th of n) laid on m, so that a slow card never holds a frame up; m comes back, a new one when none is given
+    band(c, k, i, n, m) { return brush(c, k, 1, i, n, m); } };
+  function brush(c, k, land, i = 0, n = 1, on = null) {
     const w = c.naturalWidth || c.width, h = c.naturalHeight || c.height, W = Math.round(w * k), H = Math.round(h * k);
     try { if (small === null || small && small.gl.isContextLost()) small = make(document.createElement('canvas')) || 0;
-      if (!small) { const m = document.createElement('canvas'); m.width = W; m.height = H; const q = m.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(c, 0, 0, W, H); m.inked = true; return m; }
+      if (!small) { if (on) return on; const m = document.createElement('canvas'); m.width = W; m.height = H; const q = m.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(c, 0, 0, W, H); m.inked = true; return m; }
       const { gl, u } = small, none = document.createElement('canvas'); none.width = none.height = 1; gl.canvas.width = W; gl.canvas.height = H;
-      if (land) small.load(0, c); small.load(1, land ? none : c); gl.viewport(0, 0, W, H); gl.uniform2f(u.view, w, h); gl.uniform2f(u.psz, land ? 1 : w, land ? 1 : h); gl.uniform2f(u.cam, 0, 0); gl.uniform1f(u.mode, land ? 0 : 1); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
-      const m = document.createElement('canvas'); m.width = W; m.height = H; m.getContext('2d').drawImage(gl.canvas, 0, 0); m.inked = true; return m; } catch (e) { console.error(e); return c; } }
+      if (land) small.load(0, c); small.load(1, land ? none : c); gl.viewport(0, 0, W, H); gl.uniform2f(u.view, w, h); gl.uniform2f(u.psz, land ? 1 : w, land ? 1 : h); gl.uniform2f(u.cam, 0, 0); gl.uniform1f(u.mode, land ? 0 : 1); const y0 = Math.floor(H * i / n), y1 = Math.floor(H * (i + 1) / n); if (n > 1) { gl.enable(gl.SCISSOR_TEST); gl.scissor(0, H - y1, W, y1 - y0); } else gl.disable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      const m = on || document.createElement('canvas'); if (!on) { m.width = W; m.height = H; } m.getContext('2d').drawImage(gl.canvas, 0, y0, W, y1 - y0, 0, y0, W, y1 - y0); m.inked = true; return m; } catch (e) { console.error(e); return c; } }
   // the small pictures of the panels (items, weapons, robes, arts, faces) are painted by many hands: whoever puts one on the page or draws it anew gets it inked here
   const SKIP = '#scene,#ppl,#over,#inkCv,#pixiCv,#mini,#wmC,#crC,#amC,#stBg,#mBg,.live';
   function inkPage() {

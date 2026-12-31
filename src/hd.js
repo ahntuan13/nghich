@@ -30,21 +30,35 @@ const HD = (() => {
       else dr.call(g, m.cv, (a[0] + p) * k, (a[1] + p) * k, a[2] * k, a[3] * k, a[4], a[5], a[6], a[7]); }; };
   // the scene's canvas for this frame, k times as fine
   H.begin = (VW, VH, k) => { const w = Math.round(VW * k), h = Math.round(VH * k); if (H.cv.width !== w || H.cv.height !== h) { H.cv.width = w; H.cv.height = h; } H.g.setTransform(w / VW, 0, 0, h / VH, 0, 0); H.g.globalAlpha = 1; H.g.imageSmoothingEnabled = true; return H.g; };
+  // a standing thing (house, tree, stone): its fine picture kept at the very size of the screen and laid on whole dots, so nothing is resized each
+  // frame; without a graphics card that resizing was most of a frame in the village
+  let fit = new WeakMap(), fitK = 0;
+  H.put = (c, x, y, W, H0) => { const k = H.cv.width / W; if (k !== fitK) { fit = new WeakMap(); fitK = k; } let m = fit.get(c); if (!m) { const b = H.of(c), p = b.p; m = { p, cv: mkc((c.width + 2 * p) * k, (c.height + 2 * p) * k) }; const q = m.cv.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(b.cv, 0, 0, m.cv.width, m.cv.height); fit.set(c, m); }
+    H.g.setTransform(1, 0, 0, 1, 0, 0); H.raw(m.cv, Math.round((x - m.p) * k), Math.round((y - m.p) * k)); H.g.setTransform(k, 0, 0, H.cv.height / H0, 0, 0); };
   // the hour and the weather tone the land, not the lights that lie on the sheet over it
   H.end = (VW, VH, tint) => { if (tint.every(v => v > .985)) return; H.g.globalAlpha = 1; H.g.globalCompositeOperation = 'multiply'; H.g.fillStyle = `rgb(${tint.map(v => Math.min(255, (1 + (v - 1) * .85) * 255 | 0))})`; H.g.fillRect(0, 0, VW, VH); H.g.globalCompositeOperation = 'source-over'; };
 
   // ---------- the ground ----------
-  const TS = 256;
-  H.ground = (W, cx, cy, VW, VH) => { const T = W.hdT || (W.hdT = new Map()), i0 = Math.max(0, cx / TS | 0), i1 = Math.min((W.w - 1) / TS | 0, (cx + VW) / TS | 0), j0 = Math.max(0, cy / TS | 0), j1 = Math.min((W.h - 1) / TS | 0, (cy + VH) / TS | 0); let made = 0; H.n++;
+  const TS = 256; let job = null; H.dx = H.dy = 0;
+  H.ground = (W, cx, cy, VW, VH) => { const T = W.hdT || (W.hdT = new Map()), i0 = Math.max(0, cx / TS | 0), i1 = Math.min((W.w - 1) / TS | 0, (cx + VW) / TS | 0), j0 = Math.max(0, cy / TS | 0), j1 = Math.min((W.h - 1) / TS | 0, (cy + VH) / TS | 0); const k0 = H.cv.width / VW; if (T.size && Math.abs(T.k / k0 - 1) > .08) T.clear(); /* the window was resized */ if (!T.size) T.k = k0; const first = !T.size, still = cx === H.cx && cy === H.cy, t0 = performance.now(); let made = 0; H.n++; if (!still) { H.dx = cx - H.cx || 0; H.dy = cy - H.cy || 0; } H.cx = cx; H.cy = cy;
     if (W.w < cx + VW || W.h < cy + VH || cx < 0 || cy < 0) { H.g.fillStyle = W.hdOps ? BR.MIST : '#000'; H.g.fillRect(0, 0, VW, VH); }
-    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = i + ',' + j; let t = T.get(k); if (!t) { T.set(k, t = { cv: tile(W, i, j) }); made++; } t.n = H.n; H.raw(t.cv, i * TS - cx, j * TS - cy, TS, TS); }
-    if (!made && H.n % 4 === 0) for (let j = j0 - 1; j <= j1 + 1 && !made; j++) for (let i = i0 - 1; i <= i1 + 1; i++) { const k = i + ',' + j; if (i < 0 || j < 0 || i * TS >= W.w || j * TS >= W.h || T.has(k)) continue; T.set(k, { cv: tile(W, i, j), n: H.n }); made = 1; break; } // ahead of the walker, one every fourth frame
+    let gaps = 0;
+    const size = cv => { const c = mkc(TS * k0, TS * k0), q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(cv, 0, 0, TS * k0, TS * k0); q.getImageData(0, 0, 1, 1); /* have it painted now, not when a whole row comes into sight at once */ cv.width = 0; return { cv: c, k: k0, n: H.n }; }; // kept at the size of the screen and laid on whole dots: nothing is resized from frame to frame
+    if (!first && !W.hdOps && Math.abs(H.dx) + Math.abs(H.dy) < 80) for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (!T.has(i + ',' + j)) gaps++;
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = i + ',' + j; let t = T.get(k); if (!t && gaps && gaps < 13) { H.raw(W.cv, i * TS, j * TS, TS, TS, i * TS - cx, j * TS - cy, TS, TS); continue; } /* just come into sight: the small picture until its tile is painted, a few frames later */ if (!t) { T.set(k, t = size(tile(W, i, j))); made++; } t.n = H.n;
+      if (t.k === k0) { H.g.setTransform(1, 0, 0, 1, 0, 0); H.raw(t.cv, Math.round((i * TS - cx) * k0), Math.round((j * TS - cy) * k0)); H.g.setTransform(k0, 0, 0, H.cv.height / VH, 0, 0); } else H.raw(t.cv, i * TS - cx, j * TS - cy, TS, TS); }
+    // ahead of the walker: the ring round the screen while the map opens (at most 0.7 s), then band by band, and the rest of the map while they stand
+    const ahead = r => { let at = null, best = -1e9; for (let j = j0 - r; j <= j1 + r; j++) for (let i = i0 - r; i <= i1 + r; i++) { if (i < 0 || j < 0 || i * TS >= W.w || j * TS >= W.h || T.has(i + ',' + j)) continue; const v = (i - (i0 + i1) / 2) * Math.sign(H.dx) * (i < i0 || i > i1) + (j - (j0 + j1) / 2) * Math.sign(H.dy) * (j < j0 || j > j1); if (v > best) { best = v; at = [i, j]; } } // the side they walk to comes first
+      if (!at) return false; { const [i, j] = at, k = i + ',' + j; if (first || W.hdOps || W.sect === 'hangnhac' && W.Z) T.set(k, size(tile(W, i, j))); else job = { T, k, i, j, s: src(W, i * TS, j * TS, M8), n: 0, b: null }; return true; } };
+    if (first) while (performance.now() - t0 < 700 && ahead(1)); else if (made) job = null; else if (job && job.T === T && !T.has(job.k)) { const J = job, tj = performance.now(); do if (J.n < BANDS) J.b = MUC.band(J.s, K, J.n++, BANDS, J.b); else { T.set(J.k, size(tile(W, J.i, J.j, J.s, J.b))); job = null; } while (job && performance.now() - tj < 5); } // a band a frame, more where they are quick
+    else if ((!W.hdOps || H.n % 4 === 0) && !ahead(0) && !ahead(1) && still && T.size < 70) for (let r = 2; r < 7 && !ahead(r); r++);
     if (T.size > 72) { let o = null, n = 1e9; for (const [k, t] of T) if (t.n < n) { n = t.n; o = k; } T.get(o).cv.width = 0; T.delete(o); } };
   H.tileOf = (W, i, j) => { const t = W.hdT && W.hdT.get(i + ',' + j); return t ? t.cv : tile(W, i, j); };
-  function tile(W, i, j) { const X = i * TS, Y = j * TS;
+  const src = (W, X, Y, m) => { const s = mkc(TS + 2 * m, TS + 2 * m); s.getContext('2d').drawImage(W.cv, m - X, m - Y); return s; }, M8 = 8, BANDS = 8;
+  function tile(W, i, j, s, b) { const X = i * TS, Y = j * TS;
     if (W.sect === 'hangnhac' && W.Z && !W.hdOps) W.hdOps = sectGround(W);
-    if (W.hdOps) { const c = mkc(TS * K, TS * K), q = c.getContext('2d'); q.setTransform(K, 0, 0, K, -X * K, -Y * K); q.lineJoin = 'round'; for (const [x0, y0, x1, y1, f, s] of W.hdOps) if (x1 > X && x0 < X + TS && y1 > Y && y0 < Y + TS) { q.save(); BR.on(q, s); f(q); q.restore(); } return c; }
-    const m = 8, s = mkc(TS + 2 * m, TS + 2 * m); s.getContext('2d').drawImage(W.cv, m - X, m - Y); const b = MUC.land(s, K); let c = mkc(TS * K, TS * K); c.getContext('2d').drawImage(b, -m * K, -m * K); if (W.rock) c = EARTH.ground(W, c, s, X, Y); else if (!W.cave) soften(W, c, s, X, Y, m); if (W.rock || W.cliffs || W.paint || W.T.pads) EARTH.faces(W, c, X, Y); return c; }
+    if (W.hdOps) { const k = W.hdK || K, c = mkc(TS * k, TS * k), q = c.getContext('2d'); q.setTransform(k, 0, 0, k, -X * k, -Y * k); q.lineJoin = 'round'; for (const [x0, y0, x1, y1, f, s] of W.hdOps) if (x1 > X && x0 < X + TS && y1 > Y && y0 < Y + TS) { q.save(); BR.on(q, s); f(q); q.restore(); } return c; }
+    const m = M8; s = s || src(W, X, Y, m); b = b || MUC.land(s, K); let c = mkc(TS * K, TS * K); c.getContext('2d').drawImage(b, -m * K, -m * K); if (W.rock) c = EARTH.ground(W, c, s, X, Y); else if (!W.cave) soften(W, c, s, X, Y, m); if (W.rock || W.cliffs || W.paint || W.T.pads) EARTH.faces(W, c, X, Y); return c; }
 
   // grass and water of the other maps: the speckle of the small picture goes under a wash, a line of ink runs where they end, tufts of grass are drawn on
   const LAYER = [[(r, g, b) => g > r * .86 && g > b * 1.22 && g > 40, 'rgba(203,216,172,.5)'], [null, 'rgba(158,202,208,.5)']];
