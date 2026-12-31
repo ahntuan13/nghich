@@ -27,7 +27,7 @@
 - Chạy lại tool cần bộ pack đã giải nén: `XPACK=<thư mục pack> python3 tools/beastgen/full.py src/img/xp`, `python3 -I tools/tall/pose.py <pack> src/img/xp`, `python3 -I tools/xpack/make.py <pack> src`.
 
 ## Một bộ dáng cho mọi hướng, NPC và cảnh từ Xianxia Pixel Pack (CC0), 31/12
-- Người: `tools/tall/pose.py` ra `tall.png`, `tall_map.png`, `heads.png`. Đứng, đi, đánh, ngồi và nhìn sau lưng đều từ một bộ thân và đầu, nên không còn lệch giữa các hướng. Không có dáng chính diện riêng.
+- Người: `tools/tall/pose.py` ra `tall.png`, `tall_map.png`, `heads.png`. Đứng, đi ngang, đánh, ngồi đều từ một bộ thân và đầu. Sau lưng và đi thẳng về phía người chơi do `tools/tall/back.py` vẽ riêng (gói không có): chạy `python3 -I tools/tall/back.py src/img/xp` SAU `pose.py`, dán hàng in ra vào `TALL_HAND` (từ hàng 5) và `TALL_HEAD` (từ hàng 5) trong `src/tall.js`. Đầu mới trong `HEADS` phải thêm kiểu gáy vào `KIND`.
 - NPC: `folk(n)` (`src/faces.js`) lấy đầu của chân dung hội thoại (`FACE_NAME`, `FACE_WHO`) đặt lên thân. NPC mới chỉ cần có tên trong hai bảng đó.
 - Áo mặc trên người: `tallGear` (`src/gear.js`) vẽ giáp, choàng, lụa, hào quang theo `marks`.
 - Cảnh: `python3 -I tools/xpack/scene.py <pack> > src/scenepics.js`, dùng bằng `SC(tên, mùa, cao, lật)` trong `src/scenes2.js`. Gia súc: `tools/farm.py` ra `src/farm.js`.
