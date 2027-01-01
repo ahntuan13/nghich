@@ -6,7 +6,7 @@ const HD = (() => {
   // pictures drawn twice as fine take four times the memory. Every card reset in the error log was an Intel card (1/1/2027), so on one
   // they are drawn 1.5 times as fine (?net=2 forces 2, ?net=1.5 forces 1.5)
   const WEAK = (() => { const q = /[?&]net=([\d.]+)/.exec(location.search); return q ? +q[1] < 2 : true; })(); // every card paints 1.5x finer, not 2x (Ahn 1/1/2027: bộ nhớ card); ?net=2 for the old 2x
-  const K = WEAK ? 1.5 : 2, H = { K, cv: null, g: null, n: 0 };
+  const K = WEAK ? 1.5 : 2, H = { K, cv: null, g: null, n: 0 }; EARTH.useK(K);
   const mkc = (w, h) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; };
   const up = new WeakMap(), kept = new Set(); // kept: what up holds, so pictures of a place left behind can be let go
   // the fine picture of c: { cv, p }: p is the margin the painting takes beyond the small one, in scene pixels

@@ -2,9 +2,11 @@
 // The maps keep their plan; a map hands over where its open ground lies and hd.js has the rock faces, the pools and the steps painted from that.
 'use strict';
 const EARTH = (() => {
-  const TS = 256, K = 2, M = 8, E = {}, mkc = (w, h) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; };
+  let K = 2; // how much finer than the map the painted tiles are: hd.js hands over its own (1.5 since 1/1/2027), or the faces drift off their places across a tile
+  const TS = 256, M = 8, E = {}, mkc = (w, h) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; };
   const st = (a, b, v) => { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); }, css = (c, a = 1) => `rgba(${c.map(v => v | 0).join()},${a})`;
   // how much of each 4-px cell is(i), smoothed: the rim of a place without its stair-steps. As a picture (its alpha), so it can be drawn at any size
+  E.useK = k => { K = k; };
   E.cov = (w, h, is) => { const W = w >> 2, H = h >> 2, A = new Float32Array(W * H), B = new Float32Array(W * H), c = mkc(W, H), q = c.getContext('2d'), im = q.createImageData(W, H); let any = 0;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let n = 0; for (let b = 1; b < 4; b += 2) for (let a = 1; a < 4; a += 2) if (is((y * 4 + b) * w + x * 4 + a, x * 4 + a, y * 4 + b)) n++; A[y * W + x] = n / 4; any += n; }
     const at = (x, y) => A[Math.max(0, Math.min(H - 1, y)) * W + Math.max(0, Math.min(W - 1, x))];
