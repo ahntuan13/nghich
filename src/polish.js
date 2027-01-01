@@ -6,6 +6,9 @@ const PL = (() => {
   const rnd = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); };
   const soft = (x, y, N) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v), at = N ? (m, n) => rnd(m % N, n % N) : rnd; // 0..1; with N it repeats every N cells
     const p = at(i, j) * (1 - a) + at(i + 1, j) * a, q = at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a; return p + (q - p) * b; };
+  // soft() for a scan along a row: the four corners are worked out again only when the cell changes
+  const scan = () => { let I = NaN, J = NaN, A, B, C, D; return (x, y) => { const i = Math.floor(x), j = Math.floor(y); if (i !== I || j !== J) { I = i; J = j; A = rnd(i, j); B = rnd(i + 1, j); C = rnd(i, j + 1); D = rnd(i + 1, j + 1); }
+    const u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v), p = A * (1 - a) + B * a, q = C * (1 - a) + D * a; return p + (q - p) * b; }; };
   const FLOWERS = { spring: ['#ffc4dc', '#ffffff', '#f8e07a'], summer: ['#ffffff', '#ffd84a', '#b9a2ff'], autumn: ['#ffb347', '#e8643a', '#fff0c8'] };
 
   // P: what stands on the map, [sprite, x, foot y]. wild: open grass where flowers may grow. Call once, when the map is built
@@ -18,14 +21,14 @@ const PL = (() => {
       q.globalAlpha = .34; q.beginPath(); q.ellipse((x + 2) / H, (y - 2) / H, r * .62 / H, Math.max(4, r * .22) / H, 0, 0, 7); q.fill(); }
     const S = q.getImageData(0, 0, sw, sh).data, sAt = (x, y) => S[(Math.min(sh - 1, y) * sw + Math.min(sw - 1, x)) * 4 + 3];
     const im = g.getImageData(0, 0, w, h), d = im.data, bw = w >> 2, snow = season === 'winter';
-    const wet = (x, y) => block[(y >> 2) * bw + (x >> 2)] === 2;
+    const broad = scan(), fine = scan(), wet = (x, y) => block[(y >> 2) * bw + (x >> 2)] === 2;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const i = (y * w + x) * 4; if (wet(x, y) || (d[i] === 30 && d[i + 1] === 74 && d[i + 2] === 106)) continue; // the ripples look for the water's exact colour
       const fx = x / H - .5, fy = y / H - .5, a = Math.max(0, fx | 0), b = Math.max(0, fy | 0), u = Math.max(0, fx - a), v = Math.max(0, fy - b);
       const dark = ((sAt(a, b) * (1 - u) + sAt(a + 1, b) * u) * (1 - v) + (sAt(a, b + 1) * (1 - u) + sAt(a + 1, b + 1) * u) * v) / 255 * .72;
       let R = d[i], G = d[i + 1], B = d[i + 2];
       if (G >= R * .9 && G > B * 1.2 && !snow) { // grass: broad drifts of sunny and of deep green
-        const n = soft(x / 150, y / 110) * .65 + soft(x / 46 + 9, y / 38) * .35 - .5, k = 1 + n * .34; R *= k * (1 + n * .22); G *= k * 1.05; B *= k * (1 - n * .3); }
+        const n = broad(x / 150, y / 110) * .65 + fine(x / 46 + 9, y / 38) * .35 - .5, k = 1 + n * .34; R *= k * (1 + n * .22); G *= k * 1.05; B *= k * (1 - n * .3); }
       const l = R * .3 + G * .59 + B * .11, sat = 1.12, m = 1 - dark;
       d[i] = (l + (R - l) * sat) * m; d[i + 1] = (l + (G - l) * sat) * m; d[i + 2] = (l + (B - l) * sat) * (m + dark * .14); // shadows lean blue
     }

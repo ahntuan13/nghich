@@ -1098,7 +1098,12 @@ function openSondao() {
 }
 for (const id in FIELD) { const P = FIELD[FIELD[id].from], k = P ? fK(P) : 1; if (k > 1) for (const f of ['door', 'back']) if (FIELD[id][f]) FIELD[id][f] = FIELD[id][f].map(v => Math.round(v * k)); } // a ground inside a widened ground: its gate moves with it
 const fieldOpen = F => !F.req || S.r > F.req[0] || (S.r === F.req[0] && S.s >= F.req[1]);
-function enterField(id) { const F = FIELD[id]; if (!fieldOpen(F)) return toast(`Đường lên ${F.n} dốc hiểm, phải tới ${rname(...F.req)} mới đi nổi.`); if (F.co && !Cloud.user) return toast('Bãi săn chung cần đăng nhập Google.'); if (!FIELDW[id]) FIELDW[id] = F.arena ? makeArena(id) : makeField(id); fieldId = id; W = FIELDW[id]; const EX = fExit(F); if (F.arena) W.mon = [duelMon(F.arena, duelKind)]; if ((F.lv || F.arena) && (!fight || fight.f !== id)) fight = { f: id, n: F.n, t0: performance.now(), dmg: {}, took: 0, kills: 0, tv: 0, st: 0, drops: {} };
+// a ground keeps some 20 MB of pictures: only the last six visited stay built, or Edge closes the page on a long session (1/1/2027: 119 MB became 718 after one round).
+// its beasts and herbs are kept aside, so a boss does not come back to life by walking away
+const FIELD_KEPT = {};
+function fieldW(id) { let w = FIELDW[id]; delete FIELDW[id]; if (!w) { w = FIELD[id].arena ? makeArena(id) : makeField(id); const o = FIELD_KEPT[id]; if (o) { w.mon = o.mon; w.T.herbs = o.herbs; } } FIELDW[id] = w; // the newest goes last
+  for (const k of Object.keys(FIELDW).slice(0, -6)) { const o = FIELDW[k]; FIELD_KEPT[k] = { mon: o.mon, herbs: o.T.herbs }; delete FIELDW[k]; if (amBase && amBase.W === o) amBase = null; } return w; }
+function enterField(id) { const F = FIELD[id]; if (!fieldOpen(F)) return toast(`Đường lên ${F.n} dốc hiểm, phải tới ${rname(...F.req)} mới đi nổi.`); if (F.co && !Cloud.user) return toast('Bãi săn chung cần đăng nhập Google.'); const w1 = fieldW(id); fieldId = id; W = w1; const EX = fExit(F); if (F.arena) W.mon = [duelMon(F.arena, duelKind)]; if ((F.lv || F.arena) && (!fight || fight.f !== id)) fight = { f: id, n: F.n, t0: performance.now(), dmg: {}, took: 0, kills: 0, tv: 0, st: 0, drops: {} };
   hero.fly = 0; hero.alt = 0; hero.x = EX[0]; hero.y = EX[1] - 40; hero.view = 'back'; hero.tx = hero.path = null; demo = false; showBanner(F.n); if (F.arena) arenaArrive(); if (F.lv) setTimeout(() => toast(heroLv() < F.lv ? `Quái ở đây cấp ${F.lv}, quá sức bạn (bạn cấp ${heroLv()}). Cẩn thận, mang theo thuốc.` : `Quái ở đây cấp ${F.lv}.`), 900); }
 // ---------- colour bosses: every three hours one shows for an hour on the ground that fits the hero's level ----------
 // its colour is drawn from Ahn's table (green 28, blue 15, purple 6, gold 1), the same draw for every player in that slot;
@@ -1146,11 +1151,11 @@ function cbWin(w, P) {
 function leaveField() { const fid0 = fieldId, F = FIELD[fieldId]; if (fight && fight.f === fieldId) showFight('Rời ' + F.n, true); fieldId = null; hero.tx = hero.path = null;
   if (GEN.includes(fid0)) { const b = fieldBack || sectOfHome(); fieldBack = null; // back up the Sơn đạo it was entered from
     if (b === 'hangnhac') { inSect = true; W = sectWorld(season); const [x, y] = W.T.spots.sondao; hero.x = x; hero.y = y + 40; toast('Về Hằng Hà Phái.'); return; }
-    if (b) { fieldId = b; W = FIELDW[b] || (FIELDW[b] = makeField(b)); hero.x = SONDAO[b][0]; hero.y = SONDAO[b][1] + 40; toast('Về ' + FIELD[b].n + '.'); return; }
+    if (b) { fieldId = b; W = fieldW(b); hero.x = SONDAO[b][0]; hero.y = SONDAO[b][1] + 40; toast('Về ' + FIELD[b].n + '.'); return; }
     inSect = false; W = surf; hero.x = V2_GATE[0]; hero.y = V2_GATE[1] - 40; toast('Về thôn.'); return; }
   if (F.land) return travel(S.sect || 'village');
   if (F.from === 'hangnhac') { W = sectWorld(season); toast('Về Hằng Hà Phái.'); }
-  else if (F.from) { fieldId = F.from; W = FIELDW[F.from] || (FIELDW[F.from] = makeField(F.from)); toast('Về ' + FIELD[F.from].n + '.'); }
+  else if (F.from) { fieldId = F.from; W = fieldW(F.from); toast('Về ' + FIELD[F.from].n + '.'); }
   else { W = surf; toast('Về thôn.'); }
   hero.x = F.back[0]; hero.y = F.back[1]; }
 // a sub-map's gate inside its parent map (the sect's beasts live behind these)
@@ -1293,7 +1298,7 @@ function placeAct() {
   if (W.field) { const F0 = FIELD[W.field]; if (Math.hypot(hero.x - W.T.exit[0], hero.y - W.T.exit[1]) < 50) return { x: W.T.exit[0], y: W.T.exit[1] - 50, t: 'F  Về ' + (F0.from === 'hangnhac' ? 'Hằng Hà Phái' : F0.from ? FIELD[F0.from].n : GEN.includes(W.field) || F0.land ? backName() : 'thôn'), go: leaveField };
     { const sd = SONDAO[W.field]; if (sd && Math.hypot(hero.x - sd[0], hero.y - sd[1]) < 46) return { x: sd[0], y: sd[1] - 74, t: 'F  Sơn đạo · chọn bãi quái', go: openSondao }; }
     const dr = subDoor(W.field); if (dr) return dr;
-    { const hb = W.T.herbs.find(h => h.t <= 0 && Math.hypot(h.x - hero.x, h.y - hero.y) < 30); if (hb) return { x: hb.x, y: hb.y - 30, t: 'F  Hái ' + ITEM[hb.k][0], go: () => { hb.t = 90; gain(hb.k, 1); } }; }
+    { const hb = W.T.herbs.find(h => h.t <= 0 && Math.hypot(h.x - hero.x, h.y - hero.y) < 40); if (hb) return { x: hb.x, y: hb.y - 30, t: 'F  Hái ' + ITEM[hb.k][0], go: () => { hb.t = 90; gain(hb.k, 1); } }; }
     const n = W.npc.find(n => Math.hypot(n.x - hero.x, n.y - hero.y) < 40); if (!n) return null; const a = fieldNpcAct(n); return { x: n.x, y: n.y - 84, t: a.t, go: a.go }; }
   if (W.cave) { if (W.T.stele && Math.hypot(hero.x - W.T.stele[0], hero.y - W.T.stele[1] - 10) < 40) return { x: W.T.stele[0], y: W.T.stele[1] - 48, t: 'F  Đọc bia đá', go: readStele }; return Math.hypot(hero.x - W.T.exit[0], hero.y - W.T.exit[1] - 20) < 44 ? { x: W.T.exit[0], y: W.T.exit[1] - 10, t: 'F  Ra khỏi hang', go: leaveCave } : null; }
   { const q = Q(), [lx, ly] = W.T.letter || [0, 0]; if (W.T.letter && q && q.id === 'bia' && S.qtake && !S.items.thutv && Math.hypot(hero.x - lx, hero.y - ly) < 40) return { x: lx, y: ly - 30, t: 'F  Nhặt phong thư', go: () => { gain('thutv', 1); toast('Phong thư cũ buộc dây đỏ, ngoài đề: "Gửi người có duyên". Mang về cho Trưởng thôn.'); save(); } }; }
@@ -1301,7 +1306,7 @@ function placeAct() {
   if (fl) return season === 'winter' ? { x: fl.x, y: fl.y - 60, t: 'Đất đóng băng, mùa xuân mới trồng lại', go: () => {} } : fl.stage === 2 ? { x: fl.x, y: fl.y - 60, t: 'F  Thu hoạch', go: () => { fl.stage = 0; fl.t = 0; toast('Thu hoạch 6 Linh thảo.'); } } : { x: fl.x, y: fl.y - 60, t: `Linh thảo · chín sau ${Math.ceil(GROW * (2 - fl.stage) - fl.t)} giây`, go: () => {} };
   { const e = ROAD_END.find(e => Math.hypot(hero.x - e.x, hero.y - e.y) < 44); if (e) return { x: e.x, y: e.y - 56, t: 'F  ' + e.n, go: e.go }; }
   for (const id in FIELD) { if (!FIELD[id].door || FIELD[id].from) continue; const [dx, dy] = FIELD[id].door; if (Math.hypot(hero.x - dx, hero.y - dy) < 46) return { x: dx, y: dy - 74, t: (id === 'hdt' ? 'F  Đèo sang ' : 'F  Vào ') + FIELD[id].n + (FIELD[id].lv ? ` · cấp ${FIELD[id].lv}` : ''), go: () => enterField(id) }; } // the Huyệt Phù door checks the realm itself
-  const hb = HERBS.find(h => h.t <= 0 && Math.hypot(h.x - hero.x, h.y - hero.y) < 30);
+  const hb = HERBS.find(h => h.t <= 0 && Math.hypot(h.x - hero.x, h.y - hero.y) < 40);
   if (hb) return { x: hb.x, y: hb.y - 30, t: 'F  Hái ' + ITEM[hb.k][0], go: () => { hb.t = hb.k === 'huyetsam' ? 120 : 45; gain(hb.k, 1); } };
   const n = W.npc.find(n => Math.hypot(n.x - hero.x, n.y - hero.y) < 40);
   if (n) { const a = npcAct(n); return { x: n.x, y: n.y - 84, t: a.t, go: a.go }; }
@@ -1347,7 +1352,8 @@ const phuBtn = mkSlot('basic', 'P', 'Phù truyền tống: về thôn, thành, s
 for (const [b, k] of [[potBtn, 'hoixuan'], [mpBtn, 'hoilinh1'], [phuBtn, 'phu_thon']]) setIcon(b, MUC.pic(itemIcon(k), 3)); // as in the bag
 // Space wears the weapon in hand (a fist while striking bare), 1 wears the element's skill: repainted only when that changes
 let barWep = '', barEl = '';
-const btPic = k => FXP.icon(WSK[k][7], WSK_COL[WSK[k][2]]) || itemIcon(k); // the button of a skill: its own stroke, the book where that cannot be drawn
+const btPics = {}, btPic = k => btPics[k] || (btPics[k] = FXP.icon(WSK[k][7], WSK_COL[WSK[k][2]])) || itemIcon(k); // kept: drawn anew at each look, the skill board took 4 s to open. Copy it, do not put it on the page
+// the button of a skill is its own stroke, the book where that cannot be drawn
 function barIcons() {
   const armed = !!S && S.r >= 1 && !!hero.weapon, w = armed ? hero.weapon : !S || S.r < 1 ? 'fist' : 'sword', e = (S && S.r >= 1 && heMain()) || 'none';
   if (w !== barWep) { barWep = w; setIcon(spaceBtn, armed ? MUC.pic(weapon(hero.weapon), 3) : drawnIcon(w === 'fist' ? 'fist' : 'basic')); }
@@ -2476,10 +2482,10 @@ function htEquip(mid, show, hide) {
   st.innerHTML = [['Cảnh giới', rname(S.r, S.s | 0)], ['Khí huyết', hpMax()], ['Linh lực', mpMax()], ['Sát thương', 'x' + dmgMul().toFixed(2)], ['Tu vi', Math.floor(S.tv || 0) + '/' + needTv(S.r, S.s)], ['Linh căn', hes.map(e => NH[e][0]).join(', ') || '—']].map(([a, b]) => `<div>${a}<b>${b}</b></div>`).join('');
   mid.append(fig, st);
 }
-const openSkill = () => { const p = document.getElementById('bagPanel'), on = !p.hidden && HT.tab === 'skill'; HT.tab = on ? 'equip' : 'skill'; HT.grid = on ? 'equip' : 'bt'; if (p.hidden || on) togglePanel('bagPanel'); if (!on) renderBag(); };
+const openSkill = () => { const p = document.getElementById('bagPanel'), on = !p.hidden && HT.tab === 'skill'; HT.tab = on ? 'equip' : 'skill'; HT.grid = on ? 'equip' : 'bt'; if (p.hidden || on) togglePanel('bagPanel'); else renderBag(); };
 // the skill board: every key and what is on it; 3, 4, 5 are the player's to fill from the books at the right
 function htSkill(mid) {
-  const row = (key, cv, n, t, i) => { const d = document.createElement(i == null ? 'div' : 'button'); d.className = 'skRow'; const e = document.createElement('kbd'), b = document.createElement('div'); e.textContent = key; b.innerHTML = `<b>${n}</b>${t}`; const p = document.createElement('i'); if (cv) p.append(cv); d.append(e, p, b); if (i != null) { d.setAttribute('aria-pressed', (HT.sk | 0) === i); d.onclick = () => { HT.sk = i; renderBag(); }; } mid.append(d); };
+  const row = (key, cv, n, t, i) => { const d = document.createElement(i == null ? 'div' : 'button'); d.className = 'skRow'; const e = document.createElement('kbd'), b = document.createElement('div'); e.textContent = key; b.innerHTML = `<b>${n}</b>${t}`; const p = document.createElement('i'); if (cv) { const c = document.createElement('canvas'); putPic(c, cv); p.append(c); } d.append(e, p, b); if (i != null) { d.setAttribute('aria-pressed', (HT.sk | 0) === i); d.onclick = () => { HT.sk = i; renderBag(); }; } mid.append(d); };
   row('Space', null, 'Đánh thường', 'Không tốn linh lực.');
   const pic = k => k === 'sk' ? heMain() && drawnIcon(heMain()) : k === 'orb' ? orbPic() : btPic(k);
   btSet().forEach((k, i) => row(1 + i, k && slotOk(k) && pic(k), !k ? 'Trống' : !slotOk(k) ? slotName(k) + ' (chưa có)' : WSK[k] ? qName(wskQ(k), WSK[k][0]) : slotName(k), k && slotOk(k) ? `${WSK[k] ? `Tầng ${btLv(k)}/${WSK_MAX}, t` : 'T'}ốn ${slotCost(k)} linh lực.` : 'Chọn ô này rồi bấm một chiêu bên phải.', i));
@@ -2492,7 +2498,7 @@ function htAttr(mid) {
     <p><b>Chiêu thức</b></p><ul><li>Đánh thường (Space): ${S.r >= 1 && wk && !flyN() ? `chém gần bằng vũ khí (${S.r === 1 && S.s < 1 ? 'từ Ngưng Khí tầng 2' : 'gặp Đại đệ tử'} học phóng ${phongKind()})` : S.r >= 1 && wk ? `${flyN()} ${wepKind(wk) === 'Hồn phiên' ? 'đầu lâu nhỏ' : wepKind(wk) === 'Phù lục' ? 'linh phù' : 'phi kiếm'} bay ra` : 'quyền cước'}</li>${heMain() ? `<li>Tuyệt kỹ${btSet().includes('sk') ? ` (phím ${btSet().indexOf('sk') + 1})` : ''}: <b>${SKN[heMain()]}</b>, tốn ${skCost()} linh lực, không hồi chiêu. Đánh quái mục tiêu và mọi quái quanh nó trong 70 bước.</li>` : ''}${isGift(wk || '') ? `<li>Chiêu của ${wepName(wk)}: ${hasBT(wk) ? (GIFT_SK[heMain()] || '') + (ownGift(wk) ? '' : ' (80%)') : 'chưa có bí tịch, đoạt từ Chưởng môn trên võ đài'}</li>` : ''}${btSet().map((k, i) => WSK[k] && `<li>Bí tịch (phím ${1 + i}): <b>${WSK[k][0]}</b> tầng ${btLv(k)}/${WSK_MAX}, ${wskText(k)} (${wskCost(k)} linh lực)</li>`).filter(Boolean).join('')}${orbHave().length ? `<li>${ORB_SK} ${btSet().includes('orb') ? `(phím ${btSet().indexOf('orb') + 1})` : '(chưa gán phím)'}: tốn ${orbCost()} linh lực. Vệt sáng chở ${orbHave().length}/5 viên châu, nổ trúng mục tiêu và quái quanh 60 bước${orbOn('kim') ? ', làm chậm' : ''}${orbOn('hoa') ? ', 20% chí mạng' : ''}.</li>` : ''}</ul></div>`;
 }
 function renderBag() {
-  const pnl = document.getElementById('bagPanel'), bag = document.getElementById('bag'); if (!bag || !S) return; bag.innerHTML = '';
+  const pnl = document.getElementById('bagPanel'), bag = document.getElementById('bag'); if (!bag || !S || pnl.hidden) return; /* whoever opens it draws it: every drop used to draw the whole closed bag again in mid fight */ bag.innerHTML = '';
   const info = document.getElementById('bagInfo'), show = (n, t, cv, q) => { if (!cv) { info.innerHTML = ''; document.getElementById('htCap').innerHTML = t; return; } info.innerHTML = `<b>${n}</b>${t}`; const c = document.createElement('canvas'); putPic(c, cv); c.style.setProperty('--q', q ? QUAL[q][2] : '#8a8072'); info.prepend(c); }, hide = () => { info.innerHTML = ''; };
   document.getElementById('htMe').innerHTML = `<b></b>${rname(S.r, S.s | 0)} · cấp ${heroLv()}<br>${S.sect ? SECTS[S.sect].n : 'Chưa vào môn phái'}`; document.querySelector('#htMe b').textContent = S.name; { const g = document.getElementById('htWho').getContext('2d'); g.clearRect(0, 0, 240, 240); g.drawImage(document.getElementById('ava'), 0, 0, 240, 240); }
   document.getElementById('htMoney').innerHTML = `<span>Linh thạch ${moneyHTML()}</span><span>${S.bac | 0} bạc</span>`;
@@ -3007,15 +3013,17 @@ let amBase = null, amT = 0; const soften = 'blur(1.6px) saturate(.6) brightness(
 function miniPaint(W) {
   if (W.miniInk) return W.miniInk; const k = W.mini.width * 2.4 / W.w, c = document.createElement('canvas'), q = c.getContext('2d'); c.width = Math.round(W.w * k); c.height = Math.round(W.h * k); q.imageSmoothingQuality = 'high'; q.filter = soften; q.drawImage(W.cv, 0, 0, c.width, c.height);
   const f = document.createElement('canvas'); f.width = c.width; f.height = c.height; const z = f.getContext('2d'); z.imageSmoothingQuality = 'high'; z.drawImage(c, 0, 0);
-  const L = (W.bins ? [...W.bins.values()].flat() : W.P || []).slice().sort((a, b) => a[2] - b[2]); for (const [p, x, y] of L) q.drawImage(p, (x - p.width / 2) * k, (y - p.height) * k, p.width * k, p.height * k); q.filter = 'none';
+  const L = (W.bins ? [...W.bins.values()].flat() : W.P || []).slice().sort((a, b) => a[2] - b[2]), all = document.createElement('canvas'); all.width = c.width; all.height = c.height; const aq = all.getContext('2d'); aq.imageSmoothingQuality = 'high';
+  for (const [p, x, y] of L) aq.drawImage(p, (x - p.width / 2) * k, (y - p.height) * k, p.width * k, p.height * k); q.drawImage(all, 0, 0); q.filter = 'none'; // blurred together, once: a blur for each of hundreds of trees froze the game 2 to 4 s on every arrival (1/1/2027)
   let i = 0; const was = W, step = () => { const t = performance.now(); while (i < L.length && performance.now() - t < 3) { const [p, x, y] = L[i++], { cv: m, p: e } = HD.of(p); z.drawImage(m, (x - p.width / 2 - e) * k, (y - p.height - e) * k, (p.width + 2 * e) * k, (p.height + 2 * e) * k); } if (i < L.length) setTimeout(step, 60); else was.miniInk = f; }; setTimeout(step, 1500);
   return W.miniInk = c; }
 function amPaint(k = Math.min(1631 / W.w, 843 / W.h)) {
   const cv = document.createElement('canvas'); cv.width = Math.round(W.w * k); cv.height = Math.round(W.h * k);
-  const q = cv.getContext('2d'); if (MUC.on) { q.filter = soften; q.imageSmoothingQuality = 'high'; } q.drawImage(W.cv, 0, 0, W.cv.width * k, W.cv.height * k);
+  const q = cv.getContext('2d'); q.imageSmoothingQuality = MUC.on ? 'high' : 'low'; q.drawImage(W.cv, 0, 0, W.cv.width * k, W.cv.height * k);
   if (W.T.bridge) { const [b, x, y] = W.T.bridge; q.drawImage(b, x * k, y * k, b.width * k, b.height * k); }
   const props = W.bins ? [...W.bins.values()].flat() : W.P || [];
   for (const [c, x, y] of props.sort((a, b) => a[2] - b[2])) q.drawImage(c, (x - c.width / 2) * k, (y - c.height) * k, c.width * k, c.height * k);
+  if (MUC.on) { const t = document.createElement('canvas'); t.width = cv.width; t.height = cv.height; t.getContext('2d').drawImage(cv, 0, 0); q.filter = soften; q.drawImage(t, 0, 0); q.filter = 'none'; } // one blur over the whole, as in miniPaint
   const o = { W, k, cv: MUC.land(cv) }; if (!MUC.on) return o;
   // then the same map as it is painted in the scene, a few tiles at a time, shown when it is whole and kept with the place
   if (W.fineMap) { o.cv = W.fineMap; return o; } const f = document.createElement('canvas'), N = Math.ceil(W.w / 256), M = Math.ceil(W.h / 256); f.width = cv.width; f.height = cv.height; const z = f.getContext('2d'); z.imageSmoothingQuality = 'high'; let i = 0;
@@ -3543,7 +3551,7 @@ function render() {
     if (pvp && pvp.W === W) { bossBar.hidden = false; bbN.textContent = `Đấu pháp · ${pvp.foeN}` + (pvp.live ? ` · còn ${Math.max(0, Math.ceil(PVP_TIME - pvp.t))} giây` : ` · bắt đầu sau ${Math.ceil(-pvp.t)}`); bbF.style.width = (pvp.mon.hp * 100).toFixed(1) + '%'; bbT.textContent = `${Math.round(pvp.mon.hp * 100)}%`; } else
     bossBar.hidden = !b; if (b) { const hp = Math.max(0, Math.round(b.hp * b.max)); bbN.textContent = `${b.boss.title || 'Boss ' + (b.boss.tag || BOSS_TIER[b.boss.tier][0])} · ${b.n} · hệ ${b.he ? NH[b.he][0] : '—'} · cấp ${b.lv}`; bbF.style.width = (b.hp * 100).toFixed(1) + '%'; bbT.textContent = `${hp.toLocaleString('vi')} / ${b.max.toLocaleString('vi')}`; } }
   hazeEl.style.opacity = W.cave ? 0 : Math.max(0, 1 - night * 1.6) * (WX.kind === 'sun' ? 1 : .45);
-  document.getElementById('clock').textContent = `${W.cave ? 'Trong hang' : SN[season] + ' · ' + WX_NAME[WX.kind]} · ${String(Math.floor(hour)).padStart(2, '0')}:${String(Math.floor(hour % 1 * 60)).padStart(2, '0')}`;
+  { const el = document.getElementById('clock'), t = `${W.cave ? 'Trong hang' : SN[season] + ' · ' + WX_NAME[WX.kind]} · ${String(Math.floor(hour)).padStart(2, '0')}:${String(Math.floor(hour % 1 * 60)).padStart(2, '0')}`; if (el.textContent !== t) el.textContent = t; } // written only when the minute turns: each write lays the page out again
   if (!areaEl.hidden && Math.abs(T - amT) > .1) { amT = T; amDraw(); } // the open area map follows people and beasts
 }
 // the online copy tells its build in version.txt: when a newer one is up, offer a reload (saving first)
@@ -3566,12 +3574,13 @@ document.getElementById('ptB').onclick = () => S && Coop.open();
 window.dbg = { WFX, mobHit: (w, d) => hurt(w, d / (dmgMul() * heOut(w))), castWep: a => castWep(a), dropGear: i => dropGear(i), enter: id => enterField(id), duel: k => { duelKind = k; }, brew: () => brew(), refine: () => openRefine(), wepName: () => wepName(hero.weapon), walkable: (x, y) => walkable(x, y), qTarget: () => qTarget(), needTv: (r, s) => needTv(r, s), ff: sec => { for (let t = 0; t < sec; t += .05) { T += .05; hero.t += .05; step(.05); } }, cost: (r, s) => cost(r, s), kiep: () => kiep, autoOn: () => autoOn, W_, P_, WV, BLADE: () => BLADE, fid: () => fieldId, pvp: () => pvp, nearAct, near: r => near(r), shots: () => shots.length, atk: () => [hero.atk, hero.cast, hero.pose], rankUp, openShop, duelAsk, fieldW: () => FIELDW, enterField, leaveField, joinSect, openWepShop, openMed, drinkPot, FIELD, asc: () => asc, view: () => [VW, VH], buildLook, teleport, say, goTo, setAuto, auto: () => autoOn, hero, cam, setSeason, W: () => W, enterCave, leaveCave, FIELDS, interact, prof: () => PROF, travel, openWorld, sectWorld: () => sectWorld(season), today: () => today(), S: () => S, Q: () => Q(), npcAct, kill, openCult, doBreak, startKiep, HERBS, NPC, toggleMed, demoOff: () => { demo = false; hero.tx = hero.path = null; } };
 let PROF = 0;
 let rAcc = 0, slowT = 0, GAP = 0; // GAP: s between frames, which also shows a graphics card that cannot keep up
-function tick(now) { const dt = Math.min(.05, (now - last) / 1000); GAP = GAP * .95 + Math.min(.25, (now - last) / 1000) * .05; last = now; T += dt; hero.t += dt; step(dt); rAcc += dt;
+// one bad frame is told and passed over: before, any error here ended the loop and the game stood still until F5
+const told = new Set(); function guard(f, a) { try { f(a); } catch (e) { for (const c of [HD.g, fxg, og]) if (c && c.reset) c.reset(); og.scale(1.5, 1.5); /* a drawing cut short leaves its turns and blends behind */ const k = String(e && e.stack || e); if (!told.has(k) && told.size < 20) { told.add(k); console.error(e); report('loi', k); } } }
+function tick(now) { requestAnimationFrame(tick); const dt = Math.min(.05, (now - last) / 1000); GAP = GAP * .95 + Math.min(.25, (now - last) / 1000) * .05; last = now; T += dt; hero.t += dt; guard(step, dt); rAcc += dt;
   /* light graphics: draw at most 30 frames a second, steadier on a weak laptop (Ahn 27/12: lag in crowded places) */
-  if (!sndSet.lite || rAcc >= 1 / 31) { rAcc = 0; const t0 = performance.now(); render(); PROF = PROF * .95 + (performance.now() - t0) * .05; }
+  if (!sndSet.lite || rAcc >= 1 / 31) { rAcc = 0; const t0 = performance.now(); guard(render); PROF = PROF * .95 + (performance.now() - t0) * .05; }
   /* a frame that takes longer than 60 a second allows, for 6 s straight: switch to light graphics once, unless the player chose */
-  if (!sndSet.lite && !sndSet.liteSet && S && !menuOn) { slowT = PROF > 17 || GAP > .04 ? slowT + dt : 0; if (slowT > 6) { sndSet.lite = 1; sndUI(); toast('Máy đang chậm: đã chuyển Đồ họa nhẹ (30 hình/giây). Đổi lại trong Hướng dẫn (H).'); } }
-  requestAnimationFrame(tick); }
+  if (!sndSet.lite && !sndSet.liteSet && S && !menuOn) { slowT = PROF > 17 || GAP > .04 ? slowT + dt : 0; if (slowT > 6) { sndSet.lite = 1; sndUI(); toast('Máy đang chậm: đã chuyển Đồ họa nhẹ (30 hình/giây). Đổi lại trong Hướng dẫn (H).'); } } }
 
 // ---------- panels: avatars, frames, items, gallery ----------
 const AV = [['hero', 'Vô Danh'], ['scholar', 'Thư sinh'], ['disciple', 'Hiệp khách'], ['elder', 'Lão giả'], ['hunter', 'Thợ săn'], ['maiden', 'Tiểu thư'], ['nun', 'Đạo cô'], ['mother', 'Phụ nhân']];

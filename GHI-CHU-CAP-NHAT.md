@@ -180,3 +180,12 @@ Theo 7 ảnh mẫu và các gói itch.io Ahn gửi. Chỉ học nét: các gói 
 - Sửa trong `src/`, không sửa tay `index.html` ở gốc.
 - Làm trên nhánh riêng; chơi thử và đồng ý rồi mới đưa lên `main`.
 - Build: `sh tools/build_game.sh <đường dẫn esbuild>` (cần Python 3; hình cắt lại cần Pillow, numpy, scipy).
+
+## Rà lag, tự F5, lỗi mới, 1/1/2027
+- Tự F5: không có đường nào tải lại trang lúc đang chơi. Chỉ có nút xóa nhân vật (hỏi lại), nút "Có bản mới" và màn hình đầu (chưa vào game) tự lấy bản mới.
+- Khựng 2 đến 4 giây mỗi lần vào bãi: `miniPaint` làm mờ từng vật một. Nay vẽ hết rồi làm mờ một lần; bản đồ M (`amPaint`) cũng vậy. `scan()` trong `polish.js` nhớ sẵn góc, nền vẽ nhanh hơn, hình giữ nguyên.
+- Bộ nhớ tăng mãi khi đi nhiều bãi (máy thử 119 MB lên hơn 700 MB hình): `fieldW(id)` chỉ giữ 6 bãi mới nhất; bãi bị bỏ vẫn nhớ quái (boss đã chết vẫn chết) và cây thuốc (`FIELD_KEPT`), quay lại thì dựng lại nền.
+- Một lỗi vẽ trong một khung hình không làm game đứng: `guard` bọc `step`, `render`, dựng lại bút vẽ, ghi lỗi một lần mỗi loại vào `loi/{uid}`.
+- Bảng chiêu: hình chiêu nhớ sẵn (`btPics`), chỉ vẽ một lần khi mở. `renderBag` không chạy khi túi đồ đóng. Đồng hồ chỉ ghi khi đổi.
+- `findPath` (`src/path.js`): đích nằm trong hốc kín (cây thuốc giữa đá) thì đi tới chỗ gần nhất thay vì báo "Không có đường bộ". Lỗi này làm Tự động đứng im ngay nhiệm vụ đầu (Linh Chi cho mẹ). Hái thuốc trong 40 điểm thay vì 30.
+- Cách thử: Playwright mở `?acct=test`, đi qua mọi bãi, quét cây thuốc, NPC, cổng, bãi quái xem đi tới được không (`dbg.goTo`), hạ mọi boss, võ đài, bốn mùa, độ kiếp, tự làm nhiệm vụ từ đầu. `dbg.enterCave` là mã cũ, thôn không còn cửa hang.
