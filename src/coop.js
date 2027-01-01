@@ -225,7 +225,7 @@ const Coop = (() => {
   }
   const pic = o => o.mat ? X.itemIcon(o.mat) : o.wep ? weapon(o.wep) : gearRobeIcon(OUTFITS[o.robe][1]);
   const text = o => o.mat ? ITEM[o.mat][2] : (o.wep ? `Sát thương x${o.g.mul}` + (gearText(o.wep, o.g) ? ' · ' + gearText(o.wep, o.g) : '') : `Khí huyết +${Math.round(o.st[0] * 100)}%` + (o.st[1] ? `, kháng ${X.NH[o.st[1]][0]} ${Math.round(o.st[2] * 100)}%` : '') + X.giftText(o.st[3])) + `. Dùng từ ${rname(...o.at)}.`;
-  function row(u, it, more) { const o = coItem(it); if (!o) return; const li = el('li', '', u), c = el('canvas', '', li), im = pic(o); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); const s = el('span', '', li); s.style.flex = 1; { const b = el('b', o.name, s); if (o.c != null) b.style.color = QUAL[o.c][2]; } el('br', '', s); el('small', text(o), s); more(li); }
+  function row(u, it, more) { const o = coItem(it); if (!o) return; const li = el('li', '', u), c = el('canvas', '', li), im = pic(o); c.style.width = im.width + 'px'; c.style.height = im.height + 'px'; putPic(c, im); const s = el('span', '', li); s.style.flex = 1; { const b = el('b', o.name, s); if (o.c != null) b.style.color = QUAL[o.c][2]; } el('br', '', s); el('small', text(o), s); more(li); }
 
   // ---------- the bag: wearing, using, selling ----------
   const canWear = o => S().r > o.at[0] || (S().r === o.at[0] && (S().s | 0) >= o.at[1]);

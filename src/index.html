@@ -148,7 +148,7 @@ details.dev{margin-top:14px}
 #create .crTop button{white-space:nowrap;font:700 15px 'Noto Serif',Georgia,serif;padding:6px 18px;border-radius:4px;background:linear-gradient(#6a4a2a,#3a2614);border:2px solid #b8904a}
 #create .crTop button[aria-pressed=true]{background:linear-gradient(#f0d070,#c08a22);color:#2a1a0a}
 #create .crName{position:absolute;left:11.5%;top:36%;transform:translateX(-50%);text-align:center;pointer-events:none;text-shadow:0 2px 0 #000,0 0 6px #000}
-#create .crName b{display:block;font:700 20px 'Noto Serif',Georgia,serif;color:#fff3d6}#create .crName small{font:600 13px 'Be Vietnam Pro',system-ui;color:#8ae0c8}
+#create #crAva{position:absolute;left:11.5%;top:34.5%;width:112px;height:112px;transform:translate(-50%,-100%);pointer-events:none}#create .crName b{display:block;font:700 20px 'Noto Serif',Georgia,serif;color:#fff3d6}#create .crName small{font:600 13px 'Be Vietnam Pro',system-ui;color:#8ae0c8}
 #create .crArr{position:absolute;top:50%;width:46px;height:46px;border-radius:50%;padding:0;font:700 26px/1 'Noto Serif',Georgia,serif;background:radial-gradient(#4a3424,#1a0e06);border:2px solid #b8904a}
 #create .crArr.l{left:calc(50% - 130px)}#create .crArr.r{left:calc(50% + 84px)}
 #create .crOut{position:absolute;left:11.5%;top:50%;transform:translateX(-50%);font:700 15px 'Noto Serif',Georgia,serif;color:#f6d27a;text-shadow:0 2px 0 #000;pointer-events:none;white-space:nowrap}
@@ -285,8 +285,69 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 .ink canvas,.ink img{image-rendering:auto!important}.ink #ppl{display:none}.ink .hud{background:linear-gradient(90deg,#0e0a08e0 0,#0e0a08c0 88%,#0e0a0800)}.ink #miniCap{background:#0e0a08a8;border-radius:8px;padding:3px 6px}
 .ink .eq,.ink .slot,.ink .sk,.ink .act,.ink .ava,.ink .av canvas,.ink #talkP,.ink .htFig .hero,.ink .cell canvas,.ink .robe{background:radial-gradient(#f4ecd6,#d8c8a2)}.ink .eq small{color:#3a2a18;text-shadow:none}.ink .eq.off{background:#cdbd9833}.ink .eq.off small{color:#b8a888}
 </style>
+<style id="skin">
+/* The ink skin (Ahn 1/1/2027, sau clip mẫu): cream paper with a rough ink edge, titles on a hand scroll, round skill stones in an arc at the right */
+:root{--pap:#f3eee1;--pap2:#e4dccb;--nib:#26221f;--jade:#7fa79b}
+.brush{font-family:'Charm','Noto Serif',Georgia,serif;font-weight:700}
+.modal{background:var(--pap);border:0;color:#3a332c;box-shadow:0 14px 40px #0009;padding:18px 24px;isolation:isolate}
+.modal::before,.paper::before{content:"";position:absolute;inset:3px;border:5px solid var(--nib);border-right-width:3px;border-bottom-width:6px;filter:url(#rough);pointer-events:none;z-index:-1}
+/* quality colours were picked for a dark board: on paper they go darker */
+.modal [style*="color:#"]:not(button):not(canvas),.paper [style*="color:#"]{filter:brightness(.6) saturate(1.6)}
+.modal h3,.modal h4,#coTrade h4,#cult h4,.guide h4,#guidePanel h4{color:#231e1a;font-family:'Charm','Noto Serif',Georgia,serif}.modal h3{font-size:27px;line-height:1.3}
+.modal li{border-bottom:1px solid #b9ae9a}.modal small,.modal .note{color:#7a6e5e!important}
+.modal button,.htTabs button,.htGT button{background:linear-gradient(#f7f2e6,#d9d0bd);color:#2c2621;border:1.5px solid #4a433b;border-radius:3px;box-shadow:0 1px 0 #fff inset,1px 2px 0 #26221f55;text-shadow:none;font-family:'Be Vietnam Pro',system-ui;font-weight:700}
+.modal button:disabled{opacity:.45}.modal button[aria-pressed=true],.htTabs button[aria-pressed=true],.htGT button[aria-pressed=true]{background:linear-gradient(#a9c4b9,var(--jade));color:#13211d;border-color:#26403a}
+.guide p,.tale,.cx-det dd{color:#3a332c}.tale b{color:#8a2018}.guide section{border-left-color:#8a8072}
+.codex,.cx-card,.cx-cats button{background:#efe8d8!important;color:#2c2621!important;border-color:#b9ae9a!important}.cx-card[aria-pressed=true],.cx-cat[aria-pressed=true]{background:#c9dad2!important;border-color:#26403a!important;box-shadow:none}.cx-ic{background:#f7f1e2!important;border-color:#b9ae9a!important;box-shadow:none!important}.cx-cat i{color:#8a2018}.cx-det dt{color:#7a6e5e}.cx-det p,.guide p,#guidePanel p{color:#4a433b}.modal input{background:#faf6ec;color:#2c2621;border:1.5px solid #8a8072}.modal a{color:#8a2018}.cx-det dt,.cx-det dd{border-color:#cfc5b1}.cx-det h4{color:#231e1a}
+#toast{border-image:none;border:0;background:linear-gradient(90deg,#17141200,#171412d8 18%,#171412d8 82%,#17141200);padding:7px 60px;color:#f6ecd2}
+#talk{border-image:none;border:0;background:var(--pap);color:#2c2621;padding:14px 22px;isolation:isolate}#talk::before{content:"";position:absolute;inset:2px;border:4px solid var(--nib);filter:url(#rough);z-index:-1;pointer-events:none}#talk b{color:#8a2018;font:700 19px 'Charm','Noto Serif',serif}.ink #talkP{background:none}
+/* the hero and the bag: two sheets side by side */
+.modal.ht{width:min(1010px,97%);max-height:94%;padding:0;background:none;box-shadow:none;overflow:visible}.modal.ht::before{display:none}
+.htBody{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:26px;margin:0;align-items:start}
+.paper{position:relative;background:linear-gradient(115deg,#f8f4e9,var(--pap) 45%,var(--pap2));padding:44px 20px 18px;isolation:isolate;box-shadow:0 12px 34px #0009;min-width:0}
+.scrollT{position:absolute;left:50%;top:-27px;transform:translateX(-50%);min-width:236px;padding:5px 26px 6px;text-align:center;background:linear-gradient(#d9d2c2,#f9f5ea 22%,#f4eee0 78%,#cfc7b6);box-shadow:0 3px 7px #0007;white-space:nowrap;z-index:2}
+.scrollT::before,.scrollT::after{content:"";position:absolute;top:-5px;bottom:-5px;width:12px;background:linear-gradient(90deg,#5d5850,#d8d2c4 45%,#6a645b);border-radius:3px;box-shadow:0 0 0 1.5px #26221f}.scrollT::before{left:-7px}.scrollT::after{right:-7px}
+.scrollT b{display:block;font:700 29px/1.15 'Charm','Noto Serif',serif;color:#1d1916;letter-spacing:.02em}.scrollT small{display:block;font:600 11px/1.3 'Be Vietnam Pro',system-ui;color:#4a433b!important}.scrollT i{position:absolute;right:16px;top:9px;width:17px;height:17px;background:#b5322a;color:#fbeee0;font:700 12px/17px 'Noto Serif',serif;border-radius:2px;text-align:center;font-style:normal;opacity:.9}
+.modal .htX{position:absolute;right:-13px;top:-13px;z-index:3;width:34px;height:34px;border-radius:50%;padding:0;background:#f6f1e4;border:3px solid #26221f;color:#26221f;font:700 16px/1 'Be Vietnam Pro',system-ui}
+.htTop{border:0;padding:0 0 8px;gap:12px;align-items:center}.htTop .who{width:58px;height:58px;border-radius:50%;box-shadow:0 0 0 2px #f6f1e4,0 0 0 5px #26221f;background:#d9d2c2;flex:none;object-fit:cover}.htTop .me{line-height:1.3;font-size:13px;min-width:0}.htTop .me b{display:block;font:700 20px/1.1 'Charm','Noto Serif',serif;color:#1d1916}
+#htMoney{display:grid;gap:4px;justify-items:end;font-weight:700;font-size:12.5px;color:#3a332c}#htMoney span{background:linear-gradient(90deg,#c9c0ae00,#c9c0ae 45%);padding:1px 10px 1px 26px;border-radius:2px}
+.htMid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px;min-height:318px;align-items:start}.htMid.one{display:block;max-height:400px;overflow:auto}
+.htFig{grid-template-columns:62px 1fr 62px;grid-template-rows:repeat(3,96px);background:none;border:0;padding:0;gap:4px}
+.htFig .hero{background:radial-gradient(ellipse 48% 9% at 50% 93%,#26221f55,transparent)!important}.htFig .hero canvas{width:148px;height:280px}
+.eq{border:0!important;background:none!important;display:block;text-align:center}.eq canvas{width:56px;height:56px;padding:8px;margin:0 auto;display:block;border-radius:50%;background:radial-gradient(#f4efe2,#cfc7b6);box-shadow:0 0 0 2px var(--q,#6a645b),0 0 0 4px #f3eee1,0 0 0 5px #26221f;box-sizing:border-box;object-fit:contain}.eq.off::before{content:"";display:block;width:56px;height:56px;margin:0 auto;border-radius:50%;background:radial-gradient(#dcd4c3,#c3baa8);box-shadow:0 0 0 2px #8a8072,0 0 0 4px #f3eee1,0 0 0 5px #6a645b}
+.eq small,.ink .eq small,.ink .eq.off small{position:static;display:block;margin-top:8px;font-size:12px;color:#2c2621!important;text-shadow:none}.eq.r1{--q:#3f9a4c}.eq.r2{--q:#3a7ad8}.eq.r3{--q:#9a4ae0}.eq.r4{--q:#e0942a}
+.htStats{display:block;margin:0;border:1.5px solid #6a645b;padding:16px 12px 8px;position:relative;margin-top:10px}.htStats::before{content:"❮  CHỈ SỐ CHIẾN ĐẤU  ❯";position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#ddd5c4;padding:0 8px;font:700 12px/20px 'Be Vietnam Pro',system-ui;color:#26221f;white-space:nowrap}
+.htStats div{display:flex;justify-content:space-between;gap:8px;text-align:left;background:none;border:0;border-bottom:1px solid #c3baa8;border-radius:0;padding:6px 2px;font-size:13px}.htStats div:last-child{border:0}.htStats b{color:#1d1916;display:inline;text-align:right;font-size:13px}
+.htTabs{flex-direction:row;margin-top:12px;gap:8px}.htTabs button{flex:1;padding:7px 4px;font-size:12px;white-space:nowrap}
+.htGT{gap:8px}.htGT button{padding:5px 2px;font-size:12px}
+#bagPanel .bag{grid-template-columns:repeat(5,1fr);gap:2px;max-height:none;height:352px;padding:0;margin:0}
+#bagPanel .slot,.ink #bagPanel .slot{width:auto;height:auto;aspect-ratio:1;padding:6px;border:3px solid #c2baab;outline:0;box-shadow:inset 0 0 12px #0002;background:linear-gradient(135deg,#e3dccd,#bdb5a6);cursor:pointer}#bagPanel .slot::before,#bagPanel .slot::after{display:none}#bagPanel .slot.empty{opacity:1;background:#ddd6c8;border-color:#cfc8ba;border-width:1px;cursor:default}
+#bagPanel .slot:hover,#bagPanel .slot:focus{outline:2px solid #fff;outline-offset:-2px}#bagPanel .slot i{color:#fff;font-size:12px;text-shadow:0 0 2px #000,0 1px 2px #000,0 0 4px #000}
+.htCap{margin:8px 0 0;font:600 12.5px 'Be Vietnam Pro',system-ui;color:#3a332c}
+#bagInfo{position:absolute;right:calc(100% + 8px);top:0;width:236px;margin:0;padding:18px 18px 16px;background:linear-gradient(115deg,#f8f4e9,var(--pap2));color:#3a332c;font-size:12.5px;line-height:1.5;z-index:6;pointer-events:none;box-shadow:0 10px 30px #000a;isolation:isolate;text-align:left}#bagInfo:empty{display:none}#bagInfo::before{content:"";position:absolute;inset:2px;border:4px solid var(--nib);filter:url(#rough);z-index:-1}
+#bagInfo canvas{display:block;width:66px;height:66px;margin:0 auto 6px;padding:5px;background:linear-gradient(135deg,#e3dccd,#aaa294);border:3px solid var(--q,#8a8072);box-sizing:border-box}#bagInfo b:first-of-type{text-align:center;font:700 20px/1.2 'Charm','Noto Serif',serif;color:#1d1916;border-bottom:1px solid #b9ae9a;padding-bottom:6px;margin-bottom:6px}#bagInfo b{display:inline;color:#8a2018;font:inherit;font-weight:700}#bagInfo b:first-of-type{display:block}#bagInfo b span{color:inherit!important}
+.skRow,.ink .skRow{background:#ebe4d4;border:1.5px solid #8a8072;color:#4a433b;border-radius:3px}.skRow b{color:#1d1916}.skNote,#coBag,.htAttr{color:#3a332c!important}#coBag{max-height:352px}
+/* in the field */
+.hud,.ink .hud{background:none;padding:0;gap:0;align-items:flex-start;left:16px;top:14px}.ava{width:84px;height:84px;z-index:1;box-shadow:0 0 0 3px #e9e2d2,0 0 0 6px #2f3e3a,0 0 0 8px var(--jade),0 0 0 10px #16201d,0 4px 14px 6px #0007}
+.hud>div:last-child{display:grid;margin-left:2px;padding-top:12px}.hud .bar{order:-2;width:246px;height:19px;margin:0 0 3px -8px;border:0;border-radius:0;background:#1b1715d9;box-shadow:none;clip-path:polygon(0 0,100% 0,calc(100% - 13px) 100%,0 100%)}.hud .mpb{width:234px}.hud .tvb{width:222px;height:11px}.hud .bar i{border-radius:0}.hpb i{background:linear-gradient(#e2564c,#a8241f 55%,#7c1713)}.mpb i{background:linear-gradient(#4f9ae0,#1f5fa8 55%,#143f74)}.tvb i{background:linear-gradient(#d8b060,#9a6a20)}
+.hud .bar em{display:none}.hud .bar span{text-align:center;padding:0 12px 0 0;font:700 12.5px/19px 'Be Vietnam Pro',system-ui}.hud .tvb span{font-size:9px;line-height:11px}
+.plate{order:-1;padding:1px 26px 1px 14px;background:linear-gradient(90deg,#171412b0,#17141200);font:700 15px 'Charm','Noto Serif',serif;color:#fff4d8}.plate small{display:inline;margin-left:8px;color:#eac67a;font-size:12px}.tags{padding-left:12px}.cur{padding:2px 20px 2px 14px;margin-top:4px;background:linear-gradient(90deg,#17141299,#17141200);width:max-content}
+.quest{top:186px;left:14px;width:256px;border-left:0;border-radius:0;background:linear-gradient(90deg,#171412c8,#17141288 70%,#17141200);padding:0 24px 9px 12px}.quest b{margin:0 0 5px;padding:6px 0 3px;border-bottom:1px solid;border-image:linear-gradient(90deg,#eac67a,#eac67a00) 1;font:700 18px 'Charm','Noto Serif',serif;color:#f2d79a}.quest span{color:#fff6e0}
+#log div{background:linear-gradient(90deg,#171412b8,#17141200);border-left:0;padding:2px 20px 2px 10px}
+#mini{box-shadow:0 0 0 3px #e9e2d2,0 0 0 7px #26221f,0 0 0 8px var(--jade),0 4px 14px 7px #0007}.ink #miniCap{background:radial-gradient(closest-side,#171412b0,#17141200);padding:3px 0}#miniCap b{font:700 15px/1.2 'Charm','Noto Serif',serif}
+.sk,.act,.ink .sk,.ink .act{background:radial-gradient(circle at 42% 34%,#4b4c4c,#1a1a1c 74%);box-shadow:0 0 0 2px #cfc6b2,0 0 0 4px #1b1816,0 0 0 5px #7d7566,0 4px 10px 3px #0007}.sk kbd,.act kbd{background:#1b1816;border-color:#cfc6b2;color:#f3e4bd}.act[aria-pressed=true],.ink .act[aria-pressed=true]{background:radial-gradient(circle at 42% 34%,#7fc4ae,#123a30 74%)}
+#menuB,.ink #menuB{width:46px;height:46px;box-shadow:0 0 0 2px #cfc6b2,0 0 0 4px #1b1816,0 0 0 5px #7d7566,0 4px 10px 3px #0007}#menuB small{bottom:-16px;background:none;border:0;padding:0;color:#f6e6c0}
+.skillbar{inset:0;left:0;bottom:0;transform:none;display:block;background:none;padding:0;pointer-events:none}.skillbar .sk{position:absolute;pointer-events:auto;right:var(--r);bottom:var(--b);width:var(--s,62px);height:var(--s,62px)}.skillbar .sk canvas{width:86%;height:86%}
+.sk.hit{--s:106px;--r:30px;--b:34px;box-shadow:0 0 0 2px #e9e2d2,0 0 0 5px #1b1816,0 0 0 6px #8f8778,0 0 22px 6px #cfe0ea44,0 4px 14px 6px #0008}.sk.k0{--r:160px;--b:26px}.sk.k1{--r:166px;--b:112px}.sk.k2{--r:112px;--b:178px}.sk.k3{--r:30px;--b:190px}.sk.k4{--r:242px;--b:62px}
+.sk.p0{right:auto;left:calc(50% + 76px);--b:26px;--s:52px}.sk.p1{right:auto;left:calc(50% + 8px);--b:26px;--s:52px}.sk.p2{right:auto;left:calc(50% - 60px);--b:26px;--s:52px}
+.acts{top:222px;bottom:auto;right:14px;width:176px;flex-flow:row-reverse wrap;gap:24px 14px}
+#talk{bottom:112px}
+/* on a screen lower than the board was drawn for (a phone), everything on it shrinks together; --z is set by the ResizeObserver */
+.hud,.quest,#banner,#frame .modal,#ptHud,.tut,#miniBox,#log,#talk,#bossBar,.skillbar,.acts,#toast{zoom:var(--z,1)}
+</style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <main>
 <div class="kban" id="kban"><span class="kart"></span><b>NGHỊCH</b><i>·</i><em id="kbChap">Chương I: Triệu Quốc</em><small>bản thử</small></div>
 <p class="sub">Đi: WASD, phím mũi tên hoặc bấm chuột · F nói chuyện, làm việc · Space đánh · T uống thuốc · P phù truyền tống · X bật/tắt tự đánh (tự tìm quái) · G tự làm nhiệm vụ · Q bế quan (ở am thờ, tĩnh thất, chỗ bế quan của phái) · F cạnh người chơi khác: thách đấu (từ Trúc Cơ, cùng cảnh giới) · B tu luyện · M bản đồ · I túi đồ · K bách khoa · V ngự kiếm · H hướng dẫn. Game tự lưu.</p>
@@ -340,10 +401,13 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
     <button class="act" id="codexB" title="Bách khoa (K)"><canvas data-ic="book" width="16" height="16"></canvas><kbd>K</kbd><small>Bách khoa</small></button>
     <button class="act" id="helpB" title="Hướng dẫn (H)"><canvas data-ic="help" width="16" height="16"></canvas><kbd>H</kbd><small>Hướng dẫn</small></button>
   </div>
-  <div class="modal ht" id="bagPanel" hidden><div class="htTop"><h3>Hành Trang</h3><span id="htMoney"></span><button class="htX" data-close aria-label="Đóng (I)">✕</button></div>
-    <div class="htBody"><nav class="htTabs" id="htTabs"><button data-ht="equip">Trang Bị</button><button data-ht="attr">Thuộc Tính</button><button data-ht="skill">Chiêu Thức</button><button data-ht="cult">Đột Phá</button><button data-ht="auto">Tự Động</button></nav>
-      <section class="htMid" id="htMid"></section>
-      <section class="htRight"><div class="htGT" id="htGT"><button data-g="equip">Trang Bị</button><button data-g="items">Vật Phẩm</button><button data-g="co">Đồ Săn</button></div><div class="bag" id="bag"></div><div id="coBag" hidden></div><p id="bagInfo"></p></section></div></div>
+  <div class="modal ht" id="bagPanel" hidden><div class="htBody">
+    <section class="paper"><div class="scrollT"><b>Nhân Vật</b><small>Trang Bị · Thuộc Tính · Chiêu Thức</small><i>逆</i></div>
+      <div class="htTop"><canvas class="who live" id="htWho" width="240" height="240"></canvas><div class="me" id="htMe"></div><span id="htMoney"></span></div>
+      <div class="htMid" id="htMid"></div>
+      <nav class="htTabs" id="htTabs"><button data-ht="equip">Trang Bị</button><button data-ht="attr">Thuộc Tính</button><button data-ht="skill">Chiêu Thức</button><button data-ht="cult">Đột Phá</button><button data-ht="auto">Tự Động</button></nav></section>
+    <section class="paper htRight"><div class="scrollT"><b>Túi Trữ Vật</b><small>Trang Bị · Vật Phẩm · Đồ Săn</small><i>囊</i></div><button class="htX" data-close aria-label="Đóng (I)">✕</button>
+      <div class="htGT" id="htGT"><button data-g="equip">Trang Bị</button><button data-g="items">Vật Phẩm</button><button data-g="co">Đồ Săn</button></div><div class="bag" id="bag"></div><div id="coBag" hidden></div><p class="htCap" id="htCap"></p><div id="bagInfo" aria-live="polite"></div></section></div></div>
   <div class="modal wide" id="codexPanel" hidden><h3>Bách khoa</h3><div class="codex" id="codex"></div><div class="row2"><button data-close>Đóng (K)</button></div></div>
   <div id="toast" role="status" aria-live="polite"></div>
   <div id="chap" aria-live="polite"><small></small><b></b><p></p></div>
@@ -419,7 +483,8 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 <script src="items2.js"></script>
 <script src="lands.js"></script>
 <script src="paint.js"></script><script src="figure.js"></script><script src="strokes.js"></script><script src="arena.js"></script>
-<script src="brute.js"></script><script src="things.js"></script><script src="earth.js"></script>
+<script src="brute.js"></script><script src="yao.js"></script><script src="things.js"></script><script src="earth.js"></script>
+<script src="etch.js"></script>
 <script src="hd.js"></script>
 <script src="icons.js"></script><script src="face.js"></script><script src="film.js"></script>
 <script type="module">
@@ -594,7 +659,7 @@ const FIELD = {
   heo: { n: 'Bãi heo rừng', door: [702, 1252], back: [790, 1262], gl: [700, 430, 560, 350, .3], tint: [90, 130, 40, .1], patch: 'mud', trees: ['oak', 'oak', 'maple'], plants: ['fern', 'leafy', 'mush', 'mushR', 'sprout'], rocks: 10, rockSet: ['rockB', 'pebB'], mud: 1,
     lv: 3, mon: [['boar', 8]], cb: ['thomoc', 'daotinh'] },
   gau: { n: 'Bãi gấu tây', door: [276, 944], back: [300, 870], gl: [700, 430, 560, 360, .45], tint: [124, 128, 120, .42], patch: 'scree', wall: ['rockTallG', 'rockTallD', 'rockG'], trees: ['pine', 'pine', 'pine', 'oak'], plants: ['twigs2', 'fern', 'sprout', 'pebbles'], rocks: 60, rockSet: ['rockG', 'rockTallG', 'rockD', 'rockTallD', 'pebG', 'pebD'], den: 1, dry: 1,
-    lv: 6, mon: [['bear', 8, 0]], cb: ['baho', 'thachnhan', 'hacbuc'] },
+    lv: 6, mon: [['bear', 6, 0], ['ho', 5, 0]], cb: ['baho', 'thachnhan', 'hacbuc'] },
   ran: { n: 'Hốc rắn', door: [1010, 1292], back: [1012, 1214], gl: [700, 430, 580, 350, .3], tint: [36, 60, 40, .4], patch: 'swamp', trees: ['willow', 'willow', 'oak'], plants: ['cattail', 'reeds', 'leafy', 'mushB'], rocks: 8, rockSet: ['rockD', 'pebD'], ponds: 1,
     lv: 8, mon: [['snake', 8, 0]], cb: ['uminh', 'lucxa', 'thuyquy'] },
   dong: { layout: 'canyon', n: 'Hẻm núi đông', door: [1552, 986], back: [1470, 1000], gl: [700, 430, 560, 340, .5], tint: [150, 80, 50, .32], patch: 'red', wall: ['rockTallB', 'rockB', 'rockTallD'], trees: ['pine', 'maple', 'pine'], plants: ['twigs', 'twigs2', 'pebbles'], rocks: 46, rockSet: ['rockB', 'rockTallB', 'rockD', 'pebB', 'pebD'], dry: 1,
@@ -1034,7 +1099,7 @@ function openSondao() {
 for (const id in FIELD) { const P = FIELD[FIELD[id].from], k = P ? fK(P) : 1; if (k > 1) for (const f of ['door', 'back']) if (FIELD[id][f]) FIELD[id][f] = FIELD[id][f].map(v => Math.round(v * k)); } // a ground inside a widened ground: its gate moves with it
 const fieldOpen = F => !F.req || S.r > F.req[0] || (S.r === F.req[0] && S.s >= F.req[1]);
 function enterField(id) { const F = FIELD[id]; if (!fieldOpen(F)) return toast(`Đường lên ${F.n} dốc hiểm, phải tới ${rname(...F.req)} mới đi nổi.`); if (F.co && !Cloud.user) return toast('Bãi săn chung cần đăng nhập Google.'); if (!FIELDW[id]) FIELDW[id] = F.arena ? makeArena(id) : makeField(id); fieldId = id; W = FIELDW[id]; const EX = fExit(F); if (F.arena) W.mon = [duelMon(F.arena, duelKind)]; if ((F.lv || F.arena) && (!fight || fight.f !== id)) fight = { f: id, n: F.n, t0: performance.now(), dmg: {}, took: 0, kills: 0, tv: 0, st: 0, drops: {} };
-  hero.fly = 0; hero.alt = 0; hero.x = EX[0]; hero.y = EX[1] - 40; hero.view = 'back'; hero.tx = hero.path = null; demo = false; showBanner(F.n); if (F.arena) arenaArrive(); if (F.lv) setTimeout(() => toast(heroLv() < F.lv ? `Yêu thú ở đây cấp ${F.lv}, quá sức bạn (bạn cấp ${heroLv()}). Cẩn thận, mang theo thuốc.` : `Yêu thú cấp ${F.lv}.`), 900); }
+  hero.fly = 0; hero.alt = 0; hero.x = EX[0]; hero.y = EX[1] - 40; hero.view = 'back'; hero.tx = hero.path = null; demo = false; showBanner(F.n); if (F.arena) arenaArrive(); if (F.lv) setTimeout(() => toast(heroLv() < F.lv ? `Quái ở đây cấp ${F.lv}, quá sức bạn (bạn cấp ${heroLv()}). Cẩn thận, mang theo thuốc.` : `Quái ở đây cấp ${F.lv}.`), 900); }
 // ---------- colour bosses: every three hours one shows for an hour on the ground that fits the hero's level ----------
 // its colour is drawn from Ahn's table (green 28, blue 15, purple 6, gold 1), the same draw for every player in that slot;
 // stronger by the table's factor, with as many extra traits as the table's lines, and it drops linh thạch of its own colour
@@ -1269,20 +1334,20 @@ const box = document.getElementById('skills');
 const mkSlot = (ic, key, tip, fn, extra = '') => { const b = document.createElement('button'); b.className = 'sk ' + extra; b.innerHTML = `<kbd>${key}</kbd><span class="tip">${tip}</span><span class="cd"></span>`; const c = document.createElement('canvas'); b.prepend(c); setIcon(b, drawnIcon(ic)); b.onclick = e => { e.stopPropagation(); fn(); }; box.append(b); return b; };
 // the bar, left to right (Ahn 28/12): the skills in order (Space, 1, 2), then the bottles (health red, linh lực blue), the home talisman last
 function setIcon(b, src) { const c = b.querySelector('canvas'); c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0); }
-const spaceBtn = mkSlot('basic', 'Space', 'Đánh thường', () => basic(), 'basic');
+const spaceBtn = mkSlot('basic', 'Space', 'Đánh thường', () => basic(), 'basic hit');
 // keys 1 to 5 are five slots the player fills on the skill board (Ahn 31/12: the numbers only say where a skill sits): the element's skill ('sk'), the orbs' streak ('orb'), a book's skill
 // Ngũ Hành Châu (Ahn 26/12, second take): owning Mộc, Thủy, Thổ adds 20% to health, linh lực, defence for good;
 // any orb teaches Ngũ Hành Quy Nhất (key 2): a streak of light with the owned orbs riding it, bursting on the foe; Kim slows, Hỏa may crit
 const ORB_K = ['moc', 'thuy', 'hoa', 'kim', 'tho'], ORB_SK = 'Ngũ Hành Quy Nhất';
 const orbPic = () => { const im = IT_IM.chau_all, c = document.createElement('canvas'); c.width = c.height = 64; if (im.complete && im.naturalWidth) c.getContext('2d').drawImage(im, 0, 0, 64, 64); return c; };
-const btBtns = [0, 1, 2, 3, 4].map(i => { const b = mkSlot('basic', 1 + i, 'Chiêu', () => castSlot(i)); b.hidden = true; return b; });
-const potBtn = mkSlot('basic', 'T', 'Uống thuốc hồi máu', () => drinkPot(), 'count');
-const mpBtn = mkSlot('basic', 'R', 'Uống thuốc hồi linh lực', () => drinkMp(), 'count');
-const phuBtn = mkSlot('basic', 'P', 'Phù truyền tống: về thôn, thành, sơn môn', () => openPhu(), 'count');
-setIcon(potBtn, drawnIcon('hoixuan')); setIcon(mpBtn, drawnIcon('hoilinh')); setIcon(phuBtn, drawnIcon('phu'));
+const btBtns = [0, 1, 2, 3, 4].map(i => { const b = mkSlot('basic', 1 + i, 'Chiêu', () => castSlot(i), 'k' + i); b.hidden = true; return b; });
+const potBtn = mkSlot('basic', 'T', 'Uống thuốc hồi máu', () => drinkPot(), 'count p2');
+const mpBtn = mkSlot('basic', 'R', 'Uống thuốc hồi linh lực', () => drinkMp(), 'count p1');
+const phuBtn = mkSlot('basic', 'P', 'Phù truyền tống: về thôn, thành, sơn môn', () => openPhu(), 'count p0');
+for (const [b, k] of [[potBtn, 'hoixuan'], [mpBtn, 'hoilinh1'], [phuBtn, 'phu_thon']]) setIcon(b, MUC.pic(itemIcon(k), 3)); // as in the bag
 // Space wears the weapon in hand (a fist while striking bare), 1 wears the element's skill: repainted only when that changes
 let barWep = '', barEl = '';
-const btPic = k => FXP.icon(WSK[k][7]) || itemIcon(k); // the button of a skill: its own stroke, the book where that cannot be drawn
+const btPic = k => FXP.icon(WSK[k][7], WSK_COL[WSK[k][2]]) || itemIcon(k); // the button of a skill: its own stroke, the book where that cannot be drawn
 function barIcons() {
   const armed = !!S && S.r >= 1 && !!hero.weapon, w = armed ? hero.weapon : !S || S.r < 1 ? 'fist' : 'sword', e = (S && S.r >= 1 && heMain()) || 'none';
   if (w !== barWep) { barWep = w; setIcon(spaceBtn, armed ? MUC.pic(weapon(hero.weapon), 3) : drawnIcon(w === 'fist' ? 'fist' : 'basic')); }
@@ -1318,7 +1383,7 @@ const heMain = () => S && S.hes && S.hes[0]; window.heMain = () => heMain() || '
 const heOut = w => !S || !S.hes || !w.he ? 1 : Math.max(...S.hes.map(e => { const r = nhRel(e, w.he); return r !== 1 && isGift(hero.weapon) ? 1 + (r - 1) * 1.5 : r; })); // the sect's weapon: ±30% instead of ±20% (Ahn's sheet) // the hero picks the element that suits the foe best
 const heIn = w => !heMain() || !w.he ? 1 : KHAC[w.he] === heMain() ? 1.3 : KHAC[heMain()] === w.he ? .8 : 1;
 // beasts' elements: by what they are where it is plain, else a fixed draw from the kind's name
-const KIND_NH = { grey: 'kim', kiemlinh: 'kim', kimkiem: 'kim', thima: 'kim', frost: 'thuy', toad: 'thuy', toad_v: 'thuy', bat: 'thuy', thuyquy: 'thuy', thuonggiao: 'thuy', boar: 'tho', bear: 'tho', thachnhan: 'tho', thomoc: 'moc', snake: 'moc', lucxa: 'moc', nhenbach: 'moc', spider: 'moc', daotinh: 'moc', blood: 'hoa', hoama: 'hoa', hoatinh: 'hoa', xichhoa: 'hoa', hohoa: 'hoa', luchoa: 'hoa' };
+const KIND_NH = { grey: 'kim', kiemlinh: 'kim', kimkiem: 'kim', thima: 'kim', frost: 'thuy', toad: 'thuy', toad_v: 'thuy', bat: 'thuy', thuyquy: 'thuy', thuonggiao: 'thuy', boar: 'tho', bear: 'tho', ho: 'kim', thachnhan: 'tho', thomoc: 'moc', snake: 'moc', lucxa: 'moc', nhenbach: 'moc', spider: 'moc', daotinh: 'moc', blood: 'hoa', hoama: 'hoa', hoatinh: 'hoa', xichhoa: 'hoa', hohoa: 'hoa', luchoa: 'hoa' };
 Object.assign(KIND_NH, NH_KIND);
 const kindNh = k => KIND_NH[k] || NH_K[[...k].reduce((a, c) => a + c.charCodeAt(0), 0) % 5];
 console.assert(nhRel('kim', 'moc') === 1.2 && nhRel('kim', 'thuy') === .8 && nhRel('tho', 'thuy') === 1.2 && nhRel('thuy', 'moc') === .8 && nhRel('kim', 'kim') === 1 && nhRel('kim', 'hoa') === 1 && NH_K.every(e => KHAC[KHAC[KHAC[KHAC[KHAC[e]]]]] === e), 'ngũ hành');
@@ -1394,7 +1459,7 @@ function faint() {
 // beasts' own moves, each kind one, always shown before they land so they can be dodged (Ahn 27/12: tự tạo chiêu cho boss và quái, chiêu boss mạnh hơn)
 // lunge: a short leap along a red mark; charge: a long run along it; spit: a ball of venom or fire; slam: the ground breaks round the beast.
 // A boss does its kind's move harder and wider, and in between marks the ground under the hero for a heavy blow
-const SK_OF = k => /grey|frost|blood|haclang|nganmao|bat|hacbuc|songduc|tamkhuyen|hohoa|xichhoa|luchoa|hc_cot|lt_sao/.test(k) ? 'lunge' : /boar|bull|thomoc|ngu|lt_v/.test(k) ? 'charge' : /hc_bung|hc_v|lt_muc|ct_mat|ct_tram|snake|spider|nhen|uminh|hoama|hoatinh|hoanguyen|mosquito|lucxa|thuyquy|toad|loidieu/.test(k) ? 'spit' : 'slam';
+const SK_OF = k => /^ho$|^baho$|^hovuong$|grey|frost|blood|haclang|nganmao|bat|hacbuc|songduc|tamkhuyen|hohoa|xichhoa|luchoa|hc_cot|lt_sao/.test(k) ? 'lunge' : /boar|bull|thomoc|ngu|lt_v/.test(k) ? 'charge' : /hc_bung|hc_v|lt_muc|ct_mat|ct_tram|snake|spider|nhen|uminh|hoama|hoatinh|hoanguyen|mosquito|lucxa|thuyquy|toad|loidieu/.test(k) ? 'spit' : 'slam';
 const SK_NAME = { lunge: 'Vồ', charge: 'Húc', spit: 'Phun', slam: 'Đập đất', mark: 'Đại chiêu' };
 const ESHOTS = []; // what beasts spit: { x, y, vx, vy, t, dmg, he, col, W }
 const skBite = w => (lvPow(w.lv) * 4 + 2) * (S.r === 0 ? .55 : 1) * heIn(w) * (w.boss ? (w.boss.bite || BOSS_TIER[w.boss.tier][2]) : 1); // a king's move hits as its bite does, times the move's own weight (eased 27/12: auto could not beat the herb kings)
@@ -1566,12 +1631,15 @@ const dragon = (x, y, a, col, off = 0) => wfx({ W, dur: .55, draw: (e, cx, cy) =
   const M = FXS[TL], im = FXIMG[TL]; if (FXP.has(TL)) FXP.draw(c, TL, (u + off * 1.7 + 1) % 1, 0, 0, off ? .92 : 1.12); else if (M && im.complete) { const f = M.f[Math.min(M.f.length - 1, u * M.f.length | 0)]; c.drawImage(im, f[0], f[1], M.w, M.h, -M.px, -M.py, M.w, M.h); }
   else { const q = c.createLinearGradient(-64, 0, 14, 0); q.addColorStop(0, 'rgba(240,200,90,0)'); q.addColorStop(.6, '#f4d878'); q.addColorStop(1, '#ffffff'); c.fillStyle = q; c.beginPath(); c.moveTo(14, 0); c.quadraticCurveTo(-4, -11, -64, 0); c.quadraticCurveTo(-4, 11, 14, 0); c.fill(); }
   c.restore(); } });
-const wskTint = k => /^(melee|impacts|wind)/.test(WSK[k][7]) ? { tint: WSK_COL[WSK[k][2]] } : {};
+const wskTint = k => /^(melee|impacts|wind|tr-|dt-)/.test(WSK[k][7]) ? { tint: WSK_COL[WSK[k][2]] } : {};
 // stun and root without waits between casts: once held, a foe shrugs off the next for a while (a boss longer), so no one can be locked for good
 const stunFor = (o, s) => { if ((o.ccT || 0) > T) return; o.ice = Math.max(o.ice || 0, s); o.ccT = T + s + (o.boss ? 3 : 1.5); };
-const wskLand = (k, o, h = hero) => sheet(WSK[k][7], o.x, o.y + (/slash|hit|claw/.test(WSK[k][7]) ? -20 : 2), { until: performance.now() + 1100, fl: h.x > o.x ? -1 : 1, ...wskTint(k) }); // on each one struck
+const wskOn = k => WSK[k][7].startsWith('tr-') ? 'impacts-crit-hit' : WSK[k][7] === 'dt-kiem' ? 'melee-x-slash' : WSK[k][7], wskLand = (k, o, h = hero) => sheet(wskOn(k), o.x, o.y + (/slash|hit|claw/.test(wskOn(k)) ? -20 : 2), { until: performance.now() + 1100, fl: h.x > o.x ? -1 : 1, ...wskTint(k) }); // on each one struck
 function wskShow(k, h, w) { // the cast itself: h the caster, w the one aimed at
   const row = WSK[k], shape = row[3], fx = row[7], col = WSK_COL[row[2]], tint = wskTint(k); floats.push({ x: h.x, y: h.y - 90, s: row[0], c: col, t: 0 });
+  // the great ones (strokes.js) are one picture as wide as the skill reaches, or one sword of light from the hand to past the foe
+  if (fx.startsWith('tr-')) { const o = shape === 'nova' && fx !== 'tr-quyen' ? h : w; /* the fist lands on the foe, not on the caster */ burstAt(o.x, o.y, col, 90); return void sheet(fx, o.x, o.y + 2, { s: Math.min(1.5, Math.max(.8, row[6] / 95)), tint: col }); }
+  if (fx === 'dt-kiem') { const a = Math.atan2(w.y - h.y, w.x - h.x), L = row[8].far ? 420 : Math.max(150, Math.hypot(w.x - h.x, w.y - h.y) + 70); for (let i = 0; i < row[5]; i++) wfx({ W, dur: .8 + i * .13, draw(e, cx, cy) { const u = (e.t - i * .13) / .8; if (u < 0) return; const c = MUC.on ? fxg : g; c.save(); c.translate(h.x - cx, h.y - 14 - cy); c.rotate(a + (row[5] > 1 ? (i - (row[5] - 1) / 2) * .16 : 0)); c.scale(1, Math.min(1, 200 / L)); /* a long one is no thicker */ if (FXP.has(fx)) FXP.draw(c, fx, u, 16, 0, L / 200, col); c.restore(); } }); return void sheet('arcane-magic-circle', h.x, h.y + 2, { tint: col }); }
   if (shape === 'fan') { const a = Math.atan2(w.y - h.y, w.x - h.x); for (const d of FAN) dragon(h.x, h.y - 18, a + d, col, d); } else if (shape === 'nova') burstAt(h.x, h.y, col, Math.min(200, row[6])); else if (shape !== 'one') burstAt(w.x, w.y, col, 78); if (shape === 'fan' && FXS[TL + '-tu']) sheet(TL + '-tu', h.x, h.y + 2); else sheet('arcane-magic-circle', shape === 'nova' || shape === 'fan' ? h.x : w.x, (shape === 'nova' || shape === 'fan' ? h.y : w.y) + 2, { tint: col });
   if (shape === 'line') for (let i = 1; i < 4; i++) sheet(fx, h.x + (w.x - h.x) * i / 4, h.y + (w.y - h.y) * i / 4 - 14, { until: performance.now() + 700, fl: h.x > w.x ? -1 : 1, ...tint });
   // the area the line speaks of, drawn as it says (Ahn 31/12: Âm Phong Quét Hồn showed no wind round the hero): one big at the middle, then a ring of them
@@ -1603,7 +1671,8 @@ function castWep(i = 0, auto) {
   const [name, , he, shape, pct, n, , , E] = row, col = WSK_COL[he], W0 = W, foes = auto ? [w] : W.mon.filter(o => !o.dead && (o === w || !o.duel)); // on its own it strikes only the foe it is fighting
   if (E.blink && !pvp) { const d = Math.hypot(w.x - hero.x, w.y - hero.y) || 1, x = w.x - (w.x - hero.x) / d * 30, y = w.y - (w.y - hero.y) / d * 30; if (d > 40 && walkable(x | 0, y | 0)) { sheet('arcane-teleport-in', hero.x, hero.y + 2); hero.x = x; hero.y = y; hero.tx = hero.path = null; } }
   const L = wskHits(k, foes, w, hero), fan = shape === 'fan' && wskFan(foes, w, hero), s0 = src, m0 = skMul, hp = hero.hp / hpMax(), sure = wb('sure');
-  hero.mp = Math.min(mpMax(), hero.mp - c + Math.min(c / 2, ((E.mp || 0) + (E.mpHit || 0) * Math.min(5, L.length)) * mpMax())); // points are cheap next to a big pool: what comes back never passes half the price stopMed(); face(w); hero.cast = .4; hero.pose = wepPose(hero.weapon); hero.ring = .8; Snd.play('sword'); tell(k, [w, ...L.filter(o => o !== w)]);
+  hero.mp = Math.min(mpMax(), hero.mp - c + Math.min(c / 2, ((E.mp || 0) + (E.mpHit || 0) * Math.min(5, L.length)) * mpMax())); // points are cheap next to a big pool: what comes back never passes half the price
+  stopMed(); face(w); hero.cast = .4; hero.pose = wepPose(hero.weapon); hero.ring = .8; Snd.play('sword'); tell(k, [w, ...L.filter(o => o !== w)]);
   if (sure) hero.wb.sure = 0;
   if (!pvp) { if (E.heal) hero.hp = Math.min(hpMax(), hero.hp + hpMax() * E.heal); const B = hero.wb = { ...hero.wb }; for (const m of ['up', 'dodge', 'guard', 'hot']) if (E[m]) B[m] = [E[m][0], T + E[m][1]]; if (E.shield) B.shield = [Math.round(hpMax() * E.shield), T + 8]; if (E.sure) B.sure = [1, T + 12]; }
   wskShow(k, hero, w); src = name; skMul = wskMul(btLv(k));
@@ -2381,10 +2450,10 @@ const KIEP_ITEMS = Object.keys(KIEP_T);
 const rarity = k => /3$/.test(k) ? 3 : /2$/.test(k) || isGift(k) ? 2 : /1$/.test(k) || k === 'danloi' || k === 'bothien' ? 1 : 0;
 function eqSlot(name, cv, title, onclick, r) {
   const d = document.createElement('div'); d.className = 'eq' + (cv ? r ? ' r' + r : '' : ' off'); d.title = title;
-  if (cv) { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); d.append(c); }
+  if (cv) { const c = document.createElement('canvas'); putPic(c, cv); d.append(c); }
   d.insertAdjacentHTML('beforeend', `<small>${name}</small>`); if (onclick) d.onclick = onclick; return d;
 }
-function htEquip(mid, show) {
+function htEquip(mid, show, hide) {
   const set = S.kiepSet || [], fig = document.createElement('div'); fig.className = 'htFig';
   const wk = hero.weapon, hes = (S.hes || []).filter(Boolean), pill = (S.items.bothien || 0) > 0 ? 'bothien' : null, phu = PHU.map(p => p[0]).find(k => (S.items[k] || 0) > 0);
   const un = i => () => { S.kiepSet = set.filter((_, j) => j !== i); save(); renderBag(); toast('Tháo ' + ITEM[set[i]][0] + '.'); };
@@ -2397,9 +2466,9 @@ function htEquip(mid, show) {
     ['Đan Dược', pill && itemIcon(pill), pill ? `Bổ Thiên Đan · có ${S.items.bothien}: tự uống khi độ kiếp, máu dưới 40%` : 'Chưa có Bổ Thiên Đan.', null, 1],
   ];
   // the robe's own picture: the hero in it, small
-  { LOOK.pv = buildLook({ ...S.look }); cells[1][1] = person('pv', 'stand', 0, 'front'); }
+  { LOOK.pv = buildLook({ ...S.look }); cells[1][1] = OUTFITS[S.look.robe] && gearRobeIcon(OUTFITS[S.look.robe][1]) || tallSprite(LOOK.pv, 'stand', 0, 'front') || person('pv', 'stand', 0, 'front'); }
   const pos = [[1, 1], [1, 3], [2, 1], [3, 1], [2, 3], [3, 3]];
-  cells.forEach(([n, cv, t, f, r], i) => { const d = eqSlot(n, cv, t, f, r); d.style.gridRow = pos[i][0]; d.style.gridColumn = pos[i][1]; d.onmouseenter = d.onfocus = () => show(n, t); fig.append(d); });
+  cells.forEach(([n, cv, t, f, r], i) => { const d = eqSlot(n, cv, t, f, r); d.style.gridRow = pos[i][0]; d.style.gridColumn = pos[i][1]; if (cv) { d.onmouseenter = d.onfocus = () => show(n, t, cv, r); d.onmouseleave = d.onblur = hide; } fig.append(d); });
   const h = document.createElement('div'); h.className = 'hero'; const c = document.createElement('canvas'); c.className = 'live'; c.width = 168; c.height = TALL.FH * 3; h.append(c); fig.append(h);
   let f = 0; const draw = () => { const g = c.getContext('2d'), t = tallSprite(LOOK.player, 'stand', f % 4, 'front'); g.clearRect(0, 0, c.width, c.height); t ? g.drawImage(MUC.pic(t, 3), -39, 0, t.width * 3, t.height * 3) : g.drawImage(person('player', 'stand', f % 2, 'front'), 0, 0); f++; };
   draw(); clearInterval(HT.anim); HT.anim = setInterval(() => document.getElementById('bagPanel').hidden || HT.tab !== 'equip' ? clearInterval(HT.anim) : draw(), 600); // breathing
@@ -2424,15 +2493,16 @@ function htAttr(mid) {
 }
 function renderBag() {
   const pnl = document.getElementById('bagPanel'), bag = document.getElementById('bag'); if (!bag || !S) return; bag.innerHTML = '';
-  const info = document.getElementById('bagInfo'), show = (n, t) => { info.innerHTML = `<b>${n}</b>${t}`; };
+  const info = document.getElementById('bagInfo'), show = (n, t, cv, q) => { if (!cv) { info.innerHTML = ''; document.getElementById('htCap').innerHTML = t; return; } info.innerHTML = `<b>${n}</b>${t}`; const c = document.createElement('canvas'); putPic(c, cv); c.style.setProperty('--q', q ? QUAL[q][2] : '#8a8072'); info.prepend(c); }, hide = () => { info.innerHTML = ''; };
+  document.getElementById('htMe').innerHTML = `<b></b>${rname(S.r, S.s | 0)} · cấp ${heroLv()}<br>${S.sect ? SECTS[S.sect].n : 'Chưa vào môn phái'}`; document.querySelector('#htMe b').textContent = S.name; { const g = document.getElementById('htWho').getContext('2d'); g.clearRect(0, 0, 240, 240); g.drawImage(document.getElementById('ava'), 0, 0, 240, 240); }
   document.getElementById('htMoney').innerHTML = `<span>Linh thạch ${moneyHTML()}</span><span>${S.bac | 0} bạc</span>`;
   pnl.querySelectorAll('[data-ht]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.ht === HT.tab); b.onclick = () => {
     if (b.dataset.ht === 'cult') { pnl.hidden = true; return openCult(); } if (b.dataset.ht === 'auto') { setAuto(!autoOn); pnl.hidden = true; return; } HT.tab = b.dataset.ht; if (HT.tab === 'skill') HT.grid = 'bt'; renderBag(); }; });
   HT.grid = HT.tab === 'skill' ? 'bt' : HT.grid === 'bt' ? 'items' : HT.grid; document.getElementById('htGT').hidden = HT.tab === 'skill'; // learnt skills show only on the skill board: in the bag they looked like books still there (Ahn 31/12)
   pnl.querySelectorAll('[data-g]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.g === HT.grid); b.onclick = () => { HT.grid = b.dataset.g; renderBag(); }; });
-  document.getElementById('coBag').hidden = HT.grid !== 'co'; bag.hidden = info.hidden = HT.grid === 'co'; if (HT.grid === 'co') Coop.bag(document.getElementById('coBag'));
-  const mid = document.getElementById('htMid'); mid.innerHTML = ''; (HT.tab === 'attr' ? htAttr : HT.tab === 'skill' ? htSkill : htEquip)(mid, show);
-  const add = (cv, n, name, text, onclick, q) => { const d = slot(cv, n, name), nm = q == null ? name : qName(q, name); if (q) d.style.borderColor = QUAL[q][2]; d.tabIndex = 0; d.onmouseenter = d.onfocus = () => show(nm, text); d.onclick = () => { show(nm, text); if (onclick) onclick(); }; bag.append(d); };
+  document.getElementById('coBag').hidden = HT.grid !== 'co'; bag.hidden = document.getElementById('htCap').hidden = HT.grid === 'co'; info.innerHTML = ''; if (HT.grid === 'co') Coop.bag(document.getElementById('coBag'));
+  const mid = document.getElementById('htMid'); mid.innerHTML = ''; (HT.tab === 'attr' ? htAttr : HT.tab === 'skill' ? htSkill : htEquip)(mid, show, hide); mid.classList.toggle('one', HT.tab !== 'equip');
+  const add = (cv, n, name, text, onclick, q) => { const d = slot(cv, n, name), nm = q == null ? name : qName(q, name); if (q) d.style.borderColor = QUAL[q][2]; d.tabIndex = 0; d.onmouseenter = d.onfocus = () => show(nm, text, cv, q); d.onmouseleave = d.onblur = hide; d.onclick = () => { show(nm, text, cv, q); if (onclick) onclick(); }; bag.append(d); };
   let n = 0;
   if (HT.grid === 'items') {
     n++; add(itemIcon('lt0'), S.stone | 0, ITEM.lt0[0], ITEM.lt0[2]); if (S.stone2) { n++; add(itemIcon('lt1'), S.stone2 | 0, ITEM.lt1[0], ITEM.lt1[2]); }
@@ -2449,7 +2519,7 @@ function renderBag() {
     for (const k of S.weps || []) { n++; add(weapon(k), 1, wepName(k), `${qText(wepQ(k), GEAR_WEP[k] ? wepN(GEAR_WEP[k].g) : SECT_W[k] && sectN(k))}. Sát thương x${wepMul(k).toFixed(2).replace(/\.?0+$/, '')}.${gearText(k) ? ' ' + gearText(k) + '.' : ''}${SECT_W[k] ? ` ${gearText(k, SECT_W[k].g)} · +30% sát thương lên hệ mình khắc · chiêu riêng khi có bí tịch của Chưởng môn.` : ''}${k === hero.weapon ? ' Đang cầm.' : ' Bấm để cầm.'}`, () => { ownWep(k); save(); renderBag(); toast('Cầm ' + wepName(k) + '.'); }, wepQ(k)); }
     OUTFITS.forEach(([name, , req, line], i) => { if (!outfitOpen(i, S.r, S.s)) return; n++; LOOK.pv = buildLook({ ...S.look, robe: i });
       const st = OUT_ST[i] || [0], can = outfitWear(i, S.r, S.s), q = DROP_NEED[i];
-      add(gearRobeIcon(OUTFITS[i][1]) || person('pv', 'stand', 0, 'front'), 1, name, `${qText(ROBE_Q[i] || 0, robeN(st))}. ` + line + (st[0] ? ` Khí huyết +${Math.round(st[0] * 100)}%` + (st[1] ? `, kháng ${NH[st[1]][0]} ${Math.round(st[2] * 100)}%` : '') + giftText(st[3]) + '.' : '') + (S.look.robe === i ? ' Đang mặc.' : can ? ' Bấm để mặc.' : ` Cần ${rname(...q)} mới mặc được.`), () => { if (!can) return toast(`${name}: cần ${rname(...q)} mới mặc được.`); S.look.robe = i; S.gr = null; setPlayerLook(S.look); drawAva(); save(); renderBag(); toast('Đã thay ' + name + '.'); }, ROBE_Q[i] || 0); });
+      add(gearRobeIcon(OUTFITS[i][1]) || tallSprite(LOOK.pv, 'stand', 0, 'front') || person('pv', 'stand', 0, 'front'), 1, name, `${qText(ROBE_Q[i] || 0, robeN(st))}. ` + line + (st[0] ? ` Khí huyết +${Math.round(st[0] * 100)}%` + (st[1] ? `, kháng ${NH[st[1]][0]} ${Math.round(st[2] * 100)}%` : '') + giftText(st[3]) + '.' : '') + (S.look.robe === i ? ' Đang mặc.' : can ? ' Bấm để mặc.' : ` Cần ${rname(...q)} mới mặc được.`), () => { if (!can) return toast(`${name}: cần ${rname(...q)} mới mặc được.`); S.look.robe = i; S.gr = null; setPlayerLook(S.look); drawAva(); save(); renderBag(); toast('Đã thay ' + name + '.'); }, ROBE_Q[i] || 0); });
   }
   for (let k = n; k < 30; k++) { const d = document.createElement('div'); d.className = 'slot empty'; bag.append(d); }
   show(HT.grid === 'items' ? 'Vật phẩm' : HT.grid === 'bt' ? 'Chiêu đã học' : 'Trang bị', HT.grid === 'bt' ? `Đã học ${Object.keys(S.bt || {}).filter(k => WSK[k]).length} /${Object.keys(WSK).filter(k => !wskSoon(k)).length}. ${HT.tab === 'skill' ? `Đang chọn phím ${1 + (HT.sk | 0)}, bấm một chiêu để gán vào.` : 'Bấm một chiêu để gán hoặc gỡ phím.'} Học sách trùng thì lên tầng.` : HT.grid === 'items' ? `${n} loại. Rê chuột hoặc bấm vào một ô để xem.` : 'Vũ khí và y phục đã có. Bấm để cầm hoặc mặc.');
@@ -2470,10 +2540,12 @@ function tutShow(i) {
   const sk = el.querySelector('#tuSk'); if (sk) sk.onclick = () => { S.tut = 3; save(); el.hidden = true; document.querySelectorAll('.hl').forEach(e => e.classList.remove('hl')); };
 }
 // ---------- the look: hair style, colour, robe ----------
-const HSTY = { nam: [['Búi tóc, tóc dài', { knot: 1, long: 3 }], ['Tóc dài thả', { long: 2 }], ['Tóc buộc ngắn', { knot: 1 }]], nu: [['Búi cao, tóc dài thả', { knot: 1, long: 3 }], ['Tóc dài', { long: 2 }], ['Búi tóc', { bun: 1, long: 1 }]] }; // no hats, pins or bands: a commoner starts plain
+const HSTY = { nam: [['Đuôi ngựa buộc cao', { knot: 1, tail: 1 }], ['Tóc dài thả', { long: 2 }], ['Búi tóc', { knot: 1 }]], nu: [['Búi cao cài hoa', { knot: 1, long: 3 }], ['Tóc dài cài hoa', { long: 2 }], ['Hai búi vòng', { bun: 1, long: 1 }]] }; // no hats, pins or bands: a commoner starts plain
 const HCOL = [['Đen', 'black'], ['Nâu', 'brown'], ['Bạc', 'silver'], ['Trắng', 'white'], ['Đỏ', 'red'], ['Hồng', 'pink'], ['Lục', 'green']];
 const ROBES = OUTFITS.map(o => [o[0], o[1]]);
-const buildLook = L => { const b = LOOK[ROBES[L.robe][1]]; return { g: L.g, hair: HCOL[L.hc][1], ...(HSTY[L.g][L.hs] || HSTY[L.g][0])[1], robe: b.robe, inner: b.inner, trim: b.trim, sash: b.sash, lower: b.lower, collar: b.collar, tassel: b.tassel, tie: b.tie, emb: b.emb, gear: b.gear, armor: b.armor, ocap: b.cap, strap: L.robe === 0 ? 1 : 0, skirt: L.g === 'nu' ? 1 : 0 }; };
+// a girl's first clothes are her own: a rose jacket over a pale skirt, where a boy's are plain grey
+const GIRL0 = { robe: R5('#8a3a52', '#b05a72', '#cf8096', '#e6a6b4', '#f6ccd2'), lower: R5('#9a8f9c', '#c4bac4', '#e2dae0', '#f6f2f4'), sash: R5('#2a5a5a', '#3f8580', '#7ac0b4'), trim: R5('#6a2238', '#98405a', '#c86a80', '#f0b0bc') };
+const buildLook = L => { const b = L.robe === 1 && L.g === 'nu' ? { ...LOOK[ROBES[1][1]], ...GIRL0 } : LOOK[ROBES[L.robe][1]]; return { g: L.g, hair: HCOL[L.hc][1], ...(HSTY[L.g][L.hs] || HSTY[L.g][0])[1], robe: b.robe, inner: b.inner, trim: b.trim, sash: b.sash, lower: b.lower, collar: b.collar, tassel: b.tassel, tie: b.tie, emb: b.emb, gear: b.gear, armor: b.armor, ocap: b.cap, strap: L.robe === 0 ? 1 : 0, skirt: L.g === 'nu' ? 1 : 0 }; };
 const RANK_CAP = ['khan', 'moc', 'sat', 'ngoc', 'lien'];
 // a look with the sect's rank cap and, in Hằng Hà, the rank's robe; also used for other players seen online
 const lookOf = (L, sk, rk) => { const P = buildLook(L); if (sk && !P.hat) { const i = Math.max(0, Math.min(4, rk | 0)); P.cap = RANK_CAP[i]; if (P.cap !== 'khan') { P.knot = 1; P.bun = 0; }
@@ -2489,7 +2561,7 @@ function creation() {
   const C = document.getElementById('create'), L = { g: 'nam', hs: 0, hc: 0, robe: 1 }; let view = 'front'; // everyone starts in a commoner's plain cloth; robes come later
   C.innerHTML = `<canvas id="crC" width="1440" height="810"></canvas>
   <div class="crTop"><button data-g="nam">♂ Nam</button><button data-g="nu">♀ Nữ</button></div>
-  <div class="crName"><b id="crNm">Vô Danh</b><small>Phàm Nhân</small></div>
+  <canvas id="crAva" width="240" height="240"></canvas><div class="crName"><b id="crNm">Vô Danh</b><small>Phàm Nhân</small></div>
   <div class="crOut" id="crOut">Bố y phàm nhân</div>
   <div class="crOpts"><span>Kiểu tóc</span><button data-o="hs-">‹</button><em id="crHs"></em><button data-o="hs+">›</button><span>Màu tóc</span><i id="crHc"></i></div>
   <input id="cName" maxlength="16" placeholder="Nhập đạo hiệu" aria-label="Đạo hiệu"><div class="msg" id="cMsg"></div><button class="go" id="cGo">Bước Vào Tiên Đồ</button>
@@ -2502,6 +2574,7 @@ function creation() {
   const upd = () => {
     setPlayerLook(L); me = person('player', 'stand', 0, view);
     C.querySelectorAll('[data-g]').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === L.g));
+    { const q = C.querySelector('#crAva').getContext('2d'); q.clearRect(0, 0, 240, 240); q.drawImage(FACE.round(playerBust(LOOK.player)), 0, 0); }
     C.querySelector('#crHs').textContent = (HSTY[L.g][L.hs] || HSTY[L.g][0])[0];
     hcEl.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', i === L.hc));
   };
@@ -2522,7 +2595,7 @@ function creation() {
     for (let k = 0; k < 14; k++) { const ph = (T2 * .18 + k * .37) % 1, x = 360 + Math.sin(k * 7.3 + T2 * .6) * 52; g2.globalAlpha = Math.sin(ph * Math.PI) * .8; g2.fillStyle = k % 3 ? '#e8fff8' : '#9af0e0'; g2.fillRect(x | 0, (350 - ph * 330) | 0, 2, 2); } g2.globalAlpha = 1; // motes rising in the light
     const gr = g2.createRadialGradient(360, 357, 4, 360, 357, 74); gr.addColorStop(0, '#7ae8d855'); gr.addColorStop(1, '#7ae8d800'); g2.fillStyle = gr; g2.fillRect(286, 332, 148, 50);
     const tl = tallSprite(LOOK.player, 'stand', (T2 * 3 | 0) % 4, view);
-    if (tl) g2.drawImage(MUC.pic(tl, 3), 360 - 92, 362 - 204, 208, 212); else if (me) g2.drawImage(me, 360 - 72, 357 - 252, 144, 256);
+    if (tl) g2.drawImage(MUC.pic(tl, 4), 360 - 92, 362 - 204, 208, 212); else if (me) g2.drawImage(me, 360 - 72, 357 - 252, 144, 256);
     requestAnimationFrame(frame2);
   };
   upd(); C.hidden = false; requestAnimationFrame(frame2); setTimeout(() => inp.focus(), 50);
@@ -2556,7 +2629,7 @@ function showSlots() {
   for (let i = 0; i < SLOTS; i++) {
     const sv = loadSave(slotKey(acct, i)), d = document.createElement('div'), cv = document.createElement('canvas'); cv.width = cv.height = 80; d.className = 'cslot' + (sv ? '' : ' empty'); d.append(cv);
     const line = (tag, t) => { const e = document.createElement(tag); e.textContent = t; d.append(e); return e; };
-    if (sv) { setPlayerLook(sv.look); { const a = MUC.pic(tallAva(LOOK.player) || portrait('player'), 3); cv.width = cv.height = 240; cv.style.width = cv.style.height = '80px'; cv.getContext('2d').drawImage(a, 0, 0, 240, 240); } line('b', sv.name); line('span', rname(sv.r, sv.s)); line('span', sv.sect ? 'Hằng Hà phái' : 'Tán tu');
+    if (sv) { setPlayerLook(sv.look); { cv.width = cv.height = 240; cv.style.width = cv.style.height = '80px'; cv.getContext('2d').drawImage(FACE.round(playerBust(LOOK.player)), 0, 0); } line('b', sv.name); line('span', rname(sv.r, sv.s)); line('span', sv.sect ? 'Hằng Hà phái' : 'Tán tu');
       line('span', 'Chơi lần cuối ' + new Date(sv.seen).toLocaleDateString('vi')); line('button', 'Vào game').onclick = () => enterSlot(i);
       const del = line('button', 'Xóa nhân vật'); del.className = 'del'; del.onclick = () => { if (del.dataset.sure) { wipeSave(slotKey(acct, i)); if (gAcct()) Cloud.wipe(i); showSlots(); return; } del.dataset.sure = 1; del.textContent = 'Bấm lần nữa để xóa hẳn'; del.classList.add('sure'); setTimeout(() => { if (del.isConnected) { delete del.dataset.sure; del.textContent = 'Xóa nhân vật'; del.classList.remove('sure'); } }, 4000); }; }
     if (sv) { const ex = line('button', 'Xuất file'); ex.className = 'ghost'; ex.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(sv)], { type: 'application/json' })); a.download = 'nghich-' + sv.name + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }; }
@@ -2772,7 +2845,7 @@ function openSell() {
   const m = document.getElementById('cult'), weps = (S.weps || []).filter(k => k !== hero.weapon && sellWepPrice(k) > 0), robes = Object.entries(S.spare || {}).filter(([k, n]) => n > 0 && SELL_ROBE[k]);
   const row = (img, name, sub, price, attr) => `<li>${img}<span style="flex:1">${name}<br><small>${sub}</small></span><button ${attr}>Đổi ${stoneHTML(price)}</button></li>`;
   m.innerHTML = `<h3>Sư huynh thu đồ</h3><p style="margin:0;font-size:13px">Vũ khí không cầm và y phục boss rơi trùng thì đổi lấy linh thạch hạ phẩm. Vũ khí đang cầm và vũ khí phái không đổi.</p><ul>${weps.map(k => row(`<canvas data-w="${k}" width="40" height="40" style="image-rendering:pixelated"></canvas>`, wepName(k), 'Vũ khí', sellWepPrice(k), `data-sw="${k}"`)).join('')}${robes.map(([k, n]) => row('', OUTFITS[ROBE_DROP[k]][0], `Y phục dư · có ${n}`, SELL_ROBE[k], `data-sr="${k}"`)).join('')}${weps.length || robes.length ? '' : '<li><span>Không có đồ dư.</span></li>'}</ul><div class="row2"><button id="cuX">Đóng</button></div>`;
-  m.querySelectorAll('canvas[data-w]').forEach(c => c.getContext('2d').drawImage(weapon(c.dataset.w), 0, 0));
+  m.querySelectorAll('canvas[data-w]').forEach(c => { c.style.width = c.style.height = '40px'; putPic(c, weapon(c.dataset.w)); });
   m.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => { const k = b.dataset.sw; S.weps = S.weps.filter(x => x !== k); S.stone += sellWepPrice(k); toast(`Đổi ${wepName(k)} lấy ${sellWepPrice(k)} linh thạch.`); renderBag(); save(); openSell(); });
   m.querySelectorAll('[data-sr]').forEach(b => b.onclick = () => { const k = b.dataset.sr; S.spare[k]--; S.stone += SELL_ROBE[k]; toast(`Đổi ${OUTFITS[ROBE_DROP[k]][0]} lấy ${SELL_ROBE[k]} linh thạch.`); save(); openSell(); });
   m.querySelector('#cuX').onclick = () => m.hidden = true; m.hidden = false; stopMed();
@@ -2793,7 +2866,7 @@ function openWepShop(sk) {
   const rows = [...own.filter(k => !SHOP_WEP.some(r => r[0] === k) || (GEAR_WEP[k] && (HUNTED.has(GEAR_WEP[k].i) || gearSoon(k)))).map(k => [k, 0, wepMul(k)]), ...SECT_SHOP[sk], ...GEAR_SHOP];
   m.innerHTML = `<h3>Binh khí ${SECTS[sk].n}</h3><p style="margin:0;font-size:13px">Có ${bacHTML(S.bac)}. Yêu thú rơi bạc và cả vũ khí. Vũ khí đắt hơn thì mọi đòn và chiêu đều mạnh hơn: đồ của phái giá 300, 500, 700 bạc; Thanh Mộc Kiếm 200, Xích Hỏa Đoản Đao 600. Vũ khí và y phục đại bậc từ Trúc Cơ tới Nguyên Anh không bán: rơi từ yêu thú các bãi Ngũ Hành, chương II và bãi săn chung (Bách khoa ghi từng món ở đâu). Vũ khí mua chỉ tăng sát thương; phóng phi kiếm, linh phù, đầu lâu thì học ở Đại đệ tử. Vũ khí dư đem đổi linh thạch ở Sư huynh thu đồ.</p><ul>${rows.map(([k, c, mul]) => { const has = own.includes(k), on = hero.weapon === k;
     return `<li><canvas data-w="${k}" width="40" height="40" style="image-rendering:pixelated"></canvas><span style="flex:1">${qName(wepQ(k), wepName(k))}<br><small>sát thương x${mul.toFixed(2).replace(/\.?0+$/, '')}${gearText(k) ? ' · ' + gearText(k) : ''} · ${has ? 'đã có' : 'giá ' + c + ' bạc'}${wepReq(k) ? ' · dùng từ ' + wepReqTxt(k) : ''}</small></span><button data-k="${k}" ${on || !wepOk(k) || (!has && (S.bac || 0) < c) ? 'disabled' : ''}>${on ? 'Đang dùng' : !wepOk(k) ? 'Chưa đủ tầng' : has ? 'Dùng' : 'Mua'}</button></li>`; }).join('')}</ul><div class="row2"><button id="cuX">Đóng</button></div>`;
-  m.querySelectorAll('canvas[data-w]').forEach(c => c.getContext('2d').drawImage(weapon(c.dataset.w), 0, 0));
+  m.querySelectorAll('canvas[data-w]').forEach(c => { c.style.width = c.style.height = '40px'; putPic(c, weapon(c.dataset.w)); });
   m.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k, sw = SHOP_WEP.find(r => r[0] === k); if (!own.includes(k)) { if (!sw || (S.bac || 0) < sw[1]) return; S.bac -= sw[1]; toast(`Mua ${wepName(k)}.`); } ownWep(k); save(); openWepShop(sk); });
   m.querySelector('#cuX').onclick = () => m.hidden = true; m.hidden = false; stopMed();
 }
@@ -2929,10 +3002,17 @@ function wmCard(w, ok, here) {
 const closeWorld = () => { document.getElementById('worldMap').hidden = true; areaEl.hidden = true; };
 // ---------- the map of the place the hero is in (Ahn 28/12): M once for this, M again for the world, M or Esc to close ----------
 const areaEl = document.getElementById('areaMap'), amC = document.getElementById('amC');
-let amBase = null, amT = 0; // the place drawn once, small: its ground and everything standing on it
+let amBase = null, amT = 0; const soften = 'blur(1.6px) saturate(.6) brightness(.93)'; // the place drawn once, small: its ground and everything standing on it
+// the round map: the old ground out of focus, then each thing on it from its painting; one thing that has no painting yet per turn, so the game never waits
+function miniPaint(W) {
+  if (W.miniInk) return W.miniInk; const k = W.mini.width * 2.4 / W.w, c = document.createElement('canvas'), q = c.getContext('2d'); c.width = Math.round(W.w * k); c.height = Math.round(W.h * k); q.imageSmoothingQuality = 'high'; q.filter = soften; q.drawImage(W.cv, 0, 0, c.width, c.height);
+  const f = document.createElement('canvas'); f.width = c.width; f.height = c.height; const z = f.getContext('2d'); z.imageSmoothingQuality = 'high'; z.drawImage(c, 0, 0);
+  const L = (W.bins ? [...W.bins.values()].flat() : W.P || []).slice().sort((a, b) => a[2] - b[2]); for (const [p, x, y] of L) q.drawImage(p, (x - p.width / 2) * k, (y - p.height) * k, p.width * k, p.height * k); q.filter = 'none';
+  let i = 0; const was = W, step = () => { const t = performance.now(); while (i < L.length && performance.now() - t < 3) { const [p, x, y] = L[i++], { cv: m, p: e } = HD.of(p); z.drawImage(m, (x - p.width / 2 - e) * k, (y - p.height - e) * k, (p.width + 2 * e) * k, (p.height + 2 * e) * k); } if (i < L.length) setTimeout(step, 60); else was.miniInk = f; }; setTimeout(step, 1500);
+  return W.miniInk = c; }
 function amPaint(k = Math.min(1631 / W.w, 843 / W.h)) {
   const cv = document.createElement('canvas'); cv.width = Math.round(W.w * k); cv.height = Math.round(W.h * k);
-  const q = cv.getContext('2d'); q.drawImage(W.cv, 0, 0, W.cv.width * k, W.cv.height * k);
+  const q = cv.getContext('2d'); if (MUC.on) { q.filter = soften; q.imageSmoothingQuality = 'high'; } q.drawImage(W.cv, 0, 0, W.cv.width * k, W.cv.height * k);
   if (W.T.bridge) { const [b, x, y] = W.T.bridge; q.drawImage(b, x * k, y * k, b.width * k, b.height * k); }
   const props = W.bins ? [...W.bins.values()].flat() : W.P || [];
   for (const [c, x, y] of props.sort((a, b) => a[2] - b[2])) q.drawImage(c, (x - c.width / 2) * k, (y - c.height) * k, c.width * k, c.height * k);
@@ -2995,6 +3075,7 @@ const hourEl = document.getElementById('hour'), realBtn = document.getElementByI
 document.getElementById('hdOn').onchange = e => document.getElementById('frame').classList.toggle('nohd', !e.target.checked);
 hourEl.oninput = () => { hour = +hourEl.value; realHour = false; realBtn.setAttribute('aria-pressed', false); };
 realBtn.onclick = () => { realHour = true; season = SEASONS[weekNo() % 4]; setSeason(season); realBtn.setAttribute('aria-pressed', true); };
+{ const fr = document.getElementById('frame'); new ResizeObserver(() => fr.style.setProperty('--z', Math.max(.45, Math.min(1, fr.clientHeight / 640)).toFixed(3))).observe(fr); }
 const worlds = {};
 function setSeason(k) { season = k; for (const j in sBtn) sBtn[j].setAttribute('aria-pressed', j === k); surf = worlds[k] || (worlds[k] = make(k)); if (inSect && !fieldId) W = sectWorld(k); else if (!inCave && !fieldId) W = surf; }
 function sky(h) {
@@ -3038,7 +3119,7 @@ function tool(o, f, up, cx, cy) { const ham = o.act === 'hammer', hy = o.y - (LO
   if (ham && !up && ((o.t * 2.6) % 1) < .35) { g.fillStyle = '#ffc040'; for (let k = 0; k < 4; k++) g.fillRect(Math.round(o.x + f * (14 + (hash(k, o.t * 9 | 0) - .5) * 14) - cx), Math.round(o.y - 11 - hash(o.t * 9 | 0, k) * 8 - cy), 1, 1); } // sparks off the iron
 }
 // weapons are shown at their true size: swords slim and short, sabres heavy, Huyết Sát kiếm huge as the novel has it
-const WEP_H = k => ({ 'Phi kiếm': 32 })[(CX_WEP.find(r => r[0] === k) || [])[3]] || 0;
+const WEP_H = k => ({ 'Phi kiếm': 32, 'Phi câu': 32, 'Giản': 32 })[(CX_WEP.find(r => r[0] === k) || [])[3]] || 0;
 function sizedWeapon(k) { const b = weaponSmall(k), want = WEP_H(k); if (!want) return b; const d = b.getContext('2d').getImageData(0, 0, b.width, b.height).data; let y0 = b.height, y1 = 0;
   for (let i = 3; i < d.length; i += 4) if (d[i] > 20) { const y = (i >> 2) / b.width | 0; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   const q = want / Math.max(1, y1 - y0 + 1), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(b.width * q)); c.height = Math.max(1, Math.round(b.height * q)); const x = c.getContext('2d'); x.imageSmoothingEnabled = q < 1; x.drawImage(b, 0, 0, c.width, c.height); if (b.hdp) c.hdp = { of: b }; return c; }
@@ -3109,7 +3190,7 @@ function step(dt) {
   if (S) play(dt);
   if (hero.fly) { hero.trail.unshift([hero.x, hero.y - hero.alt]); hero.trail.length = Math.min(hero.trail.length, 12); } else hero.trail.length = 0;
   hero.alt += ((hero.fly ? 18 : 0) - hero.alt) * Math.min(1, dt * 3);
-  cam.x = clamp(hero.x - VW / 2, 0, W.w - VW); cam.y = W.arena ? Math.min(W.h - VH, 180) : clamp(hero.y - 20 - VH / 2, 0, W.h - VH); // an arena is seen whole, statue and all
+  cam.x = clamp(hero.x - VW / 2, 0, W.w - VW); cam.y = clamp(hero.y - 20 - VH / 2, 0, W.h - VH); // an arena is seen whole, statue and all
   if (season !== 'winter') for (const f of FIELDS) if (f.stage < 2 && (f.t += dt) > GROW) { f.stage++; f.t = 0; }
   for (const b of BIRDS) {
     b.t += dt;
@@ -3203,7 +3284,7 @@ function labelCv(t, c, font) { const k = font + c + t; let m = LABELS.get(k); if
   q.scale(1.5, 1.5); q.font = font; q.textAlign = 'center'; q.lineJoin = 'round'; q.lineWidth = 3; q.strokeStyle = '#120c08'; q.fillStyle = c; q.strokeText(t, m.width / 3, m.base); q.fillText(t, m.width / 3, m.base); LABELS.set(k, m); return m; }
 function render() {
   TQ.length = 0; pixiShow(pxOn());
-  setView(W.arena ? 1.75 : W.village ? 1.3 : 1);
+  setView(W.arena ? 1.06 : W.village ? .84 : .76); // close to the hero, as in Ahn's clips (1/1/2027)
   const hd = MUC.on, HK = Math.min(sndSet.lite ? 1.5 : 2, Math.max(1, Math.min(2240, cv.clientWidth * (devicePixelRatio || 1)) / VW)); // never past 2240 across: a 4K screen would fill four times as much each frame // how much finer than the scene it is drawn (hd.js)
   g = hd ? HD.begin(VW, VH, HK) : sceneG; { const w = Math.round(VW * (hd ? HK : 1)), h = Math.round(VH * (hd ? HK : 1)); if (fxCv.width !== w) { fxCv.width = w; fxCv.height = h; } fxg.setTransform(w / VW, 0, 0, h / VH, 0, 0); fxg.clearRect(0, 0, VW, VH); }
   let [tint, night] = sky(hour); const sh = shake > 0 ? 3 : 0, cx = Math.round(cam.x + (Math.random() - .5) * sh * 2), cy = Math.round(cam.y + (Math.random() - .5) * sh * 2);
@@ -3278,6 +3359,7 @@ function render() {
     const tone = s => w.hit > 0 ? tinted(s, '#ffffff', 1) : w.ice > 0 ? tinted(s, '#8ad8ff') : w.burn > 0 ? tinted(s, '#ff6a2a') : s;
     if (full) { const own = full[2] > 6, still = w.ice > 0 ? 0 : 1, k = own ? .4 : 1, c = tone(s); c.foot = s.foot;
       tallQ(g, c, Math.round(px + w.kx), Math.round(py + 2 - fly - (w.jz || 0) + bob * still), w.f, VW, VH, null, { rot: mv ? (.04 + Math.sin(ph) * .025) * still : (wind * -.13 + hitting * .1) * k, kx: 1 - wind * .08 * k + hitting * .09 * k + (mv || wind || hitting ? 0 : -Math.sin(ph) * .012 * still), ky: 1 - wind * .1 * k - hitting * .04 * k + (mv ? Math.sin(ph * 2) * .025 : wind || hitting ? 0 : Math.sin(ph) * .03) * still, al: 1 });
+      if (still) BRUTE.gaze(MUC.on ? fxg : g, s, px + w.kx, py + 2 - fly - (w.jz || 0) + bob, w.f, w.t + (w.hx || 0), hitting);
       if (w.he && NH[w.he]) PL.qi(MUC.on ? fxg : g, px, py - fly, NH[w.he][1], T + (w.hx || 0), w.boss ? 14 : 5, w.boss ? 60 * sc : 34, .8); return; }
     if (xb) { g.save(); g.translate(px, py); g.rotate((w.f || 1) * (mv ? .05 + Math.sin(ph) * .03 : wind * -.13 + hitting * .1)); g.scale(mv ? 1 : 1 - Math.sin(ph) * .015 - wind * .08 + hitting * .09, mv ? 1 + Math.sin(ph * 2) * .03 : 1 + Math.sin(ph) * .035); g.translate(-px, -py); }
     draw(tone(s), w.x + w.kx, w.y + 2 - fly - (w.jz || 0) + bob, w.f);
@@ -3338,8 +3420,8 @@ function render() {
   if (W.T.glows) onFx(() => { g.globalCompositeOperation = 'lighter'; for (const [x, y, c, rr] of W.T.glows) if (inView(x, y + 40)) glowAt(x - cx, y - cy, rr * (1 + .18 * Math.sin(T * 2.6)), c, .55 + .15 * Math.sin(T * 3.1)); g.globalCompositeOperation = 'source-over'; });
   onFx(() => { naFx(cx, cy, night); sheetDraw(cx, cy); wfxDraw(cx, cy); });
   onFx(() => { for (const s of shots) if (s.delay <= 0 && (s.kind === 'fly' || s.kind === 'blade')) { const L = 64, ex = Math.cos(s.a), ey = Math.sin(s.a), X = s.x - cx, Y = s.y - cy, gr = g.createLinearGradient(X - ex * L, Y - ey * L, X, Y); // a streak of light behind each flying sword
-    gr.addColorStop(0, 'rgba(150,235,255,0)'); gr.addColorStop(1, 'rgba(210,250,255,.75)'); g.strokeStyle = gr; g.lineCap = 'round'; g.lineWidth = 5; g.beginPath(); g.moveTo(X - ex * L, Y - ey * L); g.lineTo(X, Y); g.stroke(); g.lineWidth = 1.5; g.strokeStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.moveTo(X - ex * L * .5, Y - ey * L * .5); g.lineTo(X, Y); g.stroke(); g.lineCap = 'butt'; }
-  for (const s of shots) if (s.delay <= 0 && s.kind === 'fly') { const sk = s.wep && (s.wep.startsWith('phien') || s.wep === 'amthi'), he = s.seen ? s.he : heMain(), c = sk ? skullOf(he || 'kim') : asHe(he, () => elShot(s.wep, he)); const SK = 1.7; /* flying swords, talismans and skulls drawn larger (Ahn 27/12: kiếm bắn ra quá nhỏ) */ if (sk) { g.drawImage(c, Math.round(s.x - c.width * SK / 2 - cx), Math.round(s.y - c.height * SK / 2 - cy), Math.round(c.width * SK), Math.round(c.height * SK)); continue; } g.save(); g.translate(Math.round(s.x - cx), Math.round(s.y - cy)); g.rotate(s.a + Math.PI / 2); g.scale(SK, SK); g.drawImage(c, -c.width / 2 | 0, -c.height / 2 | 0); g.restore(); }
+    const hc = (NH[s.seen ? s.he : heMain()] || ['', '#96ebff'])[1]; gr.addColorStop(0, hc + '00'); gr.addColorStop(1, hc + 'dd'); /* the element shows in the light, not as a wash over the blade */ g.strokeStyle = gr; g.lineCap = 'round'; g.lineWidth = 5; g.beginPath(); g.moveTo(X - ex * L, Y - ey * L); g.lineTo(X, Y); g.stroke(); g.lineWidth = 1.5; g.strokeStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.moveTo(X - ex * L * .5, Y - ey * L * .5); g.lineTo(X, Y); g.stroke(); g.lineCap = 'butt'; }
+  for (const s of shots) if (s.delay <= 0 && s.kind === 'fly') { const sk = s.wep && (s.wep.startsWith('phien') || s.wep === 'amthi'), he = s.seen ? s.he : heMain(), c = sk ? skullOf(he || 'kim') : asHe(he, () => MUC.on ? WV(s.wep) : elShot(s.wep, he)); const SK = 1.7; /* flying swords, talismans and skulls drawn larger (Ahn 27/12: kiếm bắn ra quá nhỏ) */ if (sk) { g.drawImage(c, Math.round(s.x - c.width * SK / 2 - cx), Math.round(s.y - c.height * SK / 2 - cy), Math.round(c.width * SK), Math.round(c.height * SK)); continue; } g.save(); g.translate(Math.round(s.x - cx), Math.round(s.y - cy)); g.rotate(s.a + Math.PI / 2 + (s.wep === 'g_loi' || s.wep === 'g_lien' ? T * 20 : 0)); /* the wheel and the parasol fly spinning */ g.scale(MUC.on ? 1.3 : SK, MUC.on ? 1.45 : SK); g.drawImage(c, -c.width / 2 | 0, -c.height / 2 | 0); g.restore(); }
   for (const s of shots) if (s.delay <= 0 && s.kind !== 'fire' && s.kind !== 'fly') { const c = s.kind === 'ice' ? ICE : BLADE; g.save(); g.translate(Math.round(s.x - cx), Math.round(s.y - cy)); g.rotate(s.a); g.drawImage(c, -c.width / 2 | 0, -c.height / 2 | 0); g.restore(); } });
   for (const m of motes) {
     m.y += (season === 'winter' ? 14 : season === 'summer' ? -3 : 10) * m.v / 60; m.x += Math.sin(T + m.p) * .15 + (season === 'autumn' ? .1 : 0);
@@ -3409,7 +3491,7 @@ function render() {
   for (const w of W.mon) if (!w.dead && !w.pvp && inView(w.x, w.y)) {
     const B = BEAST[w.k], fly = B && B.fly ? B.fly + Math.round(Math.sin(w.t * 3) * 3) : 0, sw = B ? B.w : 70, sh = B ? B.h : 46;
     const E = B ? B.eyes : [eyeOf(w.k, 4)];
-    for (const [ex, ey, col] of E) { const x = w.x + w.kx - sw / 2 + (w.f < 0 ? sw - 1 - ex : ex) + .5, y = w.y + 2 - fly - sh + ey + .5; p.glow(x, y, 6, hex(col), .25 + .45 * night); p.dot(x, y, hex('#ffffff'), .5 + .4 * night); }
+    for (const [ex, ey, col] of E) { const x = w.x + w.kx - sw / 2 + (w.f < 0 ? sw - 1 - ex : ex) + .5, y = w.y + 2 - fly - sh + ey + .5; p.glow(x, y, 7, hex('#ff2a14'), .45 + .12 * Math.sin(w.t * 4) + .4 * night); p.dot(x, y, hex('#ffe0b0'), .6 + .3 * night); /* red for all of them (Ahn 1/1/2027) */ }
   }
   if (W.T.fire && inView(W.T.fire[0], W.T.fire[1])) { const [fx, fy] = W.T.fire; p.glow(fx, fy - 4, 22, hex('#ff8a30'), .55); for (let k = 0; k < 7; k++) { const a = (T * 2.2 + k * .37) % 1; p.disc(fx + Math.sin(T * 7 + k * 2.1) * 2.5 * (1 - a), fy - a * 14, 3.2 * (1 - a) + .6, hex(a < .3 ? '#fff0a0' : a < .6 ? '#ffa030' : '#d8401a'), 1 - a * .7); } }
   // effects live in world space; shift them by the camera while they draw
@@ -3445,14 +3527,14 @@ function render() {
   label(document.getElementById('nm').textContent, hero.x, hero.y - hero.alt - 72 - lh, '#ffffff');
   if (S) { og.font = '600 11px "Be Vietnam Pro",system-ui'; label(rname(S.r, S.s) + (member() ? ' · ' + rankOf()[1] : ''), hero.x, hero.y - hero.alt - 62 - lh, '#f2d070'); og.font = '600 14px "Be Vietnam Pro",system-ui'; }
   overlayPlay(cx, cy);
-  for (const w of W.mon) if (!w.dead && !w.pvp && inView(w.x, w.y)) { const B = BEAST[w.k], bs = w.boss ? w.boss.sc : 1, ly = w.y - (B ? B.label * bs + (B.fly || 0) : 50 * bs); label((w.he ? `[${NH[w.he][0]}] ` : '') + (w.boss ? `${w.boss.title || 'Boss ' + (w.boss.tag || BOSS_TIER[w.boss.tier][0])} · ` : '') + w.n, w.x, ly - 11, w.boss ? w.boss.col || '#ff7a5a' : '#f6d27a'); og.font = '600 12px "Be Vietnam Pro",system-ui'; label('Yêu thú cấp ' + w.lv, w.x, ly, '#ff7a6a'); og.font = '600 14px "Be Vietnam Pro",system-ui'; og.fillStyle = '#120c08'; og.fillRect((w.x - 16 - cx) * K - 2, (ly + 3 - cy) * K, 32 * K + 4, 7); og.fillStyle = '#5ac04a'; og.fillRect((w.x - 16 - cx) * K, (ly + 3 - cy) * K + 2, 32 * K * w.hp, 3); }
+  for (const w of W.mon) if (!w.dead && !w.pvp && inView(w.x, w.y)) { const B = BEAST[w.k], bs = w.boss ? w.boss.sc : 1, ly = w.y - (B ? B.label * bs + (B.fly || 0) : 50 * bs); label((w.he ? `[${NH[w.he][0]}] ` : '') + (w.boss ? `${w.boss.title || 'Boss ' + (w.boss.tag || BOSS_TIER[w.boss.tier][0])} · ` : '') + w.n, w.x, ly - 11, w.boss ? w.boss.col || '#ff7a5a' : '#f6d27a'); og.font = '600 12px "Be Vietnam Pro",system-ui'; label((w.pvp || C2_CHIEF[w.k] ? 'Tu sĩ' : yaoGroup(w.k)) + ' cấp ' + w.lv, w.x, ly, '#ff7a6a'); og.font = '600 14px "Be Vietnam Pro",system-ui'; og.fillStyle = '#120c08'; og.fillRect((w.x - 16 - cx) * K - 2, (ly + 3 - cy) * K, 32 * K + 4, 7); og.fillStyle = '#5ac04a'; og.fillRect((w.x - 16 - cx) * K, (ly + 3 - cy) * K + 2, 32 * K * w.hp, 3); }
   const m = NPC[0];
   if (vil() && inView(m.x, m.y)) { og.fillStyle = '#f2c84a'; og.font = '900 24px "Be Vietnam Pro",system-ui'; og.strokeText('!', (m.x - cx) * K, (m.y - 70 - cy + Math.sin(T * 4) * 2) * K); og.fillText('!', (m.x - cx) * K, (m.y - 70 - cy + Math.sin(T * 4) * 2) * K); }
   const nn = nearAct();
   if (nn) { og.font = '600 14px "Be Vietnam Pro",system-ui'; const t = nn.t, w = og.measureText(t).width + 20, x = (nn.x - cx) * K, y = (nn.y - cy) * K; og.fillStyle = 'rgba(20,14,8,.85)'; og.fillRect(x - w / 2, y - 14, w, 22); og.strokeStyle = '#c8a060'; og.strokeRect(x - w / 2, y - 14, w, 22); og.fillStyle = '#fff3d6'; og.fillText(t, x, y + 2); og.strokeStyle = '#120c08'; }
   if (++miniN % 6 === 0) { const mm = document.getElementById('mini').getContext('2d'); mm.save(); // ten times a second is plenty for the small map mm.clearRect(0, 0, 200, 200);
   const sc = 240 / W.w, ox = 100 - hero.x * sc * 2.4, oy = 100 - hero.y * sc * 2.4;
-  mm.fillStyle = MUC.on ? '#d8c8a2' : '#0a080c'; mm.fillRect(0, 0, 200, 200); mm.imageSmoothingEnabled = false; mm.drawImage(MUC.on ? W.miniInk ||= amPaint(W.mini.width * 2.4 / W.w).cv : W.mini, ox, oy, W.mini.width * 2.4, W.mini.height * 2.4); mm.fillStyle = 'rgba(10,14,30,' + (night * .5) + ')'; mm.fillRect(0, 0, 200, 200);
+  mm.fillStyle = MUC.on ? '#d8c8a2' : '#0a080c'; mm.fillRect(0, 0, 200, 200); mm.imageSmoothingEnabled = false; mm.drawImage(MUC.on ? miniPaint(W) : W.mini, ox, oy, W.mini.width * 2.4, W.mini.height * 2.4); mm.fillStyle = 'rgba(10,14,30,' + (night * .5) + ')'; mm.fillRect(0, 0, 200, 200);
   for (const w of W.mon) { if (w.dead || w.pvp) continue; mm.fillStyle = '#ff5040'; mm.fillRect(ox + w.x * sc * 2.4 - 2, oy + w.y * sc * 2.4 - 2, 4, 4); }
   for (const n of W.npc) { mm.fillStyle = n.q ? '#ffd040' : '#e0e0c0'; mm.fillRect(ox + n.x * sc * 2.4 - 1.5, oy + n.y * sc * 2.4 - 1.5, 3, 3); }
   mm.fillStyle = '#ffffff'; mm.beginPath(); mm.arc(100, 100, 3.5, 0, 7); mm.fill();
@@ -3494,20 +3576,20 @@ function tick(now) { const dt = Math.min(.05, (now - last) / 1000); GAP = GAP * 
 // ---------- panels: avatars, frames, items, gallery ----------
 const AV = [['hero', 'Vô Danh'], ['scholar', 'Thư sinh'], ['disciple', 'Hiệp khách'], ['elder', 'Lão giả'], ['hunter', 'Thợ săn'], ['maiden', 'Tiểu thư'], ['nun', 'Đạo cô'], ['mother', 'Phụ nhân']];
 document.getElementById('avaBox').onclick = openInfo; document.getElementById('avaBox').style.cursor = 'pointer'; document.getElementById('avaBox').title = 'Thông tin nhân vật';
-const avaCv = document.getElementById('ava').getContext('2d'), drawAva = () => { avaCv.clearRect(0, 0, 240, 240); avaCv.drawImage(MUC.pic(tallAva(LOOK.player) || portrait('player'), 3), 0, 0, 240, 240); }, avas = document.getElementById('avas'), btns = [];
+const avaCv = document.getElementById('ava').getContext('2d'), drawAva = () => { avaCv.clearRect(0, 0, 240, 240); avaCv.drawImage(FACE.round(playerBust(LOOK.player)), 0, 0); }, avas = document.getElementById('avas'), btns = [];
 const setAva = (k, n) => { avaCv.clearRect(0, 0, 240, 240); avaCv.drawImage(MUC.pic(portrait(k), 3), 0, 0, 240, 240); btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); };
 for (const [k, n] of AV) { const b = document.createElement('button'); b.className = 'av'; b.dataset.k = k; const c = document.createElement('canvas'); c.width = c.height = 48; c.getContext('2d').drawImage(portrait(k), 0, 0); b.append(c, document.createElement('br'), n); b.onclick = () => setAva(k, n); btns.push(b); avas.append(b); }
 const FR = [['Gỗ mộc', '#8a6038', '#5c3c24'], ['Huy chương', '#d8b25a', '#7a5a1a'], ['Sen trắng', '#f0f0e8', '#c8c0d0']], frames = document.getElementById('frames');
 for (const [n, a, b2] of FR) { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { const s = document.getElementById('avaBox').style; s.setProperty('--frame', a); s.setProperty('--frame2', b2); document.querySelectorAll('.av canvas').forEach(c => c.style.setProperty('--frame', a)); }; frames.append(b); }
 const BAG = [['chest', 'Rương báu', 1], ['talisman', 'Bùa hộ thân', 9], ['crystal', 'Ngũ sắc tinh thạch', 3], ['iceshard', 'Băng phách', 12], ['jade', 'Bạch ngọc', 5], ['herb', 'Linh chi', 2], ['salve', 'Cao cầm máu', 6], ['stone', 'Linh thạch', 40]];
-const slot = (cvs, n, title) => { const d = document.createElement('div'); d.className = 'slot'; d.title = title; const c = document.createElement('canvas'); c.width = cvs.width; c.height = cvs.height; c.getContext('2d').drawImage(cvs, 0, 0); d.append(c); if (n > 1) d.insertAdjacentHTML('beforeend', `<i>${n}</i>`); return d; };
+const slot = (cvs, n, title) => { const d = document.createElement('div'); d.className = 'slot'; d.title = title; const c = document.createElement('canvas'); putPic(c, cvs); d.append(c); if (n > 1) d.insertAdjacentHTML('beforeend', `<i>${n}</i>`); return d; };
 const bag = document.getElementById('bag'); for (const [k, n, c] of BAG) bag.append(slot(['chest', 'talisman', 'crystal', 'iceshard', 'jade'].includes(k) ? icon2(k) : icon(k), c, n));
 const WEPS = [['hanying', 'Hàn Ảnh kiếm', '寒影劍', 'Thân kiếm đúc từ băng tinh ngàn năm. Mỗi nhát chém để lại một bóng kiếm lạnh buốt.', '#7ae8ff'], ['xichdiem', 'Xích Diễm đao', '赤焰刀', 'Lưỡi đao âm ỉ lửa đỏ. Vết chém còn cháy thêm vài nhịp thở.', '#ff8a3a'], ['loivan', 'Lôi Văn thương', '雷紋槍', 'Mũi thương khắc lôi văn. Đâm trúng thì sét dội xuống đầu kẻ địch.', '#b8a0ff'], ['phongvu', 'Phong Vũ phiến', '風羽扇', 'Quạt kết từ lông chim gió. Phẩy một cái, cuồng phong quét sạch trước mặt.', '#9ae8b0'], ['huyetvan', 'Huyết Văn kiếm', '血紋劍', 'Lưỡi kiếm khía răng cưa, uống máu càng nhiều càng đỏ.', '#ff3a3a'], ['bachngoc', 'Bạch Ngọc trọng kiếm', '白玉重劍', 'Kiếm rộng bản tạc từ bạch ngọc, chuôi dát vàng. Một nhát đẩy lùi cả đám.', '#ffe890'], ['quydau', 'Quỷ Đầu trượng', '鬼頭杖', 'Ba sọ người buộc trên cán gỗ âm, lửa quỷ xanh bắn ra theo ý chủ.', '#7aff6a']];
 const equip = (k, gl) => { hero.weapon = k; hero.wglow = gl; };
 const weps = document.getElementById('weps'); for (const [k, n, h, t, gl] of WEPS) { const d = document.createElement('div'); d.className = 'wep'; const sl = slot(weapon(k), 1, n); sl.style.setProperty('--g', gl); d.append(sl); d.insertAdjacentHTML('beforeend', `<div><h3>${n}</h3><em>${h}</em><p>${t}</p></div>`); const eb = document.createElement('button'); eb.textContent = 'Trang bị'; eb.onclick = () => { equip(k, gl); toast(`Đã trang bị ${n}.`); }; d.lastElementChild.append(eb); weps.append(d); }
 window.W_BEAST = (k, tint) => tint ? tinted(W_(k, 4), tint, .5) : W_(k, 4);
 // a robe for the encyclopedia: a plain figure in that outfit, or in a Hằng Hà rank robe
-const outfitFig = (i, rk) => { LOOK.cx = rk == null ? buildLook({ g: 'nam', hs: 0, hc: 0, robe: i }) : lookOf({ g: 'nam', hs: 0, hc: 0, robe: 0 }, 'hangnhac', rk); for (const k in pc) if (k.startsWith('cx')) delete pc[k]; return person('cx', 'stand', 0, 'front'); };
+const outfitFig = (i, rk) => { LOOK.cx = rk == null ? buildLook({ g: 'nam', hs: 0, hc: 0, robe: i }) : lookOf({ g: 'nam', hs: 0, hc: 0, robe: 0 }, 'hangnhac', rk); for (const k in pc) if (k.startsWith('cx')) delete pc[k]; return (rk == null && OUTFITS[i] && gearRobeIcon(OUTFITS[i][1])) || tallSprite(LOOK.cx, 'stand', 0, 'front') || person('cx', 'stand', 0, 'front'); };
 buildCodex(document.getElementById('codex'), { beastSprite: k => W_(k, 4), toast, equip, outfit: outfitFig });
 const ITEMS = [['chest', 'Rương báu', '120 linh thạch'], ['talisman', 'Bùa hộ thân', '12 linh thạch'], ['crystal', 'Ngũ sắc tinh thạch', '60 linh thạch'], ['iceshard', 'Băng phách', '18 linh thạch'], ['jade', 'Bạch ngọc', '40 linh thạch'], ['salve', 'Cao cầm máu', '5 linh thạch'], ['meat', 'Thịt lợn rừng', '5 linh thạch'], ['ingot', 'Tinh thiết', '15 linh thạch'], ['gourd', 'Rượu thuốc', '15 linh thạch'], ['hide', 'Da gấu', '20 linh thạch'], ['fang', 'Nanh sói vương', '25 linh thạch'], ['scale', 'Vảy thủy mãng', '30 linh thạch'], ['scroll', 'Mảnh cổ phương', '75 linh thạch'], ['herb', 'Linh chi', '8 linh thạch'], ['stone', 'Linh thạch thượng phẩm', '100 linh thạch']];
 const items = document.getElementById('items');

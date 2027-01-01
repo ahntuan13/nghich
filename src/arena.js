@@ -4,9 +4,9 @@
 const ARENA = (() => {
   const { sin, cos, PI, max, min } = Math, TAU = PI * 2, INK = '#22252b', h2 = (a, b = 1) => { const v = sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
   const LOOK = {
-    hangnhac: { sky: ['#5f9fc4', '#a9d3dc', '#e9efdc'], hill: ['#8dbac6', '#6fa3b2', '#4f8698'], cloud: ['#ffffff', '#cfe3ea', '#6f98a8'], stone: ['#e2dac2', '#c6bb9d', '#9c9176', '#5f5846'], run: ['#b4402e', '#7e261c'], gold: ['#ffe48a', '#d29a2c', '#7e5414'], rock: ['#9aa39a', '#6d776f', '#3f4845'] },
-    huyendao: { sky: ['#c07a3a', '#e9b868', '#fbe9b4'], hill: ['#dba866', '#c08a4c', '#9a6636'], cloud: ['#fffaf0', '#f3dcb0', '#a87c4c'], stone: ['#e6d3a4', '#ccb47e', '#a0874f', '#5e4c2c'], run: ['#1f7f78', '#11504e'], gold: ['#ffe48a', '#d29a2c', '#7e5414'], rock: ['#ae9670', '#7d6846', '#473a28'] },
-    thiam: { sky: ['#2c1f56', '#6a4a9c', '#c49ad0'], hill: ['#8a66b4', '#5f4390', '#3d2a68'], cloud: ['#f1e2f8', '#b999d2', '#5a3f86'], stone: ['#b9abca', '#9485ac', '#6b5c86', '#372c50'], run: ['#5a2a8c', '#33155a'], gold: ['#b8ffd8', '#3cc488', '#14603c'], rock: ['#7f6f9c', '#54466f', '#2a2040'] } };
+    hangnhac: { sky: ['#6f7a7c', '#a5aaa2', '#d6d0bd'], hill: ['#8f9690', '#6c7471', '#474e4e'], cloud: ['#e9e5da', '#b9b8b0', '#63666a'], stone: ['#a09c90', '#878378', '#6a675f', '#33312e'], run: ['#b4402e', '#7e261c'], gold: ['#ffe48a', '#d29a2c', '#7e5414'], rock: ['#9aa39a', '#6d776f', '#3f4845'] },
+    huyendao: { sky: ['#7d5f45', '#b8996c', '#e3d0a0'], hill: ['#a88c64', '#806748', '#564530'], cloud: ['#f0e6d0', '#c9b591', '#75634a'], stone: ['#ada084', '#91846a', '#726751', '#383025'], run: ['#1f7f78', '#11504e'], gold: ['#ffe48a', '#d29a2c', '#7e5414'], rock: ['#ae9670', '#7d6846', '#473a28'] },
+    thiam: { sky: ['#2c1f56', '#6a4a9c', '#c49ad0'], hill: ['#8a66b4', '#5f4390', '#3d2a68'], cloud: ['#f1e2f8', '#b999d2', '#5a3f86'], stone: ['#948da0', '#797286', '#5b556a', '#2a2634'], run: ['#5a2a8c', '#33155a'], gold: ['#b8ffd8', '#3cc488', '#14603c'], rock: ['#7f6f9c', '#54466f', '#2a2040'] } };
   const path = (g, P, close) => { g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); if (close) g.closePath(); };
   const poly = (g, P, f, ln = INK, w = 1.2) => { path(g, P, 1); if (f) { g.fillStyle = f; g.fill(); } if (ln) { g.strokeStyle = ln; g.lineWidth = w; g.stroke(); } };
   const line = (g, P, c, w = 1) => { path(g, P); g.strokeStyle = c; g.lineWidth = w; g.stroke(); };

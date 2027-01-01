@@ -13,4 +13,4 @@ function folk(n) {
   if (!LOOK[k]) LOOK[k] = { ...L, head: h, body: FOLK_BODY[n.who] || FOLK_BODY[h] || HEAD_BODY[h] || 'robe', long: FOLK_LONG.has(h) ? 1 : 0, hair: h === 'hermit' ? 'silver' : 'black', dye: false, gear: L.gear || (n.who === 'linhgac' ? IRON_ARMOUR : n.who === 'thanhchu' ? GOLD_ARMOUR : null) };
   return k;
 }
-const faceMood = t => /ha ha|haha|đa tạ|cảm ơn|chúc mừng|tốt lắm|giỏi|khá lắm|mừng|hay lắm|vui/i.test(t) ? 1 : /hừ|cút|láo|to gan|dám|chết|nguy|cẩn thận|chạy mau|giặc|yêu quái/i.test(t) ? 2 : 0;
+const faceMood = t => /ha ha|haha|đa tạ|cảm ơn|chúc mừng|tốt lắm|giỏi|khá lắm|mừng|hay lắm|vui/i.test(t) ? 1 : /hừ|cút|láo|to gan|dám|chết|nguy|cẩn thận|chạy mau|giặc|yêu quái/i.test(t) ? 2 : /khóc|hu hu|than ôi|buồn|khổ thay|thương thay|đau lòng|tiếc/i.test(t) ? 3 : /ô kìa|trời ơi|thật ư|thật sao|cái gì|không ngờ|lạ thật/i.test(t) ? 4 : 0;

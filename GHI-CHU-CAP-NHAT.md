@@ -135,6 +135,42 @@ File thiếu hình Huyết Kích, Linh Tiên, Phá Giới Đao (đang vẽ tạm
 - Màn đen (31/12): PR 21 giữ nền đất, nhà, cây sẵn ở cỡ màn hình và vẽ ô đất từng dải qua WebGL; trên máy Ahn (Edge) card đồ họa bị lỗi liên tục, mọi hình thành đen. Đã trả `hd.js`, `ink.js` về như trước PR 21. Đừng giữ thêm nhiều canvas lớn hay đổi cỡ canvas WebGL mỗi khung hình; thử trên Chromium có GPU (swiftshader) và kill tiến trình gpu.
 - Hình vũ khí (`src/items2.js`): `reach()` đo hình vẽ, `fit()` thu cho vừa khung, nên vũ khí mới không cần tự canh cỡ, không bị cắt góc. Bùa chỉ có một lá.
 
+## Quái theo nhóm, nam nữ khác nhau, hết hình pixel, 1/1/2027 (Ahn góp ý lần 4)
+
+- `src/yao.js`: 13 họ quái mới (rết, rùa Huyền Vũ, nhện, bọ cạp, trùng bầy, cự ngạc, dị điểu, ma vật, oán linh, giáp linh, khôi lỗi, lão quái, hải quái). Nạp sau `brute.js`, gọi `BRUTE.add(họ, loài, cao, khung)`. Thêm một con: thêm một dòng vào bảng `K`.
+- `YAO_GROUPS` / `yaoGroup(k)`: nhóm của từng con (Yêu thú, Hung thú viễn cổ, Ma vật, Khôi lỗi, Oán linh, Lão quái). Nhãn trên đầu quái và bách khoa đọc từ đây.
+- Mã quái (`nh_*`, `vm_*`, `lt_*`...) giữ nguyên, chỉ đổi tên hiện ra và cỡ khung ở `nguhanh.js`, `ch2.js`.
+- Boss mới: `b_laohuyet` (Mộ Địa Âm Phiến, cấp 17), `b_laokiem` (Cổ Thần Chi Địa, cấp 23). Tinh Anh Loạn Tinh và Động Hỏa Thú tầng 2 là lão quái.
+- Nam nữ: `face.js` (`hero*`, `heroine*`) và `figure.js`. `FACE.round` là avatar tròn.
+- `miniPaint`: bản đồ nhỏ vẽ từ hình mới, mỗi lượt tối đa vài ms. Bách khoa dùng `gearRobeIcon` cho áo.
+- Ảnh avatar và ArtStation Ahn gửi có bản quyền: chỉ học kiểu, không có file nào trong repo.
+
+## Vật phẩm, trang phục, chân dung, vòng xoáy chiêu, 1/1/2027 (Ahn góp ý lần 3)
+
+Theo 7 ảnh mẫu và các gói itch.io Ahn gửi. Chỉ học nét: các gói đó cấm phát lại file nên không có file nào trong repo.
+
+- `putPic(c, src)` (`ink.js`): đặt hình lên canvas của bảng thì gọi hàm này. Nó vẽ lại hình ở cỡ lớn và cho hình đầy ô. Trước đó túi đồ chép hình nhỏ rồi phóng to nên rỗ như pixel.
+- `ETCH.finish(..., { wash })`: lớp màu nước (loang, đọng ở mép). Vũ khí chỉ dùng `.3`, vì cao hơn thì lưỡi mảnh ngả nâu hết.
+- `items2.js`: đan trong hộp gỗ, bình nút đỏ, bùa giấy vàng, thẻ tre buộc dây, gương bát quái, ngọc trên mây, áo dài tay rộng. `drop()` trong `etch.js` là tua đỏ hạt ngọc. Vẽ đè `WEP` xong phải gọi `WEP_FRESH()` để đo lại cỡ.
+- `face.js`: mặt quay ba phần tư, mắt hẹp, tóc mai. `aged()` phủ lên CẢ canvas, nên chân dung phải vẽ trên canvas riêng (xem cảnh cuối ở `film.js`).
+- `strokes.js`: `swirl` là vòng xoáy trong vòng trận; `blow` là vết nổ theo hệ, hệ lấy từ màu (`elOf`).
+
+## Hổ, mắt đỏ, vũ khí mỗi món một dáng, đại trận, 1/1/2027 (Ahn góp ý lần 2)
+
+- **Hổ**: họ hình mới `bigcat` trong `src/brute.js` (dáng theo tranh hổ mực ở bảo tàng Met, hết bản quyền): lưng cong, đầu thấp, vằn là từng chùm lông. Quái mới `ho` "Sơn hổ" ở Bãi gấu tây (6 gấu, 5 hổ, trước là 8 gấu); không có ảnh pixel riêng, khi tắt `ink.js` thì dùng ảnh Bạch hổ. Đầu sói và gấu vẽ lại, há miệng khi đánh.
+- **Mắt đỏ**: mọi quái gọi `eye()` đều có mắt đỏ. Mắt được ghi lại lúc vẽ rồi thắp lại sau lớp mực (`relit`, qua `etch.over`), nếu không lớp mực làm mờ. Phần động là `BRUTE.gaze` (chớp, kéo vệt khi vồ). Muốn quái mới có mắt đỏ chỉ cần gọi `eye()`.
+- **Vũ khí**: `over` trong `src/etch.js`, mỗi món một dáng. Bốn món đổi loại để bớt kiếm, **mã giữ nguyên** nên bản lưu không đổi: `xichdong` Xích Đồng câu, `huyenthiet` Huyền Thiết giản, `g_loi` Tử Tiêu Lôi Luân, `g_lien` Thanh Liên Tán. Chỉ số và giá không đổi. Luân và tán xoay khi bay.
+- **Chiêu**: 9 trận lớn `tr-*` và một kiếm quang `dt-kiem` trong `src/strokes.js`; `wskShow` vẽ chúng một hình to theo tầm chiêu thay vì nhiều hình nhỏ. 22 bí tịch dùng (cột 8 của `WSK`). Màu theo hệ. Nút chiêu cũng lấy màu theo hệ.
+- **Sửa lỗi**: trong `castWep` một ghi chú `//` nuốt mất phần sau của dòng, nên dùng bí tịch không có động tác ra chiêu, không quay mặt về quái và người chơi khác không thấy chiêu. Đã tách dòng.
+
+## Nét mực khắc, góc nhìn gần, bảng giấy, 1/1/2027 (theo ảnh và 3 clip của Ahn)
+- `src/etch.js` (`ETCH`): mọi hình đi qua `painted()` của `hd.js` được phủ thêm nét cọ khô, viền mực đậm, lông thú. Hình giữ sẵn nên không tốn mỗi khung hình. `WEP_ART` trong file này vẽ lại 22 vũ khí; vũ khí mới thêm một dòng `[độ dài, hàm vẽ]`. Đổi độ đậm của một hình: thuộc tính `etch` trong `hdp`.
+- Ảnh mẫu có dấu của tác giả 没用的阿生: chỉ học nét, không chép hình.
+- `src/strokes.js`: ánh sáng không có viền đen (`INK` chỉ còn là bóng mờ). Dùng `ball()` đóng dấu thay vì tạo gradient mới cho từng cụm khói. Vòng trận là `circle()`, tia nổ là `burst()`.
+- Góc nhìn: `setView(...)` trong `src/index.html`, số nhỏ hơn là gần hơn. Võ đài nay cũng đi theo nhân vật.
+- Nền đất: `tile()` trong `hd.js` phủ màu giấy; hang và võ đài phủ ít hơn.
+- Giao diện: cả lớp áo nằm trong `<style id="skin">` ở `src/index.html`. Màn hình thấp hơn 640 thì mọi thứ trên mặt thu nhỏ cùng nhau qua biến `--z`.
+
 ## Nhạc nền, 31/12
 - Sáu bài mp3 trong `src/audio/`: `menu` (màn hình chính), `walk` (các bản đồ còn lại), `battle` (đánh nhau), `epic` (đột phá, thiên kiếp), `cave` (hang), `surf` (vùng thôn, bản đồ đầu tiên). `mood()` trong `src/index.html` chọn bài.
 - Thay bài: chép đè file cùng tên, sửa độ dài vòng lặp (giây) trong `LEN` ở `src/audio.js`, ghi nguồn vào `src/license.txt` và `LICENSE.txt`. Repo công khai nên chỉ dùng nhạc CC0 hoặc CC BY.

@@ -93,14 +93,14 @@ const PL = (() => {
     const a = 1 - k, r = big * (.25 + .75 * Math.sqrt(k)); g.save(); g.globalCompositeOperation = 'lighter';
     g.strokeStyle = col; for (const [lw, al, q] of [[7 * a + 1, .3, 1], [2, .9, 1], [1.5, .5, .68]]) { g.lineWidth = lw; g.globalAlpha = al * a; g.beginPath(); g.ellipse(x, y, r * q, r * q * .42, 0, 0, 7); g.stroke(); }
     for (let i = 0; i < 16; i++) { const t = i * .393 + rnd(i, 4), v = .5 + rnd(i, 7) * .6, px = x + Math.cos(t) * r * v, py = y + Math.sin(t) * r * v * .42 - Math.sin(k * 3.14) * (18 + rnd(i, 2) * 34), s = a > .5 ? 3 : 2;
-      g.globalAlpha = a; g.fillStyle = i % 3 ? col : '#ffffff'; g.fillRect(Math.round(px), Math.round(py), s, s); }
+      g.globalAlpha = a; g.fillStyle = i % 3 ? col : '#ffffff'; g.beginPath(); g.arc(px, py, s * .5, 0, 7); g.fill(); }
     g.restore();
   }
 
   // qi rising round a body: beasts by their element, cultivators more the higher their realm
   function qi(g, x, y, col, T, n, tall, a) { if (MUC.on) a *= .4; /* in ink full strength would blot the robe */
     g.save(); g.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < n; i++) { const u = (T * (.35 + i % 3 * .08) + i / n) % 1, s = Math.sin(i * 2.4 + T * 1.3) * (17 + i % 4 * 3), X = Math.round(x + s), Y = Math.round(y - 2 - u * tall), k = a * Math.sin(u * 3.14); g.fillStyle = col; g.globalAlpha = k * .6; g.fillRect(X - 1, Y - 1, 4, 4); g.fillRect(X, Y + 3, 2, 5); g.globalAlpha = k; g.fillStyle = '#ffffff'; g.fillRect(X, Y, 2, 2); } // a mote, its halo, its tail
+    for (let i = 0; i < n; i++) { const u = (T * (.35 + i % 3 * .08) + i / n) % 1, s = Math.sin(i * 2.4 + T * 1.3) * (17 + i % 4 * 3), X = Math.round(x + s), Y = Math.round(y - 2 - u * tall), k = a * Math.sin(u * 3.14); g.fillStyle = col; g.globalAlpha = k * .5; g.beginPath(); g.moveTo(X - 1.5, Y); g.arc(X, Y, 1.5, Math.PI, 0); g.lineTo(X, Y + 9); g.fill(); g.globalAlpha = k; g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X, Y, .8, 0, 7); g.fill(); } // a mote, its halo, its tail
     g.restore();
   }
   return { ground, figure, tone, king, sky, lightOf, burst, qi };

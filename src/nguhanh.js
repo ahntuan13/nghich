@@ -8,16 +8,16 @@ const NH_HP = lv => Math.round(beastHp(lvPow(12)) * lvPow(lv) / lvPow(12)), NH_K
 
 // id, element, cấp, ground, art, common beast, king, [frame w, h] of the common beast, of the king
 const NH_ROWS = [
-  ['nh_moc', 'moc', 13, 'Thanh Mộc Thụ Quật', 'nh_moc', 'Thụ giáp yêu', 'Thanh Mộc Thụ Vương', [56, 58], [76, 112]],
-  ['nh_thuy', 'thuy', 13, 'Hàn Tuyền Bích Động', 'nh_thuy', 'Hàn giác ma', 'Hàn Tuyền Ngưu Vương', [38, 58], [79, 112]],
-  ['nh_hoa', 'hoa', 13, 'Xích Viêm Dung Quật', 'nh_hoa', 'Viêm ma binh', 'Xích Viêm Ma Vương', [46, 58], [73, 112]],
-  ['nh_kim', 'kim', 13, 'Canh Kim Kiếm Trủng', 'nh_kim', 'Kiếm cốt binh', 'Canh Kim Cốt Vương', [47, 58], [73, 112]],
-  ['nh_tho', 'tho', 13, 'Huyền Thổ Trấn Nhai', 'nh_tho', 'Thạch giáp man', 'Huyền Thổ Cự Vương', [51, 58], [127, 112]],
+  ['nh_moc', 'moc', 13, 'Thanh Mộc Thụ Quật', 'nh_moc', 'Mộc khôi lỗi', 'Thanh Mộc Thụ Vương', [56, 58], [76, 112]],
+  ['nh_thuy', 'thuy', 13, 'Hàn Tuyền Bích Động', 'nh_thuy', 'Hàn giáp quy', 'Hàn Tuyền Huyền Quy Vương', [66, 46], [128, 92]],
+  ['nh_hoa', 'hoa', 13, 'Xích Viêm Dung Quật', 'nh_hoa', 'Tất Phương', 'Xích Viêm Tất Phương Vương', [46, 58], [73, 112]],
+  ['nh_kim', 'kim', 13, 'Canh Kim Kiếm Trủng', 'nh_kim', 'Oán giáp binh', 'Canh Kim Quỷ Tướng', [47, 58], [73, 112]],
+  ['nh_tho', 'tho', 13, 'Huyền Thổ Trấn Nhai', 'nh_tho', 'Thạch khôi lỗi', 'Huyền Thổ Khôi Lỗi Vương', [51, 58], [127, 112]],
   ['vm_moc', 'moc', 14, 'Thanh Mộc Cổ Quật', 'vm_moc', 'Thanh phong lang', 'Thanh Mộc Lang Vương', [67, 42], [132, 84]],
-  ['vm_thuy', 'thuy', 14, 'Hàn Tuyền Giao Đàm', 'vm_thuy', 'Giao binh', 'Hàn Đàm Giao Vương', [60, 58], [111, 112]],
-  ['vm_hoa', 'hoa', 14, 'Xích Viêm Liệt Đàn', 'vm_hoa', 'Xích hà yêu', 'Liệt Đàn Hà Vương', [60, 58], [78, 112]],
-  ['vm_kim', 'kim', 14, 'Canh Kim Cốt Trủng', 'vm_kim', 'Kim nha thử', 'Canh Kim Thử Vương', [53, 58], [101, 112]],
-  ['vm_tho', 'tho', 14, 'Huyền Thổ Trấn Mạch', 'vm_tho', 'Thiết tê binh', 'Trấn Mạch Tê Vương', [69, 58], [70, 112]],
+  ['vm_thuy', 'thuy', 14, 'Hàn Tuyền Giao Đàm', 'vm_thuy', 'Hàn đàm ngạc', 'Hàn Đàm Cự Ngạc', [84, 34], [150, 64]],
+  ['vm_hoa', 'hoa', 14, 'Xích Viêm Liệt Đàn', 'vm_hoa', 'Xích viêm ngô công', 'Liệt Đàn Ngô Công Vương', [70, 52], [130, 100]],
+  ['vm_kim', 'kim', 14, 'Canh Kim Cốt Trủng', 'vm_kim', 'Phệ kim trùng', 'Phệ Kim Trùng Mẫu', [53, 58], [101, 112]],
+  ['vm_tho', 'tho', 14, 'Huyền Thổ Trấn Mạch', 'vm_tho', 'Thiết giáp tê', 'Trấn Mạch Tê Vương', [69, 50], [130, 96]],
 ];
 
 // how each element's ground looks: the map options of FIELD (index.html)

@@ -3,9 +3,9 @@
 'use strict';
 // id: common beasts, king and elite [art, name, frame w, h, element, floats]. The frame sizes are those of tools/ch2/beasts.py
 const C2_BEASTS = {
-  hoadong2: { mob: [['hc_cot', 'Hỏa cốt thú', 132, 92, 'hoa'], ['hc_bung', 'Dung nham quái', 136, 108, 'hoa'], ['hc_thach', 'Hỏa thạch nhân', 120, 78, 'tho']], king: ['hc_v', 'Phần Thiên Hỏa Vương', 196, 166, 'hoa', 4], elite: ['hc_t', 'Viêm Giác Cự Ma', 236, 184, 'hoa'] },
-  loantinh: { mob: [['lt_ngu', 'Đăng ngư nhân', 116, 100, 'thuy'], ['lt_muc', 'Ma mực tinh', 120, 100, 'thuy'], ['lt_sao', 'Hải tinh binh', 140, 92, 'tho']], king: ['lt_v', 'Lam Tinh Giải Vương', 220, 146, 'thuy'], elite: ['lt_t', 'Triều Sinh Hải Thần', 204, 166, 'thuy'] },
-  cothan: { mob: [['ct_thi', 'Cổ thi', 112, 104, 'moc'], ['ct_mat', 'Bách nhãn ma', 124, 98, 'hoa', 6], ['ct_tram', 'Hắc tinh nhãn', 140, 92, 'kim', 6]], king: ['ct_v', 'Cổ Thần Thủ Vương', 200, 188, 'tho'], elite: ['ct_t', 'U Minh Quỷ Tướng', 200, 162, 'kim'] },
+  hoadong2: { mob: [['hc_cot', 'Hỏa cốt thú', 132, 92, 'hoa'], ['hc_bung', 'Dung nham quái', 136, 108, 'hoa'], ['hc_thach', 'Hỏa thạch nhân', 120, 78, 'tho']], king: ['hc_v', 'Phần Thiên Hỏa Vương', 196, 166, 'hoa', 4], elite: ['hc_t', 'Viêm Giác Lão Ma', 236, 184, 'hoa'] },
+  loantinh: { mob: [['lt_ngu', 'Đăng ngư nhân', 116, 100, 'thuy'], ['lt_muc', 'Ma mực tinh', 120, 100, 'thuy'], ['lt_sao', 'Hàn hải giao', 140, 92, 'tho']], king: ['lt_v', 'Lam Tinh Giải Vương', 220, 146, 'thuy'], elite: ['lt_t', 'Triều Sinh Lão Tổ', 204, 166, 'thuy'] },
+  cothan: { mob: [['ct_thi', 'Cổ thi', 112, 104, 'moc'], ['ct_mat', 'Bách nhãn ma', 124, 98, 'hoa', 6], ['ct_tram', 'Hắc sát ma', 140, 92, 'kim', 6]], king: ['ct_v', 'Cổ Thần Thủ Vương', 200, 188, 'tho'], elite: ['ct_t', 'U Minh Quỷ Tướng', 200, 162, 'kim'] },
 };
 // how rich each ground is: tp, linh thạch trung phẩm against a plain beast's; core, the yêu đan of its realm and how often a common beast leaves one;
 // weapons and robes fall by their colour (loot.js)
@@ -58,6 +58,7 @@ BOSSES.push(
   ['e_lt', 'lt_t', C2_BEASTS.loantinh.elite[1], 20, 'loantinh', 0, 0, 1, [['yeudan4', 1], ['tuyetnam', .5], ['tp_thaihu', .1], ['tiloi3', .1]], 3],
   ['b_ct', 'ct_v', C2_BEASTS.cothan.king[1], 21, 'cothan', 0, 0, 1, [['tuyetnam', .5], ['tp_kimcang', .08], ['huyenvu3', .05]], 2],
   ['e_ct', 'ct_t', C2_BEASTS.cothan.elite[1], 22, 'cothan', 0, 0, 1, [['tuyetnam', .5], ['tp_thaihu', .12], ['huyenvu3', .1], ['robe_tu', .1]], 3],
+  ['b_laokiem', 'laokiem', 'Vô Danh Kiếm Tẩu', 23, 'cothan', 0, 0, 1.6, [['yeudan4', 1], ['tuyetnam', .5], ['tp_thaihu', .12], ['robe_tu', .1]], 3], // lão quái: an old swordsman, the hardest thing in the chapter
   ['b_hoaquoc', 'c2_hoa', 'Chưởng môn Hỏa Quốc', 17, 'hoaquoc', 0, 0, 1, [['anhnguyen', 1], ['tp_tunguyen', .1]], 2],
   ['b_dauta', 'c2_ta', 'Chưởng môn Đấu Tà', 21, 'dauta', 0, 0, 1, [['hoathanlenh', 1], ['tp_thaihu', .1]], 2]);
 
@@ -165,8 +166,8 @@ function c2Map(id, E) {
   // the beasts, all over the open ground but not by the way in; the king on his place; the elite waits unseen (c2Lure)
   const mon = [], spot = () => { for (let n = 0; n < 800; n++) { const [x, y] = pt(); if (clear(x, y) && Math.hypot(x - EX[0], y - EX[1]) > 300) return [x, y]; } return M.king; };
   for (const [k, n, nm] of F.mon) for (let j = 0; j < n; j++) { const [x, y] = spot(), o = E.MON(k, x, y, nm); o.lv = F.lv; o.max = F.hp; mon.push(o); }
-  for (const b0 of BOSSES.filter(b => b[4] === id)) { const b = b0.slice(), el = b[0][0] === 'e', ch = C2_CHIEF[b[1]]; [b[5], b[6]] = el ? spot() : M.king; const o = E.BOSS_MON(b);
-    o.max = Math.round((ch ? NH_HP(b[3]) * C2_HP.chief : F.hp * C2_HP[el ? 'elite' : 'king'])); o.boss.title = ch ? ch.title : el ? 'Tinh Anh' : 'Quái Vương'; if (ch) { o.look = b[1]; o.boss.back = ch.back; o.boss.tp = ch.tp; } if (el) { o.dead = 1e9; o.boss.lure = 1; } mon.push(o); }
+  for (const b0 of BOSSES.filter(b => b[4] === id)) { const b = b0.slice(), el = b[0][0] === 'e', ch = C2_CHIEF[b[1]], old = b[9] === 3 && !el; [b[5], b[6]] = el || old ? spot() : M.king; const o = E.BOSS_MON(b);
+    o.max = Math.round((ch ? NH_HP(b[3]) * C2_HP.chief : F.hp * C2_HP[el || old ? 'elite' : 'king'])); o.boss.title = ch ? ch.title : el ? 'Tinh Anh' : old ? 'Lão quái' : 'Quái Vương'; if (ch) { o.look = b[1]; o.boss.back = ch.back; o.boss.tp = ch.tp; } if (el) { o.dead = 1e9; o.boss.lure = 1; } mon.push(o); }
   const bins = new Map(); for (const p of P) { const k = (p[1] >> 8) + ',' + (p[2] >> 8); (bins.get(k) || bins.set(k, []).get(k)).push(p); }
   const mini = document.createElement('canvas'); mini.width = 240; mini.height = Math.round(240 * h / w); PL.ground(cv, block, P, s, false); mini.getContext('2d').drawImage(cv, 0, 0, mini.width, mini.height);
   T.glint = M.liq === LAVA_R ? [] : E.glintsOn(w, h, (x, y) => blk(x, y) === 2);
