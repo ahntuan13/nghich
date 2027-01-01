@@ -81,7 +81,7 @@ CX_WEP.push(
   ['phienthuong', 'Phiên vải', 'Phàm phẩm', 'Hồn phiên', 190, '5 đòn/giây', 'Phiên vải xám cán gỗ, chưa nhốt hồn nào.', 'Âm Phiến Phái phát khi nhập môn.', '#a8b0b8'],
   // the sect smiths' wares: each sect sells its own kind of weapon, coloured by how hard it hits: green, blue, purple
   ['thanhcuong', 'Thanh Cương kiếm', 'Phàm phẩm', 'Phi kiếm', 210, '5 đòn/giây', 'Kiếm thép xanh, rẻ nhất ở Binh Khí Các.', 'Binh Khí Các của Hằng Hà, 300 bạc.', '#7ad070'],
-  ['xichdong', 'Xích Đồng câu', 'Linh phẩm', 'Phi câu', 210, '5 đòn/giây', 'Móc câu đồng đỏ tôi lửa, trăng khuyết che tay, mạnh hơn Thanh Cương.', 'Binh Khí Các của Hằng Hà, 500 bạc.', '#7aaaff'],
+  ['xichdong', 'Xích Đồng cung', 'Linh phẩm', 'Linh cung', 210, '5 đòn/giây', 'Cung đồng đỏ cánh lửa, tên bắn ra kéo theo lửa, mạnh hơn Thanh Cương.', 'Binh Khí Các của Hằng Hà, 500 bạc.', '#7aaaff'],
   ['huyenthiet', 'Huyền Thiết giản', 'Linh phẩm', 'Giản', 220, '5 đòn/giây', 'Roi sắt bảy đốt, không lưỡi, nặng tay. Mạnh nhất trong ba món.', 'Binh Khí Các của Hằng Hà, 700 bạc.', '#a87ae0'],
   ['thapluc', 'Thanh Mộc phù', 'Phàm phẩm', 'Phù lục', 200, '5 đòn/giây', 'Bùa giấy mực lục, nổ ra dây leo trói chân kẻ địch.', 'Thợ rèn Huyệt Phù Phái, 300 bạc.', '#7ad070'],
   ['thaplam', 'Lam Thủy phù', 'Linh phẩm', 'Phù lục', 200, '5 đòn/giây', 'Bùa giấy mực lam, nổ thành vòng nước lạnh buốt.', 'Thợ rèn Huyệt Phù Phái, 500 bạc.', '#7aaaff'],
