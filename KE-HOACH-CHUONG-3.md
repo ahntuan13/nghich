@@ -169,3 +169,32 @@ Quy tắc tránh đụng nhau:
 - Không sửa tay `index.html` ở gốc; gộp xong thì build lại từ `src/`.
 - Nhiệm vụ mới chỉ thêm vào cuối `QUESTS`. Hai PR cùng thêm nhiệm vụ thì PR gộp sau phải xếp nhiệm vụ của mình sau nhiệm vụ của PR trước, không đổi thứ tự cái đã gộp.
 - Đổi luật Firebase thì Ahn phải dán tay vào Firebase Console trước khi gộp.
+
+### Đã phân công (Ahn chốt 1/1/2027)
+
+- **Người cùng làm: đợt 1** (`src/ch3.js`).
+- **Claude (project của Ahn): vẽ hình**, rồi nhận một trong hai phụ bản sau đợt 1.
+
+Để hai bên khớp nhau, mã và tên dưới đây là cố định (Claude đặt, Ahn cho phép). Hình nằm ở `img/xp/<mã>.png` giống chương II; `src/ch3.js` cứ dùng mã này, hình chưa có thì game vẫn chạy.
+
+| Mã | Tên | Bậc | Hệ | Nơi |
+| --- | --- | --- | --- | --- |
+| `sq_giao` | Vân hải giao | Quái thường | thuy | Sở Quốc |
+| `sq_phong` | Độc vân phong | Quái thường | moc | Sở Quốc |
+| `sq_hon` | Sở miếu du hồn | Quái thường | kim | Sở Quốc |
+| `sq_v` | Vân Hải Giao Vương | Quái Vương | thuy | Sở Quốc |
+| `sq_t` | Sở Cung Lão Quỷ | Tinh Anh | kim | Sở Quốc |
+| `tv_hung` | Tuyết vực bạo hùng | Quái thường | thuy | Tuyết Vực |
+| `tv_lang` | Băng nguyên lang | Quái thường | thuy | Tuyết Vực |
+| `tv_hon` | Hàn băng oán linh | Quái thường | kim | Tuyết Vực |
+| `tv_v` | Tuyết Mãng Vương | Quái Vương | thuy | Tuyết Vực |
+| `tv_t` | Băng Phách Lão Tổ | Tinh Anh | thuy | Tuyết Vực |
+| `um_quy` | Quỷ Sai Tuần Tra | Quái phụ bản | kim | U Minh Sở Miếu |
+| `um_amve` | Âm Vệ Hộ Môn | Tinh Anh | kim | U Minh Sở Miếu |
+| `um_phan` | Phán Quan Bùa Giấy | Tinh Anh | hoa | U Minh Sở Miếu |
+| `um_boss` | Sở Vương Chấp Niệm | Boss phụ bản | kim | U Minh Sở Miếu |
+| `hb_soi` | Sói tuyết | Quái phụ bản | thuy | Hàn Uyên Băng Cốc |
+| `hb_lang` | Phong Lang Vệ Trưởng | Tinh Anh | thuy | Hàn Uyên Băng Cốc |
+| `hb_khoi` | Băng Giáp Khôi Lỗi | Tinh Anh | tho | Hàn Uyên Băng Cốc |
+| `hb_boss` | Hàn Uyên Băng Hoàng | Boss phụ bản | thuy | Hàn Uyên Băng Cốc |
+| `nonden` | Người Bí Ẩn Đội Nón Đen | NPC | | Sở Quốc, Tuyết Vực |
