@@ -1,6 +1,7 @@
 # Ghi chú cập nhật NGHỊCH
 
 ## Chương IV: Chu Tước, 2/1/2027 (đã lên main)
+- Vấn Đỉnh khóa tới chương V: `breakTo()` trong `index.html` không cho đột phá qua cảnh giới `GEAR_OPEN` (nâng số đó là mở). Trước khi khóa, gom Vật phẩm tiên môn từ việc đấu lại tông là lên được Vấn Đỉnh dù chưa có nội dung.
 - File mới: `src/ch4.js`, nạp ngay sau `ch3night.js`. Bốn map (`chutuocquoc`, `chutuocson`, `chutuocmo`, `loidien`), ba võ đài tông (`vd_c4_*`), hai phụ bản, thợ rèn ghép mảnh, tám nhiệm vụ nối cuối `QUESTS` (`c4_ct` tới `c4_vm`).
 - `GEAR_OPEN = 6`: mở đồ Anh Biến. Đồ mới: áo `OUTFITS[31]`, `[32]`; vũ khí `g_chutuoc`, `g_loithuong`.
 - Sửa chỗ dùng chung: `index.html` (đấu võ đài của tông), `ch3.js` (phụ bản chương sau tự chạy `D.run`), `tranh.js`, `tranhdong.js`, `tranhxuong.js` (`TRANH_SAME`: ba quái mới mặc tranh bull, bat, frost), `yao.js` (15 quái vẽ nét mực), `worldmap.js`, `wskill.js`, `gear.js`, `items2.js`.

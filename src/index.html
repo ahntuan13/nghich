@@ -1970,8 +1970,11 @@ function goGround(fit) {
   if (dest && W.T.portal) { if (!atPortal()) goTo(W.T.portal[0], W.T.portal[1] + 10) || setAuto(false); else travel(dest); return true; } // the ground's gate is on another map
   return false;
 }
+// where the hero can break through to now, or null. Vấn Đỉnh waits for chapter V, as nothing is there yet:
+// GEAR_OPEN (gear.js) is the last realm the game has filled, and raising it for the next chapter opens the way
+function breakTo() { const nx = nextOf(S.r, S.s); return nx && nx[0] <= GEAR_OPEN ? nx : null; }
 function cultStep(q) {
-  if (S.tv >= needTv(S.r, S.s)) { const c = cost(S.r, S.s), ok = hasSt(c) && Object.entries(c.items).every(([k, n]) => (S.items[k] || 0) >= n);
+  if (breakTo() && S.tv >= needTv(S.r, S.s)) { const c = cost(S.r, S.s), ok = hasSt(c) && Object.entries(c.items).every(([k, n]) => (S.items[k] || 0) >= n);
     if (ok || (hasSt(c) && !q.ground)) { setAuto(false); return toast(ok ? 'Tu vi đầy, đủ linh thạch và vật phẩm: bấm B để đột phá.' : 'Tu vi đầy, đủ linh thạch. Bấm B xem còn thiếu vật phẩm gì.'); } } // short of stones: go hunting below
   // with the slow bar, seclusion is the way up; the beasts are for linh thạch, so hunt only once the bar is full and the stones fall short
   // Ngưng Khí climbs by hunting (Ahn: chủ yếu nhiệm vụ, đánh quái); the realms above still by seclusion
@@ -2099,8 +2102,8 @@ function itemSrc(k, html) {
   return '<b>Lấy ở:</b><br>' + L.map(l => `${l.t.replace(/^  /, '&nbsp;&nbsp;')}${l.gid ? ` <button class="go" data-go="${l.gid}">Đi tới</button><br><span style="color:#cfc3a4">&nbsp;&nbsp;&nbsp;&nbsp;Đường đi: ${routeTo(l.gid)}</span>` : ''}`).join('<br>');
 }
 function openCult() {
-  if (!S) return; const m = document.getElementById('cult'), nx = nextOf(S.r, S.s), c = cost(S.r, S.s), need = needTv(S.r, S.s);
-  if (!nx) { m.innerHTML = `<h3>${rname(S.r, S.s)}</h3><p>Đã tới đỉnh của bản này.</p><div class="row2"><button id="cuX">Đóng</button></div>`; }
+  if (!S) return; const m = document.getElementById('cult'), nx = breakTo(), c = cost(S.r, S.s), need = needTv(S.r, S.s);
+  if (!nx) { m.innerHTML = `<h3>${rname(S.r, S.s)}</h3><p>Đã tới đỉnh của bản này.${nextOf(S.r, S.s) ? ' ' + RLM[S.r + 1] + ' mở ở chương sau; linh thạch và vật phẩm cứ để dành.' : ''}</p><div class="row2"><button id="cuX">Đóng</button></div>`; }
   else {
     const rows = [[`Tu vi ${Math.floor(S.tv)}/${need}`, S.tv >= need, null], [c.stone2 ? `Linh thạch trung phẩm: có ${stone2HTML(S.stone2)}, cần ${stone2HTML(c.stone2)}<br><small>Linh Thạch Điện ở mỗi phái luyện ${REFINE} hạ phẩm thành 1 trung phẩm.</small>` : `Linh thạch: có ${stoneHTML(S.stone)}, cần ${stoneHTML(c.stone)}`, hasSt(c), null], ...Object.entries(c.items).map(([k, n]) => [`${ITEM[k][0]} ${S.items[k] || 0}/${n}<br><small>${ITEM[k][2]}</small>${itemSrc(k, 1) ? `<br><small style="color:#ffd88a">${itemSrc(k, 1)}</small>` : ''}`, (S.items[k] || 0) >= n, k])];
     const ok = rows.every(r => r[1]);
@@ -2439,7 +2442,7 @@ function hud() {
   const hm = hpMax(), n = needTv(S.r, S.s);
   $('hpI').style.width = Math.max(0, hero.hp / hm * 100) + '%'; $('hpT').textContent = `${Math.max(0, Math.ceil(hero.hp))}/${hm}`;
   { const mm = mpMax(); hero.mp = Math.min(hero.mp ?? mm, mm); $('mpI').style.width = Math.max(0, hero.mp / mm * 100) + '%'; $('mpT').textContent = `${Math.floor(hero.mp)}/${mm}`; }
-  $('tvI').style.width = (S.tv / n * 100) + '%'; $('tvT').textContent = S.tv >= n ? 'Đầy · bấm B' : `${Math.floor(S.tv)}/${n}`;
+  $('tvI').style.width = (S.tv / n * 100) + '%'; $('tvT').textContent = S.tv >= n ? (breakTo() ? 'Đầy · bấm B' : 'Đầy') : `${Math.floor(S.tv)}/${n}`;
   { const tg = (S.hes || []).map(e => `<i style="--c:${NH[e][1]}" title="Linh căn">${NH[e][0]} căn</i>`); if (S.sect) tg.push(`<i class="ma">${SECTS[S.sect].n.split(' ')[0]}</i>`); const h = tg.join('') || '<i style="--c:#a89a80">Phàm</i>'; if (tagsEl.innerHTML !== h) tagsEl.innerHTML = h; }
   { const zn = W.cave ? 'Hang viên châu' : W.name || 'Triệu Quốc', dx = hero.x / W.w - .5, dy = hero.y / W.h - .5, sec = Math.hypot(dx, dy) < .16 ? 'Trung tâm' : (dy < -.16 ? 'Bắc' : dy > .16 ? 'Nam' : '') + (dx < -.16 ? (dy < -.16 || dy > .16 ? ' tây' : 'Tây') : dx > .16 ? (dy < -.16 || dy > .16 ? ' đông' : 'Đông') : '');
     $('zoneN').textContent = `${zn} · ${sec}`; $('xyT').textContent = `${Math.round(hero.x)}, ${Math.round(hero.y)}`;
