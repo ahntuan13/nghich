@@ -48,7 +48,7 @@ Ghi "Claude chọn" nghĩa là Claude đã chọn và Ahn chưa xác nhận. Đi
 - 5 chương theo cảnh giới: I Triệu Quốc (tới Trúc Cơ), II Đại Chiến Nhị Phái (Kết Đan, Nguyên Anh), III Sở Quốc (Hóa Thần), IV Chu Tước (Anh Biến), V Thiên Vận (Vấn Đỉnh).
 - Chương II ở `src/ch2.js`: Động Hỏa Thú tầng 2, Hỏa Quốc, Loạn Tinh, Cổ Thần Chi Địa, Đấu Tà phái. Hai Chưởng môn từng quá trâu, đã giảm.
 
-### Chương III (đang lên kế hoạch, chưa làm)
+### Chương III (đang lên kế hoạch, chưa làm; bản đầy đủ và cách chia việc: `KE-HOACH-CHUONG-3.md`)
 
 Theo kịch bản `Kich_Ban_Game_Chuong_3_v2` của Ahn, Ahn chốt ngày 1/1/2027:
 
