@@ -344,6 +344,8 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 #talk{bottom:112px}
 /* on a screen lower than the board was drawn for (a phone), everything on it shrinks together; --z is set by the ResizeObserver */
 .hud,.quest,#banner,#frame .modal,#ptHud,.tut,#miniBox,#log,#talk,#bossBar,.skillbar,.acts,#toast{zoom:var(--z,1)}
+/* the main quest and the task of the day, one under the other (nhiemvu.js) */
+.qcol{position:absolute;top:186px;left:14px;width:256px;display:flex;flex-direction:column;gap:6px;zoom:var(--z,1);pointer-events:none}.qcol .quest{position:static;width:100%;zoom:1;pointer-events:auto}#nvBox[hidden],.creating .qcol{display:none}
 </style>
 </head>
 <body>
@@ -380,7 +382,8 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
       <div class="bar tvb"><em>Tu vi</em><i id="tvI" style="width:0%"></i><span id="tvT">0/60</span></div>
       <div class="tags" id="tags"></div>
       <div class="cur"><span id="stoneT">◆ 10</span><span id="bacT"></span><span id="congT"></span></div></div></div>
-  <button class="quest" id="questBox" title="Bấm để tự đi tới chỗ làm"><b>Nhiệm vụ chính</b><span id="qT"></span><i id="qD"></i></button>
+  <div class="qcol"><button class="quest" id="questBox" title="Bấm để tự đi tới chỗ làm"><b>Nhiệm vụ chính</b><span id="qT"></span><i id="qD"></i></button>
+  <button class="quest" id="nvBox" title="Bấm để tự đi tới chỗ làm việc ngày (J: sổ nhiệm vụ)" hidden><b></b><i></i></button></div>
   <div id="banner" aria-live="polite"></div>
   <div class="modal" id="cult" hidden></div>
   <div class="modal" id="sectPick" hidden></div>
@@ -409,6 +412,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
   <div class="acts" id="acts">
     <button class="act" id="menuB" aria-expanded="false" title="Mở, gập bảng chức năng"><canvas data-ic="menu" width="16" height="16"></canvas><small>Menu</small></button>
     <button class="act" id="autoB" aria-pressed="false" title="Tự làm nhiệm vụ (G)"><canvas data-ic="auto" width="16" height="16"></canvas><kbd>G</kbd><small>Tự động</small></button>
+    <button class="act" id="nvB" title="Sổ nhiệm vụ (J)"><canvas data-ic="log" width="16" height="16"></canvas><kbd>J</kbd><small>Nhiệm vụ</small></button>
     <button class="act" id="medB" title="Ngồi thiền (Q)"><canvas data-ic="med" width="16" height="16"></canvas><kbd>Q</kbd><small>Thiền</small></button>
     <button class="act" id="flyBtn" title="Ngự kiếm (V)"><canvas data-ic="fly" width="16" height="16"></canvas><kbd>V</kbd><small>Ngự kiếm</small></button>
     <button class="act" id="cultB" title="Tu luyện (B)"><canvas data-ic="cult" width="16" height="16"></canvas><kbd>B</kbd><small>Tu luyện</small></button>
@@ -495,6 +499,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 <script src="ch3end.js"></script>
 <script src="ch3night.js"></script>
 <script src="ch4.js"></script>
+<script src="nhiemvu.js"></script>
 <script src="wskill.js"></script>
 <script src="scale.js"></script>
 <script src="path.js"></script>
@@ -1258,6 +1263,11 @@ const BOSS_FIXED = ['b_gau', 'b_suong', 'b_xa', 'b_cau', 'b_chu', 'b_ho', 'b_hoa
 const BOSS_MON = b => { const [key, art, n, lv, , x, y, sc, drops, tier] = b, w = MON(art, x, y, n); w.lv = lv; w.max = bossHp(lvPow(lv), tier); w.boss = { key, sc, drops, tier }; return w; };
 // what chapter III's own file may reach in here (ch3.js)
 C3.api = { duel: (id, kind) => { duelKind = kind; stopMed(); enterField(id); }, MON, BOSS_MON, get W() { return W; }, get S() { return S; }, get hero() { return hero; }, toast: t => toast(t), banner: (t, c) => showBanner(t, c), sheet: (k, x, y, o) => sheet(k, x, y, o), walkable: (x, y) => walkable(x, y), hit: d => heroHit(d), hpMax: () => hpMax(), Q: () => Q(), qActive: () => qActive(), updQuest: () => updQuest(), save: () => save(), leave: () => leaveField(), gain: (k, n) => gain(k, n), renderBag: () => renderBag(), say: (n, t) => say(n, t), float: (x, y, s, c) => floats.push({ x, y, s, c, t: 0 }), qEvent: k => qEvent(k), heroLv: () => heroLv(), get kiep() { return kiep; }, kiepDone: () => kiepDone(), kiepFail: () => kiepFail() };
+// what the task book may reach in here (nhiemvu.js)
+NV.api = { get S() { return S; }, get W() { return W; }, get hero() { return hero; }, get fieldId() { return fieldId; }, FIELD, GEN, fieldOpen: F => fieldOpen(F), heroLv: () => heroLv(), placeId: () => placeId(), atPortal: () => atPortal(),
+  goTo: (x, y) => goTo(x, y), goGround: l => goGround(l), travel: d => travel(d), walkOut: () => walkOut(), stopAuto: () => setAuto(false), busy: () => !!kiep || !!pvp || !!document.querySelector('.modal:not([hidden])'),
+  say: (n, t) => say(n, t), toast: t => toast(t), banner: (t, c) => showBanner(t, c), save: () => save(), renderBag: () => renderBag(), addTv: n => addTv(n), MON, BOSS_MON, hit: d => heroHit(d), hpMax: () => hpMax() };
+document.getElementById('nvB').onclick = () => NV.toggle(); document.getElementById('nvBox').onclick = () => NV.goNow();
 const SURF = [
   // no beast grounds by the village any more; only a few wolves on the river bank west of it, for the first hunt (Ahn 27/12)
   ...BOSSES.filter(b => b[4] === 'village').map(BOSS_MON), // the wolves join when the village is first built (make), once the beast tables are ready
@@ -1269,10 +1279,10 @@ const GROW = 25; // seconds a stage takes in the draft
 const BIRDS = [[930, 506], [990, 512], [1012, 452], [690, 236], [200, 700], [640, 800]].map(([x, y]) => ({ x, y, hx: x, hy: y, fly: 0, t: Math.random() * 5, vx: 0, vy: 0, f: 1, alt: 0 }));
 const keys = {}; let demo = true, demoI = 0;
 const DEMO = [[566, 332], [690, 452], [905, 446], [960, 520], [1330, 400], [1444, 540], [905, 446], [566, 332]];
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || !S) return; const k = e.key.toLowerCase(); if (k === 'enter' && !menuOn && !document.querySelector('.modal:not([hidden])')) { e.preventDefault(); return openChat(); } if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) { keys[k] = 1; demo = false; setAuto(false); hero.tx = hero.path = null; clickAct = null; clickMon = null; stopMed(); e.preventDefault(); } if (k === 'v') flyToggle(); if (k === 'f') interact(); if (k === 't') drinkPot(); if (/^[1-5]$/.test(k)) castSlot(k - 1); if (k === 'r') drinkMp(); if (k === 'p') openPhu(); if (k === 'g') setAuto(!autoOn); if (k === 'x') { S.af = S.af === false; toast(S.af ? 'Tự đánh: BẬT. Ở bãi quái thì tự tìm quái mà đánh.' : 'Tự đánh: TẮT. Chỉ đánh khi bấm Space.'); save(); } if (k === ' ') { basic(); e.preventDefault(); } if (k === 'q') toggleMed(); if (k === 'b') openCult(); if (k === 'm' && !e.repeat) cycleMap(); if (k === 'l') openSkill(); if (k === 'i') togglePanel('bagPanel'); if (k === 'o') Coop.open(); if (k === 'k') togglePanel('codexPanel'); if (k === 'h') openGuide(); if (k === 'escape') { closeModals(); closeWorld(); } }, true);
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || !S) return; const k = e.key.toLowerCase(); if (k === 'enter' && !menuOn && !document.querySelector('.modal:not([hidden])')) { e.preventDefault(); return openChat(); } if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) { keys[k] = 1; demo = false; setAuto(false); NV.stop(); hero.tx = hero.path = null; clickAct = null; clickMon = null; stopMed(); e.preventDefault(); } if (k === 'v') flyToggle(); if (k === 'f') interact(); if (k === 't') drinkPot(); if (/^[1-5]$/.test(k)) castSlot(k - 1); if (k === 'r') drinkMp(); if (k === 'p') openPhu(); if (k === 'g') setAuto(!autoOn); if (k === 'x') { S.af = S.af === false; toast(S.af ? 'Tự đánh: BẬT. Ở bãi quái thì tự tìm quái mà đánh.' : 'Tự đánh: TẮT. Chỉ đánh khi bấm Space.'); save(); } if (k === ' ') { basic(); e.preventDefault(); } if (k === 'q') toggleMed(); if (k === 'b') openCult(); if (k === 'j' && !e.repeat) NV.toggle(); if (k === 'm' && !e.repeat) cycleMap(); if (k === 'l') openSkill(); if (k === 'i') togglePanel('bagPanel'); if (k === 'o') Coop.open(); if (k === 'k') togglePanel('codexPanel'); if (k === 'h') openGuide(); if (k === 'escape') { closeModals(); closeWorld(); } }, true);
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = 0; });
 let clickAct = null, clickMon = null;
-cv.addEventListener('click', e => { if (!S) return; stopMed(); const r = cv.getBoundingClientRect(), wx = cam.x + (e.clientX - r.left) / r.width * VW, wy = cam.y + (e.clientY - r.top) / r.height * VH, at = o => ISO.to(W, o.x, o.y); demo = false; setAuto(false); clickAct = null; clickMon = null;
+cv.addEventListener('click', e => { if (!S) return; stopMed(); const r = cv.getBoundingClientRect(), wx = cam.x + (e.clientX - r.left) / r.width * VW, wy = cam.y + (e.clientY - r.top) / r.height * VH, at = o => ISO.to(W, o.x, o.y); demo = false; setAuto(false); NV.stop(); clickAct = null; clickMon = null;
   const m = W.mon.find(w => { if (w.dead) return false; const B = BEAST[w.k], sc = w.boss ? w.boss.sc : 1, bw = (B ? B.w : 60) * sc / 2, bh = (B ? B.h : 50) * sc + (B && B.fly || 0); const [x, y] = at(w); return Math.abs(wx - x) < bw && wy < y + 8 && wy > y - bh; });
   if (m) { pick(m); if (Math.hypot(m.x - hero.x, m.y - hero.y) > reachOf()) goTo(m.x, m.y + 4); else hero.tx = hero.path = null; return; }
   const on = o => { const [x, y] = at(o); return Math.abs(wx - x) < 16 && wy > y - 60 && wy < y + 8; }, n = W.npc.find(on) || (W.amb || []).find(o => o.n && on(o));
@@ -1315,6 +1325,7 @@ function nearAct() {
   return null;
 }
 function placeAct() {
+  { const a = NV.act(); if (a) return a; }
   if (atPortal()) return { x: W.T.portal[0], y: W.T.portal[1] - 36, t: 'F  Trận truyền tống', go: openWorld };
   { const a = ambNear(); if (a) return a.n === 'Thầy thuốc' ? { x: a.x, y: a.y - 64, t: 'F  Mua thuốc · Thầy thuốc', go: openMed } : { x: a.x, y: a.y - 64, t: 'F  Nói chuyện · ' + a.n, go: () => say(a.n, a.line) }; }
   if (W.sect && W.T.danlo && Math.hypot(hero.x - W.T.danlo[0], hero.y - W.T.danlo[1]) < 46) return { x: W.T.danlo[0], y: W.T.danlo[1] - 50, t: 'F  Dược phòng · sắc và mua đan', go: openMed }; // each sect's furnace is its pharmacy
@@ -1470,6 +1481,7 @@ function dropGear(i, P = 1, w = hero) {
 const mobTv = (w, n) => Math.round(killTv(S.r, S.s, w.lv) * (w.boss ? 10 : 1) * (1 + (robeGift().tv || 0)) * PT_XP[Math.min(n, 5)] / n);
 function mobShare(w, n) { const tv = mobTv(w, n); addTv(tv); if (fight) { fight.kills++; fight.tv += tv; } floats.push({ x: w.x, y: w.y - 50, s: `+${tv} tu vi (chia ${n})`, c: '#9ad0ff', t: 0 }); const q = Q(); if (q && q.goal.kill === w.k && qActive()) { S.qc++; updQuest(); } save(); }
 function kill(w) {
+  if (w.nv) { Snd.play('kill'); sheet('impacts-death-poof', w.x, w.y - 8); w.dead = 1e9; w.hp = 0; w.aggro = w.picked = 0; return NV.down(w); } // called up by a task of the day: no pay
   if (w.trial) { Snd.play('kill'); sheet('impacts-death-poof', w.x, w.y - 8); w.dead = 1e9; w.hp = 0; return C3.ghostDown(w); } // one's own double leaves nothing
   Snd.play('kill'); sheet('impacts-death-poof', w.x, w.y - 8); w.dead = 25; w.deadT = T; w.hp = 0; w.aggro = 0; w.picked = 0;
   if (robeGift().kill) hero.hp = Math.min(hpMax(), hero.hp + hpMax() * robeGift().kill); const P = lvPow(w.lv), tv = mobTv(w, Coop.mates(w)), pay = w.boss ? 1 : byLv(...PURSE, w.lv), purse = Math.random() < pay, st = purse ? Math.round(stoneDrop(P, w.boss && !w.duel && w.boss.cb == null, 1) * (w.boss ? 1 : .3 / pay)) : 0, bc = purse ? Math.round((1 + P + Math.random() * P) / pay) * (w.boss ? 20 : 1) : 0; /* bạc and linh thạch fall together, seldomer and more at a time: over many beasts the same as before (Ahn's sheet, loot.js) */
@@ -1483,6 +1495,7 @@ function kill(w) {
   if (w.boss && (w.boss.tier === 3 || (w.duel && w.duel.kind === 'cm'))) orbDrop(w.boss.tier === 3 ? ORB_DROP.hunt : ORB_DROP.cm);
   if (w.duel) duelWin(w); else if (w.boss && w.boss.cb != null) cbWin(w, P); else if (w.boss) { const rs = w.boss.lure ? 1e9 : w.boss.back || (w.boss.tier === 3 ? 900 : BOSS_RESPAWN); w.dead = rs; toast(w.boss.lure ? `Hạ ${w.n}! Săn tiếp, Tinh Anh khác lại tới.` : `Hạ ${w.n}! Nó sẽ hiện lại sau ${rs / 60} phút.`); if (fight) { fight.boss = w.n; setTimeout(() => showFight('Hạ ' + w.n), 1500); } }
   const q = Q(); if (q && q.goal.kill === w.k && qActive()) { S.qc++; updQuest(); }
+  NV.killed(w);
   if (member() && (W.sect ? S.sect === 'hangnhac' : FIELD[W.field] && (FIELD[W.field].from === 'hangnhac' ? S.sect === 'hangnhac' : FIELD[FIELD[W.field].from] && FIELD[FIELD[W.field].from].sect === S.sect))) qEvent('yeu');
   boom(X.smallExplosion, { x: w.x, y: w.y, size: .6 }); save();
 }
@@ -3291,6 +3304,7 @@ function step(dt) {
     if (w.gx !== undefined && w.ice <= 0) { const dx = w.gx - w.x, dy = w.gy - w.y, d = Math.hypot(dx, dy); if (d > 2) { w.x += dx / d * 26 * dt; w.y += dy / d * 26 * dt; w.f = ISO.dir(W, dx, dy)[0] > 0 ? 1 : -1; w.run = 1; } else w.run = 0; }
   }
   if (S) C3.step(dt);
+  if (S) NV.step(dt);
   if (S) Coop.step(dt, fieldId && FIELD[fieldId].co ? fieldId : null);
   eshotsStep(dt);
   for (let i = shots.length; i--;) {

@@ -1,5 +1,14 @@
 # Ghi chú cập nhật NGHỊCH
 
+## Sổ nhiệm vụ và việc ngày (đợt 1 của KE-HOACH-NHIEM-VU.md), 2/1/2027 (đã lên main)
+- File mới: `src/nhiemvu.js`, nạp ngay sau `ch4.js`. Phím `J` hoặc nút Nhiệm vụ trong Menu mở sổ (Chính tuyến, Hằng ngày, Tuần). Dòng việc ngày nằm dưới bảng nhiệm vụ chính, bấm vào để được dẫn đường.
+- Mở từ Trúc Cơ. Mỗi ngày 10 việc, làm lần lượt: trừ yêu, hái linh thảo, tuần sơn, đưa ngọc giản, hộ pháp, luận đạo, phá cấm chế. Đổi việc 3 lần mỗi ngày. Bãi lấy theo cấp người (bãi riêng cao nhất vào được, không tính bãi hợp sức và phụ bản).
+- Thưởng: mỗi việc 1% thanh tu vi và 1% linh thạch đột phá của bậc đang đứng, việc thứ 5 và 10 thêm 2,5%, cả ngày đúng 15%. Đủ 10 việc trong 4 ngày của tuần: thêm 10%. Bạc 5 × cấp mỗi việc (mốc gấp 5); chuỗi 7 ngày liền thêm 100 × cấp. **Số do Claude chọn, Ahn chưa xác nhận.**
+- Ngày và tuần theo giờ máy chủ như chương III. Lưu ở `S.nv`, không đụng `QUESTS`. Quái do việc gọi ra không cho thưởng gì và không hiện lại.
+- Móc vào `index.html`: `NV.api`, `kill` (đếm và quái gọi ra), `placeAct` (giao ngọc giản), vòng lặp, phím `J`. Vật của việc nằm trong `M.c3` nên vẽ và bấm `F` theo đường sẵn của chương III.
+- Đã thử trên máy bằng script: bảy loại việc, tổng thưởng cả ngày và cả tuần, đổi việc, chuỗi ngày, dẫn đường từ thôn ra bãi và về thành, đặt vật trên 13 bãi (đứng được, đi tới được). Chưa thử: chơi tay cảm giác dài ngắn, điện thoại, qua ngày thật lúc 0 giờ, tổ đội.
+- Chưa làm: quầy đổi bằng bạc, đợt 2 tới 5.
+
 ## Chương IV: Chu Tước, 2/1/2027 (đã lên main)
 - Vấn Đỉnh khóa tới chương V: `breakTo()` trong `index.html` không cho đột phá qua cảnh giới `GEAR_OPEN` (nâng số đó là mở). Trước khi khóa, gom Vật phẩm tiên môn từ việc đấu lại tông là lên được Vấn Đỉnh dù chưa có nội dung.
 - File mới: `src/ch4.js`, nạp ngay sau `ch3night.js`. Bốn map (`chutuocquoc`, `chutuocson`, `chutuocmo`, `loidien`), ba võ đài tông (`vd_c4_*`), hai phụ bản, thợ rèn ghép mảnh, tám nhiệm vụ nối cuối `QUESTS` (`c4_ct` tới `c4_vm`).

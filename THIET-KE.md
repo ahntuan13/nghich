@@ -68,6 +68,10 @@ Theo kịch bản `Kich_Ban_Game_Chuong_3_v2` của Ahn, Ahn chốt ngày 1/1/20
 - Chu Tước, Anh Biến: hai vùng, hai phụ bản, võ đài ba tông cho Vật phẩm tiên môn, Điện Chủ Lôi Tiên Điện giữ Lôi Tiên Ấn.
 - Có kịch bản của Ahn thì làm theo kịch bản, sửa lại các chỗ trên.
 
+## Nhiệm vụ ngày (đã lên main, **Claude tự đề xuất, Ahn chưa xác nhận**; bản kế hoạch: `KE-HOACH-NHIEM-VU.md`)
+
+- Từ Trúc Cơ: Lệnh Tông Môn 10 việc mỗi ngày, làm đủ được 15% thanh tu vi và 15% linh thạch đột phá của bậc đang đứng; đủ 4 ngày trong tuần thêm 10%. Việc này làm game nhanh hơn: muốn chậm lại thì hạ `NV_PART`, `NV_MARK`, `NV_WEEK` trong `src/nhiemvu.js`.
+
 ## Online
 
 - Firebase (gói miễn phí, không Cloud Functions): lưu mây, thấy nhau cùng map, thấy chiêu của nhau, chat, tỷ thí, Sinh Tử Đài.
