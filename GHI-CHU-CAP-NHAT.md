@@ -271,3 +271,9 @@ Theo 7 ảnh mẫu và các gói itch.io Ahn gửi. Chỉ học nét: các gói 
 - Bãi giữ 3 thay vì 6. Đổi mùa thì bỏ thôn và phái của mùa cũ.
 - Bỏ bản thử Pixi (`?pixi=1`). Kết nối WebGL đọc tên card đã được đóng từ trước.
 - Số đo (máy thử, /tmp/mem.js: thôn, thành, Hằng Hà ba chỗ, rồi về thôn, thành): main 522 MB lúc cao nhất. Bản này: card thường 329 MB, card Intel 244 MB.
+
+### Hằng Hà góc chéo, lần 2 (1/1/2027)
+- Ahn khoanh: núi vẽ xiên xấu thì bỏ, cho mây che. Góc chéo không vẽ núi và dải sườn dưới tầng sân nữa (`sectGround(W, 1)`); chỗ trống giữa các tầng sân (Z = 0) là biển mây (`ISO.clouds`, vẽ vào ô nền, không tốn gì mỗi khung).
+- Vách đá là chuỗi điểm theo mép sân (`terr`: `{side, p: [[x, y, cao]]}`), góc bo tròn thành một vách cong liền, không còn dải sọc 2 px.
+- Cây, cờ đứng trên chỗ nay là mặt vách: sát mép thì dời lên sân, xa hơn thì bỏ (chỉ vật nhỏ hơn 70 px).
+- Cổng Sơn Môn (`paifangArt`) dựng lại trong góc chéo: `KIND.gate` trong iso.js, cột, xà, biển, ba mái theo đúng bố cục cổng phẳng.
