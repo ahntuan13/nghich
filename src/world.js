@@ -110,59 +110,6 @@ function buildGround(season) {
   return { cv, block, P1 };
 }
 
-// the cave under the northern cliffs: a cellular-automaton maze, rock faces where walls meet the floor
-const CW = 1400, CHT = 960, CAVE_IN = [700, 150];
-function buildCave() {
-  const G = 8, gw = CW / G, gh = CHT / G; let m = new Float32Array(gw * gh); SEED = 99;
-  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) m[j * gw + i] = (i < 2 || j < 2 || i > gw - 3 || j > gh - 3) ? 1 : rnd() < .48 ? 1 : 0;
-  const open = (cx, cy, r) => { for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) if (Math.hypot(i * G - cx, j * G - cy) < r) m[j * gw + i] = 0; };
-  open(CAVE_IN[0], CAVE_IN[1] + 30, 70);
-  for (let it = 0; it < 5; it++) { const n = new Float32Array(gw * gh); for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { if (i < 2 || j < 2 || i > gw - 3 || j > gh - 3) { n[j * gw + i] = 1; continue; } let c = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) c += m[(j + b) * gw + i + a]; n[j * gw + i] = c >= 5 ? 1 : 0; } m = n; open(CAVE_IN[0], CAVE_IN[1] + 30, 60); }
-  // keep only the floor that can be reached from the way in
-  const seen = new Uint8Array(gw * gh), st = [((CAVE_IN[1] + 30) / G | 0) * gw + (CAVE_IN[0] / G | 0)];
-  while (st.length) { const k = st.pop(); if (seen[k] || m[k]) continue; seen[k] = 1; st.push(k - 1, k + 1, k - gw, k + gw); }
-  for (let k = 0; k < gw * gh; k++) if (!seen[k]) m[k] = 1;
-  for (let it = 0; it < 2; it++) { const n = new Float32Array(gw * gh); for (let j = 1; j < gh - 1; j++) for (let i = 1; i < gw - 1; i++) { let c = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) c += m[(j + b) * gw + i + a]; n[j * gw + i] = c / 9; } for (let i = 0; i < gw; i++) { n[i] = 1; n[(gh - 1) * gw + i] = 1; } for (let j = 0; j < gh; j++) { n[j * gw] = 1; n[j * gw + gw - 1] = 1; } m = n; }
-  const wallAt = (x, y) => { const fx = x / G - .5, fy = y / G - .5, i = clamp(Math.floor(fx), 0, gw - 2), j = clamp(Math.floor(fy), 0, gh - 2), u = clamp(fx - i, 0, 1), v = clamp(fy - j, 0, 1); const a = m[j * gw + i], b = m[j * gw + i + 1], c = m[(j + 1) * gw + i], d = m[(j + 1) * gw + i + 1]; return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v + noise(x / 11, y / 11) * .14 > .5; };
-  const cv = document.createElement('canvas'); cv.width = CW; cv.height = CHT; const g = cv.getContext('2d'), im = g.createImageData(CW, CHT), d = im.data;
-  const Wm = new Uint8Array(CW * CHT); for (let y = 0; y < CHT; y++) for (let x = 0; x < CW; x++) Wm[y * CW + x] = wallAt(x, y) ? 1 : 0;
-  const block = new Uint8Array((CW >> 2) * (CHT >> 2)), FH = 30;
-  const FACE = ramp('#14131a', '#201e28', '#2e2b38', '#3e3a4a', '#524c60', '#6a6278'), TOPR = ramp('#0a090e', '#100e16', '#16141e', '#1e1b28');
-  const FL = ramp('#22262c', '#2e333a', '#3a4048', '#4a5058', '#5e646c');
-  const put = (i, c) => { d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2]; d[i * 4 + 3] = 255; };
-  for (let x = 0; x < CW; x++) {
-    let dist = 999;
-    for (let y = CHT - 1; y >= 0; y--) {
-      const i = y * CW + x; let c;
-      if (!Wm[i]) {
-        dist = 0;
-        // floor: rough rock, mottled, with hairline cracks, pebbles, damp moss and a few still pools
-        const n1 = noise(x / 26, y / 26), n2 = noise(x / 7 + 40, y / 7);
-        c = FL[clamp(Math.floor(2.2 + n1 * 1.3 + n2 * .6 + (hash(x, y) - .5) * .5), 0, 4)];
-        if (Math.abs(noise(x / 34 + 70, y / 34)) < .035 + hash(x, y) * .01) c = FL[0];
-        if (hash(x * 13, y * 7) > .992) { c = FL[4]; }
-        const moss = noise(x / 40 + 9, y / 40);
-        if (moss > .42 && hash(x, y) > .25) c = mixv(c, [44, 112, 100], .3 + (moss - .42));
-        const pool = noise(x / 60 + 200, y / 45);
-        if (pool > .62) c = pool > .66 ? mixv([18, 60, 74], [60, 150, 160], Math.max(0, Math.sin(x * .3 + y * .9) * .5 + noise(x / 5, y / 3) * .3)) : [30, 40, 44];
-        // shade where the floor meets the foot of a face above it
-        let up = 0; for (let k = 1; k < 8 && y - k >= 0; k++) if (Wm[i - k * CW]) { up = 8 - k; break; }
-        if (up) c = mixv(c, [4, 4, 8], up / 8 * .5);
-      } else {
-        dist++;
-        if (dist <= FH) { const col = Math.floor((x + Math.floor(hash(Math.floor(x / 5), 4) * 3)) / 5), v = dist / FH; c = FACE[clamp(Math.round(3.6 - v * 2.8 + (hash(col, Math.floor(y / 7)) - .5) * 1.3), 0, 5)]; if ((x + Math.floor(hash(col, 6) * 5)) % 5 === 0) c = FACE[0]; if (FH - dist < 3) c = FACE[4]; if (dist < 3) c = FACE[0]; }
-        else { c = TOPR[clamp(Math.floor(1.5 + noise(x / 20, y / 20) * 1.2 + hash(x, y) * .6), 0, 3)]; if (hash(x * 3, y * 5) > .96) c = FACE[1]; }
-        block[(y >> 2) * (CW >> 2) + (x >> 2)] = 1;
-      }
-      put(i, c);
-    }
-  }
-  // a pale rim on wall tops where they border the floor sideways
-  for (let y = 1; y < CHT - 1; y++) for (let x = 1; x < CW - 1; x++) { const i = y * CW + x; if (Wm[i] && (!Wm[i - 1] || !Wm[i + 1])) { put(i, FACE[2]); block[(y >> 2) * (CW >> 2) + (x >> 2)] = 1; } }
-  g.putImageData(im, 0, 0);
-  return { cv, block, Wm };
-}
-
 // woods that cannot be walked through: thick canopy everywhere in these regions except glades and along roads
 const WOOD_R = (x, y) => x < 440 || y > 1170 || (x > 1330 && x < 1570 && (y < 600 || y > 1000)) || x > 1840;
 const GLADES = [[690, 1250, 110], [270, 960, 100], [1010, 1300, 90], [1520, 1260, 100], [2060, 780, 140], [2160, 990, 100], [400, 1080, 130], [170, 1120, 70], [1360, 560, 90]];

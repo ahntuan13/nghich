@@ -25,7 +25,7 @@ const HD = (() => {
   // the panels show the same pictures: a painted one is painted again at the size they ask for
   const pic0 = MUC.pic, big = new WeakMap(); MUC.pic = (c, k = 2) => { if (!MUC.on || !c || !c.hdp) return pic0(c, k); let m = big.get(c); if (!m || m.k !== k) big.set(c, m = { k, cv: painted(c, c.width, c.height, 0, k) }); return m.cv; };
   const still = c => c.width && !c.live && c !== H.cv && (c.nodeName !== 'IMG' || c.complete && c.naturalWidth) && (c.naturalWidth || c.width) * (c.naturalHeight || c.height) < 4e5;
-  H.init = fx => { BRUTE.wire(); H.cv = document.createElement('canvas'); H.cv.id = 'inkCv'; fx.canvas.id = 'fxCv'; document.getElementById('haze').before(H.cv, fx.canvas); const dr = CanvasRenderingContext2D.prototype.drawImage; H.g = H.cv.getContext('2d'); H.raw = (...a) => dr.apply(H.g, a);
+  H.init = fx => { BRUTE.wire(); H.cv = document.createElement('canvas'); H.cv.id = 'inkCv'; fx.canvas.id = 'fxCv'; document.getElementById('over').before(H.cv, fx.canvas); const dr = CanvasRenderingContext2D.prototype.drawImage; H.g = H.cv.getContext('2d'); H.raw = (...a) => dr.apply(H.g, a);
     for (const g of [H.g, fx]) g.drawImage = (c, ...a) => { if (!still(c)) return dr.call(g, c, ...a); const m = H.of(c), p = m.p, w = c.naturalWidth || c.width, h = c.naturalHeight || c.height, k = m.cv.width / (w + 2 * p);
       if (a.length < 3) dr.call(g, m.cv, a[0] - p, a[1] - p, w + 2 * p, h + 2 * p);
       else if (a.length < 5) { const u = a[2] / w, v = a[3] / h; dr.call(g, m.cv, a[0] - p * u, a[1] - p * v, (w + 2 * p) * u, (h + 2 * p) * v); }

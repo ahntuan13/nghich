@@ -18,7 +18,7 @@ const WORLD = [
   ['thienvan', 'Thiên Vận tinh', 438, 60, [6, 0], 4, null, 'Tinh cầu ngoài trời, nơi các tiên môn tranh nhau. Mở ở chương 5.'],
 ];
 // the beast grounds of chapter I, drawn in the hills between the sects (Ahn 27/12: trên map phải có hiện bãi quái): [field id, x, y]
-const WORLD_GROUNDS = [['rungcui', 262, 90], ['soi', 178, 128], ['heo', 238, 142], ['song', 300, 140], ['thucoc', 324, 118], ['gau', 152, 118], ['modia', 118, 188], ['ran', 172, 204], ['hangnhen', 262, 176], ['dong', 314, 164], ['bucdoi', 94, 150], ['hoadong', 336, 186], ['hoadong2', 352, 200]];
+const WORLD_GROUNDS = [['rungcui', 262, 90], ['soi', 178, 128], ['heo', 238, 142], ['song', 300, 140], ['gau', 152, 118], ['modia', 118, 188], ['ran', 172, 204], ['hangnhen', 262, 176], ['dong', 314, 164], ['bucdoi', 94, 150], ['hoadong', 336, 186], ['hoadong2', 352, 200]];
 const ROADS = [['thon', 'thanh'], ['thon', 'hangnhac'], ['thon', 'huyendao'], ['thon', 'thiam'], ['thiam', 'hoaphan'], ['huyendao', 'tumahai'], ['tumahai', 'loantinh'], ['huyendao', 'soquoc'], ['thiam', 'tuyetvuc'], ['hangnhac', 'chutuoc']];
 
 // self-check: every place is on land (or in the star's corner) and every road joins two known places
