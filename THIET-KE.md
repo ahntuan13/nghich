@@ -66,7 +66,7 @@ Theo kịch bản `Kich_Ban_Game_Chuong_3_v2` của Ahn, Ahn chốt ngày 1/1/20
 ## Online
 
 - Firebase (gói miễn phí, không Cloud Functions): lưu mây, thấy nhau cùng map, thấy chiêu của nhau, chat, tỷ thí, Sinh Tử Đài.
-- Bãi săn chung (Sơn đạo): mỗi bãi 1 Tinh Anh và 5 Boss Vương, máu dùng chung, đồ thuộc người kết liễu, có Tinh phẩm và Vương phẩm, giao dịch được. Chỉ đồ rơi ở bãi chung mới giao dịch được.
+- Bãi săn chung (Sơn đạo): mỗi bãi 1 Tinh Anh và 5 Boss Vương, máu dùng chung, đồ thuộc người kết liễu, có Tinh phẩm và Vương phẩm, giao dịch được. Giao dịch (Ahn 1/1/2027, thay luật cũ "chỉ đồ bãi chung"): được mọi thứ trong túi (vật phẩm, vũ khí, y phục, bạc, linh thạch, đồ săn), trừ vũ khí đang cầm và y phục đang mặc; bảng riêng phím J, tách khỏi tổ đội (O).
 - Luật RTDB ở `firebase/`. **Ahn phải tự dán luật vào Firebase Console** mỗi khi luật đổi, và phải dán trước khi gộp PR.
 - Quái thường ở mọi bãi dùng chung khi đã dán luật mới; boss màu, Tinh Anh chương II, võ đài vẫn chạy riêng từng máy. Chưa có máy chủ phân xử.
 

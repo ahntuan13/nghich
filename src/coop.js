@@ -191,36 +191,70 @@ const Coop = (() => {
     const end = yes => { if (!asking) return; clearTimeout(asking); asking = null; m.hidden = true; done(yes); }; el('button', 'Nhận', row, () => end(true)); el('button', 'Từ chối', row, () => end(false)); asking = setTimeout(() => end(false), 25000);
   }
 
-  // ---------- trades: things from the shared hunt only, since the server knows whose they are ----------
+  // ---------- trades ----------
+  // Things from the shared hunt move in the server's book (gear/, lk), as before. Everything else the save holds (Ahn 1/1/2027: giao
+  // dịch tất cả mọi món đồ) moves on trust, since the save is the player's own anyway: what one side puts in leaves its save at once and
+  // waits in S.esc[trade]; the trade's ab/bb say what each gives. Cancelled: it comes back. Agreed: each side takes the other's list once
+  // (S.tdone). A tab closed half way settles it at the next sign-in (recover).
   let trade = null; // { id, v, panel, off, theirs: { id: item } }
+  const esc = id => { const s = S(); s.esc = s.esc || {}; return s.esc[id] || (s.esc[id] = {}); };
+  const giveName = key => { const [t, ...r] = key.split('_'), k = r.join('_'); return key === 'bac' ? 'bạc' : key === 'lt' ? 'linh thạch hạ phẩm' : key === 'lt2' ? 'linh thạch trung phẩm' : t === 'i' ? (ITEM[k] || [k])[0] : t === 'w' ? X.wepName(k) : t === 'r' ? (OUTFITS[+k] || [k])[0] : key; };
+  function haves() { // [key, count] of everything the save could give: not the weapon in hand, not the robe on
+    const s = S(), L = [['bac', s.bac | 0], ['lt', s.stone | 0], ['lt2', s.stone2 | 0]].filter(([, n]) => n > 0);
+    for (const [k, n] of Object.entries(s.items || {})) if (n > 0 && ITEM[k]) L.push(['i_' + k, n]);
+    for (const k of s.weps || []) if (k !== s.weapon) L.push(['w_' + k, 1]);
+    for (const r of s.robes || []) if (r !== s.look.robe) L.push(['r_' + r, 1]);
+    return L; }
+  function move(key, n) { // n > 0 into the save, n < 0 out of it; false if it isn't there to take
+    const s = S(), [t, ...r] = key.split('_'), k = r.join('_'), f = { bac: 'bac', lt: 'stone', lt2: 'stone2' }[key];
+    if (f) { if ((s[f] | 0) + n < 0) return false; s[f] = (s[f] | 0) + n; return true; }
+    if (t === 'i') { if (!ITEM[k]) return false; if (n < 0) { if ((s.items[k] | 0) < -n) return false; s.items[k] += n; } else X.gain(k, n, 1); return true; }
+    if (t === 'w') { const L = s.weps || []; if (n < 0) { if (!L.includes(k) || k === s.weapon) return false; s.weps = L.filter(q => q !== k); } else if (L.includes(k)) { const b = Math.round(((GEAR_WEP[k] || {}).price || 0) * .05); s.bac = (s.bac | 0) + b; X.toast(`${giveName(key)} đã có rồi: đổi thành ${b} bạc.`); } else s.weps = [...L, k]; return true; }
+    if (t === 'r') { const L = s.robes || [], i = +k; if (n < 0) { if (!L.includes(i) || i === s.look.robe) return false; s.robes = L.filter(q => q !== i); } else if (!L.includes(i)) s.robes = [...L, i]; return true; }
+    return false; }
+  function refund(id) { const s = S(), E = s.esc && s.esc[id]; if (!E) return; for (const [k, n] of Object.entries(E)) move(k, n); delete s.esc[id]; X.save(); X.renderBag(); }
+  function claim(id, v) { const s = S(); s.tdone = s.tdone || []; if (s.tdone.includes(id)) return; const his = (v.a === me ? v.bb : v.ab) || {}; for (const [k, n] of Object.entries(his)) if (n > 0) move(k, n | 0);
+    s.tdone = [...s.tdone, id].slice(-40); if (s.esc) delete s.esc[id]; X.save(); X.renderBag(); }
+  const fixing = new Set();
+  function recover(id, tries = 0) { if (fixing.has(id) && !tries) return; fixing.add(id); const end = () => fixing.delete(id);
+    d.get(ref('trade/' + id)).then(q => { const v = q.val(); if (done(v)) { claim(id, v); settle(id, v); return end(); } if (!v || v.st === 'no') { refund(id); return end(); }
+      d.set(ref(`trade/${id}/st`), 'no').then(() => { refund(id); end(); }, () => tries < 2 ? recover(id, tries + 1) : end()); }).catch(end); }
+  function give(key, n) { const t = trade, v = t && t.v; if (!v || v.st !== 'open' || v.oa || v.ob || !(n > 0) || !move(key, -n)) return; const E = esc(t.id); E[key] = (E[key] | 0) + n; X.save(); X.renderBag();
+    d.set(ref(`trade/${t.id}/${v.a === me ? 'ab' : 'bb'}/${key}`), E[key]).catch(e => { move(key, n); E[key] -= n; if (!E[key]) delete E[key]; X.save(); X.renderBag(); fail('đưa món này vào')(e); }); }
   const done = v => !!(v && v.st === 'open' && v.oa && v.ob);
   async function propose(uid, name) {
     if (trade) return X.toast('Đang có giao dịch khác.'); const id = d.push(ref('trade')).key;
     try { await d.set(ref('trade/' + id), { a: me, b: uid, an: short(S().name), bn: name, st: 'ask' }); await send(uid, 't', id); watch(id); X.toast(`Đã mời ${name} giao dịch.`); } catch (e) { fail('gửi lời giao dịch (người ấy có thể đang có lời mời khác)')(e); }
   }
   function watch(id) {
-    const panel = document.getElementById('coTrade'), t = trade = { id, v: null, panel, theirs: {}, off: null }; panel.textContent = ''; panel.hidden = false; el('h3', 'Giao dịch', panel); el('p', 'Đang chờ người kia…', panel); el('button', 'Hủy', panel, cancel);
+    esc(id); X.save(); const panel = document.getElementById('coTrade'), t = trade = { id, v: null, panel, theirs: {}, off: null }; panel.textContent = ''; panel.hidden = false; el('h3', 'Giao dịch', panel); el('p', 'Đang chờ người kia…', panel); el('button', 'Hủy', panel, cancel);
     const c = d.onDisconnect(ref(`trade/${id}/st`)); c.set('no'); t.calm = () => c.cancel();
     t.off = d.onValue(ref('trade/' + id), s => { if (trade !== t) return; const v = t.v = s.val(); if (!v) return;
-      if (v.st === 'no') { X.toast('Giao dịch đã hủy.'); return close(); }
-      if (done(v)) { settle(id, v); X.toast('Giao dịch xong. Đồ mới ở Túi đồ (I), mục Đồ săn.'); return close(); }
+      if (v.st === 'no') { refund(id); X.toast('Giao dịch đã hủy, đồ đã đưa vào trở về túi.'); return close(); }
+      if (done(v)) { claim(id, v); settle(id, v); X.toast('Giao dịch xong. Đồ mới đã vào Túi đồ (I).'); return close(); }
       for (const k of Object.keys((v.a === me ? v.bo : v.ao) || {})) if (!t.theirs[k]) d.get(ref('gear/' + k)).then(q => { t.theirs[k] = q.val(); if (trade === t) drawTrade(); });
       drawTrade(); }, () => close());
   }
   function close() { const t = trade; if (!t) return; trade = null; if (t.off) t.off(); t.calm(); t.panel.hidden = true; X.renderBag(); }
-  function cancel() { const t = trade; if (!t) return; close(); d.set(ref(`trade/${t.id}/st`), 'no').catch(() => {}); }
+  function cancel() { const t = trade; if (!t) return; close(); recover(t.id); }
   // an agreed trade: either side moves everything across; the second to try is simply refused
   const settle = (id, v) => Promise.all([[v.ao, v.b], [v.bo, v.a]].flatMap(([L, to]) => Object.keys(L || {}).map(k => up({ [`gear/${k}/o`]: to, [`gear/${k}/lk`]: null }).catch(() => {}))));
   const asked = new Set();
-  function settleAll() { for (const [, it] of Object.entries(mine)) if (it.lk && !asked.has(it.lk) && !(trade && trade.id === it.lk)) { asked.add(it.lk); d.get(ref('trade/' + it.lk)).then(s => { const v = s.val(); if (done(v)) settle(it.lk, v); else if (v && v.st === 'open') d.set(ref(`trade/${it.lk}/st`), 'no'); }).catch(() => asked.delete(it.lk)); } } // left hanging by a closed tab
+  function settleAll() { for (const id of Object.keys(S().esc || {})) if (!(trade && trade.id === id)) recover(id); for (const [, it] of Object.entries(mine)) if (it.lk && !asked.has(it.lk) && !(trade && trade.id === it.lk)) { asked.add(it.lk); d.get(ref('trade/' + it.lk)).then(s => { const v = s.val(); if (done(v)) settle(it.lk, v); else if (v && v.st === 'open') d.set(ref(`trade/${it.lk}/st`), 'no'); }).catch(() => asked.delete(it.lk)); } } // left hanging by a closed tab
   function drawTrade() {
     const t = trade, v = t && t.v, p = t.panel; if (!v || v.st !== 'open') return; const A = v.a === me, my = (A ? v.ao : v.bo) || {}, his = (A ? v.bo : v.ao) || {}, iOk = A ? v.oa : v.ob, hOk = A ? v.ob : v.oa, name = short(A ? v.bn : v.an);
-    p.textContent = ''; el('h3', 'Giao dịch với ' + name, p); el('p', 'Chỉ giao dịch đồ rơi ở bãi săn chung. Đã đưa vào thì không rút lẻ ra được, muốn đổi ý thì Hủy. Khi một bên đã đồng ý thì không thêm đồ nữa.', p);
-    const list = (title, L, from) => { el('h4', title, p); const u = el('ul', '', p); if (!Object.keys(L).length) el('li', 'Chưa có gì.', u); for (const k in L) row(u, from[k], () => []); };
-    list('Bạn đưa' + (iOk ? ' · đã đồng ý' : ''), my, mine); list(name + ' đưa' + (hOk ? ' · đã đồng ý' : ''), his, t.theirs);
-    if (!iOk && !hOk) { const rest = Object.entries(mine).filter(([k]) => !my[k]); el('h4', 'Đồ săn của bạn', p); const u = el('ul', '', p); if (!rest.length) el('li', 'Không còn món nào.', u);
+    const myB = (A ? v.ab : v.bb) || {}, hisB = (A ? v.bb : v.ab) || {}, s = S();
+    p.textContent = ''; el('h3', 'Giao dịch với ' + name, p); el('p', 'Đưa được mọi thứ trong túi, trừ vũ khí đang cầm và y phục đang mặc. Đã đưa vào thì không rút lẻ ra được, muốn đổi ý thì Hủy (đồ trở về túi). Khi một bên đã đồng ý thì không thêm đồ nữa.', p);
+    const bagRows = (u, B, warn) => { for (const [k, n] of Object.entries(B)) { const [tt, ...r] = k.split('_'), kk = r.join('_'), had = warn && ((tt === 'w' && (s.weps || []).includes(kk)) || (tt === 'r' && (s.robes || []).includes(+kk))); el('li', `${giveName(k)}${n > 1 ? ' × ' + n : ''}${had ? ' · bạn đã có món này' : ''}`, u); } };
+    const list = (title, L, from, B, warn) => { el('h4', title, p); const u = el('ul', '', p); if (!Object.keys(L).length && !Object.keys(B).length) el('li', 'Chưa có gì.', u); for (const k in L) row(u, from[k], () => []); bagRows(u, B, warn); };
+    list('Bạn đưa' + (iOk ? ' · đã đồng ý' : ''), my, mine, myB); list(name + ' đưa' + (hOk ? ' · đã đồng ý' : ''), his, t.theirs, hisB, 1);
+    if (!iOk && !hOk) { const rest = Object.entries(mine).filter(([k]) => !my[k]); if (rest.length) { el('h4', 'Đồ săn của bạn', p); const u = el('ul', '', p);
       for (const [k, it] of rest) row(u, it, li => el('button', 'Đưa vào', li, e => { e.target.disabled = true; up({ [`gear/${k}/lk`]: t.id, [`trade/${t.id}/${A ? 'ao' : 'bo'}/${k}`]: true }).catch(fail('đưa món này vào')); })); }
-    const r = el('div', '', p); r.className = 'row2'; const ready = Object.keys(his).every(k => coItem(t.theirs[k])), some = Object.keys(my).length + Object.keys(his).length > 0;
+      el('h4', 'Túi đồ của bạn', p); const u = el('ul', '', p), H = haves(); if (!H.length) el('li', 'Túi trống.', u);
+      for (const [k, n] of H) { const li = el('li', '', u); el('span', `${giveName(k)}${n > 1 ? ' · có ' + n : ''}`, li).style.flex = 1;
+        if (n > 1) { const q = el('input', '', li); q.type = 'number'; q.min = 1; q.max = n; q.value = 1; q.style.width = '5em'; el('button', 'Đưa', li, () => give(k, Math.min(n, Math.max(1, Math.floor(+q.value) || 0)))); el('button', 'Đưa hết', li, () => give(k, n)); }
+        else el('button', 'Đưa vào', li, () => give(k, 1)); } }
+    const r = el('div', '', p); r.className = 'row2'; const ready = Object.keys(his).every(k => coItem(t.theirs[k])), some = Object.keys(my).length + Object.keys(his).length + Object.keys(myB).length + Object.keys(hisB).length > 0;
     const y = el('button', iOk ? 'Đang chờ ' + name : 'Đồng ý', r, () => { y.disabled = true; d.set(ref(`trade/${t.id}/${A ? 'oa' : 'ob'}`), true).catch(fail('đồng ý')); }); y.disabled = !!iOk || !ready || !some; el('button', 'Hủy', r, cancel);
   }
   const pic = o => o.mat ? X.itemIcon(o.mat) : o.wep ? weapon(o.wep) : gearRobeIcon(OUTFITS[o.robe][1]);
@@ -244,15 +278,18 @@ const Coop = (() => {
     X.save(); }
 
   // ---------- the panel: my party, and who is on this map ----------
-  function open() {
-    const m = document.getElementById('cult'); m.textContent = ''; m.hidden = false; el('h3', 'Tổ đội và giao dịch', m); const R = () => { const r = el('div', '', m); r.className = 'row2'; return r; };
-    if (!me) el('p', 'Phải đăng nhập Google mới lập tổ đội và giao dịch được.', m);
+  // the party and the trades are two panels (Ahn 1/1/2027: tách giao dịch riêng ra với tổ đội): O and J
+  function open(tr) {
+    const m = document.getElementById('cult'); m.textContent = ''; m.hidden = false; el('h3', tr ? 'Giao dịch' : 'Tổ đội', m); const R = () => { const r = el('div', '', m); r.className = 'row2'; return r; };
+    if (!me) el('p', tr ? 'Phải đăng nhập Google mới giao dịch được.' : 'Phải đăng nhập Google mới lập tổ đội được.', m);
+    else if (tr) { el('p', 'Chọn người cùng map để giao dịch. Đưa được mọi thứ trong túi: vật phẩm, vũ khí, y phục, bạc, linh thạch, đồ săn.', m); el('h4', 'Người cùng map', m); const u = el('ul', '', m), L = [...Cloud.others]; if (!L.length) el('li', 'Chưa thấy ai. Hai người phải đứng cùng một map.', u);
+      for (const [uid, o] of L) { const n = short(o.d.n), li = el('li', '', u); el('span', `${n} · ${rname(+o.d.r || 0, +o.d.s || 0)}`, li).style.flex = 1; el('button', 'Giao dịch', li, () => { m.hidden = true; propose(uid, n); }); } }
     else {
       if (party) { el('h4', `Tổ đội (${Object.keys(party.m).length}/5)`, m); const u = el('ul', '', m); for (const o of Object.values(party.m)) el('li', `${short(o.n)} · ${rname(+o.r || 0, +o.s || 0)}`, u); el('button', 'Rời tổ đội', R(), () => { leave(); open(); }); }
       el('h4', 'Người cùng map', m); const u = el('ul', '', m), L = [...Cloud.others]; if (!L.length) el('li', 'Chưa thấy ai. Hai người phải đứng cùng một map.', u);
-      for (const [uid, o] of L) { const n = short(o.d.n), li = el('li', '', u); el('span', `${n} · ${rname(+o.d.r || 0, +o.d.s || 0)}`, li).style.flex = 1; if (!(party && party.m[uid])) el('button', 'Mời tổ đội', li, () => { m.hidden = true; invite(uid, n); }); el('button', 'Giao dịch', li, () => { m.hidden = true; propose(uid, n); }); }
+      for (const [uid, o] of L) { const n = short(o.d.n), li = el('li', '', u); el('span', `${n} · ${rname(+o.d.r || 0, +o.d.s || 0)}`, li).style.flex = 1; if (!(party && party.m[uid])) el('button', 'Mời tổ đội', li, () => { m.hidden = true; invite(uid, n); }); }
     }
     el('button', 'Đóng', R(), () => { m.hidden = true; });
   }
-  return { init(x) { X = x; }, step, hit, share, mates: w => share(w) ? mates() : 1, open, bag, wep: coWep, robe: coRobe, worn, get me() { return me; }, get mine() { return mine; }, get party() { return party; }, get trade() { return trade; }, get st() { return st; } };
+  return { init(x) { X = x; }, step, hit, share, mates: w => share(w) ? mates() : 1, open, tradeOpen: () => open(1), bag, wep: coWep, robe: coRobe, worn, get me() { return me; }, get mine() { return mine; }, get party() { return party; }, get trade() { return trade; }, get st() { return st; } };
 })();

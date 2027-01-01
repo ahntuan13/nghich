@@ -33,9 +33,14 @@ const put = (u, t, side, id) => as(u, root({ [`gear/${id}/lk`]: t, [`trade/${t}/
 await no('just taking it', req('B', 'PUT', 'gear/a1/o', 'B')); await no('just giving it', req('A', 'PUT', 'gear/a1/o', 'B'));
 await open('t1'); await no('offering what is not yours', put('A', 't1', 'ao', 'b1')); await no('listing without the lock', req('A', 'PUT', 'trade/t1/ao/a1', true));
 await ok('A offers', put('A', 't1', 'ao', 'a1')); await ok('B offers', put('B', 't1', 'bo', 'b1')); await no('taking it back', req('A', 'DELETE', 'trade/t1/ao/a1')); await no('unlocking', req('A', 'DELETE', 'gear/a1/lk')); await no('using it up', req('A', 'DELETE', 'gear/a1'));
+// things from the save, moved on trust: only a side's own list, only growing, only before a yes
+const bag = (u, t, side, k, n) => req(u, 'PUT', `trade/${t}/${side}/${k}`, n);
+await ok('A gives 3 pills', bag('A', 't1', 'ab', 'i_hoixuan', 3)); await ok('then 5', bag('A', 't1', 'ab', 'i_hoixuan', 5)); await no('then fewer', bag('A', 't1', 'ab', 'i_hoixuan', 2));
+await no('B writes A\'s list', bag('B', 't1', 'ab', 'bac', 9)); await no('nothing', bag('B', 't1', 'bb', 'bac', 0)); await no('not a number', bag('B', 't1', 'bb', 'bac', 'x')); await ok('B gives silver', bag('B', 't1', 'bb', 'bac', 100));
+await no('taking it out', req('A', 'DELETE', 'trade/t1/ab/i_hoixuan')); await no('a list at the asking', req('A', 'PUT', 'trade/tq', { a: 'A', b: 'B', an: 'A', bn: 'B', st: 'ask', ab: { bac: 1 } }));
 await open('t2'); await no('in two trades', put('A', 't2', 'ao', 'a1'));
 await no('before both agree', move('B', 'a1', 'B')); await ok('A agrees', req('A', 'PUT', 'trade/t1/oa', true)); await no('A agrees for B', req('A', 'PUT', 'trade/t1/ob', true));
-await no('B alone', move('B', 'a1', 'B')); await no('changing after a yes', put('A', 't1', 'ao', 'a2'));
+await no('B alone', move('B', 'a1', 'B')); await no('changing after a yes', put('A', 't1', 'ao', 'a2')); await no('more after a yes', bag('B', 't1', 'bb', 'bac', 200));
 await no('agree and call off at once', as('B', root({ 'trade/t1/ob': true, 'trade/t1/st': 'no' })));
 await ok('B agrees', req('B', 'PUT', 'trade/t1/ob', true)); await no('calling off a done deal', req('A', 'PUT', 'trade/t1/st', 'no')); await no('using it after the deal', req('A', 'DELETE', 'gear/a1'));
 await no('to someone else', move('A', 'a1', 'C')); await no('an outsider', move('C', 'a1', 'B')); await ok('a1 to B', move('A', 'a1', 'B')); await no('and back', move('A', 'a1', 'A')); await ok('b1 to A', move('A', 'b1', 'A'));

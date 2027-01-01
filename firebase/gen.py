@@ -36,6 +36,10 @@ def offer(s): # what one side puts in: only that side, only its own things, only
   g = "newData.parent().parent().parent().parent().child('gear/' + $id)"
   return both('auth != null', f"{U}.child('{s}').val() === auth.uid", 'newData.val() === true', f"{V}.child('st').val() === 'open'",
     f"!{V}.child('oa').exists() && !{V}.child('ob').exists()", f"{g}.child('lk').val() === $t", f"{g}.child('o').val() === auth.uid")
+def bag(s): # what one side puts in from its own save (Ahn 1/1/2027: every kind of thing): a count that only grows, before either has agreed
+  U, V = 'data.parent().parent()', 'newData.parent().parent()'
+  return both('auth != null', f"{U}.child('{s}').val() === auth.uid", '$k.length <= 40', 'newData.isNumber() && newData.val() >= 1 && newData.val() <= 1000000000',
+    '!data.exists() || newData.val() > data.val()', f"{V}.child('st').val() === 'open'", f"!{V}.child('oa').exists() && !{V}.child('ob').exists()")
 def agree(s): return both('auth != null', f"{T}.child('{s}').val() === auth.uid", 'newData.val() === true', f"{T}.child('st').val() === 'open'", f"{N}.child('st').val() === 'open'")
 side = f"({T}.child('a').val() === auth.uid || {T}.child('b').val() === auth.uid)"
 
@@ -59,10 +63,10 @@ R = {
       'o': {'.validate': True}, 'g': {'.validate': True}, 'm': {'.validate': True}, 's': {'.validate': True}, 'lk': {'.validate': 'newData.val().length <= 40'}, '$x': {'.validate': False}}},
   'trade': {'$t': {'.read': "auth != null && (!data.exists() || data.child('a').val() === auth.uid || data.child('b').val() === auth.uid)",
     '.write': both('auth != null', '!data.exists()', "newData.child('a').val() === auth.uid", "newData.child('b').isString() && newData.child('b').val() !== auth.uid", "newData.child('st').val() === 'ask'",
-      "!newData.child('oa').exists() && !newData.child('ob').exists() && !newData.child('ao').exists() && !newData.child('bo').exists()"),
+      "!newData.child('oa').exists() && !newData.child('ob').exists() && !newData.child('ao').exists() && !newData.child('bo').exists() && !newData.child('ab').exists() && !newData.child('bb').exists()"),
     'an': {'.validate': 'newData.isString() && newData.val().length <= 16'}, 'bn': {'.validate': 'newData.isString() && newData.val().length <= 16'},
     'st': {'.write': both('auth != null', side, f"(data.val() === 'ask' && newData.val() === 'open' && {T}.child('b').val() === auth.uid) || (newData.val() === 'no' && !({N}.child('oa').val() === true && {N}.child('ob').val() === true))")},
-    'oa': {'.write': agree('a')}, 'ob': {'.write': agree('b')}, 'ao': {'$id': {'.write': offer('a')}}, 'bo': {'$id': {'.write': offer('b')}}}},
+    'oa': {'.write': agree('a')}, 'ob': {'.write': agree('b')}, 'ao': {'$id': {'.write': offer('a')}}, 'bo': {'$id': {'.write': offer('b')}}, 'ab': {'$k': {'.write': bag('a')}}, 'bb': {'$k': {'.write': bag('b')}}}},
   'mv': {'$g': {'.read': 'auth != null', '$m': {'.write': both('auth != null', OK_G, OK_M, "newData.child('u').val() === auth.uid", "newData.child('t').val() === now",
     "newData.child('x').isNumber() && newData.child('y').isNumber()", "!data.exists() || data.child('u').val() === auth.uid || data.child('t').val() + 2500 < now")}}},
   'mob': {'$m': {'.read': 'auth != null', '$i': {'.write': mob,
