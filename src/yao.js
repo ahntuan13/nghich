@@ -118,6 +118,49 @@
 
   // what each monster of the game is now: [family, look, size]
   const Q = (c, o) => ['quad', { c, ...o }];
+
+  // ========== chương III: hai boss vẽ riêng (Ahn 1/1/2027) ==========
+  // a shard of ice: a long diamond with a light spine
+  const shard = (x, y, a, L, w, c = '#dff4ff') => T(x, y, a, () => { poly([[0, -w], [L * .7, -w * .7], [L, 0], [L * .7, w * .7], [0, w]], c, 1.4); ink([[2, 0], [L * .92, 0]], 1, '#6aa8d8', .85); });
+  const scales = (Q, l, r, c, n = 3) => { g.strokeStyle = sh(c, -.4); g.lineWidth = 1; g.globalAlpha *= .55; for (let i = 2; i < Q.length - 2; i += n) for (const t of [.25, .55, .85]) { g.beginPath(); g.arc(l[i][0] + (r[i][0] - l[i][0]) * t, l[i][1] + (r[i][1] - l[i][1]) * t, 3, .3, 3); g.stroke(); } g.globalAlpha /= .55; };
+  // Tuyết Mãng Vương: a python thick as a tree, two coils on the snow, the fore part reared, a hood set with ice, a crest of shards down the back
+  const mang = fam(o => { const c = o.c, l = o.l, d = lunge(), W = i => sin(ph + i * 1.1) * (run ? 5 : 2), up = wind ? 10 : hit ? -8 : 0;
+    const skin = (Q, L, R) => { scales(Q, L, R, c, 2); for (let i = 3; i < Q.length - 2; i += 4) { const x = (Q[i][0] + R[i][0]) / 2, y = (Q[i][1] + R[i][1]) / 2; dot(x, y, 4, sh(c, -.3)); dot(x + 1, y - 1, 1.8, sh(c, .3)); } for (let i = 1; i < Q.length - 1; i += 2) ink([L[i], [(L[i][0] * 2 + Q[i][0]) / 3, (L[i][1] * 2 + Q[i][1]) / 3]], 2.4, l, .8); };
+    const ring = (cx, cy, rx, ry, a0, a1, n) => { const P = []; for (let i = 0; i <= n; i++) { const t = a0 + (a1 - a0) * i / n; P.push([cx + cos(t) * rx, cy + sin(t) * ry]); } return P; };
+    // the tail comes out under the bottom coil, the bottom coil wide on the snow, the upper coil smaller on it
+    const C1 = [-6, -12, 58, 14], C2 = [0, -36, 40, 11], F = [18, 18, 17, 17, 17, 17, 17, 17, 17, 17];
+    limb(ring(...C1, PI, PI * 2, 9), F, sh(c, -.08), { fn: skin }); limb(ring(...C2, PI, PI * 2, 9), F.map(w => w - 2), sh(c, -.08), { fn: skin });
+    limb([[-98, 2 + W(3)], [-80, 4], ...ring(...C1, PI, 0, 9)], [1.2, 7, 15, 17, 18, 18, 18, 18, 18, 18, 18, 18], c, { fn: skin });
+    limb(ring(...C2, PI, 0, 9), F.map(w => w - 2), c, { fn: skin });
+    const hx = 40 + d, hy = -128 + up * .8 + W(0), N = limb([[34, -38], [50, -60], [50, -86], [hx - 10, hy + 20]], [15, 14, 12, 11], c, { fn: skin });
+    const [nx, ny] = N[N.length * .6 | 0]; lump([[nx - 24, ny - 4], [nx - 16, ny - 26], [nx + 2, ny - 32], [nx + 14, ny - 18], [nx + 12, ny + 10], [nx - 8, ny + 16]], sh(c, -.1), { belly: l, fn: () => { for (let i = 0; i < 4; i++) dot(nx - 10 + i * 6, ny - 16 + (i % 2) * 6, 2.6, '#eaf8ff', LN); } });
+    // a crest of shards down the back, frost shards on the coils
+    for (let i = 0; i < 6; i++) { const q = N[min(N.length - 1, 1 + i * 3)]; shard(q[0] - 10, q[1] - 2, -2.6 + i * .1, 14 + (i % 2) * 8, 3.6); }
+    for (const [x, y, a] of [[-58, -22, -2.1], [-30, -30, -1.9], [-20, -50, -2], [6, -52, -1.6], [30, -48, -1.2], [44, -24, -1]]) shard(x, y, a, 13, 3.2);
+    // the head: broad, a brow of ice, jaws open when it strikes, a breath of frost
+    T(hx, hy, hit ? .22 : wind ? -.2 : 0, () => { const j = hit ? 12 : wind ? 6 : 2; lump([[-14, 6], [6, 8 + j * .5], [30, 8 + j], [28, 14 + j], [4, 16 + j * .4], [-12, 12]], sh(c, -.12), { belly: l }); if (j > 3) { poly([[2, 8], [28, 8 + j * .8], [26, 12 + j * .8], [4, 12]], '#8a1a2a', 0); fangs(10, 7, 3, 4, 1, 6); fangs(12, 13 + j * .6, 3, 3, -1, 6); }
+      lump([[-18, 4], [-12, -12], [6, -16], [26, -10], [36, -2], [30, 6], [6, 8], [-12, 10]], c, { fn: () => { blob(8, 6, 18, l, .7, .4); for (let i = 0; i < 4; i++) dot(-4 + i * 7, -8 + (i % 2) * 3, 2.2, sh(c, -.3)); } }); eye(10, -7, 3.2, o.e, .15); dot(33, -1, 1.2, LN);
+      for (const a of [-2.7, -2.25, -1.85]) shard(-4, -10, a, 20, 3.8); if (hit) for (let i = 0; i < 4; i++) shard(38 + i * 10, 10 + sin(ph + i) * 5, .2 * sin(i * 2), 10 - i, 2.6, '#f4fbff'); }, 1.2); });
+
+  // Hàn Uyên Băng Hoàng: a phoenix of ice hovering over the abyss, wings of long frozen feathers, a train of plumes with eyes of frost, a crest and crown
+  const phuong = fam(o => { const c = o.c, b = o.b, d = lunge() * .6, fl = -26 + sin(ph) * 5, flap = (run ? sin(ph * 2) : sin(ph) * .4) + (wind ? .5 : hit ? -.4 : 0); g.translate(0, fl);
+    const feather = (x, y, a, L, col, w = 7) => T(x, y, a, () => { const P = [[0, -w * .6], [L * .5, -w], [L, 0], [L * .5, w], [0, w * .6]]; wash(P, grad(-w, w, sh(col, .3), col, sh(col, -.25))); ink([...P, P[0]], 1.5); ink([[4, 0], [L * .92, 0]], 1, b, .9); dot(L * .84, 0, w * .32, '#ffffff'); });
+    const wing = (x, y, A, col, k, n = 9) => { for (let i = 0; i < n; i++) feather(x, y, A[0] + (A[1] - A[0]) * i / (n - 1) - flap * .5 * k, 112 - abs(i - 2) * 9, i % 2 ? col : sh(col, .14), 9 - i * .4); for (let i = 0; i < 5; i++) feather(x + 2, y + 2, A[0] + .2 + (A[1] - A[0]) * i / 5 - flap * .4 * k, 54 - i * 3, sh(col, .26), 7); };
+    // the train: long plumes sweeping back and lifting at the ends, each with an eye of frost
+    for (let i = 0; i < 5; i++) { const s = sin(ph + i) * 5, y0 = -8 + i * 13, P = [[-14, -58], [-56, -56 + y0 * .4 + s * .3], [-100, -50 + y0 + s], [-128 - i * 4, -62 + y0 * 1.2 + s]]; limb(P, [6, 8, 6, 2], i % 2 ? c : sh(c, .18), { lw: 1.4, fn: Q => ink(Q, 1, b, .8) }); const [ex, ey] = P[3]; dot(ex, ey, 7.5, '#eaf8ff', LN); dot(ex, ey, 3.8, '#4aa8e8'); }
+    wing(-8, -84, [-2.95, -1.75], sh(c, -.2), .8);
+    // body, legs tucked under, a heart of ice glowing in the breast
+    for (const x of [-4, 8]) { ink([[x, -46], [x + 4, -30], [x + 2, -20]], 2.6, '#a8c8e0'); claws(x + 2, -18, '#eaf6ff', .9); }
+    lump([[-30, -60], [-16, -86], [12, -92], [30, -76], [26, -52], [4, -40], [-20, -44]], c, { belly: sh(c, .4), fn: () => blob(8, -66, 14, '#eaffff', .75) });
+    // the neck and head: a crest of three plumes, a small crown, the beak opening to strike
+    const hx = 40 + d, hy = -134 + (wind ? 8 : hit ? 6 : 0) + sin(ph) * 2; limb([[8, -80], [24, -96], [26 + d * .3, -114], [hx - 6, hy + 6]], [13, 10, 8, 7], c, { fn: Q => ink(Q, 1, b, .6) });
+    T(hx, hy, hit ? .15 : 0, () => { for (const [a, L] of [[-2.55, 46], [-2.25, 40], [-1.95, 30]]) { limb([[-4, -6], [cos(a) * L * .5, -6 + sin(a) * L * .5 - 4], [cos(a) * L, -6 + sin(a) * L]], [2.4, 1.8, .6], b, { lw: 1.2 }); dot(cos(a) * L, -6 + sin(a) * L, 3.6, '#eaf8ff', LN); }
+      poly([[-6, -12], [-2, -20], [2, -14], [6, -22], [10, -13], [10, -9], [-6, -9]], '#e8c860', 1.2); lump([[-10, 4], [-8, -8], [6, -11], [16, -4], [14, 6], [0, 9]], c, { belly: sh(c, .35) }); const j = hit ? 6 : 1.5;
+      poly([[13, -4], [30, -1], [14, 1]], '#e8b040', 1.2); poly([[13, 2], [27, 2 + j], [13, 4 + j * .4]], '#c89030', 1.2); eye(5, -3, 2.6, '#ffffff', .1); }, 1.15);
+    wing(2, -82, [-2.45, -1.05], c, 1);
+    // shards of ice turning about her
+    for (let i = 0; i < 5; i++) { const a = ph * .6 + i * 1.26; shard(cos(a) * 66 - 4, -76 + sin(a) * 24, a + 1.6, 12, 3); } });
+
   const K = {
     // yêu thú, linh thú
     scorpion: ['bocap', { c: '#b03a2a', l: '#f0b060' }], spider: ['nhen', { c: '#4a3a4e', l: '#c86a3a' }], nhenbach: ['nhen', { c: '#dfe2e6', l: '#7ab0d0' }], mosquito: ['trung', { c: '#3a4a3a', n: 10 }], vm_kim: ['trung', { c: '#c89a30', n: 12 }], vm_kim_v: ['trung', { c: '#d8a830', n: 13, big: 1, w: '#ffe9a8' }],
@@ -133,14 +176,32 @@
     // lão quái
     lt_t: ['lao', { c: '#2f6a9a', t: '#e0c060', a: '#6ad0ff', w: 'bead', seat: 'lotus', sc: '#8ad0e0' }], hc_t: ['lao', { c: '#8a2418', t: '#ffc24a', a: '#ff7a2a', w: 'dinh', h: '#3a2420', horn: 1, seat: 'cloud', sc: '#e0703a', skin: '#c88a6a' }],
     laohuyet: ['lao', { c: '#7a1620', t: '#1c1a22', a: '#ff3a3a', w: 'flag', seat: 'skull', hat: 'hood', skin: '#c8c0b0' }], laokiem: ['lao', { c: '#e4e2d8', t: '#3a5a8a', a: '#8ad8ff', w: 'sword', n: 7, hat: 'straw' }],
+    // chương III (KE-HOACH-CHUONG-3.md): mã cố định, số liệu ở src/ch3.js. Sở Quốc mây biển và miếu cổ; Tuyết Vực băng; hai phụ bản
+    sq_giao: ['serpent', { dragon: 1, c: '#5a8ab8', l: '#eef2f4', mane: '#dfe8f0', e: '#ffe040' }, .82], sq_v: ['serpent', { dragon: 1, c: '#2f5a9a', l: '#f4f0dc', mane: '#ffd86a', e: '#ff4a2a' }, .82],
+    sq_phong: ['trung', { c: '#c8a02a', n: 12 }], sq_hon: ['oan', { c: '#6a5a7a', a: '#c88aff', skull: 1, chain: 1, t: '#3a2a4a' }],
+    sq_t: ['lao', { c: '#3a2a4a', t: '#c8a04a', a: '#c88aff', w: 'flag', seat: 'skull', hat: 'hood', skin: '#b8b0a8' }],
+    tv_hung: ['quad', { h: 'bear', t: 'stub', c: '#e8eef4', w: 1.5, hump: 7, th: 1.15, hs: 1.25, nk: 14, l: '#c8d8e4', bib: '#ffffff', back: '#b8c8d8', leg: .95, e: '#4ab0ff' }],
+    tv_lang: ['quad', { h: 'wolf', t: 'bush', c: '#b8d0e4', m: '#8aa8c8', e: '#6ad0ff', l: '#ffffff', leg: 1.05 }],
+    tv_hon: ['oan', { c: '#a8c8e0', a: '#8ae8ff', skull: 1, t: '#4a6a8a' }], tv_v: ['mang', { c: '#9ab8d0', l: '#f2f6fa', e: '#4ab0ff' }],
+    tv_t: ['lao', { c: '#d8e8f4', t: '#6a9ac8', a: '#8ae8ff', w: 'bead', seat: 'lotus', sc: '#c8e8f8', hat: 'straw' }],
+    um_quy: ['oan', { c: '#24222c', a: '#ff5a4a', chain: 1, hat: '#121018', t: '#5a1a1a' }], um_amve: ['giap', { c: '#3a3442', w: 'kich', a: '#c88aff', spk: 1 }],
+    um_phan: ['lao', { c: '#5a1a22', t: '#e8c860', a: '#ffd86a', w: 'flag', seat: 'cloud', sc: '#e8d8a8', h: '#1a1418' }],
+    um_boss: ['giap', { c: '#2a2030', w: 'dao', a: '#ff4a6a', m: '#e8b840', spk: 1, horn: 1, cape: '#5a1020' }, .9],
+    hb_soi: ['quad', { h: 'wolf', t: 'bush', c: '#eef4f8', m: '#c8d8e4', e: '#4ab0ff', l: '#ffffff', leg: 1.05 }],
+    hb_lang: ['quad', { h: 'wolf', t: 'bush', c: '#7a9ab8', m: '#4a6a8a', e: '#8af0ff', l: '#e8f4fa', leg: 1.1, hs: 1.1 }],
+    hb_khoi: ['golem', { c: '#9ab8cc', glow: '#6ae8ff', core: 1 }],
+    hb_boss: ['phuong', { c: '#8ac0e4', b: '#eaf6ff' }],
   };
   // two new ones, with no older picture
   for (const [k, n, he] of [['laohuyet', 'Huyết Bào Lão Tổ', 'hoa'], ['laokiem', 'Vô Danh Kiếm Tẩu', 'kim']]) { NH_KIND[k] = he; XB_HD[k] = 2; XB[k] = [66, 90, 3, n, 24]; BEAST[k] = { w: 66, h: 90, sh: 24, label: 94, name: n, fly: 0, eyes: [] }; XB_IMG[k] = new Image(); }
-  BRUTE.add({ ngocong, quy, nhen, bocap, trung, ngac, bang, mavat, oan, giap, khoi, lao, muc, dang }, { ...K, lt_muc: ['muc', { c: '#a83a6a', l: '#f0c0c8' }], lt_ngu: ['dang', { c: '#2f5a7a', l: '#a8c8c8' }] },
-    { ngocong: 116, quy: 96, nhen: 92, bocap: 118, trung: 96, ngac: 78, bang: 138, mavat: 124, oan: 128, giap: 148, khoi: 128, lao: 158, muc: 120, dang: 116 },
-    { ngocong: [2.05, .3], quy: [2.1, .36], nhen: [2.1, .2], bocap: [1.75, .3], trung: [1.7, .44], ngac: [3.3, .3], bang: [1.5, .34], mavat: [1.45, .3], oan: [1.2, .5], giap: [1.1, .4], khoi: [1.4, .5], lao: [1.15, .2], muc: [1.45, .2], dang: [1.5, .2] });
+  BRUTE.add({ ngocong, quy, nhen, bocap, trung, ngac, bang, mavat, oan, giap, khoi, lao, muc, dang, mang, phuong }, { ...K, lt_muc: ['muc', { c: '#a83a6a', l: '#f0c0c8' }], lt_ngu: ['dang', { c: '#2f5a7a', l: '#a8c8c8' }] },
+    { ngocong: 116, quy: 96, nhen: 92, bocap: 118, trung: 96, ngac: 78, bang: 138, mavat: 124, oan: 128, giap: 148, khoi: 128, lao: 158, muc: 120, dang: 116, mang: 140, phuong: 196 },
+    { ngocong: [2.05, .3], quy: [2.1, .36], nhen: [2.1, .2], bocap: [1.75, .3], trung: [1.7, .44], ngac: [3.3, .3], bang: [1.5, .34], mavat: [1.45, .3], oan: [1.2, .5], giap: [1.1, .4], khoi: [1.4, .5], lao: [1.15, .2], muc: [1.45, .2], dang: [1.5, .2], mang: [1.7, .3], phuong: [1.5, .3] });
 }
 // the group a creature belongs to, as Ahn sorted them: shown in the encyclopedia
-const YAO_GROUPS = [['Lão quái', /^(lt_t$|hc_t$|lao)/], ['Khôi lỗi', /^(nh_moc$|nh_tho|khoiloi|jiangshi|thima|thachnhan|hc_|kiemlinh|kimkiem)/], ['Oán linh', /^(lamthi|tuthan|oanhon|thuyquy|nh_kim|ct_t$|ct_thi|tamdien|thigiao|hohoa|luchoa|xichhoa)/], ['Ma vật', /^(hoama|hoatinh|hoanguyen|hacquy|ct_mat|ct_tram|daxoa)/],
-  ['Hung thú viễn cổ', /^(vm_thuy|loidieu|nh_hoa|hoathu|lt_|ct_v|hinhthien|baohao|tuonglieu|thuonggiao|tamkhuyen|hacacau|songduc)/]], yaoGroup = k => /^(c2_|duel)/.test(k) ? 'Tu sĩ' : (YAO_GROUPS.find(r => r[1].test(k)) || ['Yêu thú'])[0];
+const YAO_GROUPS = [['Lão quái', /^(lt_t$|hc_t$|lao|sq_t$|tv_t$|um_phan)/], ['Khôi lỗi', /^(hb_khoi|um_amve|nh_moc$|nh_tho|khoiloi|jiangshi|thima|thachnhan|hc_|kiemlinh|kimkiem)/], ['Oán linh', /^(sq_hon|tv_hon|um_quy|um_boss|lamthi|tuthan|oanhon|thuyquy|nh_kim|ct_t$|ct_thi|tamdien|thigiao|hohoa|luchoa|xichhoa)/], ['Ma vật', /^(hoama|hoatinh|hoanguyen|hacquy|ct_mat|ct_tram|daxoa)/],
+  ['Hung thú viễn cổ', /^(sq_giao|sq_v$|tv_v$|hb_boss|vm_thuy|loidieu|nh_hoa|hoathu|lt_|ct_v|hinhthien|baohao|tuonglieu|thuonggiao|tamkhuyen|hacacau|songduc)/]], yaoGroup = k => /^(c2_|duel)/.test(k) ? 'Tu sĩ' : (YAO_GROUPS.find(r => r[1].test(k)) || ['Yêu thú'])[0];
 console.assert(yaoGroup('nh_moc_v') === 'Yêu thú' && yaoGroup('nh_moc') === 'Khôi lỗi' && yaoGroup('lt_t') === 'Lão quái' && yaoGroup('hc_thach') === 'Khôi lỗi' && yaoGroup('lt_v') === 'Hung thú viễn cổ' && yaoGroup('ct_tram') === 'Ma vật', 'groups');
+// Người Bí Ẩn Đội Nón Đen (chương III): áo đen viền đỏ sẫm, không đội nón (Ahn 1/1/2027); mặt 'nonden' ở face.js, figure.js
+LOOK.nonden = { g: 'nam', hair: 'black', long: 1, robe: R5('#060608', '#0c0c10', '#141418', '#1e1e24', '#2a2a32'), inner: R5('#3a1414', '#5a1e1e', '#7a2a2a'), trim: R5('#1a0808', '#2e0e0e', '#4a1616', '#6a2020'), sash: R5('#1a0808', '#2e0e0e', '#4a1616'), lower: R5('#060608', '#0c0c10', '#141418', '#1e1e24'), collar: '#6a2020', tassel: '#8a2a2a' };
+FACE_WHO.nonden = 'nonden';
