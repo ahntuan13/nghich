@@ -91,9 +91,13 @@ const MUC = (() => {
     const w = c.naturalWidth || c.width, h = c.naturalHeight || c.height, W = Math.round(w * k), H = Math.round(h * k);
     try { if (small === null || small && small.gl.isContextLost()) small = make(document.createElement('canvas')) || 0;
       if (!small) { const m = document.createElement('canvas'); m.width = W; m.height = H; const q = m.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(c, 0, 0, W, H); m.inked = true; return m; }
-      const { gl, u } = small, none = document.createElement('canvas'); none.width = none.height = 1; gl.canvas.width = W; gl.canvas.height = H;
+      const { gl, u } = small, none = document.createElement('canvas'); none.width = none.height = 1;
+      // the drawing sheet only grows, in steps of 256: it was resized for every picture, hundreds of times on each arrival, and a card
+      // made to reallocate that often resets (Ahn's Intel UHD, ten times in Firebase's "loi"); each picture takes its corner, bottom left
+      const cw = Math.max(gl.canvas.width, Math.ceil(W / 256) * 256), ch = Math.max(gl.canvas.height, Math.ceil(H / 256) * 256); if (cw !== gl.canvas.width || ch !== gl.canvas.height) { gl.canvas.width = cw; gl.canvas.height = ch; }
+      gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, W, H);
       if (land) small.load(0, c); small.load(1, land ? none : c); gl.viewport(0, 0, W, H); gl.uniform2f(u.view, w, h); gl.uniform2f(u.psz, land ? 1 : w, land ? 1 : h); gl.uniform2f(u.cam, 0, 0); gl.uniform1f(u.mode, land ? 0 : 1); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
-      const m = document.createElement('canvas'); m.width = W; m.height = H; m.getContext('2d').drawImage(gl.canvas, 0, 0); m.inked = true; return m; } catch (e) { console.error(e); return c; } }
+      const m = document.createElement('canvas'); m.width = W; m.height = H; m.getContext('2d').drawImage(gl.canvas, 0, gl.canvas.height - H, W, H, 0, 0, W, H); m.inked = true; return m; } catch (e) { console.error(e); return c; } }
   // the small pictures of the panels (items, weapons, robes, arts, faces) are painted by many hands: whoever puts one on the page or draws it anew gets it inked here
   const SKIP = '#scene,#ppl,#over,#inkCv,#pixiCv,#mini,#wmC,#crC,#amC,#stBg,#mBg,.live';
   function inkPage() {

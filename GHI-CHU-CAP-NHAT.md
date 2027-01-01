@@ -202,3 +202,8 @@ Theo 7 ảnh mẫu và các gói itch.io Ahn gửi. Chỉ học nét: các gói 
 - Âm thanh chạy 32 kHz (`AudioContext({sampleRate: 32000})`): nhạc không có gì trên 16 kHz (thấp hơn 60 dB), bài đã giải mã tốn ít hơn khoảng một phần ba bộ nhớ.
 - Màn hình đầu trên máy thử 15 giây còn 7 giây: `ricePt` (ruộng bậc thang thôn) bỏ qua điểm ngoài khung từng thửa, `curveDist` so bình phương và chỉ khai căn một lần, hình nhỏ trong bảng đang đóng chờ tới khi mở mới tô mực (`IntersectionObserver` trong `inkPage`). Hình thôn giữ nguyên từng điểm.
 - Lỗi vẽ làm đứng hình: thử đổi cỡ cửa sổ, làm mất card WebGL, chơi lộn xộn gần 3 phút, không ra lỗi nào. Lỗi thật trên máy người chơi nằm ở Firebase, mục `loi` (chỉ đọc được trong Firebase console).
+
+## Mất hình, đứng hình do card đồ họa, 1/1/2027
+- File Firebase Ahn gửi: 10 lỗi, cả 10 là `card` ("card đồ họa lỗi, hình bị mất"), máy Ahn Intel UHD, Chrome, đều ở Hằng Nhạc; sau lần đầu, F5 xong lỗi lại trong 1 đến 2 phút (lúc đó Chrome đã chặn WebGL).
+- Làm lại được trên máy thử: Chromium có GPU rồi giết tiến trình gpu (`pkill -9 -f '[t]ype=gpu-process'`). Nền đen, biểu tượng trắng, game vẫn chạy. Mọi hình đã vẽ sẵn đều bị xóa, kể cả canvas `willReadFrequently` (đã thử, không giữ được), nên chỉ tải lại mới có hình.
+- Sửa: `brush` trong `ink.js` không đổi cỡ khung WebGL cho từng hình nữa (trước hàng trăm lần mỗi lần vào map), khung chỉ lớn lên theo bậc 256, mỗi hình vẽ ở góc dưới trái rồi cắt ra. Hình ra giống hệt từng điểm. Đây là nghi phạm chính, chưa chứng minh được trên card Intel thật.
