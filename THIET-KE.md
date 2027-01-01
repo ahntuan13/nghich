@@ -1,0 +1,73 @@
+# Thiết kế NGHỊCH: những điều đã chốt
+
+File này gom các quyết định thiết kế Ahn đã chốt, để người cùng làm (và Claude của họ) biết **vì sao** game như bây giờ, không chỉ biết code làm gì. Chi tiết kỹ thuật từng đợt sửa nằm ở `GHI-CHU-CAP-NHAT.md`. Cập nhật tới 1/1/2027.
+
+Ghi "Claude chọn" nghĩa là Claude đã chọn và Ahn chưa xác nhận. Điều đó có thể đổi, nên hỏi Ahn trước khi dựa vào.
+
+## Nguyên tắc chung
+
+- Game chơi trong nhóm bạn, không thương mại. Repo công khai, nên **chỉ dùng hình, nhạc CC0 hoặc tự vẽ bằng mã**. Gói mua trên itch.io, Pinterest, ArtStation chỉ được học kiểu, không đưa file vào repo.
+- Sửa trong `src/`, rồi build ra `index.html` ở gốc, không sửa tay. Khi hai PR xung đột ở `index.html` thì build lại từ `src/`.
+- Nhiệm vụ mới **luôn thêm vào cuối `QUESTS`** (`src/rules.js`), vì bản lưu nhớ nhiệm vụ theo số thứ tự. Chèn vào giữa sẽ làm hỏng bản lưu.
+- **Đừng cho game tự tải lại trang** lúc đang chơi, kể cả khi có bản mới hay card đồ họa lỗi. Hiện chỉ có nút "Có bản mới" và nút đỏ "bấm để vẽ lại".
+- Ưu tiên mượt hơn chi tiết. Đừng thêm lại lớp làm mờ hay WebGL mỗi khung hình (xem mục "Chống lag" và "Màn đen" trong ghi chú).
+- Người chơi hay dùng card Intel (UHD, Iris Xe). Lỗi trên máy người chơi ghi vào Firebase RTDB ở `loi/{uid}`.
+- Thử nhanh: mở `?acct=test`, dùng `window.dbg` trong console.
+
+## Hình ảnh
+
+- Cả game theo kiểu **tranh mực, thủy mặc màu đậm**, nét như Tale of Immortal (chỉ tham khảo). Bỏ hẳn pixel. Đừng làm nhạt màu.
+- Nền giấy vàng nâu, bảng giấy kem viền mực rách, chiêu là ánh sáng (không viền đen), vòng trận phát sáng.
+- Vũ khí **bay lơ lửng bên người**, không cầm tay. Kiếm phải thanh, nhỏ, ngắn. Hình vũ khí không được cắt góc.
+- Bí tịch là cuộn sách tre. Bùa chỉ 1 lá.
+- Quái phải có mắt đỏ, chia nhóm Yêu thú/Linh thú, Hung thú/Dị thú, Ma vật/Khôi lỗi/Oán linh, Lão quái (`src/yao.js`). Nam ra nam, nữ ra nữ.
+- Góc nhìn chéo khoảng 45° kiểu Võ Lâm cho toàn bộ game, camera cố định quanh nhân vật (`src/iso.js`, PR 45, có thể chưa gộp). `?goc=thang` để xem góc cũ.
+- Các phái có nhà nhiều tầng. Huyệt Phù: tường trắng, mái ngói tím, cây xanh, núi xanh ngọc. Âm Phiến giữ nguyên.
+
+## Cảnh giới, tu vi, linh thạch
+
+- Cảnh giới: Phàm Nhân, Ngưng Khí (10 tầng), rồi Trúc Cơ, Kết Đan, Nguyên Anh, Hóa Thần, Anh Biến, Vấn Đỉnh (mỗi cảnh 4 bước Sơ Kỳ, Trung Kỳ, Hậu Kỳ, Viên Mãn).
+- Cấp quái tính như cấp người: cấp 11–14 là Trúc Cơ, 15–18 Kết Đan, 19–22 Nguyên Anh, 23–26 Hóa Thần.
+- Ahn thấy linh thạch rơi nhiều, đột phá quá dễ, nên luật hiện tại là: **săn đầy thanh tu vi ở bãi đúng cấp chỉ được khoảng nửa số linh thạch cần**, phần còn lại lấy từ boss và nhiệm vụ. Ngồi thiền rất chậm.
+- Chương I dùng linh thạch hạ phẩm, từ Kết Đan (chương II) dùng trung phẩm.
+- Bước cuối mỗi cảnh giới cần một bảo vật: Anh Nguyên Quả (Chưởng môn Hỏa Quốc), Hóa Thần Lệnh (Chưởng môn Đấu Tà, sẽ đổi tên thành Đấu Tà Lệnh ở chương III).
+
+## Trang bị, màu, tỉ lệ rơi
+
+- Chỉ có 2 ô: vũ khí và áo. Không có phụ kiện, cường hóa, danh vọng.
+- Vũ khí giữ mọi thứ về đánh (sát thương, hút máu, lên boss); áo giữ mọi thứ về sống (khí huyết, giảm sát thương, né, phản đòn, linh lực).
+- **Màu theo số tính năng**, không theo tên: 1 trắng, 2 xanh lá, 3 xanh dương, 4 tím, 5 vàng. Từ chương III thêm **6 trở lên là đỏ (cực phẩm)**. Khí huyết, sát thương, tốc đánh không tính là tính năng. Từ Nguyên Anh trở lên chỉ có tím trở lên.
+- Trang bị chia đều theo chương, theo file Excel của Ahn (chương I 5 món, chương II 6 món, chương III 7 món). Đồ chương sau làm sẵn nhưng ẩn (`GEAR_OPEN` trong `src/gear.js`).
+- Tỉ lệ rơi ở `src/loot.js`. Ahn muốn: Tinh Anh rơi mạnh, Quái Vương vừa, quái thường ít. Đồ vàng chỉ từ Vương và Tinh Anh, tỉ lệ thấp. 15 Tinh Anh liền không ra vàng thì con thứ 15 chắc ra (Claude chọn).
+- Trong game **Tinh Anh mạnh và hiếm hơn Quái Vương**.
+- Vũ khí không kèm chiêu. Chiêu học từ **bí tịch**: nhặt vào túi, bấm để học, học xong sách mất. Gán chiêu vào 5 ô phím 1–5 ở bảng Chiêu Thức (phím L). Chiêu tốn linh lực tính bằng điểm, không có hồi chiêu. Choáng và trói giảm nửa lên boss.
+- Vũ khí phái (đoạt từ Phó chưởng môn) là tím, 4 tính năng.
+
+## Chương
+
+- 5 chương theo cảnh giới: I Triệu Quốc (tới Trúc Cơ), II Đại Chiến Nhị Phái (Kết Đan, Nguyên Anh), III Sở Quốc (Hóa Thần), IV Chu Tước (Anh Biến), V Thiên Vận (Vấn Đỉnh).
+- Chương II ở `src/ch2.js`: Động Hỏa Thú tầng 2, Hỏa Quốc, Loạn Tinh, Cổ Thần Chi Địa, Đấu Tà phái. Hai Chưởng môn từng quá trâu, đã giảm.
+
+### Chương III (đang lên kế hoạch, chưa làm)
+
+Theo kịch bản `Kich_Ban_Game_Chuong_3_v2` của Ahn, Ahn chốt ngày 1/1/2027:
+
+- Hai vùng Sở Quốc (cấp 22–24) và Tuyết Vực (cấp 24–26), hai phụ bản U Minh Sở Miếu và Hàn Uyên Băng Cốc.
+- Chuỗi đêm 5 bước ở mỗi vùng. Người Bí Ẩn Đội Nón Đen chỉ hiện 21:00–03:00 giờ Việt Nam (lấy giờ từ máy chủ). Ban ngày làm nhiệm vụ ngày được Dấu Đêm; 2 Dấu Đêm gọi phân thân 30 phút, tối đa 1 lần mỗi ngày. "5/5 chuỗi đêm" là 5 bước của một chuỗi, mỗi vùng làm một lần.
+- Xong hai chuỗi được **Hóa Thần Lệnh** (vật mới), cần để đột phá lên Hóa Thần. Vật cũ của Chưởng môn Đấu Tà đổi tên thành Đấu Tà Lệnh, công dụng giữ nguyên.
+- Chương III kéo tới Hóa Thần Viên Mãn. Độ kiếp lên Hóa Thần có thêm **tâm ma**: đánh bản sao của chính mình.
+- 7 món đồ: 3 món Excel rơi ngoài bãi, 4 món mới từ phụ bản và ghép mảnh.
+- 3 Tàn Trang Hóa Thần Quyết ghép thành một bí tịch đỏ.
+- Chuỗi ẩn Người Bí Ẩn 3 việc, cuối chuỗi được Anh Biến Ngọc.
+- Làm 5 đợt: nền và hai vùng; nhiệm vụ ngày và giờ thật; phụ bản Sở Miếu; phụ bản Băng Cốc; đồ, tâm ma, kết chương. Tổ đội trong phụ bản làm sau.
+
+## Online
+
+- Firebase (gói miễn phí, không Cloud Functions): lưu mây, thấy nhau cùng map, thấy chiêu của nhau, chat, tỷ thí, Sinh Tử Đài.
+- Bãi săn chung (Sơn đạo): mỗi bãi 1 Tinh Anh và 5 Boss Vương, máu dùng chung, đồ thuộc người kết liễu, có Tinh phẩm và Vương phẩm, giao dịch được. Chỉ đồ rơi ở bãi chung mới giao dịch được.
+- Luật RTDB ở `firebase/`. **Ahn phải tự dán luật vào Firebase Console** mỗi khi luật đổi, và phải dán trước khi gộp PR.
+- Quái thường ở mọi bãi dùng chung khi đã dán luật mới; boss màu, Tinh Anh chương II, võ đài vẫn chạy riêng từng máy. Chưa có máy chủ phân xử.
+
+## Nhạc
+
+- 6 bài miễn phí: Kevin MacLeod (CC BY 4.0) và BiteMe Games (CC0). Cách thay bài ở mục "Nhạc nền" trong ghi chú.
