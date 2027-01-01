@@ -107,9 +107,10 @@ const LAND = (() => {
   }
   // mountains far behind a sect: three ranges, each paler than the one before it, mist lying between
   function range(x, y, dead) {
-    const C = dead ? [[178, 194, 188], [112, 134, 130], [62, 84, 82]] : [[190, 222, 204], [118, 176, 138], [62, 126, 88]], sky = dead ? [206, 214, 204] : [232, 244, 246]; // Huyệt Phù: green peaks under a clear sky (Ahn 31/12: tông môn núi xanh)
+    const C = dead ? [[178, 194, 188], [112, 134, 130], [62, 84, 82]] : [[176, 222, 210], [86, 166, 150], [34, 116, 100]], sky = dead ? [206, 214, 204] : [236, 244, 240]; // Huyệt Phù: jade-green peaks under a clear sky (Ahn 31/12: tông môn núi xanh, mẫu quốc triều)
     const line = (k, b, a) => b - Math.abs(noise(x / (74 - k * 14) + k * 30, k)) * a - Math.abs(noise(x / 19 + k * 9, k)) * a * .22;
-    for (let k = 2; k >= 0; k--) { const t = line(k, [70, 118, 176][k], [58, 62, 60][k]); if (y < t) continue; const v = (y - t) / 60, lit2 = noise(x / 13 + k * 5, (y + x * .5) / 17); let c = near(C[k], sky, Math.min(.75, v * .75)); c = near(c, lit2 > 0 ? [255, 250, 240] : [40, 40, 70], Math.abs(lit2) * .3 * Math.max(0, 1 - v)); return y - t < 5 + noise(x / 9, k) * 4 && k < 2 ? near(c, [255, 255, 255], .65) : c; }
+    for (let k = 2; k >= 0; k--) { const t = line(k, [70, 118, 176][k], [58, 62, 60][k]); if (y < t) continue; const v = (y - t) / 60, lit2 = noise(x / 13 + k * 5, (y + x * .5) / 17); let c = near(C[k], sky, Math.min(.75, v * .75)); c = near(c, lit2 > 0 ? [255, 250, 240] : [40, 40, 70], Math.abs(lit2) * .3 * Math.max(0, 1 - v)); if (!dead) { const g = y - t; if (g < 2.2 + noise(x / 9, k)) return [214, 172, 72]; if (g < 46 && Math.abs(noise(x / 31 + k * 7, g / 15 + k)) < .045 - g * .0007) return near([224, 184, 88], c, g / 60); return c; } // Ahn's guochao references (31/12): gold thread on each ridge and down its folds
+      return y - t < 5 + noise(x / 9, k) * 4 && k < 2 ? near(c, [255, 255, 255], .65) : c; }
     return near(sky, [196, 206, 232], Math.max(0, .6 - y / 90));
   }
   // a wallow: a rim of trodden earth, dark mud, a skin of water catching the sky. r2 is 1 at the edge the map knows
