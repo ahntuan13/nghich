@@ -28,14 +28,20 @@ function findPath(block, Ww, Wh, x0, y0, x1, y1) {
       if (ng < g[j]) { g[j] = ng; from[j] = i; push(j, ng + hh(j)); }
     }
   }
-  if (!found) return null;
-  const cells = []; for (let i = ei; i !== -1; i = from[i]) cells.push(i); cells.reverse();
+  // the open cell nearest the point can lie in a shut pocket (a herb among rocks): stop at the nearest cell that can be walked to
+  let last = ei;
+  if (!found) {
+    const cx = x1 >> 3, cy = y1 >> 3; let bd = 17; last = -1;
+    for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) { const k = (cy + j) * gw + cx + i, d = i * i + j * j; if (d < bd && cx + i >= 0 && cx + i < gw && shut[k]) { bd = d; last = k; } }
+    if (last < 0) return null;
+  }
+  const cells = []; for (let i = last; i !== -1; i = from[i]) cells.push(i); cells.reverse();
   const pts = cells.map(i => [(i % gw) * 8 + 4, (i / gw | 0) * 8 + 4]);
   // straight stretches: keep a point only where the line from the last kept point would cross a closed cell
   const clear = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 3); for (let k = 1; k < n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, y = a[1] + (b[1] - a[1]) * k / n; if (!free(x >> 3, y >> 3) || !free((x + 2) >> 3, y >> 3) || !free((x - 2) >> 3, y >> 3) || !free(x >> 3, (y + 2) >> 3) || !free(x >> 3, (y - 2) >> 3)) return false; } return true; };
   const out = []; let a = pts[0];
   for (let k = 1; k < pts.length; k++) if (!clear(a, pts[k])) { a = pts[k - 1]; out.push(a); }
-  const end = e[0] === x1 >> 3 && e[1] === y1 >> 3 ? [x1, y1] : pts[pts.length - 1];
+  const end = found && e[0] === x1 >> 3 && e[1] === y1 >> 3 ? [x1, y1] : pts[pts.length - 1];
   out.push(end); return out;
 }
 // self-check: a wall with one gap is walked round through the gap
@@ -46,4 +52,7 @@ function findPath(block, Ww, Wh, x0, y0, x1, y1) {
   console.assert(p && p.some(([x, y]) => y > 110 && y < 150), 'path goes through the gap');
   for (let y = 0; y < Wh >> 2; y++) b[y * (Ww >> 2) + 50] = 1;
   console.assert(findPath(b, Ww, Wh, 60, 40, 340, 40) === null, 'no path through a closed wall');
+  for (let y = 9; y < 14; y++) for (let x = 60; x < 65; x++) if (y === 9 || y === 13 || x === 60 || x === 64) b[y * 100 + x] = 1; // a pocket with an open middle
+  for (let y = 0; y < Wh >> 2; y++) b[y * 100 + 50] = b[y * 100 + 51] = 0;
+  const q = findPath(b, Ww, Wh, 60, 40, 250, 46); console.assert(q && Math.hypot(q[q.length - 1][0] - 250, q[q.length - 1][1] - 46) < 34, 'stops beside a shut pocket');
 }
