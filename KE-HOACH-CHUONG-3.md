@@ -201,4 +201,4 @@ Quy tắc tránh đụng nhau:
 
 ### Hình đã vẽ (PR vẽ hình chương III)
 
-Quái và boss vẽ bằng bút mực lúc chạy, như mọi quái khác: mỗi mã một dòng trong bảng `K` ở `src/yao.js` (họ hình và màu). Không có file ảnh `img/xp/<mã>.png` nào. Muốn hình hiện ra, `src/ch3.js` chỉ cần khai `BEAST[mã]` (và `XB`, `XB_FULL` nếu muốn cỡ khung riêng) như `src/ch2.js`, rồi `BRUTE.wire()` tự nhận. Người Bí Ẩn: `LOOK.nonden`, mặt `nonden` (nón lá đen) ở `face.js`, `figure.js`; NPC khai `{ who: 'nonden', ... }`.
+Quái và boss vẽ bằng bút mực lúc chạy, như mọi quái khác: mỗi mã một dòng trong bảng `K` ở `src/yao.js` (họ hình và màu). Không có file ảnh `img/xp/<mã>.png` nào. Muốn hình hiện ra, `src/ch3.js` chỉ cần khai `BEAST[mã]` (và `XB`, `XB_FULL` nếu muốn cỡ khung riêng) như `src/ch2.js`, rồi `BRUTE.wire()` tự nhận. Người Bí Ẩn: `LOOK.nonden` (áo đen, không nón), mặt `nonden` ở `face.js`, `figure.js`; NPC khai `{ who: 'nonden', ... }`.
