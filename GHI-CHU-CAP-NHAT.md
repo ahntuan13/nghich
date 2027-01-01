@@ -240,3 +240,7 @@ Theo 7 ảnh mẫu và các gói itch.io Ahn gửi. Chỉ học nét: các gói 
 - 10 map Ngũ Hành còn 5 (`nh_moc`, `nh_thuy`, `nh_hoa`, `nh_kim`, `nh_tho`): mỗi map hai bầy, bầy Hậu Kỳ cấp 13 ở giữa, bầy Viên Mãn cấp 14 sâu bên trong, mỗi bầy một Quái Vương luôn có mặt. Dòng `NH_ROWS` giữ nguyên, mã boss (`b_vm_*`) giữ nguyên. Một bầy trong `mon` nay có thể mang cấp và máu riêng: `[loài, số, tên, cấp, máu]`.
 - Thú Cốc bỏ: Kim thiềm (cấp 5), Kim Thiềm Vương, Thương Giao sang Rừng củi Hằng Hà. Kim Thiềm Vương và Huyết Kiếm Linh Vương luôn có mặt, Thương Giao hiện giờ chẵn lẻ như cũ. Cổng Thú Cốc ở Huyệt Phù bỏ, lời NPC sửa theo.
 - Bản lưu chỉ nhớ thôn hay Hằng Hà Phái, không nhớ bãi quái, nên không cần chuyển bản lưu.
+
+## Hoán Phát Lộ (đổi tóc), 1/1/2027
+- Ahn muốn vật phẩm đổi kiểu tóc, màu tóc, bán ở Thương nhân Thành Triệu Quốc, 100 bạc. Mã `hoanphat` (`src/rules.js`), bán trong `openTrade` khi NPC có `toc: 1` (chỉ Thương nhân Thành Triệu, `src/city2.js`). Ai cũng mua được, kể cả Phàm Nhân; bán đồ săn vẫn cần Trúc Cơ Viên Mãn.
+- Bấm bình trong túi mở `openHair`: chọn kiểu tóc và màu có sẵn lúc tạo nhân vật (`HSTY`, `HCOL`), xem trước, bấm "Đổi tóc" mới mất 1 bình. Giới tính giữ nguyên. Người khác thấy tóc mới qua `S.look` như cũ.

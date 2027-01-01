@@ -24,7 +24,7 @@ const C2_NPC = [
   { who: 't2', x: 838, y: 770, n: 'Người bán vải', line: 'Lụa Sở Quốc, vải bông Triệu Quốc, rẻ đây!' },
   { who: 't4', x: 1162, y: 770, n: 'Người bán trà', line: 'Trà núi Hằng Hà, mỗi năm chỉ hái một lứa.' },
   { who: 't1', x: 1120, y: 990, n: 'Người kể chuyện', line: 'Nghe nói có kẻ phàm nhân bước lên tiên lộ, nghịch thiên mà đi...' },
-  { who: 't2', x: 880, y: 990, n: 'Thương nhân', shop: 'thuong', line: '' }, // buys what beasts leave (ch2.js)
+  { who: 't2', x: 880, y: 990, n: 'Thương nhân', shop: 'thuong', toc: 1, line: '' }, // sells the hair dew (index.html, openHair); buys what beasts leave (ch2.js)
   // people going about the town, straight along the avenues
   { who: 't5', x: 1250, y: 862, n: 'Thư sinh thành Triệu', path: [[1250, 862], [1800, 862]], line: 'Năm trăm năm trước Hằng Hà phái thống nhất Triệu Quốc. Giờ ba tông chia nhau, thành chủ chỉ giữ lấy cái thành này.' },
   { who: 'linhgac', x: 975, y: 1180, n: 'Quan binh tuần thành', path: [[975, 1180], [975, 1040], [975, 1180]], line: 'Đi đứng cho đàng hoàng.' },
