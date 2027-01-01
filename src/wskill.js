@@ -1,7 +1,7 @@
 // Bí tịch (Ahn 31/12: vũ khí không đi kèm chiêu, chiêu là học): the forty skills, each a book of its own that beasts and bosses leave behind.
 // bt1..bt32 are the rows of Ahn's table, bt33 Bạch Kim Tam Long Phá, bt34..bt40 the seven of ours that weapons used to carry.
 // id: [name, line, element, shape, % ATK a hit, hits, reach, sheet (fxsheets.js), marks, colour (QUAL in loot.js), realm that can use it, the weapon that carried it]
-// 100% ATK = one plain volley (WSK_ATK). shape: one = the foe alone; ring = all within reach of the foe; nova = of the hero; line = all on the way, reach wide; fan = three lanes (wskFan)
+// 100% ATK = one plain volley (WSK_ATK). shape: one = the foe alone; ring = all within reach of the foe; line = all on the way, reach wide; fan = three lanes (wskFan)
 // colour: written 0 here and set below from the number of gifts (wskFeat), as for weapons and robes (byN in loot.js): 1 trắng ... 5 and more vàng; whatever asks for Nguyên Anh or more has at least four
 // marks on the foe: slow, stun (seconds; half on a boss), dot [% ATK a second, seconds], pile (the dot adds up, three times at most), weak [share more it takes, seconds], push (px, minus pulls in), max (foes struck),
 //   purge (a boss stops healing), noheal (its healing a third less, seconds)
@@ -16,7 +16,7 @@ const WSK = {
   bt4: ['Hàn Băng Phiến Vũ', 'Quạt luồng tinh thể băng, làm chậm 2,5 giây.', 'thuy', 'line', 175, 1, 44, 'xf-frost_shard', { slow: 2.5 }, 0, [2, 2], 'g_bang'],
   bt5: ['Kim Lân Phá Giáp', 'Đâm thẳng xuyên thấu, xuyên giáp 15%, +20% sát thương lên yêu thú.', 'kim', 'line', 210, 1, 26, 'dt-kiem', { pierce: .15, beast: .2 }, 0, [3, 0], 'g_lan'],
   bt6: ['U Minh Phệ Hồn', 'Xoáy hồn phách hút địch lại, giảm 12% phòng thủ, hồi 1% linh lực mỗi mục tiêu trúng đòn.', 'ma', 'ring', 185, 1, 80, 'tr-hon', { push: -30, weak: [.12, 4], mpHit: .01 }, 0, [3, 1], 'g_uminh'],
-  bt7: ['Thiên Cương Khai Địa', 'Bổ rìu chấn động quanh mình, choáng 1,2 giây, +10% sát thương khi khí huyết trên 80%.', 'tho', 'nova', 240, 1, 110, 'nature-earth-spike', { stun: 1.2, high: .1 }, 0, [3, 3], 'g_cuong'],
+  bt7: ['Thiên Cương Khai Địa', 'Bổ rìu chấn động quanh mục tiêu, choáng 1,2 giây, +10% sát thương khi khí huyết trên 80%.', 'tho', 'ring', 240, 1, 110, 'nature-earth-spike', { stun: 1.2, high: .1 }, 0, [3, 3], 'g_cuong'],
   bt8: ['Tử Tiêu Lôi Ngục', 'Trận lôi đánh lan 5 mục tiêu, tê liệt 1 giây. Chí mạng thì hồi chiêu nhanh hơn 1 giây.', 'loi', 'ring', 250, 1, 90, 'tr-loi', { stun: 1, max: 5, crit: .18, haste: 1 }, 0, [4, 0], 'g_loi'],
   bt9: ['Thanh Liên Song Trảm', 'Hai đạo kiếm khí hoa sen đan chéo, +15% né trong 2 giây.', 'moc', 'line', 145, 2, 28, 'xf-lotus', { dodge: [.15, 2], heal: .03 }, 0, [4, 1], 'g_lien'],
   bt10: ['Huyết Sát Đoạt Mệnh', 'Hút 10% khí huyết, xuất huyết 3 giây, càng mất máu đánh càng đau.', 'ma', 'one', 270, 1, 0, 'melee-x-slash', { heal: .1, dot: [20, 3], lost: .3, pierce: .1, crit: .15 }, 0, [4, 2], 'g_sat'],
@@ -24,18 +24,18 @@ const WSK = {
   bt12: ['Vạn Thú Triệu Lai', 'Linh ảnh yêu thú cắn xé, trói chân 2 giây, hồi 8% khí huyết.', 'moc', 'ring', 280, 1, 70, 'xf-tiger_claw', { stun: 2, heal: .08, slow: 3 }, 0, [5, 1], 'g_roi'],
   bt13: ['Tinh Thần Vẫn Lạc', 'Mưa sao băng diện rộng, khiên Tinh Quang bằng 10% khí huyết.', 'tinh', 'ring', 80, 4, 90, 'tr-sao', { shield: .1, stun: .5 }, 0, [5, 3], 'g_truong'],
   bt14: ['Hư Không Đoạn Nhai', 'Dịch chuyển tới chém rách không gian, xuyên giáp 25%, giảm 35% hồi máu của địch.', 'tinh', 'line', 350, 1, 40, 'dt-kiem', { pierce: .25, blink: 1, noheal: 5 }, 0, [6, 0], 'g_dao'],
-  bt15: ['Thái Dương Chân Hỏa', 'Nổ vòng sáng thái dương quanh mình, +40% sát thương lên Ma và Quỷ.', 'hoa', 'nova', 380, 1, 130, 'tr-duong', { ghost: .4, dot: [20, 3], weak: [.1, 3] }, 0, [6, 1]],
+  bt15: ['Thái Dương Chân Hỏa', 'Nổ vòng sáng thái dương quanh mục tiêu, +40% sát thương lên Ma và Quỷ.', 'hoa', 'ring', 380, 1, 130, 'tr-duong', { ghost: .4, dot: [20, 3], weak: [.1, 3] }, 0, [6, 1]],
   bt16: ['Cửu U Hắc Diễm', 'Sóng hắc diễm xuyên 30% giáp, hút 10% khí huyết, giảm 20% phòng thủ.', 'ma', 'line', 410, 1, 48, 'dt-kiem', { pierce: .3, heal: .1, weak: [.2, 4], dot: [20, 3] }, 0, [6, 3]],
   bt17: ['Hỗn Độn Khai Thiên', 'Kiếm khí hỗn độn xóa phép hồi máu của địch, giảm 20% sát thương nhận trong 3 giây.', 'tinh', 'line', 460, 1, 48, 'dt-kiem', { purge: 1, guard: [.2, 3], pierce: .2, slow: 2 }, 0, [7, 0]],
-  bt18: ['Cổ Thần Phá Tinh', 'Địa chấn khắp màn hình, choáng 1,8 giây, +40% sát thương lên boss.', 'tho', 'nova', 500, 1, 480, 'tr-quyen', { stun: 1.8, vsBoss: .4, weak: [.15, 4], push: 40 }, 0, [7, 0]],
+  bt18: ['Cổ Thần Phá Tinh', 'Địa chấn khắp màn hình, choáng 1,8 giây, +40% sát thương lên boss.', 'tho', 'ring', 500, 1, 480, 'tr-quyen', { stun: 1.8, vsBoss: .4, weak: [.15, 4], push: 40 }, 0, [7, 0]],
   bt19: ['Vô Cực Kiếm Trận', 'Kiếm trận tự động trảm kích, hồi 20% linh lực, đòn kế tiếp chắc chắn chí mạng.', 'tinh', 'ring', 110, 5, 90, 'tr-kiem', { mp: .2, sure: 1, crit: .2 }, 0, [7, 2]],
   bt20: ['Đạp Thiên Nhất Kiếm', 'Kiếm khí xuyên cả bản đồ, xuyên giáp 50%.', 'kim', 'line', 680, 1, 60, 'dt-kiem', { pierce: .5, far: 2000, crit: .25, weak: [.2, 4], slow: 2 }, 0, [7, 3]],
   bt21: ['Tinh Vân Xuyên Phá', 'Giáo tinh vân xoáy xuyên thấu, vệt sao để lại làm chậm địch.', 'tinh', 'line', 340, 1, 34, 'dt-kiem', { slow: 3, pierce: .1, weak: [.1, 3] }, 0, [5, 3]],
-  bt22: ['Thái Bạch Kiếm Trận', 'Bốn phi kiếm hộ thân chém kẻ lại gần, xuyên giáp 18%.', 'kim', 'nova', 65, 4, 110, 'tr-sao', { pierce: .18, guard: [.1, 3] }, 0, [4, 0]],
-  bt23: ['Vạn Mộc Trường Sinh', 'Hào quang sinh mệnh hồi 2,5% khí huyết mỗi giây trong 4 giây, trói chân địch.', 'moc', 'nova', 190, 1, 110, 'tr-moc', { hot: [.025, 4], stun: 1.5, slow: 2.5 }, 0, [4, 1]],
-  bt24: ['Huyền Minh Hàn Triều', 'Sóng hàn triều quanh mình, đóng băng 1,5 giây rồi làm chậm.', 'thuy', 'nova', 240, 1, 110, 'ice-frost-nova', { stun: 1.5, slow: 3.5, weak: [.1, 3] }, 0, [4, 0], 'phienlam'],
-  bt25: ['Phần Thiên Hỏa Hải', 'Biển lửa quanh mình thiêu đốt 4 giây, +15% sát thương khi khí huyết dưới một nửa.', 'hoa', 'nova', 290, 1, 120, 'tr-duong', { dot: [20, 4], low: .15, weak: [.1, 3] }, 0, [4, 2]],
-  bt26: ['Hậu Thổ Bất Động', 'Khiên đá bằng 18% khí huyết, chấn động làm choáng 0,6 giây.', 'tho', 'nova', 220, 1, 110, 'nature-earth-spike', { shield: .18, stun: .6, guard: [.15, 3] }, 0, [4, 2]],
+  bt22: ['Thái Bạch Kiếm Trận', 'Bốn phi kiếm vây chém mục tiêu, xuyên giáp 18%.', 'kim', 'ring', 65, 4, 110, 'tr-sao', { pierce: .18, guard: [.1, 3] }, 0, [4, 0]],
+  bt23: ['Vạn Mộc Trường Sinh', 'Hào quang sinh mệnh hồi 2,5% khí huyết mỗi giây trong 4 giây, trói chân địch.', 'moc', 'ring', 190, 1, 110, 'tr-moc', { hot: [.025, 4], stun: 1.5, slow: 2.5 }, 0, [4, 1]],
+  bt24: ['Huyền Minh Hàn Triều', 'Sóng hàn triều quanh mục tiêu, đóng băng 1,5 giây rồi làm chậm.', 'thuy', 'ring', 240, 1, 110, 'ice-frost-nova', { stun: 1.5, slow: 3.5, weak: [.1, 3] }, 0, [4, 0], 'phienlam'],
+  bt25: ['Phần Thiên Hỏa Hải', 'Biển lửa quanh mục tiêu thiêu đốt 4 giây, +15% sát thương khi khí huyết dưới một nửa.', 'hoa', 'ring', 290, 1, 120, 'tr-duong', { dot: [20, 4], low: .15, weak: [.1, 3] }, 0, [4, 2]],
+  bt26: ['Hậu Thổ Bất Động', 'Khiên đá bằng 18% khí huyết, chấn động làm choáng 0,6 giây.', 'tho', 'ring', 220, 1, 110, 'nature-earth-spike', { shield: .18, stun: .6, guard: [.15, 3] }, 0, [4, 2]],
   bt27: ['Canh Kim Phù Kiếm', 'Ba đạo phù kiếm xuyên thấu, 20% chí mạng.', 'kim', 'line', 73, 3, 28, 'dt-kiem', { crit: .2 }, 0, [3, 0]],
   bt28: ['Mộc Phược Hồn Phù', 'Dán phù dây leo trói 2 giây, độc cộng dồn và hút lại khí huyết.', 'moc', 'one', 180, 1, 0, 'nature-vine-snare', { stun: 2, dot: [15, 3], pile: 1, heal: .03 }, 0, [3, 1], 'thapluc'],
   bt29: ['Huyền Thủy Băng Ấn', 'Mảnh băng nảy thêm 2 mục tiêu, làm chậm, tốn ít linh lực hơn 10%.', 'thuy', 'ring', 200, 1, 90, 'ice-frost-nova', { slow: 2.5, max: 3, thrift: .9 }, 0, [3, 0], 'thaplam'],
@@ -47,9 +47,9 @@ const WSK = {
   bt35: ['Xích Đồng Phá Quân', 'Kiếm quang xẻ một đường thẳng, để lại vết cháy.', 'hoa', 'line', 150, 1, 26, 'dt-kiem', { dot: [10, 2] }, 0, [1, 3], 'xichdong'],
   bt36: ['Huyền Thiết Đoạn Nhạc', 'Kiếm khí nặng bổ xuống, đất quanh mục tiêu nứt ra.', 'tho', 'ring', 165, 1, 60, 'nature-earth-spike', { stun: .8 }, 0, [1, 6], 'huyenthiet'],
   bt37: ['Tử Lôi Liên Phù', 'Ba lá lôi phù gọi sét đánh lan.', 'loi', 'ring', 58, 3, 60, 'tr-loi', { stun: .4 }, 0, [1, 6], 'thaptim'],
-  bt38: ['Âm Phong Quét Hồn', 'Gió âm quanh mình thổi bật kẻ địch.', 'ma', 'nova', 140, 1, 110, 'wind-tornado', { push: 34, slow: 2 }, 0, [1, 1], 'phienluc'],
+  bt38: ['Âm Phong Quét Hồn', 'Gió âm quanh mục tiêu thổi bật kẻ địch.', 'ma', 'ring', 140, 1, 110, 'wind-tornado', { push: 34, slow: 2 }, 0, [1, 1], 'phienluc'],
   bt39: ['Vạn Quỷ Dạ Hành', 'Bầy quỷ tràn qua, hút khí huyết về.', 'ma', 'ring', 100, 2, 66, 'tr-hon', { heal: .05 }, 0, [1, 6], 'phientim'],
-  bt40: ['Chấn Nhạc Nhất Kích', 'Đất quanh mình rung lên, làm choáng cả đám.', 'tho', 'nova', 180, 1, 100, 'tr-quyen', { stun: 1 }, 0, [2, 3], 'g_nhac'],
+  bt40: ['Chấn Nhạc Nhất Kích', 'Đất quanh mục tiêu rung lên, làm choáng cả đám.', 'tho', 'ring', 180, 1, 100, 'tr-quyen', { stun: 1 }, 0, [2, 3], 'g_nhac'],
 };
 // no wait between casts (Ahn 31/12: linh lực is the price); a foe cannot be held for good because stun and root leave it immune for a while (stunFor in index.html)
 const WSK_ATK = 32; // four flying swords of 8
@@ -81,7 +81,7 @@ const wskText = k => { const r = WSK[k], F = wskFeat(k); return `${r[3] === 'fan
 function wskHits(k, L, w, h) {
   const [, , , shape, , , R, , E] = WSK[k], near = (o, c) => Math.hypot(o.x - c.x, o.y - c.y) <= R; if (shape === 'one') return [w]; if (shape === 'fan') return [...wskFan(L, w, h).keys()];
   const dx = w.x - h.x, dy = w.y - h.y, D = Math.hypot(dx, dy) || 1, len = Math.max(D, E.far || 200);
-  const hit = L.filter(o => o === w || (shape === 'ring' ? near(o, w) : shape === 'nova' ? near(o, h) : (() => { const px = o.x - h.x, py = o.y - h.y, a = (px * dx + py * dy) / D; return a > 0 && a <= len && Math.abs(px * dy - py * dx) / D <= R; })()));
+  const hit = L.filter(o => o === w || (shape === 'ring' ? near(o, w) : (() => { const px = o.x - h.x, py = o.y - h.y, a = (px * dx + py * dy) / D; return a > 0 && a <= len && Math.abs(px * dy - py * dx) / D <= R; })()));
   return E.max && hit.length > E.max ? hit.sort((a, b) => (b === w) - (a === w) || Math.hypot(a.x - w.x, a.y - w.y) - Math.hypot(b.x - w.x, b.y - w.y)).slice(0, E.max) : hit;
 }
 // the three dragons: lanes a little apart, each going through whoever is on it, .7 of its strength left after each. foe -> [dragons that struck it, their strength together]
