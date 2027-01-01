@@ -6,12 +6,12 @@
   // how each one moves: four legs, upright, flying, serpent, many legs, floating
   const KIND = {};
   for (const [kind, list] of [
-    ['bon', 'baho baohao blood boar frost grey hacacau hb_soi ho hovuong hoathu nganmao tamkhuyen vm_moc_v vm_tho_v toad_v hc_v nh_thuy_v vm_thuy_v hoyeu tv_hung'],
-    ['nguoi', 'bear bull hinhthien hb_khoi hb_lang nh_kim_v nh_tho nh_tho_v nh_moc_v ct_t ct_v hc_t um_boss tamdien c2_hoa c2_ta laokiem'],
-    ['bay', 'bat hb_boss loidieu nh_hoa_v songduc vm_kim_v daxoa'],
-    ['ran', 'snake uminh tv_v thigiao thuonggiao sq_v sq_giao tuonglieu vm_hoa_v'],
-    ['nhieuchan', 'spider lt_v scorpion'],
-    ['lo', 'ct_mat khoiloi laohuyet lt_t tv_t sq_t kiemlinh_v']]) for (const k of list.split(' ')) KIND[k] = kind;
+    ['bon', 'baho baohao blood boar frost grey hacacau hb_soi ho hovuong hoathu nganmao tamkhuyen vm_moc_v vm_tho_v toad_v hc_v nh_thuy_v vm_thuy_v hoyeu tv_hung haclang hc_cot hohoa luchoa nh_thuy toad tv_lang vm_moc vm_tho vm_thuy xichhoa'],
+    ['nguoi', 'bear bull hinhthien hb_khoi hb_lang nh_kim_v nh_tho nh_tho_v nh_moc_v ct_t ct_v hc_t um_boss tamdien c2_hoa c2_ta laokiem ct_thi ct_tram daotinh hacquy hc_bung hc_thach hoama hoanguyen hoatinh jiangshi kiemlinh kimkiem lamthi lt_ngu nh_kim nh_moc thachnhan thima thomoc thuyquy um_amve um_phan um_quy'],
+    ['bay', 'bat hb_boss loidieu nh_hoa_v songduc vm_kim_v daxoa hacbuc mosquito nh_hoa sq_phong vm_kim'],
+    ['ran', 'snake uminh tv_v thigiao thuonggiao sq_v sq_giao tuonglieu vm_hoa_v lt_sao lucxa vm_hoa'],
+    ['nhieuchan', 'spider lt_v scorpion nhenbach lt_muc'],
+    ['lo', 'ct_mat khoiloi laohuyet lt_t tv_t sq_t kiemlinh_v oanhon sq_hon tv_hon tuthan']]) for (const k of list.split(' ')) KIND[k] = kind;
   for (const [k, of] of Object.entries(window.TRANH_SAME || {})) KIND[k] = KIND[of];
 
   const STILL = { ran: 1, lo: 1 };

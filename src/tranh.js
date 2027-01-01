@@ -13,7 +13,14 @@
     lt_t: 102, lt_v: 112, nganmao: 77, nh_hoa_v: 133, nh_kim_v: 97, nh_moc_v: 98, nh_tho: 61, nh_tho_v: 123,
     nh_thuy_v: 127, scorpion: 64, snake: 69, songduc: 95, spider: 62, sq_giao: 110, sq_t: 117, sq_v: 158,
     tamdien: 77, tamkhuyen: 94, thigiao: 176, thuonggiao: 176, toad_v: 89, tuonglieu: 117, tv_hung: 87, tv_t: 118,
-    tv_v: 160, um_boss: 152, uminh: 119, vm_hoa_v: 146, vm_kim_v: 151, vm_moc_v: 122, vm_tho_v: 131, vm_thuy_v: 106 };
+    tv_v: 160, um_boss: 152, uminh: 119, vm_hoa_v: 146, vm_kim_v: 151, vm_moc_v: 122, vm_tho_v: 131, vm_thuy_v: 106,
+    // the second lot, 2/1/2027 (tools/tranh/quai.py)
+    ct_thi: 85, ct_tram: 88, daotinh: 46, hacbuc: 55, haclang: 72, hacquy: 76, hc_bung: 95, hc_cot: 84,
+    hc_thach: 76, hoama: 93, hoanguyen: 84, hoatinh: 82, hohoa: 57, jiangshi: 72, kiemlinh: 83, kimkiem: 83,
+    lamthi: 85, lt_muc: 84, lt_ngu: 83, lt_sao: 85, luchoa: 59, lucxa: 94, mosquito: 67, nh_hoa: 61,
+    nh_kim: 61, nh_moc: 69, nh_thuy: 61, nhenbach: 91, oanhon: 76, sq_hon: 90, sq_phong: 78, thachnhan: 55,
+    thima: 91, thomoc: 56, thuyquy: 66, toad: 66, tuthan: 93, tv_hon: 87, tv_lang: 79, um_amve: 145,
+    um_phan: 143, um_quy: 86, vm_hoa: 71, vm_kim: 62, vm_moc: 57, vm_tho: 64, vm_thuy: 61, xichhoa: 58 };
   // chapter IV's beasts that are an old beast under a new code (ch4.js): the same painting, joints and movement
   window.TRANH_SAME = { ck_nguu: 'bull', mo_buc: 'bat', ld_lang: 'frost' };
   for (const k in TRANH_SAME) TALL[k] = TALL[TRANH_SAME[k]];

@@ -211,9 +211,9 @@ function ppTalk(arc, n) {
     const [who, text] = lines[k], me = who === 'ta'; m.innerHTML = '';
     const add = (tag, t, box = m, css) => { const e = document.createElement(tag); if (t) e.textContent = t; if (css) e.style.cssText = css; box.append(e); return e; };
     add('h3', me ? S.name : n.n);
-    const face = me ? playerBust(LOOK.player, faceMood(text)) : FACE.of(faceOf(n), faceMood(text));
+    let cvs = null; const pic = !me && window.TRANHDO && TRANHDO.face(n.who, faceOf(n), c => { if (cvs && cvs.isConnected) { const q = cvs.getContext('2d'); q.clearRect(0, 0, 432, 384); q.drawImage(c, 0, 0); } }), face = me ? playerBust(LOOK.player, faceMood(text)) : pic || FACE.of(faceOf(n), faceMood(text));
     const row = add('div', '', m, 'display:flex;gap:12px;align-items:flex-start');
-    if (face) { const c = add('canvas', '', row, 'width:96px;height:85px;flex:none'); c.width = 432; c.height = 384; c.getContext('2d').drawImage(face, 0, 0); }
+    if (face) { const c = cvs = add('canvas', '', row, 'width:96px;height:85px;flex:none'); c.className = 'live'; c.width = 432; c.height = 384; c.getContext('2d').drawImage(face, 0, 0); }
     add('p', text, row, 'margin:0;font-size:14px;line-height:1.5');
     const foot = add('div'); foot.className = 'row2';
     const button = (label, go) => { add('button', label, foot).onclick = go; };

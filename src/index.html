@@ -123,7 +123,7 @@ details.dev{margin-top:14px}
 #banner{position:absolute;left:0;right:0;top:34%;text-align:center;font:700 34px 'Noto Serif',Georgia,serif;color:#ffe890;text-shadow:0 0 12px #c08a22,0 2px 0 #000;opacity:0;transition:opacity .6s;pointer-events:none}
 #worldMap{position:absolute;inset:0;z-index:8;background:#e8dcc0}
 #wmC{position:absolute;inset:0;width:100%;height:100%}
-#areaMap{position:absolute;inset:0;z-index:8;background:#e8dcc0}#amC{position:absolute;inset:0;width:100%;height:100%}
+#areaMap{position:absolute;inset:0;z-index:8;background:#e8dcc0}#amC{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
 .amBar{position:absolute;right:12px;top:10px;display:flex;gap:8px}.amBar button{font:700 13px 'Be Vietnam Pro',system-ui;padding:6px 14px;background:#21160ef2;border:1px solid #c8a060;color:#f6dc8a;cursor:pointer}
 #wmR{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#wmR line{stroke:#f0e0b0;stroke-width:1.2;stroke-dasharray:4 3;opacity:.75}
 .wml{position:absolute;transform:translate(-50%,-118%);background:#f6eed9f0;border:1px solid #2b3038;border-top:4px solid #2b3038;color:#2a2018;font:700 14px 'Noto Serif',Georgia,serif;padding:2px 9px 3px;text-align:center;cursor:pointer;white-space:nowrap;line-height:1.25}
@@ -160,6 +160,8 @@ details.dev{margin-top:14px}
 #create .msg{position:absolute;left:87.5%;top:60%;transform:translateX(-50%);width:23%;text-align:center;font-size:12px;text-shadow:0 1px 0 #000}
 #create .go{position:absolute;left:87.5%;top:68%;transform:translateX(-50%);font:700 17px 'Noto Serif',Georgia,serif;padding:9px 0;width:23%;border-radius:4px;background:linear-gradient(#f6d878,#c08a22);color:#2a1a0a;letter-spacing:1px;box-shadow:0 3px 0 #000}
 #create .crHint{position:absolute;left:11.5%;transform:translateX(-50%);top:58%;white-space:nowrap;font-size:11px;color:#a89878}
+/* the painted court is bright: the words on the left stand on the same dark slips as the choices on the right */
+#create .crName,#create .crOut,#create .crHint{background:#1a110ad8;border:1px solid #6a4a2a;border-radius:4px;padding:3px 12px;white-space:nowrap}#create .crHint{color:#e8d6ae}
 .codex{display:grid;grid-template-columns:150px 1fr 330px;gap:0;background:#21160e;border:2px solid #5c3c24;color:#efe3c6;min-height:520px}
 .cx-cats{display:flex;flex-direction:column;gap:4px;padding:8px;border-right:1px solid #4a3220}
 .cx-cat{display:flex;gap:10px;align-items:center;text-align:left;border-radius:4px;border:1px solid transparent;background:none;box-shadow:none;padding:6px 8px;font-weight:600}
@@ -312,10 +314,10 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 .htTop{border:0;padding:0 0 8px;gap:12px;align-items:center}.htTop .who{width:58px;height:58px;border-radius:50%;box-shadow:0 0 0 2px #f6f1e4,0 0 0 5px #26221f;background:#d9d2c2;flex:none;object-fit:cover}.htTop .me{line-height:1.3;font-size:13px;min-width:0}.htTop .me b{display:block;font:700 20px/1.1 'Charm','Noto Serif',serif;color:#1d1916}
 #htMoney{display:grid;gap:4px;justify-items:end;font-weight:700;font-size:12.5px;color:#3a332c}#htMoney span{background:linear-gradient(90deg,#c9c0ae00,#c9c0ae 45%);padding:1px 10px 1px 26px;border-radius:2px}
 .htMid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px;min-height:318px;align-items:start}.htMid.one{display:block;max-height:400px;overflow:auto}
-.htFig{grid-template-columns:62px 1fr 62px;grid-template-rows:repeat(3,96px);background:none;border:0;padding:0;gap:4px}
-.htFig .hero{background:radial-gradient(ellipse 48% 9% at 50% 93%,#26221f55,transparent)!important}.htFig .hero canvas{width:148px;height:280px}
-.eq{border:0!important;background:none!important;display:block;text-align:center}.eq canvas{width:56px;height:56px;padding:8px;margin:0 auto;display:block;border-radius:50%;background:radial-gradient(#f4efe2,#cfc7b6);box-shadow:0 0 0 2px var(--q,#6a645b),0 0 0 4px #f3eee1,0 0 0 5px #26221f;box-sizing:border-box;object-fit:contain}.eq.off::before{content:"";display:block;width:56px;height:56px;margin:0 auto;border-radius:50%;background:radial-gradient(#dcd4c3,#c3baa8);box-shadow:0 0 0 2px #8a8072,0 0 0 4px #f3eee1,0 0 0 5px #6a645b}
-.eq small,.ink .eq small,.ink .eq.off small{position:static;display:block;margin-top:8px;font-size:12px;color:#2c2621!important;text-shadow:none}.eq.r1{--q:#3f9a4c}.eq.r2{--q:#3a7ad8}.eq.r3{--q:#9a4ae0}.eq.r4{--q:#e0942a}
+.htFig{grid-template-columns:54px minmax(0,1fr) 54px;grid-template-rows:repeat(3,80px);background:none;border:0;padding:0;gap:4px;min-width:0}.htFig .hero{min-width:0}
+.htFig .hero{background:radial-gradient(ellipse 48% 9% at 50% 93%,#26221f55,transparent)!important}.htFig .hero canvas{width:100%;max-width:142px;height:auto;image-rendering:auto}
+.eq{border:0!important;background:none!important;display:block;text-align:center}.eq canvas{width:44px;height:44px;padding:6px;margin:0 auto;display:block;border-radius:50%;background:radial-gradient(#f4efe2,#cfc7b6);box-shadow:0 0 0 2px var(--q,#6a645b),0 0 0 4px #f3eee1,0 0 0 5px #26221f;box-sizing:border-box;object-fit:contain}.eq.off::before{content:"";display:block;width:44px;height:44px;margin:0 auto;border-radius:50%;background:radial-gradient(#dcd4c3,#c3baa8);box-shadow:0 0 0 2px #8a8072,0 0 0 4px #f3eee1,0 0 0 5px #6a645b}
+.eq small,.ink .eq small,.ink .eq.off small{position:static;display:block;margin-top:7px;font-size:11px;white-space:nowrap;color:#2c2621!important;text-shadow:none}.eq.r1{--q:#3f9a4c}.eq.r2{--q:#3a7ad8}.eq.r3{--q:#9a4ae0}.eq.r4{--q:#e0942a}
 .htStats{display:block;margin:0;border:1.5px solid #6a645b;padding:16px 12px 8px;position:relative;margin-top:10px}.htStats::before{content:"❮  CHỈ SỐ CHIẾN ĐẤU  ❯";position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#ddd5c4;padding:0 8px;font:700 12px/20px 'Be Vietnam Pro',system-ui;color:#26221f;white-space:nowrap}
 .htStats div{display:flex;justify-content:space-between;gap:8px;text-align:left;background:none;border:0;border-bottom:1px solid #c3baa8;border-radius:0;padding:6px 2px;font-size:13px}.htStats div:last-child{border:0}.htStats b{color:#1d1916;display:inline;text-align:right;font-size:13px}
 .htTabs{flex-direction:row;margin-top:12px;gap:8px}.htTabs button{flex:1;padding:7px 4px;font-size:12px;white-space:nowrap}
@@ -327,6 +329,8 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 #bagInfo{position:absolute;right:calc(100% + 8px);top:0;width:236px;margin:0;padding:18px 18px 16px;background:linear-gradient(115deg,#f8f4e9,var(--pap2));color:#3a332c;font-size:12.5px;line-height:1.5;z-index:6;pointer-events:none;box-shadow:none;isolation:isolate;text-align:left}#bagInfo:empty{display:none}#bagInfo::before{content:"";position:absolute;inset:-2px;border:10px solid transparent;border-image:var(--rough) 24 round;z-index:-1}
 #bagInfo canvas{display:block;width:66px;height:66px;margin:0 auto 6px;padding:5px;background:linear-gradient(135deg,#e3dccd,#aaa294);border:3px solid var(--q,#8a8072);box-sizing:border-box}#bagInfo b:first-of-type{text-align:center;font:700 20px/1.2 'Charm','Noto Serif',serif;color:#1d1916;border-bottom:1px solid #b9ae9a;padding-bottom:6px;margin-bottom:6px}#bagInfo b{display:inline;color:#8a2018;font:inherit;font-weight:700}#bagInfo b:first-of-type{display:block}#bagInfo b span{color:inherit!important}
 .skRow,.ink .skRow{background:#ebe4d4;border:1.5px solid #8a8072;color:#4a433b;border-radius:3px}.skRow b{color:#1d1916}.skNote,#coBag,.htAttr{color:#3a332c!important}#coBag{max-height:352px}
+/* Đồ Săn: the words get the width; the buttons are small, one above the other, at the right edge */
+#coBag ul{margin:0}#coBag li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:8px;row-gap:5px;align-items:center;align-content:center;padding:7px 4px 7px 0}#coBag li>canvas{grid-column:1;grid-row:1/span 2}#coBag li>span{grid-column:2;grid-row:1/span 2;font-size:12px;line-height:1.4}#coBag li>span b{font-size:13px;text-shadow:0 1px 1px #0009}#coBag li>span small{font-size:11.5px}#coBag li>button{grid-column:3;justify-self:stretch;font-size:11px;line-height:1.25;padding:3px 8px;white-space:nowrap}#coBag li>button:only-of-type{grid-row:1/span 2}
 /* in the field */
 .hud,.ink .hud{background:none;padding:0;gap:0;align-items:flex-start;left:16px;top:14px}.ava{width:84px;height:84px;z-index:1;box-shadow:0 0 0 3px #e9e2d2,0 0 0 6px #2f3e3a,0 0 0 8px var(--jade),0 0 0 10px #16201d,0 4px 14px 6px #0007}
 .hud>div:last-child{display:grid;margin-left:2px;padding-top:12px}.hud .bar{order:-2;width:246px;height:19px;margin:0 0 3px -8px;border:0;border-radius:0;background:#1b1715d9;box-shadow:none;clip-path:polygon(0 0,100% 0,calc(100% - 13px) 100%,0 100%)}.hud .mpb{width:234px}.hud .tvb{width:222px;height:11px}.hud .bar i{border-radius:0}.hpb i{background:linear-gradient(#e2564c,#a8241f 55%,#7c1713)}.mpb i{background:linear-gradient(#4f9ae0,#1f5fa8 55%,#143f74)}.tvb i{background:linear-gradient(#d8b060,#9a6a20)}
@@ -337,8 +341,8 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 #mini{box-shadow:0 0 0 3px #e9e2d2,0 0 0 7px #26221f,0 0 0 8px var(--jade),0 4px 14px 7px #0007}.ink #miniCap{background:radial-gradient(closest-side,#171412b0,#17141200);padding:3px 0}#miniCap b{font:700 15px/1.2 'Charm','Noto Serif',serif}
 .sk,.act,.ink .sk,.ink .act{background:radial-gradient(circle at 42% 34%,#4b4c4c,#1a1a1c 74%);box-shadow:0 0 0 2px #cfc6b2,0 0 0 4px #1b1816,0 0 0 5px #7d7566,0 4px 10px 3px #0007}.sk kbd,.act kbd{background:#1b1816;border-color:#cfc6b2;color:#f3e4bd}.act[aria-pressed=true],.ink .act[aria-pressed=true]{background:radial-gradient(circle at 42% 34%,#7fc4ae,#123a30 74%)}
 #menuB,.ink #menuB{width:46px;height:46px;box-shadow:0 0 0 2px #cfc6b2,0 0 0 4px #1b1816,0 0 0 5px #7d7566,0 4px 10px 3px #0007}#menuB small{bottom:-16px;background:none;border:0;padding:0;color:#f6e6c0}
-.skillbar{inset:0;left:0;bottom:0;transform:none;display:block;background:none;padding:0;pointer-events:none}.skillbar .sk{position:absolute;pointer-events:auto;right:var(--r);bottom:var(--b);width:var(--s,62px);height:var(--s,62px)}.skillbar .sk canvas{width:86%;height:86%}
-.sk.hit{--s:106px;--r:30px;--b:34px;box-shadow:0 0 0 2px #e9e2d2,0 0 0 5px #1b1816,0 0 0 6px #8f8778,0 0 22px 6px #cfe0ea44,0 4px 14px 6px #0008}.sk.k0{--r:160px;--b:26px}.sk.k1{--r:166px;--b:112px}.sk.k2{--r:112px;--b:178px}.sk.k3{--r:30px;--b:190px}.sk.k4{--r:242px;--b:62px}
+.skillbar{inset:0;left:0;bottom:0;transform:none;display:block;background:none;padding:0;pointer-events:none}.skillbar .sk{position:absolute;pointer-events:auto;right:var(--r);bottom:var(--b);width:var(--s,46px);height:var(--s,46px)}.skillbar .sk canvas{width:86%;height:86%}
+.sk.hit{--s:46px;--r:16px;--b:28px;box-shadow:0 0 0 2px #e9e2d2,0 0 0 4px #1b1816,0 0 0 5px #8f8778,0 0 12px 4px #cfe0ea44,0 3px 10px 4px #0008}.sk.k0{--r:80px;--b:28px}.sk.k1{--r:136px;--b:88px}.sk.k2{--r:76px;--b:92px}.sk.k3{--r:16px;--b:96px}.sk.k4{--r:144px;--b:28px}
 .sk.p0{right:auto;left:calc(50% + 76px);--b:26px;--s:52px}.sk.p1{right:auto;left:calc(50% + 8px);--b:26px;--s:52px}.sk.p2{right:auto;left:calc(50% - 60px);--b:26px;--s:52px}
 .acts{top:222px;bottom:auto;right:14px;width:176px;flex-flow:row-reverse wrap;gap:24px 14px}
 #talk{bottom:112px}
@@ -522,7 +526,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 <script src="brute.js"></script><script src="yao.js"></script><script src="things.js"></script><script src="earth.js"></script>
 <script src="etch.js"></script>
 <script src="arms.js"></script>
-<script src="hd.js"></script><script src="iso.js"></script><script src="tranh.js"></script><script src="tranhxuong.js"></script><script src="tranhkhop.js"></script><script src="tranhdong.js"></script>
+<script src="hd.js"></script><script src="iso.js"></script><script src="tranh.js"></script><script src="tranhxuong.js"></script><script src="tranhkhop.js"></script><script src="tranhdong.js"></script><script src="tranhdo.js"></script>
 <script src="icons.js"></script><script src="face.js"></script><script src="film.js"></script>
 <script type="module">
 import * as X from './pxfx.js';
@@ -552,7 +556,7 @@ document.documentElement.style.setProperty('--frame', `url(${frameArt('#17130f')
 talkEl.onclick = () => { talkEl.hidden = true; };
 function say(who, text) {
   const n = W && W.npc.find(n => n.n === who), g = document.getElementById('talkP').getContext('2d');
-  const p = n ? FACE.of(faceOf(n), faceMood(text)) : S && who === S.name && playerBust(LOOK.player, faceMood(text)); g.clearRect(0, 0, 432, 384); if (p) g.drawImage(p, 0, 0); g.canvas.style.display = p ? '' : 'none'; // a speaker who is not here has no picture
+  const pic = n && window.TRANHDO && TRANHDO.face(n.who, faceOf(n), c => { if (document.getElementById('talkN').textContent === who) { g.clearRect(0, 0, 432, 384); g.drawImage(c, 0, 0); } }), p = n ? pic || FACE.of(faceOf(n), faceMood(text)) : S && who === S.name && playerBust(LOOK.player, faceMood(text)); g.clearRect(0, 0, 432, 384); if (p) g.drawImage(p, 0, 0); g.canvas.style.display = p ? '' : 'none'; // a speaker who is not here has no picture
   document.getElementById('talkN').textContent = who; document.getElementById('talkT').textContent = text; talkEl.hidden = false; talkT = Math.max(3.5, text.length * .065);
   const d = document.createElement('div'); d.textContent = `${who}: "${text}"`; logEl.append(d); while (logEl.children.length > 5) logEl.firstChild.remove();
 }
@@ -2313,7 +2317,7 @@ function play(dt) {
   // plain strikes go by themselves at a beast in reach; manuals' moves only on their keys
   if (clickMon && (clickMon.dead || !W.mon.includes(clickMon))) clickMon = null;
   if (clickMon && hero.path && hero.path.length && Math.hypot(clickMon.x - hero.x, clickMon.y - hero.y) <= reachOf()) hero.tx = hero.path = null; // close enough: stop and fight
-  if (clickAct && hero.tx === null && !(hero.path && hero.path.length)) { const a = nearAct(); if (a && Math.hypot(a.x - clickAct[0], a.y - clickAct[1]) < 110) a.go(); clickAct = null; }
+  if (clickAct && hero.tx === null && !(hero.path && hero.path.length)) { const a = nearAct(); if (a && Math.hypot(a.x - clickAct[0], a.y - clickAct[1]) < 110) { if (!areaEl.hidden) closeWorld(); a.go(); } clickAct = null; }
   if (!hero.fly && !hero.med && !(kiep && !kiep.trial) && hero.cast <= 0) { const moving = hero.tx !== null || (hero.path && hero.path.length) || Object.values(keys).some(Boolean); if ((autoOn || !moving) && S.af !== false) autoFight(dt); if (!autoOn && !moving && S.af !== false) hunt(dt); else huntT = 0; }
   if (autoOn && hero.hp < hpMax() * .25 && !(S.items.hoixuan > 0) && !(S.items.daihoan > 0)) { setAuto(false); toast('Tự làm nhiệm vụ tắt: máu dưới 25% mà hết thuốc. Về thôn hồi sức (P dùng phù).'); }
   if (hero.hp > hpMax()) hero.hp = hpMax(); if (hero.mp > mpMax()) hero.mp = mpMax(); // an orb's added share fades when it ends
@@ -2415,7 +2419,7 @@ const SAKURA = [[955, 2445], [1245, 2445], [925, 2350], [1275, 2350]];
 // PVFX Foundry's CC0 sheets played over the scene: hits, kills, the element of each art, breakthroughs, arrivals
 const SHEETS = [], sheet = (k, x, y, o) => { if (FXS[k]) SHEETS.push({ k, x, y, t0: performance.now(), s: 1, oy: 0, ...o }); };
 function sheetFrame(k, t) { const M = FXS[k]; M.tot ||= M.f.reduce((a, f) => a + f[2], 0); if (t >= M.tot) { if (!M.loop) return null; t %= M.tot; } let j = 0; while (t >= M.f[j][2]) { t -= M.f[j][2]; j++; } return M.f[j]; }
-function sheetAt(k, f, x, y, s, cx, cy, tint, u) { if (u !== undefined && FXP.has(k)) return FXP.draw(g, k, u, x - cx, y - cy, s, tint); const M = FXS[k]; let im = FXIMG[k]; if (!im.complete || !f) return; if (tint) im = tinted(im, tint, .75); g.drawImage(im, f[0], f[1], M.w, M.h, Math.round(x - M.px * s - cx), Math.round(y - M.py * s - cy), Math.round(M.w * s), Math.round(M.h * s)); }
+function sheetAt(k, f, x, y, s, cx, cy, tint, u) { if (window.TRANHDO && TRANHDO.fx(g, k, u, x - cx, y - cy, s, tint, tinted)) return; if (u !== undefined && FXP.has(k)) return FXP.draw(g, k, u, x - cx, y - cy, s, tint); const M = FXS[k]; let im = FXIMG[k]; if (!im.complete || !f) return; if (tint) im = tinted(im, tint, .75); g.drawImage(im, f[0], f[1], M.w, M.h, Math.round(x - M.px * s - cx), Math.round(y - M.py * s - cy), Math.round(M.w * s), Math.round(M.h * s)); }
 function sheetDraw(cx, cy) {
   const now = performance.now();
   for (let i = SHEETS.length - 1; i >= 0; i--) { const e = SHEETS[i], f = sheetFrame(e.k, now - e.t0);
@@ -2429,7 +2433,7 @@ function sheetDraw(cx, cy) {
 }
 const SK_FX = { kim: ['melee-x-slash', -22], moc: ['nature-vine-snare', 0], bang: ['ice-frost-nova', 0], hoa: ['fire-fire-pillar', 4], tho: ['nature-earth-spike', 2], loi: ['lightning-lightning-strike', 2], phong: ['wind-tornado', 2], kiem: ['melee-blade-beam-slash', -22] };
 // one leaf turning over in the air, drawn
-const leafAt = (x, y, a, c) => { g.save(); g.translate(x, y); g.rotate(a * .4); g.scale(1, .35 + .65 * Math.abs(Math.sin(a))); g.fillStyle = c; g.strokeStyle = '#4a2a1e'; g.lineWidth = .6; g.beginPath(); g.moveTo(-4, 0); g.quadraticCurveTo(0, -3.4, 4.4, 0); g.quadraticCurveTo(0, 3, -4, 0); g.fill(); g.stroke(); g.beginPath(); g.moveTo(-5.4, 0); g.lineTo(2.6, 0); g.stroke(); g.restore(); };
+const leafAt = (x, y, a, c) => { if (window.TRANHDO && TRANHDO.leaf(g, x, y, a, c)) return; g.save(); g.translate(x, y); g.rotate(a * .4); g.scale(1, .35 + .65 * Math.abs(Math.sin(a))); g.fillStyle = c; g.strokeStyle = '#4a2a1e'; g.lineWidth = .6; g.beginPath(); g.moveTo(-4, 0); g.quadraticCurveTo(0, -3.4, 4.4, 0); g.quadraticCurveTo(0, 3, -4, 0); g.fill(); g.stroke(); g.beginPath(); g.moveTo(-5.4, 0); g.lineTo(2.6, 0); g.stroke(); g.restore(); };
 const FIREFLY = [[700, 250], [300, 700], [1180, 760], [980, 560], [520, 760], [1000, 200]];
 function naFx(cx, cy, night) {
   if (W.cave) return;
@@ -2442,7 +2446,7 @@ function naFx(cx, cy, night) {
   if (season === 'autumn' && L.complete && WX.kind !== 'snow') for (let i = 0; i < 12; i++) { const u = (T * .05 + i * .083) % 1, x = (hash(i, 7) * VW + T * 14 + Math.sin(T + i) * 20) % VW, y = u * VH, f = ((T * 6 + i) | 0) % 6;
     MUC.on ? leafAt(x, y, T * 2.6 + i, ['#e08a4c', '#d8a83e', '#c05a34'][i % 3]) : g.drawImage(L, f * 12, 0, 12, 7, Math.round(x), Math.round(y), 12, 7); }
   if ((WX.kind === 'rain' || WX.kind === 'storm') && Sp.complete) { const n = WX.kind === 'storm' ? 34 : 18; for (let i = 0; i < n; i++) { const c = T * 2.6 + i * .37, k = c | 0, f = ((c - k) * 3) | 0;
-    g.globalAlpha = .8 * WX.mix; g.drawImage(Sp, f * 8, 0, 8, 8, Math.round(hash(i, k) * VW), Math.round(hash(k, i + 9) * VH), 8, 8); } g.globalAlpha = 1; }
+    g.globalAlpha = .8 * WX.mix; const sx = Math.round(hash(i, k) * VW), sy = Math.round(hash(k, i + 9) * VH); if (!(window.TRANHDO && TRANHDO.splash(g, sx, sy, f))) g.drawImage(Sp, f * 8, 0, 8, 8, sx, sy, 8, 8); } g.globalAlpha = 1; }
 }
 function ambStep(dt) {
   if (!W.amb) { W.amb = ambInit(); monFar(); }
@@ -2543,8 +2547,8 @@ function htEquip(mid, show, hide) {
   { LOOK.pv = buildLook({ ...S.look }); cells[1][1] = OUTFITS[S.look.robe] && gearRobeIcon(OUTFITS[S.look.robe][1]) || tallSprite(LOOK.pv, 'stand', 0, 'front') || person('pv', 'stand', 0, 'front'); }
   const pos = [[1, 1], [1, 3], [2, 1], [3, 1], [2, 3], [3, 3]];
   cells.forEach(([n, cv, t, f, r], i) => { const d = eqSlot(n, cv, t, f, r); d.style.gridRow = pos[i][0]; d.style.gridColumn = pos[i][1]; if (cv) { d.onmouseenter = d.onfocus = () => show(n, t, cv, r); d.onmouseleave = d.onblur = hide; } fig.append(d); });
-  const h = document.createElement('div'); h.className = 'hero'; const c = document.createElement('canvas'); c.className = 'live'; c.width = 168; c.height = TALL.FH * 3; h.append(c); fig.append(h);
-  let f = 0; const draw = () => { const g = c.getContext('2d'), t = tallSprite(LOOK.player, 'stand', f % 4, 'front'); g.clearRect(0, 0, c.width, c.height); t ? g.drawImage(MUC.pic(t, 3), -39, 0, t.width * 3, t.height * 3) : g.drawImage(person('player', 'stand', f % 2, 'front'), 0, 0); f++; };
+  const h = document.createElement('div'); h.className = 'hero'; const c = document.createElement('canvas'); c.className = 'live'; c.width = 240; c.height = 414; h.append(c); fig.append(h);
+  let f = 0; const draw = () => { const g = c.getContext('2d'), t = tallSprite(LOOK.player, 'stand', f % 4, 'front'); g.clearRect(0, 0, c.width, c.height); if (t) { const m = MUC.fig(t, 3); g.drawImage(m.cv, 120 - (46 + m.p) * 3, (30 - m.p) * 3); } else g.drawImage(person('player', 'stand', f % 2, 'front'), 0, 0); f++; };
   draw(); clearInterval(HT.anim); HT.anim = setInterval(() => document.getElementById('bagPanel').hidden || HT.tab !== 'equip' ? clearInterval(HT.anim) : draw(), 600); // breathing
   const st = document.createElement('div'); st.className = 'htStats';
   st.innerHTML = [['Cảnh giới', rname(S.r, S.s | 0)], ['Khí huyết', hpMax()], ['Linh lực', mpMax()], ['Sát thương', 'x' + dmgMul().toFixed(2)], ['Tu vi', Math.floor(S.tv || 0) + '/' + needTv(S.r, S.s)], ['Linh căn', hes.map(e => NH[e][0]).join(', ') || '—']].map(([a, b]) => `<div>${a}<b>${b}</b></div>`).join('');
@@ -2640,7 +2644,7 @@ function creation() {
   <div class="crOpts"><span>Kiểu tóc</span><button data-o="hs-">‹</button><em id="crHs"></em><button data-o="hs+">›</button><span>Màu tóc</span><i id="crHc"></i></div>
   <input id="cName" maxlength="16" placeholder="Nhập đạo hiệu" aria-label="Đạo hiệu"><div class="msg" id="cMsg"></div><button class="go" id="cGo">Bước Vào Tiên Đồ</button>
   <div class="crHint">Bấm vào nhân vật để xoay</div>`;
-  if (!COURT) { COURT = new Image(); COURT.src = (window.XP_IMG && XP_IMG.crbg) || 'img/xp/crbg.png'; } // Ahn's 'Từ Phàm Nhân' scene, cleaned: no title, slots, sword or painted figure
+  if (!COURT) { COURT = new Image(); COURT.src = (window.TRANH_IMG && TRANH_IMG['nen/crbg']) || 'img/tranh/nen/crbg.jpg'; } // the court above the clouds, painted (2/1/2027)
   const cv2 = C.querySelector('#crC'), g2 = cv2.getContext('2d'); g2.scale(2, 2);
   const hcEl = C.querySelector('#crHc');
   HCOL.forEach(([n, k], i) => { const b = document.createElement('button'); b.title = n; b.setAttribute('aria-label', 'Màu tóc ' + n); b.style.background = `rgb(${HAIR[k][3].map(Math.round)})`; b.onclick = () => { L.hc = i; upd(); }; hcEl.append(b); });
@@ -2669,7 +2673,7 @@ function creation() {
     for (let k = 0; k < 14; k++) { const ph = (T2 * .18 + k * .37) % 1, x = 360 + Math.sin(k * 7.3 + T2 * .6) * 52; g2.globalAlpha = Math.sin(ph * Math.PI) * .8; g2.fillStyle = k % 3 ? '#e8fff8' : '#9af0e0'; g2.fillRect(x | 0, (350 - ph * 330) | 0, 2, 2); } g2.globalAlpha = 1; // motes rising in the light
     const gr = g2.createRadialGradient(360, 357, 4, 360, 357, 74); gr.addColorStop(0, '#7ae8d855'); gr.addColorStop(1, '#7ae8d800'); g2.fillStyle = gr; g2.fillRect(286, 332, 148, 50);
     const tl = tallSprite(LOOK.player, 'stand', (T2 * 3 | 0) % 4, view);
-    if (tl) g2.drawImage(MUC.pic(tl, 4), 360 - 92, 362 - 204, 208, 212); else if (me) g2.drawImage(me, 360 - 72, 357 - 252, 144, 256);
+    if (tl) { const m = MUC.fig(tl, 4); g2.drawImage(m.cv, 360 - 92 - m.p * 2, 362 - 204 - m.p * 2, 208 + m.p * 4, 212 + m.p * 4); } else if (me) g2.drawImage(me, 360 - 72, 357 - 252, 144, 256);
     requestAnimationFrame(frame2);
   };
   upd(); C.hidden = false; requestAnimationFrame(frame2); setTimeout(() => inp.focus(), 50);
@@ -3120,7 +3124,7 @@ function amPaint(k = Math.min(1631 / W.w, 843 / W.h)) {
 }
 function amDraw() {
   if (!amBase || amBase.W !== W) amBase = amPaint();
-  const q = amC.getContext('2d'), { k, cv } = amBase, ox = Math.round((amC.width - cv.width) / 2), oy = Math.round(86 + (843 - cv.height) / 2), taken = [];
+  const q = amC.getContext('2d'), { k, cv } = amBase, ox = Math.round((amC.width - cv.width) / 2), oy = Math.round(86 + (843 - cv.height) / 2), taken = []; amBase.ox = ox; amBase.oy = oy;
   q.fillStyle = '#e8dcc0'; q.fillRect(0, 0, amC.width, amC.height); q.drawImage(cv, ox, oy); // the same paper and red rule as the world map
   q.strokeStyle = '#2b3038'; q.lineWidth = 3; q.strokeRect(ox - 2, oy - 2, cv.width + 4, cv.height + 4); q.strokeStyle = '#b5332a'; q.strokeRect(ox - 9, oy - 9, cv.width + 18, cv.height + 18);
   const X = x => ox + x * k, Y = y => oy + y * k;
@@ -3136,6 +3140,11 @@ function amDraw() {
   for (const n of W.npc || []) if (!n.crowd && !n.quiet) dot(n.x, n.y, 5, n.q ? '#ffd040' : '#e8e4d0');
   for (const o of Cloud.others.values()) if (!o.bad) dot(o.x, o.y, 6, '#6ac8ff');
   const folk = (W.amb || []).filter(o => o.n); for (const o of folk) dot(o.x, o.y, 5, '#a8e8c0'); // the smith, the healer, the stall keepers
+  // the way being walked: a dashed line from the hero, a red flag where it ends
+  if (hero.goal && (hero.tx !== null || (hero.path && hero.path.length))) {
+    const way = [...(hero.tx !== null ? [[hero.tx, hero.ty]] : []), ...(hero.path || [])].map(([x, y]) => W.iso ? ISO.to(W.of, x, y) : [x, y]), [ex, ey] = way[way.length - 1], fx = X(ex), fy = Y(ey);
+    q.save(); q.lineJoin = q.lineCap = 'round'; q.beginPath(); q.moveTo(X(hero.x), Y(hero.y)); for (const [x, y] of way) q.lineTo(X(x), Y(y)); q.strokeStyle = '#120c08'; q.lineWidth = 7; q.stroke(); q.setLineDash([9, 9]); q.strokeStyle = '#fff3c0'; q.lineWidth = 3.5; q.stroke(); q.restore();
+    q.strokeStyle = '#120c08'; q.lineWidth = 3.5; q.beginPath(); q.moveTo(fx, fy); q.lineTo(fx, fy - 30); q.stroke(); q.fillStyle = '#e8442e'; q.lineWidth = 2; q.beginPath(); q.moveTo(fx, fy - 30); q.lineTo(fx + 21, fy - 23); q.lineTo(fx, fy - 15); q.closePath(); q.fill(); q.stroke(); }
   // the hero first, so nothing is written over "you are here"
   q.strokeStyle = '#ffffff'; q.lineWidth = 3; q.beginPath(); q.arc(X(hero.x), Y(hero.y), 15 + 3 * Math.sin(T * 5), 0, 7); q.stroke(); dot(hero.x, hero.y, 7, '#ffffff'); name('Bạn ở đây', hero.x, hero.y - 14 / k, '#ffffff', 24, 1);
   // where one can go from here: gates to grounds, the Sơn đạo, the way out, the teleport circle
@@ -3150,11 +3159,18 @@ function amDraw() {
   for (const o of folk) name(o.n, o.x, o.y, '#bfe0c8', 18);
   for (const n of W.npc || []) if (!n.crowd && !n.quiet) name(n.n, n.x, n.y, n.q ? '#ffd040' : '#efe3c6', 18);
   const beasts = new Set(); for (const w of W.mon) if (!w.dead && !w.pvp && !w.boss && !beasts.has(w.n)) { beasts.add(w.n); name(`${w.n} · cấp ${w.lv}`, w.x, w.y, '#ff9a8a', 18); }
-  q.textAlign = 'left'; q.font = '700 34px "Noto Serif",Georgia,serif'; q.fillStyle = '#8a241c'; q.fillText(document.querySelector('#miniCap b')?.textContent.replace(/[ ·]+$/, '') || W.name || 'Khu vực', 24, 52);
+  q.textAlign = 'left'; q.font = '700 34px "Noto Serif",Georgia,serif'; q.fillStyle = '#8a241c'; const title = document.querySelector('#miniCap b')?.textContent.replace(/[ ·]+$/, '') || W.name || 'Khu vực'; q.fillText(title, 24, 52);
+  const tw = q.measureText(title).width; q.font = '600 22px "Be Vietnam Pro",system-ui'; q.fillStyle = '#4a433b'; q.fillText('Bấm vào một điểm để đi tới đó', 24 + tw + 22, 50);
 }
 function openArea() { if (!S) return; stopMed(); closeModals(); closeWorld(); amBase = null; areaEl.hidden = false; if (!ISO.of(W)) amDraw(); /* the slanting one is drawn with the next frame */ }
 function cycleMap() { if (!document.getElementById('worldMap').hidden) closeWorld(); else if (!areaEl.hidden) openWorld(); else openArea(); }
 document.getElementById('amW').onclick = () => openWorld(); document.getElementById('amX').onclick = () => closeWorld();
+// a click on the area map walks there, as in the old sword games (2/1/2027). The map stays open and shows the way;
+// it closes by itself only when the walk ends at somebody to talk to or a gate to go through
+amC.addEventListener('click', e => { if (!S || !amBase) return; const r = amC.getBoundingClientRect(), { k, cv, ox, oy } = amBase, mx = (e.clientX - r.left) / r.width * amC.width - ox, my = (e.clientY - r.top) / r.height * amC.height - oy;
+  if (mx < 0 || my < 0 || mx > cv.width || my > cv.height) return; stopMed(); demo = false; setAuto(false); NV.stop(); clickAct = null; clickMon = null; routeGoal = null;
+  let [gx, gy] = ISO.back(W, mx / k, my / k); const who = [...(W.npc || []).filter(n => !n.crowd && !n.quiet), ...(W.amb || []).filter(o => o.n)].find(o => Math.hypot(o.x - gx, o.y - gy) * k < 16); if (who) [gx, gy] = [who.x, who.y + 18]; // on their dot: walk up to them
+  if (goTo(gx, gy)) clickAct = [gx, gy]; amDraw(); });
 const togglePanel = id => { const m = document.getElementById(id), was = m.hidden; closeModals(); m.hidden = !was; if (!was) return; stopMed(); if (id === 'bagPanel') renderBag(); };
 { const acts = document.getElementById('acts'), mb = document.getElementById('menuB'), set = o => { acts.classList.toggle('open', o); mb.setAttribute('aria-expanded', o); try { localStorage.setItem('nghichmenh.menu', o ? 1 : 0); } catch (e) {} };
   let o = false; try { o = localStorage.getItem('nghichmenh.menu') === '1'; } catch (e) {} set(o); mb.onclick = e => { e.stopPropagation(); set(!acts.classList.contains('open')); }; }
@@ -3220,7 +3236,8 @@ function tool(o, f, up, cx, cy) { const ham = o.act === 'hammer', hy = o.y - (LO
 }
 // weapons are shown at their true size: swords slim and short, sabres heavy, Huyết Sát kiếm huge as the novel has it
 const WEP_H = k => ({ 'Phi kiếm': 32, 'Linh cung': 40, 'Giản': 32, 'Trọng kiếm': 42, 'Ma đao': 46 })[(CX_WEP.find(r => r[0] === k) || [])[3]] || 0;
-function sizedWeapon(k) { const b = weaponSmall(k), want = WEP_H(k); if (!want) return b; const d = b.getContext('2d').getImageData(0, 0, b.width, b.height).data; let y0 = b.height, y1 = 0;
+function sizedWeapon(k) { const b = weaponSmall(k), want = WEP_H(k); if (!want) return b; if (b.tranh) return b.to(want); // a painting is made to size, not scaled from the small one
+  const d = b.getContext('2d').getImageData(0, 0, b.width, b.height).data; let y0 = b.height, y1 = 0;
   for (let i = 3; i < d.length; i += 4) if (d[i] > 20) { const y = (i >> 2) / b.width | 0; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   const q = want / Math.max(1, y1 - y0 + 1), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(b.width * q)); c.height = Math.max(1, Math.round(b.height * q)); const x = c.getContext('2d'); x.imageSmoothingEnabled = q < 1; x.drawImage(b, 0, 0, c.width, c.height); if (b.hdp) c.hdp = { of: b }; return c; }
 const HOE = (() => { const c = document.createElement('canvas'); c.width = 12; c.height = 22; const q = c.getContext('2d'); q.fillStyle = '#6a4424'; q.fillRect(2, 0, 2, 20); q.fillStyle = '#8a5a30'; q.fillRect(2, 0, 1, 20); q.fillStyle = '#5a5e66'; q.fillRect(0, 17, 11, 4); q.fillStyle = '#a8aeb8'; q.fillRect(0, 17, 11, 1); return asThing(c, 'hoe', { p: 4 }); })(); // a hoe, held by the top of its handle

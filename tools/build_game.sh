@@ -18,4 +18,5 @@ open(repo + '/version.txt', 'w', encoding='utf-8', newline='').write(open(out + 
 PY
 mkdir -p "$R/audio" && cp "$R"/src/audio/*.mp3 "$R/audio/"
 mkdir -p "$R/img/quai" && cp "$R"/src/img/quai/*.webp "$R/img/quai/"
+mkdir -p "$R/img/tranh" && cp -r "$R"/src/img/tranh/. "$R/img/tranh/"
 cat version.txt; echo

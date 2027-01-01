@@ -11,12 +11,12 @@ const WORLD = [
   ['thiam', 'Âm Phiến Phái', 149, 167, [1, 0], 0, 'thiam', 'Chi nhánh của Thi Tông giữa đầm sương tím, chuyên luyện thi khôi. Ba tầng sân mái ngói đen; Mộ Địa phía đông nhốt những xác luyện dở.'],
   ['hoaphan', 'Hỏa Quốc', 65, 115, [3, 0], 1, 'hoaquoc', 'Nước xây trên đất núi lửa phía tây: kênh dung nham, Phượng Hoàng Đài, Hỏa Điện. Hạ Chưởng môn Hỏa Quốc được Anh Nguyên Quả để lên Kết Đan Viên Mãn.'],
   ['tumahai', 'Cổ Thần Chi Địa', 382, 173, [4, 0], 1, 'cothan', 'Hẻm đỏ trong Tu Ma Hải, nơi hài cốt cổ thần nằm lại. Yêu thú cấp 20, nhiều linh thạch trung phẩm và tu vi nhất chương II. Đi sâu vào trong là Đấu Tà phái.'],
-  ['loantinh', 'Loạn Tinh', 446, 228, [3, 3], 1, 'loantinh', 'Cổng vào Tu Ma Hải: những đảo đá vỡ nối nhau trên mây. Yêu thú cấp 18, rơi Yêu đan cấp 3 và linh thạch trung phẩm.'],
-  ['soquoc', 'Sở Quốc', 380, 72, [4, 0], 2, 'soquoc', 'Nước lớn phía đông bắc, có Vân Thiên Tông giỏi luyện đan trên biển mây. Dưới thành là U Minh Sở Miếu.'],
+  ['loantinh', 'Loạn Tinh', 446, 204, [3, 3], 1, 'loantinh', 'Cổng vào Tu Ma Hải: những đảo đá vỡ nối nhau trên mây. Yêu thú cấp 18, rơi Yêu đan cấp 3 và linh thạch trung phẩm.'],
+  ['soquoc', 'Sở Quốc', 362, 80, [4, 0], 2, 'soquoc', 'Nước lớn phía đông bắc, có Vân Thiên Tông giỏi luyện đan trên biển mây. Dưới thành là U Minh Sở Miếu.'],
   ['tuyetvuc', 'Tuyết Vực', 247, 228, [4, 0], 2, 'tuyetvuc', 'Băng nguyên phía nam, hồ đóng băng quanh năm. Phía bắc là Hàn Uyên Băng Cốc.'],
-  ['chutuoc', 'Chu Tước Quốc', 234, 32, [5, 3], 3, 'chutuocquoc', 'Nước tu chân lớn nhất phương bắc, ba tông lớn lập võ đài. Phía đông là Chu Tước Mộ.'],
-  ['chutuocson', 'Núi Chu Tước', 312, 40, [6, 1], 3, 'chutuocson', 'Núi lửa rực trời. Đỉnh núi là Lôi Tiên Điện.'],
-  ['thienvan', 'Thiên Vận tinh', 438, 60, [6, 0], 4, null, 'Tinh cầu ngoài trời, nơi các tiên môn tranh nhau. Mở ở chương 5.'],
+  ['chutuoc', 'Chu Tước Quốc', 245, 36, [5, 3], 3, 'chutuocquoc', 'Nước tu chân lớn nhất phương bắc, ba tông lớn lập võ đài. Phía đông là Chu Tước Mộ.'],
+  ['chutuocson', 'Núi Chu Tước', 325, 52, [6, 1], 3, 'chutuocson', 'Núi lửa rực trời. Đỉnh núi là Lôi Tiên Điện.'],
+  ['thienvan', 'Thiên Vận tinh', 440, 46, [6, 0], 4, null, 'Tinh cầu ngoài trời, nơi các tiên môn tranh nhau. Mở ở chương 5.'],
 ];
 // the beast grounds of chapter I, drawn in the hills between the sects (Ahn 27/12: trên map phải có hiện bãi quái): [field id, x, y]
 const WORLD_GROUNDS = [['rungcui', 262, 90], ['soi', 178, 128], ['heo', 238, 142], ['song', 300, 140], ['gau', 152, 118], ['modia', 118, 188], ['ran', 172, 204], ['hangnhen', 262, 176], ['dong', 314, 164], ['bucdoi', 94, 150], ['hoadong', 336, 186], ['hoadong2', 352, 200]];

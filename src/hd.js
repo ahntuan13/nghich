@@ -21,7 +21,7 @@ const HD = (() => {
   // the ink finish (etch.js) goes on last, once for each picture
   function painted(c, w, h, p, k) { const o = c.hdp; if (o.of) return bare(c, w, h, p, k); return ETCH.finish(bare(c, w, h, p, k), k, o.etch || (/* s: 5 is a figure of figure.js */ o.vec ? { mute: .12, grain: .4, shade: .45, wash: 1 } : o.s === 5 ? { line: 1, shade: .5, mute: .1, grain: .42, wash: .7 } : {})); }
   function bare(c, w, h, p, k) { const o = c.hdp, cv = mkc((w + 2 * p) * k, (h + 2 * p) * k), q = cv.getContext('2d'); if (o.flip) { q.translate(cv.width, 0); q.scale(-1, 1); }
-    if (o.of) q.drawImage(painted(o.of, o.of.width, o.of.height, 0, k), p * k, p * k, w * k, h * k);
+    if (o.of) { const a = o.of, m = a.hdp && a.hdp.fig ? a.hdp.p : 0, sx = w / a.width, sy = h / a.height; q.drawImage(painted(a, a.width, a.height, m, k), (p - m * sx) * k, (p - m * sy) * k, (w + 2 * m * sx) * k, (h + 2 * m * sy) * k); } // a copy of a figure keeps its head
     else if (o.vec) { const t = mkc(cv.width, cv.height), x = t.getContext('2d'); x.scale(k, k); x.translate(p, p); x.lineJoin = x.lineCap = 'round'; o.vec(x); x.setTransform(1, 0, 0, 1, 0, 0);
       const b = mkc(cv.width, cv.height), y = b.getContext('2d'), r = (o.ink || .42) * k; for (let i = 0; i < 12; i++) y.drawImage(t, Math.cos(i * .5236) * r, Math.sin(i * .5236) * r); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#1e2026'; y.fillRect(0, 0, b.width, b.height);
       if (o.glow) { q.save(); q.shadowColor = o.glow; q.shadowBlur = 3.2 * k; q.drawImage(b, 0, 0); q.restore(); } q.drawImage(b, 0, 0); q.drawImage(t, 0, 0); }
@@ -29,7 +29,11 @@ const HD = (() => {
     if (o.tint) { q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-atop'; q.globalAlpha = o.a; q.fillStyle = o.tint; q.fillRect(0, 0, cv.width, cv.height); }
     return cv; }
   // the panels show the same pictures: a painted one is painted again at the size they ask for
-  const pic0 = MUC.pic, big = new WeakMap(); MUC.pic = (c, k = 2) => { if (!MUC.on || !c || !c.hdp) return pic0(c, k); let m = big.get(c); if (!m || m.k !== k) big.set(c, m = { k, cv: painted(c, c.width, c.height, 0, k) }); return m.cv; };
+  // A tall figure stands higher than its cell, and cut at the cell it lost its head. A panel that shows it large asks MUC.fig for it
+  // with its margin (p, in rows of the cell); anyone asking MUC.pic gets it in the cell's own size, a little smaller, head and all
+  const figs = new WeakMap(); MUC.fig = (c, k = 2) => { if (!MUC.on || !c || !c.hdp || !c.hdp.fig) return { cv: MUC.pic(c, k), p: 0 }; let m = figs.get(c); if (!m || m.k !== k) figs.set(c, m = { k, p: c.hdp.p, cv: painted(c, c.width, c.height, c.hdp.p, k) }); return m; };
+  const fitted = (c, k) => { const a = MUC.fig(c, k), w = c.width, h = c.height, s = h / (h + a.p), out = mkc(w * k, h * k); out.getContext('2d').drawImage(a.cv, (w / 2 - (46 + a.p) * s) * k, 0, a.cv.width * s, a.cv.height * s); return out; };
+  const pic0 = MUC.pic, big = new WeakMap(); MUC.pic = (c, k = 2) => { if (!MUC.on || !c || !c.hdp) return pic0(c, k); let m = big.get(c); if (!m || m.k !== k) big.set(c, m = { k, cv: c.hdp.fig ? fitted(c, k) : painted(c, c.width, c.height, 0, k) }); return m.cv; };
   const still = c => c.width && !c.live && c !== H.cv && (c.nodeName !== 'IMG' || c.complete && c.naturalWidth) && (c.naturalWidth || c.width) * (c.naturalHeight || c.height) < 4e5;
   H.init = fx => { BRUTE.wire(); H.cv = document.createElement('canvas'); H.cv.id = 'inkCv'; fx.canvas.id = 'fxCv'; document.getElementById('over').before(H.cv, fx.canvas); const dr = CanvasRenderingContext2D.prototype.drawImage; H.g = H.cv.getContext('2d'); H.raw = (...a) => dr.apply(H.g, a);
     for (const g of [H.g, fx]) g.drawImage = (c, ...a) => { if (!still(c)) return dr.call(g, c, ...a); const m = H.of(c); m.n = H.n; const p = m.p, w = c.naturalWidth || c.width, h = c.naturalHeight || c.height, k = m.cv.width / (w + 2 * p);

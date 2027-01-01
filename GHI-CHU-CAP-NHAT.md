@@ -1,5 +1,17 @@
 # Ghi chú cập nhật NGHỊCH
 
+## Tranh vẽ mới đợt hai và bốn sửa giao diện, 2/1/2027 (đã lên main)
+- Nguồn: thư mục `hinh anh (update)` của người giao việc. Cắt bằng `tools/tranh/do.py` (vũ khí, y phục nữ, chân dung, hiệu ứng, bản đồ thế giới, xoáy nền, sân tạo nhân vật) và `tools/tranh/quai.py` (48 quái). Ra `src/img/tranh/**`, `src/img/quai/*.webp`; bảng tra ở `src/tranhdo.js`. `tools/build_game.sh` chép thêm `img/tranh`.
+- 48 quái mới đã cắt khớp (`src/tranhxuong.js`, khối "the second lot"). Đã dựng thử các tư thế, chưa xem từng con trong trận.
+- Xóa `src/img/xp/crbg.png` (thay bằng sân vẽ mới). Màn tạo nhân vật: chữ cột trái nằm trên nền tối cho dễ đọc.
+- Chưa dùng: `ava.png`, `ava_map.png`, `faces.png` (bảng ghép), `cover1`, `cover2` (game không gọi), vài chân dung chưa có nhân vật nào trùng (`bang`, `c2_ta`, `g7` tới `g10`, `luc`, `ta2`, `t5`, `dtdo3`, `dtvang2`). Y phục nam chưa có tranh.
+- **Mất đầu nhân vật (lỗi có sẵn):** hình vẽ nét cao hơn ô 104×106 tới khoảng 27 đơn vị. `tallFig` nới lề `p` 14 → 28; `MUC.fig(c, k)` trong `hd.js` cho bảng lớn (bảng nhân vật, màn tạo), `MUC.pic` thu vừa ô cho chỗ nhỏ. Đo 48 tư thế của một bộ đồ: không chạm mép.
+- Bảng nhân vật: ô trang bị 56 → 44 px, cột hình co theo bề ngang.
+- Đồ săn: hai nút nhỏ, xếp dọc ở mép phải, chữ được phần còn lại. Thử bằng dòng dựng giả (bãi săn chung cần đăng nhập Google).
+- Nút chiêu: 62 và 106 px → 46 px như nút Thiền, hai hàng ở góc phải dưới (2 3 4 trên, 5 1 Space dưới).
+- Bản đồ khu vực: bấm để tự đi tới (`amC` trong `index.html`), vạch đường và cờ đích. Bấm trúng chấm người thì đi tới nói chuyện; tới nơi có việc để làm (người, cổng) thì bản đồ tự đóng.
+- Chưa thử trên điện thoại thật, chưa thử chơi nhóm.
+
 ## Phụ tuyến Kết Đan và Nguyên Anh (một phần đợt 4 của KE-HOACH-NHIEM-VU.md), 2/1/2027 (đã lên main)
 - File mới: `src/phutuyen.js`, nạp sau `coduyen.js`. Hai mạch: **Đan phương cổ** (mở từ Kết Đan, 12 bước) và **Hóa Phàm** (mở từ Nguyên Anh, 12 bước). Cốt, người và lời thoại là viết mới, chỉ mượn không khí truyện tu tiên. **Mọi con số và lời thoại do Claude viết, Ahn chưa xác nhận.**
 - Lưu ở `S.nv.pp` = `{cur, arcs: {dan: {i, got, flag}, pham: {...}}}`. `i` là số bước, nên **chỉ thêm bước mới vào cuối mạch**, không chèn giữa. `QUESTS` không đổi.
