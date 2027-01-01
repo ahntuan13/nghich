@@ -154,12 +154,12 @@ function buildSect(season) {
   }
   // where each terrace ends over the mountainside, for the slanting view to stand its stone wall up (iso.js I.terr): [x0, x1, y, drop] along the
   // front, [y0, y1, x, drop, 1] down the right side; stairs keep no side wall, they get balustrades
-  const terr = []; { const last = new Map();
-    for (let x = 0; x < W; x += 2) for (let y = 2; y < H - 2; y += 2) { const i = y * W + x; if (!Z[i] || Z[i + W * 2]) continue; let h = 0; while (h < CH && y + 2 + h < H && !Z[(y + 2 + h) * W + x]) h += 2; if (h < 16) continue;
-      const s = last.get(y); if (s && s[1] === x && s[3] === h) s[1] = x + 2; else { const n = [x, x + 2, y + 2, h]; terr.push(n); last.set(y, n); } }
-    last.clear(); for (let y = 0; y < H; y += 2) for (let x = 2; x < W - 24; x += 2) { const i = y * W + x; if (!Z[i] || Z[i] === 4 || Z[i + 2]) continue; let e = 2; while (e < 24 && !Z[i + 2 + e]) e += 2; if (e < 24) continue;
-      const s = last.get(x); if (s && s[1] === y) s[1] = y + 2; else { const n = [y, y + 2, x + 2, CH, 1]; terr.push(n); last.set(x, n); } } }
-  for (let k = terr.length - 1; k >= 0; k--) if (terr[k][1] - terr[k][0] < (terr[k][4] ? 20 : 10)) terr.splice(k, 1); // crumbs along bent paths stand nothing up
+  // as chains of points, so a rounded corner comes out as one bent wall and not as a row of 2 px slivers
+  const terr = []; { const open = [], add = (side, a, b, h, key, far) => { let c = null; for (const o of open) { const q = o.p[o.p.length - 1]; if (o.side === side && (side ? q[1] === b - 2 : q[0] === a - 2) && Math.abs(side ? q[0] - a : q[1] - b) <= 4) { c = o; break; } }
+      if (!c) { c = { side, p: [] }; open.push(c); terr.push(c); } c.p.push([a, b, h]); c.t = key; }, prune = key => { for (let k = open.length - 1; k >= 0; k--) if (open[k].t < key - 2) open.splice(k, 1); };
+    for (let x = 0; x < W; x += 2) { prune(x); for (let y = 2; y < H - 2; y += 2) { const i = y * W + x; if (!Z[i] || Z[i + W * 2]) continue; let h = 0; while (h < CH && y + 2 + h < H && !Z[(y + 2 + h) * W + x]) h += 2; if (h >= 16) add(0, x, y + 2, h, x); } }
+    open.length = 0; for (let y = 0; y < H; y += 2) { prune(y); for (let x = 2; x < W - 24; x += 2) { const i = y * W + x; if (!Z[i] || Z[i] === 4 || Z[i + 2]) continue; let e = 2; while (e < 24 && !Z[i + 2 + e]) e += 2; if (e >= 24) add(1, x + 2, y, CH, y); } } }
+  for (let k = terr.length - 1; k >= 0; k--) if (terr[k].p.length < (terr[k].side ? 10 : 5)) terr.splice(k, 1); // crumbs along bent paths stand nothing up
   const stairs = HNZ.filter(z => z[0] === 4).map(([, x0, y0, x1, y1]) => [(x0 + x1) / 2, (y0 + y1) / 2, 'v', y1 - y0, (x1 - x0) / 2 - 3]);
   // the sides of terraces: a short dark drop where walkable ground ends left or right
   for (let y = 0; y < H; y++) for (const dir of [1, -1]) {

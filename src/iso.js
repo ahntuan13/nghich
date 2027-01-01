@@ -4,7 +4,7 @@
 // A new kind of building needs a line in KIND below, or it stays drawn from the front.
 'use strict';
 const ISO = (() => {
-  const I = { on: !/[?&]goc=thang\b/.test(location.search), cur: null }, views = new WeakMap(), B = BR, mkc = (w, h) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; };
+  const I = { on: /[?&]goc=xien\b/.test(location.search), cur: null } /* Ahn 1/1/2027: back to the straight view, only the camera higher; the slant stays behind ?goc=xien */, views = new WeakMap(), B = BR, mkc = (w, h) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; };
   const P = (x, y, H) => [x - y + H, (x + y) / 2], Q = (X, Y, H) => [Y + (X - H) / 2, Y - (X - H) / 2];
   // is this place seen on the slant? The sects, the town, the arenas and the caves keep the old view until their halls are drawn for it
   I.of = W => !!(I.on && MUC.on && W && !W.iso && !W.pvp); // everywhere but the duelling stone, a picture painted whole for its own view
@@ -42,6 +42,17 @@ const ISO = (() => {
   const steps = (a, h) => { for (let k = 3; k >= 0; k--) { const o = 6 + (3 - k) * 5, t = h * (k + 1) / 4 * .9, w = a * .11; poly([R3(-w, -o, t), R3(w, -o, t), R3(w, -o - 5, t), R3(-w, -o - 5, t)].reverse(), '#eeeadb', 1); poly([R3(-w, -o - 5, t), R3(w, -o - 5, t), R3(w, -o - 5, t - h / 4), R3(-w, -o - 5, t - h / 4)], '#b9b5a6', 1); } };
   // each: the plan [front, depth, height] from the old front picture's W x H (fine pixels), and the painter
   const KIND = {
+    // a sect's gate (pailou) built in the slant like the halls, on the line of the flat one: four pillars, the beams, the plaque, three roofs
+    gate: { size: (W, H) => [W * .9, 26, H], f(W, H, o = {}) { const d = 26, c = o.pillar || '#a5503e', bm = o.beam || '#4f7f7c', rc = o.roof || ['#4f6f78', '#2f4850', '#33434a'];
+      const sh = (h, k) => '#' + [1, 3, 5].map(i => Math.round(Math.max(0, Math.min(255, parseInt(h.slice(i, i + 2), 16) * (1 + k)))).toString(16).padStart(2, '0')).join(''); const bx = (u0, u1, v0, v1, h0, h1, f) => { poly([R3(u0, v0, h1), R3(u1, v0, h1), R3(u1, v1, h1), R3(u0, v1, h1)], sh(f, .12), 1.1); poly([R3(u0, v0, h0), R3(u1, v0, h0), R3(u1, v0, h1), R3(u0, v0, h1)], f, 1.1); poly([R3(u1, v0, h0), R3(u1, v1, h0), R3(u1, v1, h1), R3(u1, v0, h1)], sh(f, -.25), 1.1); };
+      const m = d / 2, pw = W * .022;
+      for (const [x, y, w] of [[-.31, .52, .24], [0, .6, .42]]) bx((x - w / 2) * W, (x + w / 2) * W, m - 5, m + 5, y * H - H * .055, y * H, bm);
+      for (const u of [-.42, -.2]) { const h = Math.abs(u) > .3 ? H * .6 : H * .66; bx(u * W - pw * 1.6, u * W + pw * 1.6, m - 8, m + 8, 0, H * .085, '#cfcabb'); bx(u * W - pw, u * W + pw, m - pw, m + pw, 0, h, c); }
+      bx(-W * .175, W * .175, m - 3, m + 3, H * .605, H * .755, '#24343a'); { const L = [R3(-W * .16, m - 3, H * .615), R3(W * .16, m - 3, H * .615), R3(W * .16, m - 3, H * .745), R3(-W * .16, m - 3, H * .745)]; B.ink([...L, L[0]], 2, '#d9b25a', 1, 1); }
+      for (const u of [.2, .42]) { const h = Math.abs(u) > .3 ? H * .6 : H * .66; bx(u * W - pw * 1.6, u * W + pw * 1.6, m - 8, m + 8, 0, H * .085, '#cfcabb'); bx(u * W - pw, u * W + pw, m - pw, m + pw, 0, h, c); }
+      bx(.19 * W, .43 * W, m - 5, m + 5, .52 * H - H * .055, .52 * H, bm);
+      for (const u of [-1, 1]) { B.g.save(); B.g.translate(u * W * .33, u * W * .33 / 2); roof(m, W * .3, d * 2.2, W * .2, 0, H * .575, H * .575 + H * .13, rc); B.g.restore(); }
+      roof(m, W * .5, d * 2.4, W * .34, 0, H * .755, H * .755 + H * .2, rc); } },
     hut: { size: (W, H) => [W * .74, W * .5, H * .44 + Math.max(H * .5, W * .22)], f(W, H, o) { const [a, d] = this.size(W, H), bh = H * .44, c = o.roof || ['#d8b46a', '#a98238', '#a98238']; storey(a, d, 0, 2, bh, { wall: o.wall || '#e6dcc0', pillar: '#7d6247', bays: 3, door: '#8a6242' }); roof(d / 2, a * 1.3, d * 1.4, a * .62, 0, bh - 4, bh + Math.max(H * .46, W * .2), c, !o.roof); } },
     hall: { size: (W, H) => [W * .72, W * .46, H + W * .05], f(W, H, o) { const [a, d] = this.size(W, H), b = Math.min(18, H * .1), h = H - b, n = o.fl || 1, oo = { ...o, door: '#7a3b2e' }; plinth(a, d, b); steps(a, b); let y = b;
       if (n === 1) { const bh = h * .4; y = storey(a, d, 0, y, bh, oo); roof(d / 2, a * 1.28, d * 1.42, a * .62, 0, y - 5, y + Math.max(h * .46, d * .46), o.roof); }
@@ -71,7 +82,7 @@ const ISO = (() => {
   // the slanting picture of a small one: { c: canvas for hd.js, ax, ay: where its foot is in it, edge(x): how far below the foot its near side touches the ground at x, a, d }
   function prop(c) { let m = made.get(c); if (m !== undefined) return m; m = null; const r = kindOf(c), w = c.width, h = c.height;
     const mk = (l, rt, t, b, f, edge, e = {}) => { const k = mkc(l + rt, t + b); k.isoProp = 1; k.hdp = { s: c.hdp.s || 11 + w * 31 + h * 7, p: 0, etch: c.hdp.etch, f: () => { B.g.translate((l - rt), -b * 2); f(B.g); } }; return { c: k, ax: l, ay: t, edge, ...e }; };
-    if (r && KIND[r[0]]) { const K = KIND[r[0]], [, , ...rest] = r[1], [a2, d2, h2] = K.size(w * 2, h * 2), a = a2 / 2, d = d2 / 2, e = a * .22 + 8; m = mk(a / 2 + e, a / 2 + d + e, h2 / 2 + d / 2 + 10, a / 4 + e * .5 + 6, () => K.f(w * 2, h * 2, ...(rest.length ? rest : [{}])), x => x < -a / 2 ? -a / 4 : x < a / 2 ? x / 2 : Math.max(a / 4 - d / 2, a / 4 - (x - a / 2) / 2)); m.house = r[0] !== 'smithy'; }
+    if (r && KIND[r[0]]) { const K = KIND[r[0]], [, , ...rest] = r[1], [a2, d2, h2] = K.size(w * 2, h * 2), a = a2 / 2, d = d2 / 2, e = a * .22 + 8; m = mk(a / 2 + e, a / 2 + d + e, h2 / 2 + d / 2 + 10, a / 4 + e * .5 + 6, () => K.f(w * 2, h * 2, ...(rest.length ? rest : [{}])), x => x < -a / 2 ? -a / 4 : x < a / 2 ? x / 2 : Math.max(a / 4 - d / 2, a / 4 - (x - a / 2) / 2)); m.house = r[0] !== 'smithy' && r[0] !== 'gate'; }
     else if (r && ALONG.has(r[0])) m = mk(w / 2 + 10, w / 2 + 10, h + w / 4 + 12, w / 4 + 6, g => { g.transform(1, .5, 0, 1, 0, 0); c.hdp.f(w * 2, h * 2, g); }, x => Math.max(-w / 4, Math.min(w / 4, x / 2)));
     else if (r && BACK.has(r[0])) m = mk(6, h + 10, h / 2 + 26, 8, g => { g.transform(1, -.5, 0, 1, h, -h / 2); B.g === g && THING.paling(h * 2, 44); }, x => -Math.max(0, Math.min(h, x)) / 2);
     else if (r && FLAT.has(r[0])) { m = mk(w / 2 + 4, w / 2 + h + 4, h / 2 + w / 4 + 10, w / 4 + 6, g => { g.transform(1, .5, -1, .5, 0, 0); c.hdp.f(w * 2, h * 2, g); }, () => -1e6); m.flat = 1; }
@@ -126,19 +137,23 @@ const ISO = (() => {
   // a sect's terraces: flat, the wall under each was painted as a band in front of it; slanting, the band goes (the mountainside below
   // shows through) and I.terr stands the wall up under the edge instead
   function flatTerr(W, L) { const c = mkc(W.cv.width, W.cv.height), q = c.getContext('2d'); q.drawImage(W.cv, 0, 0);
-    for (const [a0, a1, e, h, side] of L) if (!side) { const w = a1 - a0; if (e + 2 * h <= W.cv.height) q.drawImage(W.cv, a0, e + h, w, h, a0, e, w, h); else { q.fillStyle = '#3a3e34'; q.fillRect(a0, e, w, h); } }
+    for (const { side, p } of L) if (!side) for (const [x, e, h] of p) { if (e + 2 * h <= W.cv.height) q.drawImage(W.cv, x, e + h, 2, h, x, e, 2, h); else { q.fillStyle = '#3a3e34'; q.fillRect(x, e, 2, h); } }
     return c; }
+  // the walls, each a chain of points along a terrace's edge, hung down under it in pieces of ~24 px so each goes in the depth order
   I.terr = (D, V, g, cx, cy, VW, VH, L) => { const H = V.of.h;
-    for (const [a0, a1, e, h, side] of L) { const hs = Math.round(h * .8), n = Math.max(1, Math.round((a1 - a0) / 24));
-      for (let k = 0; k < n; k++) { const a = a0 + (a1 - a0) * k / n, b = a0 + (a1 - a0) * (k + 1) / n, [x1, y1] = side ? P(e, a, H) : P(a, e, H), [x2, y2] = side ? P(e, b, H) : P(b, e, H);
-        if (Math.max(x1, x2) < cx - 10 || Math.min(x1, x2) > cx + VW + 10 || Math.max(y1, y2) + hs < cy || Math.min(y1, y2) > cy + VH) continue;
-        D.push([Math.min(y1, y2) + .5, () => { const u1 = x1 - cx, v1 = y1 - cy, u2 = x2 - cx, v2 = y2 - cy;
-          g.fillStyle = side ? '#6f685e' : '#8f877b'; g.beginPath(); g.moveTo(u1, v1); g.lineTo(u2, v2); g.lineTo(u2, v2 + hs); g.lineTo(u1, v1 + hs); g.closePath(); g.fill();
-          g.strokeStyle = side ? '#4e4840' : '#676055'; g.lineWidth = 1; g.beginPath();
-          for (let r = 1; r * 9 < hs; r++) { g.moveTo(u1, v1 + r * 9); g.lineTo(u2, v2 + r * 9); }
-          const L2 = Math.hypot(u2 - u1, v2 - v1); for (let r = 0; r * 9 < hs; r++) for (let t = (r & 1) * 7 + 3; t < L2 - 2; t += 14) { const f = t / L2, x = u1 + (u2 - u1) * f, y = v1 + (v2 - v1) * f + r * 9; g.moveTo(x, y); g.lineTo(x, Math.min(y + 9, y + hs - r * 9)); }
-          g.stroke(); g.strokeStyle = '#2e2a24'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(u1, v1 + hs); g.lineTo(u2, v2 + hs); g.stroke();
-          g.strokeStyle = '#d8d0bc'; g.lineWidth = 2; g.beginPath(); g.moveTo(u1, v1); g.lineTo(u2, v2); g.stroke(); }]); } } };
+    for (const c of L) { const S = c.s || (c.s = c.p.map(([x, y, h]) => [...P(x, y, H), Math.round(h * .8)]));
+      for (let k0 = 0; k0 < S.length - 1; k0 += 12) { const Q = S.slice(k0, k0 + 13); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, hm = 1e9; for (const [x, y, h] of Q) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y + h); hm = Math.min(hm, h); }
+        if (x1 < cx - 10 || x0 > cx + VW + 10 || y1 < cy || y0 > cy + VH) continue;
+        D.push([y0 + .5, () => { const T = Q.map(([x, y, h]) => [x - cx, y - cy, h]), line = (o, cap) => { g.beginPath(); T.forEach(([x, y, h], i) => { const d = Math.min(o, cap ? h : o); i ? g.lineTo(x, y + d) : g.moveTo(x, y + d); }); };
+          g.fillStyle = c.side ? '#6f685e' : '#8f877b'; g.beginPath(); T.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); for (let i = T.length - 1; i >= 0; i--) g.lineTo(T[i][0], T[i][1] + T[i][2]); g.closePath(); g.fill();
+          g.strokeStyle = c.side ? '#4e4840' : '#676055'; g.lineWidth = 1; for (let r = 1; r * 9 < hm; r++) { line(r * 9); g.stroke(); }
+          g.beginPath(); let run = k0 * 2.2; for (let i = 1; i < T.length; i++) { const [ax, ay] = T[i - 1], [bx, by] = T[i], l = Math.hypot(bx - ax, by - ay); for (let r = 0; r * 9 < hm; r++) { const st = 14, off = (r & 1) * 7; let t = Math.ceil((run - off) / st) * st + off; for (; t < run + l; t += st) { const f = (t - run) / l, x = ax + (bx - ax) * f, y = ay + (by - ay) * f + r * 9; g.moveTo(x, y); g.lineTo(x, Math.min(y + 9, ay + hm)); } } run += l; } g.stroke();
+          g.strokeStyle = '#2e2a24'; g.lineWidth = 1.4; line(1e9, 1); g.stroke(); g.strokeStyle = '#d8d0bc'; g.lineWidth = 2; line(0); g.stroke(); }]); } } };
+  // a sect in the slanting view: the mountainside between the terraces (painted peaks and washes would lie sheared on it) is a sea of cloud
+  I.clouds = V => { const W = V.of, H = W.h, Z = W.Z, O = [], st = 28; if (!Z) return O;
+    for (let Y = 0; Y < V.h; Y += st * .5) for (let X = (Y / (st * .5) & 1) * st / 2; X < V.w; X += st) { const jx = X + (hash(X, Y) - .5) * 22, jy = Y + (hash(Y, X) - .5) * 12, [a, b] = Q(jx, jy, H); if (a < 0 || b < 0 || a >= W.w || b >= H || Z[(b | 0) * W.w + (a | 0)]) continue;
+      const u = hash(X + 3, Y), r = u > .85 ? 34 + u * 14 : 13 + u * 18; O.push([jx - r - 2, jy - r, jx + r + 2, jy + r * .7 + 5, q => { q.fillStyle = '#d9d3c4'; q.beginPath(); q.ellipse(jx, jy + 4, r, r * .62, 0, 0, 7); q.fill(); q.fillStyle = '#f7f3e8'; q.beginPath(); q.ellipse(jx, jy, r, r * .62, 0, 0, 7); q.fill(); q.strokeStyle = 'rgba(120,112,96,.35)'; q.lineWidth = .8; q.beginPath(); q.ellipse(jx, jy, r, r * .62, 0, Math.PI * 1.05, Math.PI * 1.95); q.stroke(); }, 991]); }
+    return O; };
   function view(W) { let V = views.get(W); if (V) return V; const H = W.h, w = W.w + H, h = w / 2, T0 = W.T, p = (x, y) => P(x, y, H);
     V = Object.create(W); Object.assign(V, { of: W, iso: 1, w, h, hdT: null, hdOps: null, bins: new Map(), props: [], miniInk: null }); views.set(W, V);
     // the ground: the old picture laid down on the slant; past its edges the last strip of it is mirrored on and on
@@ -160,7 +175,11 @@ const ISO = (() => {
     if (W.paint) V.paint = W.paint.map(([x0, y0, x1, y1, f]) => { const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, [X, Y] = p(cx, cy), a = (x1 - x0) / 2, b = (y1 - y0) / 2; return a < 12 && b < 12 ? [X - a, Y - b, X + a, Y + b, q => { q.translate(X - cx, Y - cy); f(q); }] : [X - a - b, Y - (a + b) / 2, X + a + b, Y + (a + b) / 2, q => { q.transform(1, .5, -1, .5, H, 0); f(q); }]; });
     // everything standing: buildings and fences get their slanting picture, the rest only moves
     V.woods = new Map(); const put = (c, X, Y) => { const k = (X >> 8) + ',' + (Y >> 8); (V.bins.get(k) || V.bins.set(k, []).get(k)).push([c, X, Y]); }, all = [...W.bins.values()].flat(), trees = [];
-    for (const [c, x, y] of all) { const [X, Y] = p(x, y), m = prop(c); if (m) { V.props.push({ ...m, X, Y, px: x, py: y }); } else { put(c, X, Y); if (c.tree) trees.push(c); } }
+    // a sect's walls stand where the flat picture had a band under each terrace: what stood on that band would float on the wall's face;
+    // what is right at the edge goes up onto the terrace, the small things further down (trees, flags) go
+    const face = T0.terr ? (() => { const S = new Map(), E = new Map(); for (const { side, p: L } of T0.terr) for (const [a, b, h] of L) { const M = side ? E : S, k = (side ? b : a) >> 1; (M.get(k) || M.set(k, []).get(k)).push([side ? a : b, h * .8]); }
+      return (x, y) => { for (const [e, hs] of S.get(x >> 1) || []) if (y > e - 1 && y < e + hs + 4) return y - e < 10 ? [x, e - 3] : null; for (const [e, hs] of E.get(y >> 1) || []) if (x > e - 1 && x < e + hs + 4) return x - e < 10 ? [e - 3, y] : null; return [x, y]; }; })() : null;
+    for (const [c, x0, y0] of all) { let x = x0, y = y0; if (face) { const f = face(x, y); if (!f && c.width <= 70) continue; if (f) [x, y] = f; } const [X, Y] = p(x, y), m = prop(c); if (m) { V.props.push({ ...m, X, Y, px: x, py: y }); } else { put(c, X, Y); if (c.tree) trees.push(c); } }
     if (T0.rampart) rampart(V, T0.rampart, p);
     // woods past the edge of the plan, so the view never ends in nothing
     if (trees.length) for (let j = -40; j < h + 120; j += 30) for (let i = -40; i < w + 40; i += 44) { const X = i + (hash(i, j) - .5) * 34, Y = j + (hash(j, i) - .5) * 22, [a, b] = Q(X, Y, H); const out = Math.max(-a, -b, a - W.w, b - H); if (out > 14) { const c = trees[hash(i + 7, j) * trees.length | 0], x = X | 0, y = Y | 0; for (let u = (x - c.width / 2 - 16) >> 8; u <= (x + c.width / 2 + 16) >> 8; u++) for (let v = (y - c.height - 16) >> 8; v <= (y + 16) >> 8; v++) { const k = u + ',' + v; (V.woods.get(k) || V.woods.set(k, []).get(k)).push([c, x, y]); } } }
