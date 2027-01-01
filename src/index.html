@@ -500,6 +500,8 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 <script src="ch3night.js"></script>
 <script src="ch4.js"></script>
 <script src="nhiemvu.js"></script>
+<script src="truysat.js"></script>
+<script src="coduyen.js"></script>
 <script src="wskill.js"></script>
 <script src="scale.js"></script>
 <script src="path.js"></script>
@@ -1266,7 +1268,8 @@ C3.api = { duel: (id, kind) => { duelKind = kind; stopMed(); enterField(id); }, 
 // what the task book may reach in here (nhiemvu.js)
 NV.api = { get S() { return S; }, get W() { return W; }, get hero() { return hero; }, get fieldId() { return fieldId; }, FIELD, GEN, fieldOpen: F => fieldOpen(F), heroLv: () => heroLv(), placeId: () => placeId(), atPortal: () => atPortal(),
   goTo: (x, y) => goTo(x, y), goGround: l => goGround(l), travel: d => travel(d), walkOut: () => walkOut(), stopAuto: () => setAuto(false), busy: () => !!kiep || !!pvp || !!document.querySelector('.modal:not([hidden])'),
-  say: (n, t) => say(n, t), toast: t => toast(t), banner: (t, c) => showBanner(t, c), save: () => save(), renderBag: () => renderBag(), addTv: n => addTv(n), MON, BOSS_MON, hit: d => heroHit(d), hpMax: () => hpMax() };
+  say: (n, t) => say(n, t), toast: t => toast(t), banner: (t, c) => showBanner(t, c), save: () => save(), renderBag: () => renderBag(), addTv: n => addTv(n), MON, BOSS_MON, hit: d => heroHit(d), hpMax: () => hpMax(),
+  pick: w => pick(w), fx: (n, x, y) => sheet(n, x, y), float: (x, y, s, c) => floats.push({ x, y, s, c, t: 0 }) };
 document.getElementById('nvB').onclick = () => NV.toggle(); document.getElementById('nvBox').onclick = () => NV.goNow();
 const SURF = [
   // no beast grounds by the village any more; only a few wolves on the river bank west of it, for the first hunt (Ahn 27/12)
@@ -1545,7 +1548,7 @@ function eshotsStep(dt) { for (let i = ESHOTS.length; i--;) { const e = ESHOTS[i
 // beasts that notice the hero chase and bite; they give up far from their den
 function beastAct(w, dt) {
   const d = Math.hypot(hero.x - w.x, hero.y - w.y), home = Math.hypot(w.x - w.hx, w.y - w.hy);
-  const safe = inSafe(hero.x, hero.y);
+  const safe = inSafe(hero.x, hero.y) || CD.shelter();
   if (!w.aggro && d < 110 && !hero.fly && !inCaveSafe() && !safe && !(w.boss && (w.boss.cb != null || w.boss.tier === 3 || (W.field && !w.duel && !w.picked)) && !w.provoked)) w.aggro = 1; // a colour boss minds its own business until struck
   if (w.aggro && (home > (w.boss ? 600 : 240) || hero.fly || d > 260 || safe)) { /* a boss led a few steps past 240 used to drop the fight and shrug off every blow */ w.aggro = 0; w.picked = 0; if (w.boss && (w.boss.tier === 3 || W.field)) w.provoked = 0; } // walk away from a hunt boss and it settles again
   if (w.duel && w.duel.wait) { w.run = 0; return true; }
@@ -1555,7 +1558,7 @@ function beastAct(w, dt) {
   if (w.ice > 0) { w.sk = null; return true; } // frozen mid-move: the move is lost
   if (beastSkill(w, dt, d)) return true;
   if (d > 18) { const v = (w.boss && w.boss.fast ? 64 : 46) * (w.slow > 0 ? (w.slowN ? Math.pow(.7, w.slowN) : .5) : 1); /* Canh Kim stacks: 70%, 49%, 34% speed */ w.x += (hero.x - w.x) / d * v * dt; w.y += (hero.y - w.y) / d * v * dt; w.f = isLeft(w, hero) ? -1 : 1; w.run = 1; }
-  else { w.run = 0; if (w.cd <= 0) { w.cd = 1.3; heroHit(Math.round((lvPow(w.lv) * 4 + 2) * (S.r === 0 ? .55 : 1) * (w.boss ? w.boss.bite || BOSS_TIER[w.boss.tier][2] : 1) * (w.rage || 1) * heIn(w)), w.he); w.kx = w.f * 12; sheet('xf-tiger_claw', hero.x, hero.y - 24, { s: w.boss ? .6 : .4, fl: w.x > hero.x ? -1 : 1 }); /* it lunges into the hero and the claw mark shows on them (Ahn 27/12: quái ra đòn trực tiếp vào nv) */ } }
+  else { w.run = 0; if (w.cd <= 0) { w.cd = 1.3; if (w.onBite) w.onBite(); heroHit(Math.round((lvPow(w.lv) * 4 + 2) * (S.r === 0 ? .55 : 1) * (w.boss ? w.boss.bite || BOSS_TIER[w.boss.tier][2] : 1) * (w.rage || 1) * heIn(w)), w.he); w.kx = w.f * 12; sheet('xf-tiger_claw', hero.x, hero.y - 24, { s: w.boss ? .6 : .4, fl: w.x > hero.x ? -1 : 1 }); /* it lunges into the hero and the claw mark shows on them (Ahn 27/12: quái ra đòn trực tiếp vào nv) */ } }
   return true;
 }
 // safe ground: the village core and the sect's own grounds (x, y, rx, ry); beasts stay out of it

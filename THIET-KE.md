@@ -71,6 +71,7 @@ Theo kịch bản `Kich_Ban_Game_Chuong_3_v2` của Ahn, Ahn chốt ngày 1/1/20
 ## Nhiệm vụ ngày (đã lên main, **Claude tự đề xuất, Ahn chưa xác nhận**; bản kế hoạch: `KE-HOACH-NHIEM-VU.md`)
 
 - Từ Trúc Cơ: Lệnh Tông Môn 10 việc mỗi ngày, làm đủ được 15% thanh tu vi và 15% linh thạch đột phá của bậc đang đứng; đủ 4 ngày trong tuần thêm 10%. Việc này làm game nhanh hơn: muốn chậm lại thì hạ `NV_PART`, `NV_MARK`, `NV_WEEK` trong `src/nhiemvu.js`.
+- Truy Sát Lệnh (đã lên main): mỗi ngày thêm tối đa 3% thanh tu vi và 3% linh thạch, mỗi tuần thêm 5% và 5% (`TS_PART`, `TS_PART_WEEK` trong `src/truysat.js`). Cơ duyên: mỗi loại một lần một ngày, cộng lại tối đa khoảng 8% tu vi và 3% linh thạch một ngày (`src/coduyen.js`). Mục tiêu và boss cơ duyên không rơi đồ, nên tỉ lệ rơi đồ giữ nguyên.
 
 ## Online
 

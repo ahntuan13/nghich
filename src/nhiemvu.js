@@ -10,7 +10,7 @@ const NV_KIND = {
 };
 const NV_SEND = [['thon', 'Trưởng thôn'], ['thon', 'Thư sinh'], ['thon', 'Lão tiều phu'], ['thanh', 'Thương nhân'], ['soquoc', 'Đệ tử Vân Thiên Tông'], ['tuyetvuc', 'Vệ binh Hàn Môn']];
 
-const NV = { api: null, go: false, wait: 0, set: null, tab: 'ngay', sig: '' };
+const NV = { api: null, go: false, dest: null, wait: 0, set: null, tab: 'ngay', sig: '' };
 
 // ---------- the day, the week ----------
 const nvYesterday = () => new Date(c3Now() - 864e5).toISOString().slice(0, 10);
@@ -137,8 +137,7 @@ function nvSet(M, t) {
   if (t.k === 'luan') { const [[x, y]] = nvSpots(M, 1, 0);
     const o = T.rival = nvAdd(T, x, y, 'nvStand', { act: () => 'F  Luận đạo', go: () => { nvRemove(T, o); T.rival = null;
       const lv = A.FIELD[M.field].lv, sk = ['hangnhac', 'huyendao', 'thiam'][Math.random() * 3 | 0], w = A.BOSS_MON(['nv_luan', 'duel_' + sk + '_pho', 'Tán tu', lv, M.field, x, y, 1, [], 2]);
-      const kin = M.mon.find(m => !m.boss && !m.duel && !m.nv);
-      Object.assign(w, { max: Math.round((kin ? kin.max : NH_HP(lv)) * 4), nv: 1, nvFoe: 1, aggro: 1, provoked: 1, picked: 1 }); w.boss.once = 1; w.boss.back = 1e9; M.mon.push(w); T.mons.push(w); T.foe = w; A.banner('Luận đạo', '#ffd860'); } }, 'Tán tu'); }
+      Object.assign(w, { max: bossHp(lvPow(lv), 0), nv: 1, /* a boss's health for the level: four common beasts was twice an arena master */ nvFoe: 1, aggro: 1, provoked: 1, picked: 1 }); w.boss.once = 1; w.boss.back = 1e9; M.mon.push(w); T.mons.push(w); T.foe = w; A.banner('Luận đạo', '#ffd860'); } }, 'Tán tu'); }
   if (t.k === 'tran') { t.got = 0; const off = [[-110, 0], [0, -75], [110, 0], [0, 75]], open = (X, Y) => !M.block[(Y >> 2) * (M.w >> 2) + (X >> 2)];
     let x, y; for (let i = 0; i < 60; i++) { [[x, y]] = nvSpots(M, 1, 0); if (off.every(([dx, dy]) => open(x + dx, y + dy))) break; }
     T.order = [0, 1, 2, 3]; for (let i = 3; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [T.order[i], T.order[j]] = [T.order[j], T.order[i]]; }
@@ -161,32 +160,39 @@ function nvRun(dt, t) {
 
 // ---------- the hooks the main file calls ----------
 NV.killed = w => { const A = NV.api, S = A.S; if (!S || !S.nv || !nvOpenTo()) return; const N = nvState(), t = N.task;
-  if (t && t.k === 'san' && A.W.field === t.g && !w.duel && ++t.got >= NV_KIND.san.need) nvDone(); };
-NV.down = w => { const N = nvState(), t = N.task; if (w.nvFoe && t && t.k === 'luan' && NV.set && NV.set.foe === w) { A_say('Tán tu', 'Đạo hữu cao tay. Xin nhường một bậc.'); nvDone(); } };
+  if (t && t.k === 'san' && A.W.field === t.g && !w.duel && ++t.got >= NV_KIND.san.need) nvDone();
+  CD.killed(w); };
+NV.down = w => { if (w.nv === 'truy') return TS.down(w); if (w.nv === 'cd') return CD.down(w);
+  const N = nvState(), t = N.task; if (w.nvFoe && t && t.k === 'luan' && NV.set && NV.set.foe === w) { A_say('Tán tu', 'Đạo hữu cao tay. Xin nhường một bậc.'); nvDone(); } };
 const A_say = (n, line) => NV.api.say(n, line);
 NV.act = () => {
-  const A = NV.api, S = A.S, t = S && S.nv && S.nv.day === c3Day() && S.nv.task; if (!t || t.k !== 'thu' || A.placeId() !== t.at) return null;
+  const A = NV.api, S = A.S; if (!S || !nvOpenTo()) return null; const other = TS.act() || CD.act(); if (other && !C3.act(A.W, A.hero)) return other; // a thing right at one's feet comes before a mark a few steps off
+  const t = S.nv && S.nv.day === c3Day() && S.nv.task; if (!t || t.k !== 'thu' || A.placeId() !== t.at) return null;
   const n = (A.W.npc || []).find(o => o.n === t.who); if (!n || Math.hypot(n.x - A.hero.x, n.y - A.hero.y) > 44) return null;
   return { x: n.x, y: n.y - 64, t: 'F  Giao ngọc giản · ' + n.n, go: () => { A.say(n.n, 'Ngọc giản đã tới tay ta. Về bẩm với tông môn.'); nvDone(); } };
 };
 NV.step = dt => {
   const A = NV.api, S = A.S; if (!S || !nvOpenTo()) return nvHud(null);
-  const N = nvState(); if (N.n < NV_DAY && !N.task) { N.task = nvMake(); A.save(); }
-  const t = N.task, M = A.W;
+  const N = nvState(); if (N.task && N.task.g && !A.FIELD[N.task.g]) N.task = null; // a ground that has left the game
+  if (N.n < NV_DAY && !N.task) { N.task = nvMake(); A.save(); }
+  const t = N.task, M = A.W, own = o => (NV.set && NV.set.mons.includes(o)) || TS.own(o) || CD.own(o);
   if (NV.set && (NV.set.M !== M || !t || NV.set.id !== t.id)) nvClear();
-  if (M.field && M.mon.some(o => o.nv && !(NV.set && NV.set.mons.includes(o)))) M.mon = M.mon.filter(o => !o.nv || (NV.set && NV.set.mons.includes(o))); // a map kept from before
+  if (M.field && M.mon.some(o => o.nv && !own(o))) M.mon = M.mon.filter(o => !o.nv || own(o)); // a map kept from before
   if (t && t.g && M.field === t.g && !NV.set) nvSet(M, t);
   if (NV.set && N.task === t) nvRun(dt, t);
+  TS.step(dt); CD.step(dt);
   if (NV.go) nvFollow(dt);
   nvHud(NV.api.S.nv);
 };
 
 // ---------- leading the way ----------
-NV.stop = () => { NV.go = false; };
-NV.goNow = () => { if (!nvState().task) return; NV.api.stopAuto(); NV.go = true; NV.wait = 0; };
+NV.stop = () => { NV.go = false; NV.dest = null; };
+// dest: { g: ground, find: () => what to walk up to there }; without one, the day's task
+NV.goDest = dest => { NV.api.stopAuto(); NV.dest = dest; NV.go = true; NV.wait = 0; };
+NV.goNow = () => { if (nvState().task) NV.goDest(null); };
 function nvTarget(t) {
   const h = NV.api.hero, T = NV.set, near = list => list.sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y))[0];
-  if (t.k === 'san') return near(NV.api.W.mon.filter(o => !o.dead && !o.boss && !o.duel));
+  if (t.k === 'san') return near(NV.api.W.mon.filter(o => !o.dead && !o.boss && !o.duel && !o.nv));
   if (!T) return null;
   if (t.k === 'linh') return near(T.things.slice());
   if (t.k === 'tuan') return near(T.things.filter(o => !o.done));
@@ -195,10 +201,10 @@ function nvTarget(t) {
   return T.eye;
 }
 function nvFollow(dt) {
-  const A = NV.api, N = nvState(), t = N.task, h = A.hero, M = A.W; if (!t) return NV.stop();
+  const A = NV.api, d = NV.dest, t = d ? null : nvState().task, h = A.hero, M = A.W; if (!d && !t) return NV.stop();
   if ((NV.wait -= dt) > 0 || h.tx !== null || (h.path && h.path.length) || A.busy()) return;
   NV.wait = .4;
-  if (t.k === 'thu') {
+  if (t && t.k === 'thu') {
     const n = A.placeId() === t.at && (M.npc || []).find(o => o.n === t.who);
     if (n) { if (Math.hypot(n.x - h.x, n.y + 18 - h.y) > 30 && A.goTo(n.x, n.y + 18)) return; return NV.stop(); }
     if (M.field && (A.placeId() === t.at || !M.T.portal)) return A.walkOut();
@@ -206,9 +212,10 @@ function nvFollow(dt) {
     if (M.T.portal && A.goTo(M.T.portal[0], M.T.portal[1] + 10)) return;
     return NV.stop();
   }
-  if (M.field !== t.g) { if (!A.goGround([t.g])) { NV.stop(); A.toast(`Chưa dẫn được từ đây. Mở bản đồ (M) để tới ${A.FIELD[t.g].n}.`); } return; }
-  const p = nvTarget(t);
-  if (p && Math.hypot(p.x - h.x, p.y - h.y) > 44 && A.goTo(p.x, p.y + 14)) { if (h.path && h.path.length > 1) return; }
+  const g = d ? d.g : t.g;
+  if (M.field !== g) { if (!A.goGround([g])) { NV.stop(); A.toast(`Chưa dẫn được từ đây. Mở bản đồ (M) để tới ${A.FIELD[g].n}.`); } return; }
+  const p = d ? d.find() : nvTarget(t); // a mark is walked up to, not into: the player chooses when to start
+  if (p && Math.hypot(p.x - h.x, p.y - h.y) > (d ? 70 : 44) && A.goTo(p.x, p.y + (d ? 44 : 14))) { if (h.path && h.path.length > 1) return; }
   NV.stop();
 }
 
@@ -227,9 +234,10 @@ NV.open = tab => {
   const close = () => { m.hidden = true; };
   add('h3', 'Sổ nhiệm vụ');
   const nav = add('div', '', m, 'display:flex;gap:6px;margin:0 0 6px');
-  for (const [k, name] of [['chinh', 'Chính tuyến'], ['ngay', 'Hằng ngày'], ['tuan', 'Tuần']]) { const b = add('button', (NV.tab === k ? '● ' : '') + name, nav, 'flex:1'); b.onclick = () => NV.open(k); }
+  for (const [k, name] of [['chinh', 'Chính tuyến'], ['ngay', 'Hằng ngày'], ['tuan', 'Tuần'], ['truy', 'Truy sát']]) { const b = add('button', (NV.tab === k ? '● ' : '') + name, nav, 'flex:1'); b.onclick = () => NV.open(k); }
   if (NV.tab === 'chinh') row(document.getElementById('qT').textContent, document.getElementById('qD').textContent, 'Đi tới', true, () => { close(); document.getElementById('questBox').click(); });
-  else if (!nvOpenTo()) line('Lệnh Tông Môn mở khi đạt Trúc Cơ.');
+  else if (!nvOpenTo()) line('Lệnh Tông Môn và Truy Sát Lệnh mở khi đạt Trúc Cơ.');
+  else if (NV.tab === 'truy') TS.page(line, row, close);
   else {
     const N = nvState();
     if (N.n < NV_DAY && !N.task) N.task = nvMake();
@@ -243,6 +251,7 @@ NV.open = tab => {
         if (!nextOf(S.r, S.s) || nextOf(S.r, S.s)[0] > GEAR_OPEN) { if (S.tv >= needTv(S.r, S.s)) line('Tu vi đã ở đỉnh bản này: chỉ còn nhận linh thạch và bạc.'); }
         else if (S.tv >= needTv(S.r, S.s)) line('Thanh tu vi đang đầy: đột phá trước rồi hãy làm, kẻo phí phần tu vi.', 'color:#8a2018');
       } else line('Đã xong đủ 10 việc hôm nay. Mai quay lại.');
+      line(cdNote());
     } else {
       const days = Math.min(N.full | 0, NV_WEEK_DAYS), p = nvPay(NV_WEEK);
       line('Tuần mới bắt đầu sáng thứ Hai (giờ Việt Nam).');

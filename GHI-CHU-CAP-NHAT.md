@@ -1,5 +1,14 @@
 # Ghi chú cập nhật NGHỊCH
 
+## Truy Sát Lệnh và Cơ duyên (đợt 2 của KE-HOACH-NHIEM-VU.md), 2/1/2027 (đã lên main)
+- File mới: `src/truysat.js` và `src/coduyen.js`, nạp ngay sau `nhiemvu.js`. Cả hai mở từ Trúc Cơ. **Mọi con số bên dưới do Claude chọn, Ahn chưa xác nhận.**
+- Truy sát (thẻ mới trong sổ `J`): mỗi ngày 3 mục tiêu (2 tà tu, 1 yêu vương), mỗi tuần 1 đại mục tiêu mang 2 tính chất. Chúng đứng ở bãi cao nhất người vào được, không tự đánh; bấm chuột hoặc `F` để khiêu chiến. Tính chất: Phân thân (còn nửa máu gọi 2 bóng), Hút máu (mỗi đòn áp sát hồi 0,4% máu), Độn thổ (7 giây trồi lên sát người).
+- Máu mục tiêu lấy `bossHp` sẵn có của game theo cấp bãi (ngày x1, tuần x2,5), sát thương x1,1 và x1,5. Thưởng ngày mỗi mục tiêu 1% thanh tu vi, 1% linh thạch đột phá, 10 × cấp bạc; tuần 5%, 5%, 60 × cấp.
+- Cơ duyên: đang săn trên bãi riêng, cách lần trước 6 phút thì mỗi con hạ được có 5% gặp. Mỗi loại tối đa một lần một ngày, chờ 3 phút rồi mất, rời bãi cũng mất. Linh nhãn (ngồi 2 phút, tu vi gấp ba thiền thường, quái không tìm tới), tu sĩ trọng thương (cho 1 đan hồi máu, nhận 1% linh thạch và 20 × cấp bạc), thương nhân lạ (3 Đại Hoàn Đan + 3 Trung Hồi Linh Đan giá 225 bạc), thiên tượng dị biến (boss, 2% tu vi, 2% linh thạch, 20 × cấp bạc).
+- Sửa của đợt 1: tán tu ở việc Luận đạo có máu bằng 4 quái thường, gấp đôi phó chưởng môn võ đài; nay lấy `bossHp` theo cấp. Bản lưu có bãi không còn trong game thì đổi việc khác thay vì lỗi.
+- Móc vào `index.html`: `NV.api` thêm `pick`, `fx`, `float`; `beastAct` coi chỗ ngồi linh nhãn là đất an toàn và gọi `w.onBite`.
+- Đã thử trên máy bằng script (nhân vật Trúc Cơ Sơ Kỳ, kiếm thường, không kỹ năng, máu được bơm đầy liên tục): hạ đủ 4 mục tiêu (ngày 80 đến 100 giây, tuần 200 giây), phân thân, hút máu, độn thổ, thưởng; cả bốn cơ duyên, hết giờ, rời bãi, giãn cách và giới hạn ngày; dẫn đường từ thôn tới mục tiêu. Chưa thử: chơi tay xem khó hay dễ khi không bơm máu, cảnh giới cao, điện thoại, qua ngày và qua tuần thật, tổ đội.
+
 ## Sổ nhiệm vụ và việc ngày (đợt 1 của KE-HOACH-NHIEM-VU.md), 2/1/2027 (đã lên main)
 - File mới: `src/nhiemvu.js`, nạp ngay sau `ch4.js`. Phím `J` hoặc nút Nhiệm vụ trong Menu mở sổ (Chính tuyến, Hằng ngày, Tuần). Dòng việc ngày nằm dưới bảng nhiệm vụ chính, bấm vào để được dẫn đường.
 - Mở từ Trúc Cơ. Mỗi ngày 10 việc, làm lần lượt: trừ yêu, hái linh thảo, tuần sơn, đưa ngọc giản, hộ pháp, luận đạo, phá cấm chế. Đổi việc 3 lần mỗi ngày. Bãi lấy theo cấp người (bãi riêng cao nhất vào được, không tính bãi hợp sức và phụ bản).

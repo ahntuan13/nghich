@@ -1,4 +1,4 @@
-# Kế hoạch hệ thống nhiệm vụ (đợt 1 đã lên main; đợt 2 tới 5 chờ duyệt)
+# Kế hoạch hệ thống nhiệm vụ (đợt 1 và 2 đã lên main; đợt 3 tới 5 chờ duyệt)
 
 Soạn ngày 2/1/2027. Toàn bộ phần đề xuất là **Claude tự đề xuất, Ahn chưa xác nhận**.
 
