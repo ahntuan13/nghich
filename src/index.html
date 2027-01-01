@@ -121,21 +121,21 @@ details.dev{margin-top:14px}
 #bagKnown{margin:6px 0 0;font-size:12px;color:#9ae0b0}#bagInfo{margin:6px 0 0;min-height:38px;font-size:13px;color:#d8c8a4}#bagInfo b{display:block;color:#f6dc8a;font:700 15px 'Noto Serif',Georgia,serif}
 
 #banner{position:absolute;left:0;right:0;top:34%;text-align:center;font:700 34px 'Noto Serif',Georgia,serif;color:#ffe890;text-shadow:0 0 12px #c08a22,0 2px 0 #000;opacity:0;transition:opacity .6s;pointer-events:none}
-#worldMap{position:absolute;inset:0;z-index:8;background:#0a1830}
-#wmC{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
-#areaMap{position:absolute;inset:0;z-index:8;background:#0b0907}#amC{position:absolute;inset:0;width:100%;height:100%}
+#worldMap{position:absolute;inset:0;z-index:8;background:#e8dcc0}
+#wmC{position:absolute;inset:0;width:100%;height:100%}
+#areaMap{position:absolute;inset:0;z-index:8;background:#e8dcc0}#amC{position:absolute;inset:0;width:100%;height:100%}
 .amBar{position:absolute;right:12px;top:10px;display:flex;gap:8px}.amBar button{font:700 13px 'Be Vietnam Pro',system-ui;padding:6px 14px;background:#21160ef2;border:1px solid #c8a060;color:#f6dc8a;cursor:pointer}
 #wmR{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#wmR line{stroke:#f0e0b0;stroke-width:1.2;stroke-dasharray:4 3;opacity:.75}
-.wml{position:absolute;transform:translate(-50%,-118%);background:#1a140ee8;border:2px solid #8a6038;outline:1px solid #000;color:#f6e6c0;font:700 14px 'Noto Serif',Georgia,serif;padding:2px 9px 3px;text-align:center;cursor:pointer;white-space:nowrap;line-height:1.25}
-.wml small{display:block;font:11px 'Be Vietnam Pro',system-ui;color:#c8b896}.wml em{display:block;font:600 11px 'Be Vietnam Pro',system-ui;font-style:normal}.wml.open{border-color:#5ac07a}.wml.here{border-color:#f0d27a}
-.wml.wmg{font:600 11px 'Be Vietnam Pro',system-ui;padding:1px 6px;border-width:1px;border-color:#a04030;background:#2a1010e0;transform:translate(-50%,-50%)}.wml.wmg small{font-size:10px}
+.wml{position:absolute;transform:translate(-50%,-118%);background:#f6eed9f0;border:1px solid #2b3038;border-top:4px solid #2b3038;color:#2a2018;font:700 14px 'Noto Serif',Georgia,serif;padding:2px 9px 3px;text-align:center;cursor:pointer;white-space:nowrap;line-height:1.25}
+.wml small{display:block;font:11px 'Be Vietnam Pro',system-ui;color:#6a5a44}.wml em{display:block;font:600 11px 'Be Vietnam Pro',system-ui;font-style:normal}.wml.open{background:#b5332af2;border-color:#7a1c16;border-top-color:#f0dca8;color:#fff4dc}.wml.open small{color:#f6d8b8}.wml.here{outline:2px solid #e0a830}
+.wml.wmg{font:600 11px 'Be Vietnam Pro',system-ui;padding:1px 6px;border:0;border-left:4px solid #b5332a;background:#f6eed9d9;transform:translate(-50%,-50%)}.wml.wmg small{font-size:10px}
 .wml i{position:absolute;left:50%;top:-20px;transform:translateX(-50%);font:700 11px 'Be Vietnam Pro',system-ui;font-style:normal;background:#f0d27a;color:#2a1a0a;padding:0 6px}
-.wml .ok{color:#8ae07a}.wml .lock{color:#ff8a7a}.wml .soon{color:#e0c870}
+.wml .ok{color:#2f6b34}.wml.open .ok{color:#ffe6a0}.wml .lock{color:#a8281e}.wml.open .lock{color:#ffd0c0}.wml .soon{color:#80601c}
 .wmTitle{display:none;position:absolute;left:14px;top:10px;font:700 24px 'Noto Serif',Georgia,serif;color:#f6e0a0;text-shadow:0 2px 0 #000}
 #wmX{position:absolute;right:12px;top:10px;font:700 16px 'Be Vietnam Pro',system-ui;padding:6px 16px}
-.wmFoot{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:13px 'Be Vietnam Pro',system-ui;color:#e8dcc0;text-shadow:0 1px 0 #000}
-#wmCard{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);width:min(440px,90%);background:#21160ef2;border:2px solid #c8a060;padding:10px 14px;color:#efe3c6}
-#wmCard h4{margin:0;font:700 18px 'Noto Serif',Georgia,serif;color:#f6d27a}#wmCard small{color:#c8b896}#wmCard p{margin:6px 0;font-size:13px}
+.wmFoot{position:absolute;left:0;right:0;bottom:30px;text-align:center;font:13px 'Be Vietnam Pro',system-ui;color:#3a2c1c;text-shadow:0 0 3px #f6eed9,0 0 3px #f6eed9}
+#wmCard{position:absolute;left:50%;bottom:36px;z-index:1;transform:translateX(-50%);width:min(440px,90%);background:#f6eed9;border:1px solid #2b3038;border-top:4px solid #b5332a;padding:10px 14px;color:#2a2018}
+#wmCard h4{margin:0;font:700 18px 'Noto Serif',Georgia,serif;color:#8a241c}#wmCard small{color:#6a5a44}#wmCard p{margin:6px 0;font-size:13px}
 .modal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,92%);max-height:86%;box-sizing:border-box;box-shadow:0 10px 40px #000a;background:#21160ef2;border:2px solid #c8a060;color:#efe3c6;padding:14px 18px;overflow:auto;z-index:5}
 .modal h3{margin:0 0 6px;color:#f6d27a;font:700 20px 'Noto Serif',Georgia,serif}.modal ul{list-style:none;padding:0;margin:8px 0}.modal li{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #3a2818}.modal li canvas{width:28px;height:28px;image-rendering:pixelated}
 .modal .ok{color:#8ae07a}.modal .no{color:#ff8a7a}.modal .row2{display:flex;gap:8px;margin-top:10px}
@@ -1549,7 +1549,7 @@ function basic() {
     return; }
   // from Ngưng Khí the weapon leaves the hand, flies at the foe and strikes
   const w = focus(reachOf()); hero.atk = .2 / (1 + .1 * rkN()) / (wepGift().spd || 1); if (!w) return; face(w); act((hero.atkN || 0) & 2 && !/^(phien|phu|amthi|xichdong)/.test(hero.weapon) ? 'strike' : 'cast', .3, 1); /* a push of the hand, then a cut, by turns */ Snd.play('sword'); hero.atkN = (hero.atkN || 0) + 1; hero.atkTo = [Math.round(w.x), Math.round(w.y - 16), flyN()];
-  const [ux, uy] = dirTo(w), n = flyN(); for (let i = 0; i < n; i++) shots.push({ kind: 'fly', wep: hero.weapon, w, x: hero.x + ux * 10, y: hero.y - 30 - hero.alt, side: [0, 80, -80, 140][i], sp: 380 * (1 + .1 * rkN()), delay: i * .06, fx: null, t: 0, a: Math.atan2(uy, ux), sk: isGift(hero.weapon) && hasBT(hero.weapon) && i === 0 ? heMain() : null });
+  const [ux, uy] = dirTo(w), n = flyN(); for (let i = 0; i < n; i++) shots.push({ kind: 'fly', wep: hero.weapon, w, x: hero.x + ux * 10, y: hero.y - 30 - hero.alt + uy * 34 /* clear of the body */, side: [0, 80, -80, 140][i], sp: 380 * (1 + .1 * rkN()), delay: i * .06, fx: null, t: 0, a: Math.atan2(uy, ux), sk: isGift(hero.weapon) && hasBT(hero.weapon) && i === 0 ? heMain() : null });
 }
 // the skill of the sect's weapon, on the first sword of each volley (Ahn's sheet, column Q)
 function giftHit(w, e, solo) { const m0 = skMul; if (!ownGift(hero.weapon)) skMul = m0 * .8; try { giftHit0(w, e, solo); } finally { skMul = m0; } } // another sect's manual works at 80%
@@ -1680,7 +1680,7 @@ const oPose = (o, w, pose, t) => { const dx = w.x - o.x, dy = w.y - o.y; if (T -
 function seenStrike(o, at) {
   if (!Array.isArray(at) || !Number.isFinite(at[0]) || !Number.isFinite(at[1])) return; const w = { x: at[0], y: at[1] + 16 }, n = Math.min(4, at[2] ?? 1), a = Math.atan2(w.y - o.y, w.x - o.x);
   oPose(o, { x: w.x, y: at[1] + 16 }, n > 0 ? 'cast' : 'strike', .3); if (!(n > 0)) return sheet('impacts-hit-spark', w.x, w.y - 16);
-  for (let i = 0; i < n; i++) shots.push({ kind: 'fly', seen: 1, he: o.he, wep: o.wep || 'thanhcuong', w, x: o.x + Math.cos(a) * 10, y: o.y - 30, side: [0, 80, -80, 140][i], sp: 380, delay: i * .06, fx: null, t: 0, a });
+  for (let i = 0; i < n; i++) shots.push({ kind: 'fly', seen: 1, he: o.he, wep: o.wep || 'thanhcuong', w, x: o.x + Math.cos(a) * 10, y: o.y - 30 + Math.sin(a) * 34, side: [0, 80, -80, 140][i], sp: 380, delay: i * .06, fx: null, t: 0, a });
 }
 function seenCast(o, c) {
   if (!Array.isArray(c) || typeof c[1] !== 'string') return; const k = c[1], L = []; for (let i = 2; i < 12; i += 2) if (Number.isFinite(c[i]) && Number.isFinite(c[i + 1])) L.push({ x: c[i], y: c[i + 1] });
@@ -3008,7 +3008,7 @@ const mapKey = () => pvpBack ? 'vd_pvp_' + pvpBack.id : inCave ? 'cave' : fieldI
 const placeId = () => { const r = fieldId && rootOf(fieldId); return inSect ? 'hangnhac' : r === 'hdt' ? 'huyendao' : r === 'tat' ? 'thiam' : r === 'thanh' || (r && FIELD[r].land) ? r : 'thon'; };
 let WMART = null;
 function openWorld() {
-  if (!S) return; stopMed(); closeModals(); const box = document.getElementById('worldMap'); if (!WMART) { WMART = new Image(); WMART.onload = () => document.getElementById('wmC').getContext('2d').drawImage(WMART, 0, 0, 1663, 945); WMART.src = 'img/worldmap.jpg'; } // Ahn's painted map; the place buttons sit over it
+  if (!S) return; stopMed(); closeModals(); const box = document.getElementById('worldMap'); if (!WMART) { WMART = new Image(); WMART.onload = () => document.getElementById('wmC').getContext('2d').drawImage(WMART, 0, 0, 1663, 945); WMART.src = 'img/worldmap.jpg'; } // painted by tools/worldmap/draw.js; the place buttons sit over it
   const svg = document.getElementById('wmR'); svg.innerHTML = ''; void ROADS.map(([a, b]) => { const A = WORLD.find(w => w[0] === a), B = WORLD.find(w => w[0] === b); return `<line x1="${A[2]}" y1="${A[3]}" x2="${B[2]}" y2="${B[3]}"/>`; }).join('');
   const L = document.getElementById('wmL'); L.innerHTML = '';
   for (const w of WORLD) {
@@ -3059,8 +3059,8 @@ function amPaint(k = Math.min(1631 / W.w, 843 / W.h)) {
 function amDraw() {
   if (!amBase || amBase.W !== W) amBase = amPaint();
   const q = amC.getContext('2d'), { k, cv } = amBase, ox = Math.round((amC.width - cv.width) / 2), oy = Math.round(86 + (843 - cv.height) / 2), taken = [];
-  q.fillStyle = '#0b0907'; q.fillRect(0, 0, amC.width, amC.height); q.drawImage(cv, ox, oy);
-  q.strokeStyle = '#8a6e48'; q.lineWidth = 3; q.strokeRect(ox - 2, oy - 2, cv.width + 4, cv.height + 4);
+  q.fillStyle = '#e8dcc0'; q.fillRect(0, 0, amC.width, amC.height); q.drawImage(cv, ox, oy); // the same paper and red rule as the world map
+  q.strokeStyle = '#2b3038'; q.lineWidth = 3; q.strokeRect(ox - 2, oy - 2, cv.width + 4, cv.height + 4); q.strokeStyle = '#b5332a'; q.strokeRect(ox - 9, oy - 9, cv.width + 18, cv.height + 18);
   const X = x => ox + x * k, Y = y => oy + y * k;
   const dot = (x, y, r, c) => { q.fillStyle = c; q.strokeStyle = '#120c08'; q.lineWidth = 2; q.beginPath(); q.arc(X(x), Y(y), r, 0, 7); q.fill(); q.stroke(); };
   // a name goes above its point, else below it or a line higher; one that fits nowhere is left out rather than written over another
@@ -3088,8 +3088,7 @@ function amDraw() {
   for (const o of folk) name(o.n, o.x, o.y, '#bfe0c8', 18);
   for (const n of W.npc || []) if (!n.crowd && !n.quiet) name(n.n, n.x, n.y, n.q ? '#ffd040' : '#efe3c6', 18);
   const beasts = new Set(); for (const w of W.mon) if (!w.dead && !w.pvp && !w.boss && !beasts.has(w.n)) { beasts.add(w.n); name(`${w.n} · cấp ${w.lv}`, w.x, w.y, '#ff9a8a', 18); }
-  q.textAlign = 'left'; q.font = '700 34px "Noto Serif",Georgia,serif'; q.fillStyle = '#f6e0a0'; q.fillText(document.querySelector('#miniCap b')?.textContent || W.name || 'Khu vực', 24, 52);
-  q.textAlign = 'right'; q.font = '600 20px "Be Vietnam Pro",system-ui'; q.fillStyle = '#c8b896'; q.fillText('M: bản đồ thế giới · Esc: đóng', amC.width - 24, amC.height - 12);
+  q.textAlign = 'left'; q.font = '700 34px "Noto Serif",Georgia,serif'; q.fillStyle = '#8a241c'; q.fillText(document.querySelector('#miniCap b')?.textContent.replace(/[ ·]+$/, '') || W.name || 'Khu vực', 24, 52);
 }
 function openArea() { if (!S) return; stopMed(); closeModals(); closeWorld(); amBase = null; areaEl.hidden = false; amDraw(); }
 function cycleMap() { if (!document.getElementById('worldMap').hidden) closeWorld(); else if (!areaEl.hidden) openWorld(); else openArea(); }
@@ -3158,7 +3157,7 @@ function tool(o, f, up, cx, cy) { const ham = o.act === 'hammer', hy = o.y - (LO
   if (ham && !up && ((o.t * 2.6) % 1) < .35) { g.fillStyle = '#ffc040'; for (let k = 0; k < 4; k++) g.fillRect(Math.round(o.x + f * (14 + (hash(k, o.t * 9 | 0) - .5) * 14) - cx), Math.round(o.y - 11 - hash(o.t * 9 | 0, k) * 8 - cy), 1, 1); } // sparks off the iron
 }
 // weapons are shown at their true size: swords slim and short, sabres heavy, Huyết Sát kiếm huge as the novel has it
-const WEP_H = k => ({ 'Phi kiếm': 32, 'Linh cung': 40, 'Giản': 32 })[(CX_WEP.find(r => r[0] === k) || [])[3]] || 0;
+const WEP_H = k => ({ 'Phi kiếm': 32, 'Linh cung': 40, 'Giản': 32, 'Trọng kiếm': 42, 'Ma đao': 46 })[(CX_WEP.find(r => r[0] === k) || [])[3]] || 0;
 function sizedWeapon(k) { const b = weaponSmall(k), want = WEP_H(k); if (!want) return b; const d = b.getContext('2d').getImageData(0, 0, b.width, b.height).data; let y0 = b.height, y1 = 0;
   for (let i = 3; i < d.length; i += 4) if (d[i] > 20) { const y = (i >> 2) / b.width | 0; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   const q = want / Math.max(1, y1 - y0 + 1), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(b.width * q)); c.height = Math.max(1, Math.round(b.height * q)); const x = c.getContext('2d'); x.imageSmoothingEnabled = q < 1; x.drawImage(b, 0, 0, c.width, c.height); if (b.hdp) c.hdp = { of: b }; return c; }
