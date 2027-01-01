@@ -495,7 +495,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 <script src="brute.js"></script><script src="yao.js"></script><script src="things.js"></script><script src="earth.js"></script>
 <script src="etch.js"></script>
 <script src="arms.js"></script>
-<script src="hd.js"></script><script src="iso.js"></script>
+<script src="hd.js"></script><script src="iso.js"></script><script src="tranh.js"></script>
 <script src="icons.js"></script><script src="face.js"></script><script src="film.js"></script>
 <script type="module">
 import * as X from './pxfx.js';
@@ -3204,7 +3204,7 @@ window.smoothBig = smoothBig; const smoothC = new WeakMap(); function smoothBig(
   if (w > 1 && S.some(v => v)) smoothC.set(c, m); return m; // a picture still loading is blank: try again next frame
 }
 const bigC = new WeakMap(); function bigOf(c, k) { let m = bigC.get(c); if (!m) { m = hdAs(document.createElement('canvas'), c); m.width = c.width * k; m.height = c.height * k; const x = m.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(c, 0, 0, m.width, m.height); bigC.set(c, m); } return m; }
-const tints = new Map(); const tinted = (c, col, a = .45) => { const k = col + a; let m = tints.get(k); if (!m) tints.set(k, m = new WeakMap()); let w = m.get(c); if (!w) { w = mk(c, (x, w) => { x.globalCompositeOperation = 'source-atop'; x.globalAlpha = a; x.fillStyle = col; x.fillRect(0, 0, w.width, w.height); }); if (c.hdp) w.hdp = { ...c.hdp, tint: col, a }; m.set(c, w); } return w; };
+const tints = new Map(); const tinted = (c, col, a = .45) => { const k = col + a; let m = tints.get(k); if (!m) tints.set(k, m = new WeakMap()); let w = m.get(c); if (!w) { const wash = (x, w) => { x.globalCompositeOperation = 'source-atop'; x.globalAlpha = a; x.fillStyle = col; x.fillRect(0, 0, w.width, w.height); }; w = mk(c, wash); if (c.hd) w.hd = { p: c.hd.p, cv: mk(c.hd.cv, wash) }; if (c.hdp) w.hdp = { ...c.hdp, tint: col, a }; m.set(c, w); } return w; };
 
 // tileable noise for the river, the bayer matrix that dithers its shades, its colours deep to light
 const WN = (() => { const N = 64, A = new Float32Array(N * N), gv = (i, j, sz) => hash(((i % sz) + sz) % sz + 77, ((j % sz) + sz) % sz + sz * 13);

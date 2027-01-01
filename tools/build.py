@@ -29,6 +29,8 @@ _fx = {f.stem: 'data:image/png;base64,' + base64.b64encode(f.read_bytes()).decod
 out = out.replace('<script>', '<script>window.FX_IMG=' + _json.dumps(_fx) + ';</script>\n<script>', 1)
 _xp = {f.stem: 'data:image/png;base64,' + base64.b64encode(f.read_bytes()).decode() for f in sorted((D/'img'/'xp').glob('*.png'))}
 out = out.replace('<script>', '<script>window.XP_IMG=' + _json.dumps(_xp) + ';</script>\n<script>', 1)
+_tr = {f.stem: 'data:image/webp;base64,' + base64.b64encode(f.read_bytes()).decode() for f in sorted((D/'img'/'quai').glob('*.webp'))}
+out = out.replace('<script>', '<script>window.TRANH_IMG=' + _json.dumps(_tr) + ';</script>\n<script>', 1)
 _it = {f.stem: 'data:image/png;base64,' + base64.b64encode(f.read_bytes()).decode() for f in sorted((D/'img'/'items').glob('*.png'))}
 out = out.replace('<script>', '<script>window.IT_IMG=' + _json.dumps(_it) + ';</script>\n<script>', 1)
 import datetime as _dt
