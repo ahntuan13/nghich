@@ -169,7 +169,7 @@ function village2Build(season) {
   for (const [lx, ly] of V2_LANDINGS) { for (let k = 0; k < 5; k++) { const x = lx - 12 + (k % 3) * 11, y = ly - 4 + (k / 3 | 0) * 8; g.fillStyle = '#5a5650'; g.fillRect(x - 1, y + 1, 12, 8); g.fillStyle = '#9a968c'; g.fillRect(x, y, 10, 7); g.fillStyle = '#c4beb0'; g.fillRect(x, y, 10, 2); }
     for (let y = ly - 6; y < ly + 12; y += 4) for (let x = lx - 14; x < lx + 22; x += 4) if (block[(y >> 2) * BW + (x >> 2)] === 2) block[(y >> 2) * BW + (x >> 2)] = 0; }
 
-  { const [kx, ky] = V2_CHERRY, pl = unpackPic(LINHTHU.plaza); g.drawImage(pl, Math.round(kx - pl.width / 2), Math.round(ky - 6 - pl.height / 2)); } // the spirit tree's flagstone circle and its rune ring
+  { const [kx, ky] = V2_CHERRY, pl = unpackPic(LINHTHU.plaza); pad(g, T, pl, Math.round(kx - pl.width / 2), Math.round(ky - 6 - pl.height / 2)); } // the spirit tree's flagstone circle and its rune ring
   // ---- everything standing on the ground ----
   const P = [], solid = [], at = (img, x, y, foot) => { P.push([img, x, y]); if (foot) solid.push([x - foot[0] / 2, y - foot[1], foot[0], foot[1]]); };
   const spr = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); return c; };
