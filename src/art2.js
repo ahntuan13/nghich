@@ -90,6 +90,7 @@ function hall(season, w = 96, big = false, R = SLATE, st = null) { // st: { wall
   return s.done();
 }
 // the lit windows of a hall, as offsets from its foot centre
+const HALL_UP = (w, big) => Math.round(w * (big ? .36 : .3)); // how much taller a sect's hall stands (tall halls, Ahn 1/1)
 const HALL_WIN = (w, big) => { const rh = Math.round(w * .46), wh = big ? 34 : 28, ph = big ? 16 : 10, sh = big ? 12 : 8, H = rh + wh + ph + sh; return [[-w * .28, -(H - rh - 8)], [w * .28, -(H - rh - 8)]]; };
 
 // a narrow two-storey wooden house, a skirt roof between the floors
