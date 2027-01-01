@@ -2053,7 +2053,7 @@ function kiepSlotsHTML() {
     <div class="row2" style="flex-wrap:wrap;gap:6px"><select id="kp0">${opt(pick(0), own)}</select><select id="kp1">${opt(pick(1), own)}</select><select id="kp2"><option value="">(không đan)</option>${(S.items.bothien || 0) > 0 ? `<option value="bothien" selected>Bổ Thiên Đan · có ${S.items.bothien}</option>` : ''}</select></div>`;
 }
 function kiepSlotsRead(m) { const a = m.querySelector('#kp0'), b = m.querySelector('#kp1'), p = m.querySelector('#kp2'); if (!a) return null;
-  let t = [a.value, b.value].filter(Boolean); if (t[0] === t[1] && (S.items[t[0]] || 0) < 2) t = [t[0]]; S.kiepSet = t;
+  let t = [a.value, b.value].filter(Boolean); if (t.length === 2 && t[0] === t[1] && (S.items[t[0]] || 0) < 2) t = [t[0]]; /* with no treasure at all this made [undefined] and the button did nothing */ S.kiepSet = t;
   const prot = { cut: 0, shield: 0, rod: 0, pill: p && p.value === 'bothien' }; for (const k of t) { const [kind, v] = KIEP_T[k]; prot[kind] = kind === 'cut' ? Math.max(prot.cut, v) : kind === 'shield' ? prot.shield + v : prot.rod + 1; }
   return prot; }
 console.assert((() => { const S0 = S; S = { items: { tiloi2: 1, huyenvu1: 1 } }; const h = kiepSlotsHTML(); S = S0; return h.includes('Tị Lôi Châu (Trung phẩm)') && h.includes('Huyền Vũ Thuẫn (Hạ phẩm)'); })(), 'kiep slots');
