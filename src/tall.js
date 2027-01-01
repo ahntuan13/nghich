@@ -11,7 +11,7 @@ const tallImg = k => { const i = new Image(); i.src = (window.XP_IMG && XP_IMG[k
 TALL.src = { tall: tallImg('tall'), tall_map: tallImg('tall_map'), ava: tallImg('ava'), ava_map: tallImg('ava_map'), heads: tallImg('heads') };
 // what a look wears on its shoulders and under its head, when it does not say: a man of learning in a robe
 const HEAD_BODY = { blacksmith: 'vest', hunter: 'vest', boatman: 'poor', beggar: 'poor', peddler: 'poor', drunkard: 'poor', constable: 'tunic', general: 'tunic', swordsman: 'tunic', heroine: 'heroine' };
-const tallHeadOf = L => L.head || (L.hair === 'bald' ? 'abbot' : L.g === 'nu' ? (L.bun ? 'maid' : L.long === 2 ? 'heroine' : 'fairy') : L.beard ? (L.hair === 'white' ? 'elder' : 'alchemist') : L.long === 2 ? 'demonlord' : L.long ? 'scholar' : 'taoist');
+const tallHeadOf = L => L.head || (L.hair === 'bald' ? 'abbot' : L.g === 'nu' ? (L.bun ? 'maid' : L.long === 2 ? 'heroine' : 'fairy') : L.tail ? 'pony' : L.beard ? (L.hair === 'white' ? 'elder' : 'alchemist') : L.long === 2 ? 'demonlord' : L.long ? 'scholar' : 'taoist');
 const GREY = new Set('abbot beggar doctor elder fortune granny herbalist hermit'.split(' ')); // heads already grey or white
 const tallBody = L => BODY[L.body || (L.cut === 'vo' ? L.g === 'nu' ? 'heroine' : 'tunic' : L.g !== 'nu' && L.short ? 'poor' : HEAD_BODY[L.head]) || 'robe'];
 TALL.ready = () => Object.values(TALL.src).every(i => i.complete && i.naturalWidth);
@@ -50,7 +50,7 @@ function tallCut(sheet, map, sx, sy, w, h, L) {
 // the head of a look, front (0) or back (1); only heads of black hair take another colour
 const HEAD_C = {};
 function tallHeadCv(L, back) {
-  const n = Math.max(0, HEADS.indexOf(tallHeadOf(L))), dye = L.dye !== false && !GREY.has(tallHeadOf(L)) && L.hair && L.hair !== 'black' && L.hair !== 'bald' && HAIR[L.hair] ? L.hair : '', under = back && L.long ? 51 : 99, k = n + ',' + back + dye + under; // long hair hangs over the nape
+  const n = Math.max(0, HEADS.indexOf(L.tail && !L.head ? 'taoist' : tallHeadOf(L))), dye = L.dye !== false && !GREY.has(tallHeadOf(L)) && L.hair && L.hair !== 'black' && L.hair !== 'bald' && HAIR[L.hair] ? L.hair : '', under = back && L.long ? 51 : 99, k = n + ',' + back + dye + under; // long hair hangs over the nape
   if (HEAD_C[k]) return HEAD_C[k];
   const S = tallPixels('heads'), HC = TALL.HC, c = document.createElement('canvas'); c.width = c.height = HC; const q = c.getContext('2d'), out = q.createImageData(HC, HC), o = out.data, H = HAIR[dye];
   for (let y = 0; y < HC; y++) for (let x = 0; x < HC; x++) { const i = ((back * HC + y) * S.w + n * HC + x) * 4, j = (y * HC + x) * 4, m = (((back + 2) * HC + y) * S.w + n * HC + x) * 4; if (!S.d[i + 3] || y >= under && !S.d[m]) continue;

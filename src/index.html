@@ -148,7 +148,7 @@ details.dev{margin-top:14px}
 #create .crTop button{white-space:nowrap;font:700 15px 'Noto Serif',Georgia,serif;padding:6px 18px;border-radius:4px;background:linear-gradient(#6a4a2a,#3a2614);border:2px solid #b8904a}
 #create .crTop button[aria-pressed=true]{background:linear-gradient(#f0d070,#c08a22);color:#2a1a0a}
 #create .crName{position:absolute;left:11.5%;top:36%;transform:translateX(-50%);text-align:center;pointer-events:none;text-shadow:0 2px 0 #000,0 0 6px #000}
-#create .crName b{display:block;font:700 20px 'Noto Serif',Georgia,serif;color:#fff3d6}#create .crName small{font:600 13px 'Be Vietnam Pro',system-ui;color:#8ae0c8}
+#create #crAva{position:absolute;left:11.5%;top:34.5%;width:112px;height:112px;transform:translate(-50%,-100%);pointer-events:none}#create .crName b{display:block;font:700 20px 'Noto Serif',Georgia,serif;color:#fff3d6}#create .crName small{font:600 13px 'Be Vietnam Pro',system-ui;color:#8ae0c8}
 #create .crArr{position:absolute;top:50%;width:46px;height:46px;border-radius:50%;padding:0;font:700 26px/1 'Noto Serif',Georgia,serif;background:radial-gradient(#4a3424,#1a0e06);border:2px solid #b8904a}
 #create .crArr.l{left:calc(50% - 130px)}#create .crArr.r{left:calc(50% + 84px)}
 #create .crOut{position:absolute;left:11.5%;top:50%;transform:translateX(-50%);font:700 15px 'Noto Serif',Georgia,serif;color:#f6d27a;text-shadow:0 2px 0 #000;pointer-events:none;white-space:nowrap}
@@ -2540,7 +2540,7 @@ function tutShow(i) {
   const sk = el.querySelector('#tuSk'); if (sk) sk.onclick = () => { S.tut = 3; save(); el.hidden = true; document.querySelectorAll('.hl').forEach(e => e.classList.remove('hl')); };
 }
 // ---------- the look: hair style, colour, robe ----------
-const HSTY = { nam: [['Búi tóc, tóc dài', { knot: 1, long: 3 }], ['Tóc dài thả', { long: 2 }], ['Tóc buộc ngắn', { knot: 1 }]], nu: [['Búi cao, tóc dài thả', { knot: 1, long: 3 }], ['Tóc dài', { long: 2 }], ['Búi tóc', { bun: 1, long: 1 }]] }; // no hats, pins or bands: a commoner starts plain
+const HSTY = { nam: [['Đuôi ngựa buộc cao', { knot: 1, tail: 1 }], ['Tóc dài thả', { long: 2 }], ['Búi tóc', { knot: 1 }]], nu: [['Búi cao cài hoa', { knot: 1, long: 3 }], ['Tóc dài cài hoa', { long: 2 }], ['Hai búi vòng', { bun: 1, long: 1 }]] }; // no hats, pins or bands: a commoner starts plain
 const HCOL = [['Đen', 'black'], ['Nâu', 'brown'], ['Bạc', 'silver'], ['Trắng', 'white'], ['Đỏ', 'red'], ['Hồng', 'pink'], ['Lục', 'green']];
 const ROBES = OUTFITS.map(o => [o[0], o[1]]);
 const buildLook = L => { const b = LOOK[ROBES[L.robe][1]]; return { g: L.g, hair: HCOL[L.hc][1], ...(HSTY[L.g][L.hs] || HSTY[L.g][0])[1], robe: b.robe, inner: b.inner, trim: b.trim, sash: b.sash, lower: b.lower, collar: b.collar, tassel: b.tassel, tie: b.tie, emb: b.emb, gear: b.gear, armor: b.armor, ocap: b.cap, strap: L.robe === 0 ? 1 : 0, skirt: L.g === 'nu' ? 1 : 0 }; };
@@ -2559,7 +2559,7 @@ function creation() {
   const C = document.getElementById('create'), L = { g: 'nam', hs: 0, hc: 0, robe: 1 }; let view = 'front'; // everyone starts in a commoner's plain cloth; robes come later
   C.innerHTML = `<canvas id="crC" width="1440" height="810"></canvas>
   <div class="crTop"><button data-g="nam">♂ Nam</button><button data-g="nu">♀ Nữ</button></div>
-  <div class="crName"><b id="crNm">Vô Danh</b><small>Phàm Nhân</small></div>
+  <canvas id="crAva" width="240" height="240"></canvas><div class="crName"><b id="crNm">Vô Danh</b><small>Phàm Nhân</small></div>
   <div class="crOut" id="crOut">Bố y phàm nhân</div>
   <div class="crOpts"><span>Kiểu tóc</span><button data-o="hs-">‹</button><em id="crHs"></em><button data-o="hs+">›</button><span>Màu tóc</span><i id="crHc"></i></div>
   <input id="cName" maxlength="16" placeholder="Nhập đạo hiệu" aria-label="Đạo hiệu"><div class="msg" id="cMsg"></div><button class="go" id="cGo">Bước Vào Tiên Đồ</button>
@@ -2572,6 +2572,7 @@ function creation() {
   const upd = () => {
     setPlayerLook(L); me = person('player', 'stand', 0, view);
     C.querySelectorAll('[data-g]').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === L.g));
+    { const q = C.querySelector('#crAva').getContext('2d'); q.clearRect(0, 0, 240, 240); q.drawImage(FACE.round(playerBust(LOOK.player)), 0, 0); }
     C.querySelector('#crHs').textContent = (HSTY[L.g][L.hs] || HSTY[L.g][0])[0];
     hcEl.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', i === L.hc));
   };
@@ -2592,7 +2593,7 @@ function creation() {
     for (let k = 0; k < 14; k++) { const ph = (T2 * .18 + k * .37) % 1, x = 360 + Math.sin(k * 7.3 + T2 * .6) * 52; g2.globalAlpha = Math.sin(ph * Math.PI) * .8; g2.fillStyle = k % 3 ? '#e8fff8' : '#9af0e0'; g2.fillRect(x | 0, (350 - ph * 330) | 0, 2, 2); } g2.globalAlpha = 1; // motes rising in the light
     const gr = g2.createRadialGradient(360, 357, 4, 360, 357, 74); gr.addColorStop(0, '#7ae8d855'); gr.addColorStop(1, '#7ae8d800'); g2.fillStyle = gr; g2.fillRect(286, 332, 148, 50);
     const tl = tallSprite(LOOK.player, 'stand', (T2 * 3 | 0) % 4, view);
-    if (tl) g2.drawImage(MUC.pic(tl, 3), 360 - 92, 362 - 204, 208, 212); else if (me) g2.drawImage(me, 360 - 72, 357 - 252, 144, 256);
+    if (tl) g2.drawImage(MUC.pic(tl, 4), 360 - 92, 362 - 204, 208, 212); else if (me) g2.drawImage(me, 360 - 72, 357 - 252, 144, 256);
     requestAnimationFrame(frame2);
   };
   upd(); C.hidden = false; requestAnimationFrame(frame2); setTimeout(() => inp.focus(), 50);
@@ -2626,7 +2627,7 @@ function showSlots() {
   for (let i = 0; i < SLOTS; i++) {
     const sv = loadSave(slotKey(acct, i)), d = document.createElement('div'), cv = document.createElement('canvas'); cv.width = cv.height = 80; d.className = 'cslot' + (sv ? '' : ' empty'); d.append(cv);
     const line = (tag, t) => { const e = document.createElement(tag); e.textContent = t; d.append(e); return e; };
-    if (sv) { setPlayerLook(sv.look); { const a = MUC.pic(tallAva(LOOK.player) || portrait('player'), 3); cv.width = cv.height = 240; cv.style.width = cv.style.height = '80px'; cv.getContext('2d').drawImage(a, 0, 0, 240, 240); } line('b', sv.name); line('span', rname(sv.r, sv.s)); line('span', sv.sect ? 'Hằng Hà phái' : 'Tán tu');
+    if (sv) { setPlayerLook(sv.look); { cv.width = cv.height = 240; cv.style.width = cv.style.height = '80px'; cv.getContext('2d').drawImage(FACE.round(playerBust(LOOK.player)), 0, 0); } line('b', sv.name); line('span', rname(sv.r, sv.s)); line('span', sv.sect ? 'Hằng Hà phái' : 'Tán tu');
       line('span', 'Chơi lần cuối ' + new Date(sv.seen).toLocaleDateString('vi')); line('button', 'Vào game').onclick = () => enterSlot(i);
       const del = line('button', 'Xóa nhân vật'); del.className = 'del'; del.onclick = () => { if (del.dataset.sure) { wipeSave(slotKey(acct, i)); if (gAcct()) Cloud.wipe(i); showSlots(); return; } del.dataset.sure = 1; del.textContent = 'Bấm lần nữa để xóa hẳn'; del.classList.add('sure'); setTimeout(() => { if (del.isConnected) { delete del.dataset.sure; del.textContent = 'Xóa nhân vật'; del.classList.remove('sure'); } }, 4000); }; }
     if (sv) { const ex = line('button', 'Xuất file'); ex.className = 'ghost'; ex.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(sv)], { type: 'application/json' })); a.download = 'nghich-' + sv.name + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }; }
@@ -3566,7 +3567,7 @@ function tick(now) { const dt = Math.min(.05, (now - last) / 1000); GAP = GAP * 
 // ---------- panels: avatars, frames, items, gallery ----------
 const AV = [['hero', 'Vô Danh'], ['scholar', 'Thư sinh'], ['disciple', 'Hiệp khách'], ['elder', 'Lão giả'], ['hunter', 'Thợ săn'], ['maiden', 'Tiểu thư'], ['nun', 'Đạo cô'], ['mother', 'Phụ nhân']];
 document.getElementById('avaBox').onclick = openInfo; document.getElementById('avaBox').style.cursor = 'pointer'; document.getElementById('avaBox').title = 'Thông tin nhân vật';
-const avaCv = document.getElementById('ava').getContext('2d'), drawAva = () => { avaCv.clearRect(0, 0, 240, 240); avaCv.drawImage(MUC.pic(tallAva(LOOK.player) || portrait('player'), 3), 0, 0, 240, 240); }, avas = document.getElementById('avas'), btns = [];
+const avaCv = document.getElementById('ava').getContext('2d'), drawAva = () => { avaCv.clearRect(0, 0, 240, 240); avaCv.drawImage(FACE.round(playerBust(LOOK.player)), 0, 0); }, avas = document.getElementById('avas'), btns = [];
 const setAva = (k, n) => { avaCv.clearRect(0, 0, 240, 240); avaCv.drawImage(MUC.pic(portrait(k), 3), 0, 0, 240, 240); btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); };
 for (const [k, n] of AV) { const b = document.createElement('button'); b.className = 'av'; b.dataset.k = k; const c = document.createElement('canvas'); c.width = c.height = 48; c.getContext('2d').drawImage(portrait(k), 0, 0); b.append(c, document.createElement('br'), n); b.onclick = () => setAva(k, n); btns.push(b); avas.append(b); }
 const FR = [['Gỗ mộc', '#8a6038', '#5c3c24'], ['Huy chương', '#d8b25a', '#7a5a1a'], ['Sen trắng', '#f0f0e8', '#c8c0d0']], frames = document.getElementById('frames');
