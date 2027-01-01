@@ -494,7 +494,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 <script src="brute.js"></script><script src="yao.js"></script><script src="things.js"></script><script src="earth.js"></script>
 <script src="etch.js"></script>
 <script src="arms.js"></script>
-<script src="hd.js"></script>
+<script src="hd.js"></script><script src="iso.js"></script>
 <script src="icons.js"></script><script src="face.js"></script><script src="film.js"></script>
 <script type="module">
 import * as X from './pxfx.js';
@@ -1061,7 +1061,7 @@ function cheerStep(dt) { if ((W.cheerT -= dt) > 0 || !W.npc.length) return; W.ch
 const DUEL_FX = { hangnhac: ['melee-blade-beam-slash', '#7ac8ff'], huyendao: ['lightning-lightning-strike', '#c8a0ff'], thiam: ['nature-vine-snare', '#5affb0'] };
 // every few seconds the opponent marks where you stand and strikes there with its sect's move: step out of the circle
 function duelAct(w, dt) { const D = w.duel; if ((D.t -= dt) > 0) return; D.t = w.duel.kind === 'cm' ? 3.2 : 4.2; const x = hero.x, y = hero.y, [fx] = DUEL_FX[D.sk];
-  sheet('telegraphs-aoe-circle-warn', x, y); setTimeout(() => { if (w.dead || W.mon[0] !== w) return; sheet(fx, x, y - 10, { fl: w.x > x ? -1 : 1 }); if (Math.hypot(hero.x - x, (hero.y - y) / .6) < 46) heroHit(Math.round((lvPow(w.lv) * 9 + 10) * (D.kind === 'cm' ? 1.4 : 1)), sectNh(D.sk)); }, 900); }
+  sheet('telegraphs-aoe-circle-warn', x, y); setTimeout(() => { if (w.dead || W.mon[0] !== w) return; sheet(fx, x, y - 10, { fl: isLeft(w, { x, y }) ? -1 : 1 }); if (Math.hypot(hero.x - x, (hero.y - y) / .6) < 46) heroHit(Math.round((lvPow(w.lv) * 9 + 10) * (D.kind === 'cm' ? 1.4 : 1)), sectNh(D.sk)); }, 900); }
 function duelWin(w) { const { sk, kind } = w.duel, v = SECTS[sk], own = sk === S.sect; w.dead = 1e9;
   if (!own) { const e = sectNh(sk); if (S.hes && !S.hes.includes(e)) { S.hes.push(e); setTimeout(() => { showBanner('Thêm hệ ' + NH[e][0]); toast(`Thắng ${v.n}, ngộ thêm hệ ${NH[e][0]}. Đánh quái sẽ tự dùng hệ khắc nó.`); }, 3200); } }
   W.cheer = 0; for (const n of W.npc.slice(0, 5)) floats.push({ x: n.x, y: n.y - 74, s: 'Thua rồi!', c: '#ffb0a0', t: 0 });
@@ -1086,6 +1086,7 @@ let fieldId = null; // which beast ground (or the Huyệt Phù sect) the hero is
 for (const id in V2_DOORS) if (FIELD[id]) { FIELD[id].door = V2_DOORS[id][0]; FIELD[id].back = V2_DOORS[id][1]; } // the new village's gates (Ahn, 25/12)
 // the beast grounds of chapter I that every sect reaches through its Sơn đạo (Ahn 27/12: thôn chỉ đi tới 3 phái và thành, bãi quái ở gần phái)
 Object.assign(FIELD, NH_FIELDS, CO_FIELDS, C2_FIELDS); { const seen = {}; for (const id in FIELD) for (const [k] of FIELD[id].mon || []) if (!seen[k]) { seen[k] = 1; DROPS[k] = herbRow(DROPS[k] || [], FIELD[id].lv); } } // the Ngũ Hành grounds (nguhanh.js), reached by Sơn đạo like the others
+ISO.field = FIELD; ISO.who = () => [hero, ...Cloud.others.values()];
 const GEN = ['soi', 'heo', 'song', 'gau', 'ran', 'hangnhen', 'dong', 'bucdoi', ...Object.keys(NH_FIELDS), ...Object.keys(CO_FIELDS)]; for (const id of GEN) { delete FIELD[id].door; delete FIELD[id].back; }
 const SONDAO = { hdt: [130, 1060], tat: [130, 1060] }; // on the west terrace of Huyệt Phù and Âm Phiến, below the gate of their own beasts
 const sondaoHere = () => inCave ? null : fieldId ? SONDAO[fieldId] || null : inSect && W.T.spots ? W.T.spots.sondao : null;
@@ -1250,12 +1251,12 @@ const DEMO = [[566, 332], [690, 452], [905, 446], [960, 520], [1330, 400], [1444
 addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || !S) return; const k = e.key.toLowerCase(); if (k === 'enter' && !menuOn && !document.querySelector('.modal:not([hidden])')) { e.preventDefault(); return openChat(); } if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) { keys[k] = 1; demo = false; setAuto(false); hero.tx = hero.path = null; clickAct = null; clickMon = null; stopMed(); e.preventDefault(); } if (k === 'v') flyToggle(); if (k === 'f') interact(); if (k === 't') drinkPot(); if (/^[1-5]$/.test(k)) castSlot(k - 1); if (k === 'r') drinkMp(); if (k === 'p') openPhu(); if (k === 'g') setAuto(!autoOn); if (k === 'x') { S.af = S.af === false; toast(S.af ? 'Tự đánh: BẬT. Ở bãi quái thì tự tìm quái mà đánh.' : 'Tự đánh: TẮT. Chỉ đánh khi bấm Space.'); save(); } if (k === ' ') { basic(); e.preventDefault(); } if (k === 'q') toggleMed(); if (k === 'b') openCult(); if (k === 'm' && !e.repeat) cycleMap(); if (k === 'l') openSkill(); if (k === 'i') togglePanel('bagPanel'); if (k === 'o') Coop.open(); if (k === 'k') togglePanel('codexPanel'); if (k === 'h') openGuide(); if (k === 'escape') { closeModals(); closeWorld(); } }, true);
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = 0; });
 let clickAct = null, clickMon = null;
-cv.addEventListener('click', e => { if (!S) return; stopMed(); const r = cv.getBoundingClientRect(), wx = cam.x + (e.clientX - r.left) / r.width * VW, wy = cam.y + (e.clientY - r.top) / r.height * VH; demo = false; setAuto(false); clickAct = null; clickMon = null;
-  const m = W.mon.find(w => { if (w.dead) return false; const B = BEAST[w.k], sc = w.boss ? w.boss.sc : 1, bw = (B ? B.w : 60) * sc / 2, bh = (B ? B.h : 50) * sc + (B && B.fly || 0); return Math.abs(wx - w.x) < bw && wy < w.y + 8 && wy > w.y - bh; });
+cv.addEventListener('click', e => { if (!S) return; stopMed(); const r = cv.getBoundingClientRect(), wx = cam.x + (e.clientX - r.left) / r.width * VW, wy = cam.y + (e.clientY - r.top) / r.height * VH, at = o => ISO.to(W, o.x, o.y); demo = false; setAuto(false); clickAct = null; clickMon = null;
+  const m = W.mon.find(w => { if (w.dead) return false; const B = BEAST[w.k], sc = w.boss ? w.boss.sc : 1, bw = (B ? B.w : 60) * sc / 2, bh = (B ? B.h : 50) * sc + (B && B.fly || 0); const [x, y] = at(w); return Math.abs(wx - x) < bw && wy < y + 8 && wy > y - bh; });
   if (m) { pick(m); if (Math.hypot(m.x - hero.x, m.y - hero.y) > reachOf()) goTo(m.x, m.y + 4); else hero.tx = hero.path = null; return; }
-  const n = W.npc.find(n => Math.abs(wx - n.x) < 16 && wy > n.y - 60 && wy < n.y + 8) || (W.amb || []).find(o => o.n && Math.abs(wx - o.x) < 16 && wy > o.y - 60 && wy < o.y + 8);
+  const on = o => { const [x, y] = at(o); return Math.abs(wx - x) < 16 && wy > y - 60 && wy < y + 8; }, n = W.npc.find(on) || (W.amb || []).find(o => o.n && on(o));
   if (n) { goTo(n.x, n.y + 18); clickAct = [n.x, n.y + 18]; return; }
-  goTo(wx, wy); clickAct = [wx, wy];
+  const [gx, gy] = ISO.back(W, wx, wy); goTo(gx, gy); clickAct = [gx, gy];
 });
 const reachOf = () => S && S.r >= 1 && hero.weapon && flyN() > 0 ? 230 : 44; // a mortal fights with his fists; from Ngưng Khí the weapon flies
 // walking somewhere: round obstacles on foot, straight when flying
@@ -1332,14 +1333,16 @@ const add = (m, o, delay = 0) => setTimeout(() => boom(m, o), delay * 1000);
 let skMul = 1, src = 'Đánh thường', fight = null; // src names what the next hits come from, for the battle summary
 const hurt = (w, d, delay = 0, fx) => { const mul = skMul, sc = src; setTimeout(() => { if (w.dead) return; w.lastHit = T; if (w.boss && !w.duel && !w.picked) return; /* a boss is only fought when picked on purpose: splash and auto never touch it */ const nm = heOut(w); const G = wepGift(); d = Math.round(d * dmgMul() * mul * nm * (1 + wb('up')) * (w.weak && w.weak[1] > T ? 1 + w.weak[0] : 1) * (1 + (G.el && S.hes && S.hes.includes(G.el[0]) ? G.el[1] : 0) + (G.beast && !w.duel && !w.pvp ? G.beast : 0) + (w.boss && !w.duel ? (G.boss || 0) + (robeGift().boss || 0) : 0))); if (!w.pvp) { if (G.burn) w.burn = Math.max(w.burn || 0, G.burn); if (G.slow) w.slow = Math.max(w.slow || 0, G.slow); if (G.leech) hero.hp = Math.min(hpMax(), hero.hp + hpMax() * G.leech); if (G.stun && !w.boss && Math.random() < .25) w.ice = Math.max(w.ice || 0, G.stun); } if (robeGift().leech) hero.hp = Math.min(hpMax(), hero.hp + hpMax() * robeGift().leech); if (G.mp) hero.mp = Math.min(mpMax(), (hero.mp || 0) + mpMax() * G.mp); if (sc === ORB_SK && orbOn('hoa') && Math.random() < .2) { d *= 2; floats.push({ x: w.x, y: w.y - 74, s: 'Chí mạng!', c: NH.hoa[1], t: 0 }); } if (nm > 1 && !(w.khT > T)) { w.khT = T + 4; floats.push({ x: w.x, y: w.y - 64, s: 'Tương khắc +20%', c: NH[S.hes.find(e => nhRel(e, w.he) > 1)][1], t: 0 }); } if (w.pvp) return pvpHit(w, d); if (fight) fight.dmg[sc] = (fight.dmg[sc] || 0) + d; if (!w.provoked) { w.provoked = 1; if (w.boss && w.boss.cb != null) w.aggro = 1; } w.hit = .16; w.kx = 6; Snd.play('hit'); sheet(mul === 1 ? 'impacts-hit-spark' : 'impacts-magic-hit', w.x + (Math.random() - .5) * 8, w.y - 22); w.hp -= d / w.max; w.aggro = 1; nums.push({ x: w.x, y: w.y - 42, v: d, t: 0 }); fx && fx(); if (w.co || Coop.share(w)) Coop.hit(w, d); else if (w.hp <= 0) kill(w); }, delay * 1000); };
 const GOLD = ['#3a2408', '#7a5214', '#c08a22', '#f0c040', '#ffe890', '#fff8d8', '#ffffff'];
-const face = w => { const dx = w.x - hero.x, dy = w.y - hero.y; hero.f = dx >= 0 ? 1 : -1; hero.view = viewTo(dx, dy); hero.aim = aimAt(dx, dy); };
+const face = w => { const [dx, dy] = ISO.dir(W, w.x - hero.x, w.y - hero.y); hero.f = dx >= 0 ? 1 : -1; hero.view = viewTo(dx, dy); hero.aim = aimAt(dx, dy); };
 // which side of someone is seen while they strike toward (dx, dy), and that way as an angle in their own mirrored frame (0 ahead, PI/2 down)
 const viewTo = (dx, dy) => Math.abs(dx) >= Math.abs(dy) * .8 ? 'side' : dy < 0 ? 'back' : 'front', aimAt = (dx, dy) => dx || dy ? Math.atan2(dy, Math.abs(dx)) : 0;
 // the gesture: t how long it holds the hero. A plain blow coming while the last is still being made lets it finish (they come every .2 s or less, and the hand never got past the wind-up)
 const ACT_T = .36, act = (pose, t, plain) => { if (!(plain && hero.cast > 0 && hero.pt < ACT_T)) { hero.pose = pose; hero.pt = 0; } if (!plain) hero.over = T + 1.2; hero.cast = Math.max(t, ACT_T - hero.pt); };
 const actFr = (pose, pt) => { const K = pose === 'strike' ? [.08, .17, .29] : [.06, .13, .28]; let i = 0; while (i < 3 && pt >= K[i]) i++; return i; }, lunge = pt => pt < .08 ? -3 * pt / .08 : pt < .15 ? -3 + 12 * (pt - .08) / .07 : 9 * Math.max(0, 1 - (pt - .15) / .25); // px toward the foe: back a little, then in
+// is b seen to the left of a?
+const isLeft = (a, b) => ISO.dir(W, b.x - a.x, b.y - a.y)[0] < 0;
 // an effect drawn pointing right, turned toward (dx, dy); mirrored when it points left so it stays upright
-const aim = (dx, dy) => dx >= 0 ? { flip: false, angle: Math.atan2(dy, dx) } : { flip: true, angle: Math.atan2(-dy, -dx) };
+const aim = (x, y) => { const [dx, dy] = ISO.dir(W, x, y); return dx >= 0 ? { flip: false, angle: Math.atan2(dy, dx) } : { flip: true, angle: Math.atan2(-dy, -dx) }; };
 const dirTo = w => { const dx = w.x - hero.x, dy = (w.y - 20) - (hero.y - 20 - hero.alt), d = Math.hypot(dx, dy) || 1; return [dx / d, dy / d]; };
 const box = document.getElementById('skills');
 const mkSlot = (ic, key, tip, fn, extra = '') => { const b = document.createElement('button'); b.className = 'sk ' + extra; b.innerHTML = `<kbd>${key}</kbd><span class="tip">${tip}</span><span class="cd"></span>`; const c = document.createElement('canvas'); b.prepend(c); setIcon(b, drawnIcon(ic)); b.onclick = e => { e.stopPropagation(); fn(); }; box.append(b); return b; };
@@ -1487,7 +1490,7 @@ function beastSkill(w, dt, d) {
     w.run = 0; return true; } // winding up: it stands and gathers itself
   if (w.duel || hero.fly) return false; if (w.skT == null) w.skT = 1.5 + Math.random() * 3; if ((w.skT -= dt) > 0 || d > (w.boss ? 220 : 160) || d < 14) return false;
   const kind = w.boss && w.boss.tier >= 1 && (w.skN = (w.skN || 0) + 1) % 2 === 0 ? 'mark' : SK_OF(w.k), big = w.boss ? 1.4 : 1;
-  w.f = hero.x > w.x ? 1 : -1;
+  w.f = isLeft(w, hero) ? -1 : 1;
   if (kind === 'lunge' || kind === 'charge') { const L = Math.max(1, d), dist = (kind === 'charge' ? 130 : 80) * big; w.sk = { kind, ph: 'wind', t: kind === 'charge' ? .7 : .5, dx: (hero.x - w.x) / L, dy: (hero.y - w.y) / L, dist }; }
   else if (kind === 'spit') w.sk = { kind, ph: 'wind', t: .45 };
   else { const R = kind === 'mark' ? 56 : (w.boss ? 70 : 44), at = kind === 'mark' ? [hero.x, hero.y, R] : [w.x, w.y, R]; sheet('telegraphs-aoe-circle-warn', at[0], at[1], { s: R / 46 }); w.sk = { kind, ph: 'wind', t: kind === 'mark' ? .9 : .8, at }; }
@@ -1515,7 +1518,7 @@ function beastAct(w, dt) {
   if (w.duel) duelAct(w, dt);
   if (w.ice > 0) { w.sk = null; return true; } // frozen mid-move: the move is lost
   if (beastSkill(w, dt, d)) return true;
-  if (d > 18) { const v = (w.boss && w.boss.fast ? 64 : 46) * (w.slow > 0 ? (w.slowN ? Math.pow(.7, w.slowN) : .5) : 1); /* Canh Kim stacks: 70%, 49%, 34% speed */ w.x += (hero.x - w.x) / d * v * dt; w.y += (hero.y - w.y) / d * v * dt; w.f = hero.x > w.x ? 1 : -1; w.run = 1; }
+  if (d > 18) { const v = (w.boss && w.boss.fast ? 64 : 46) * (w.slow > 0 ? (w.slowN ? Math.pow(.7, w.slowN) : .5) : 1); /* Canh Kim stacks: 70%, 49%, 34% speed */ w.x += (hero.x - w.x) / d * v * dt; w.y += (hero.y - w.y) / d * v * dt; w.f = isLeft(w, hero) ? -1 : 1; w.run = 1; }
   else { w.run = 0; if (w.cd <= 0) { w.cd = 1.3; heroHit(Math.round((lvPow(w.lv) * 4 + 2) * (S.r === 0 ? .55 : 1) * (w.boss ? w.boss.bite || BOSS_TIER[w.boss.tier][2] : 1) * heIn(w)), w.he); w.kx = w.f * 12; sheet('xf-tiger_claw', hero.x, hero.y - 24, { s: w.boss ? .6 : .4, fl: w.x > hero.x ? -1 : 1 }); /* it lunges into the hero and the claw mark shows on them (Ahn 27/12: quái ra đòn trực tiếp vào nv) */ } }
   return true;
 }
@@ -1584,12 +1587,12 @@ function castOrb(auto) {
   return true;
 }
 function orbStreak(h, w, has, land) { // the picture of it, for the one who casts and for those who look on; land: what it does on arrival
-  const x0 = h.x + h.f * 10, y0 = h.y - 36;
+  const [vx, vy] = ISO.to(W, h.x, h.y), x0 = vx + h.f * 10, y0 = vy - 36, aimed = ISO.to(W, w.x, w.y); // where it starts, as seen; aimed: a foe told of by another player is no one on this map, so nothing moves it into the view
   let hit = 0; const fly = .38;
   wfx({ W, dur: fly + .25, upd(e) { if (hit || e.t < fly) return; hit = 1; const tx = w.x, ty = w.y - 20;
       boom(X.sunburst, { x: tx, y: ty, size: .7, life: .35 }); boom(X.smallExplosion, { x: tx, y: ty + 6, size: .7 }); burstAt(tx, w.y, '#ffd870', 96); sheet('xf-taiji', tx, ty); land && land(tx, ty); },
     draw(e, cx, cy) { // the streak: a gold comet from the hand to the foe, the owned orbs strung along it in rings
-      const k = Math.min(1, e.t / fly), tx = w.x, ty = w.y - 20, hx = x0 + (tx - x0) * k, hy = y0 + (ty - y0) * k, dx = tx - x0, dy = ty - y0, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+      const k = Math.min(1, e.t / fly), [tx, wy] = W.iso && !W.mon.includes(w) ? aimed : [w.x, w.y], ty = wy - 20, hx = x0 + (tx - x0) * k, hy = y0 + (ty - y0) * k, dx = tx - x0, dy = ty - y0, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
       const run = L * k, tail = Math.min(run, 30 + has.length * 22), sx = hx - ux * tail, sy = hy - uy * tail, a = e.t < fly ? 1 : Math.max(0, 1 - (e.t - fly) / .25);
       g.globalAlpha = a * .35; g.strokeStyle = '#ffcf6a'; g.lineCap = 'round'; g.lineWidth = 18; g.beginPath(); g.moveTo(sx - cx, sy - cy); g.lineTo(hx - cx, hy - cy); g.stroke(); // the glow round it
       g.globalAlpha = a; const gr = g.createLinearGradient(sx - cx, sy - cy, hx - cx, hy - cy); gr.addColorStop(0, 'rgba(255,200,90,0)'); gr.addColorStop(.7, 'rgba(255,214,110,.75)'); gr.addColorStop(1, 'rgba(255,250,220,1)');
@@ -1600,7 +1603,7 @@ function orbStreak(h, w, has, land) { // the picture of it, for the one who cast
         if (im && im.complete && im.naturalWidth) g.drawImage(im, Math.round(ox - 8 - cx), Math.round(oy - 8 - cy), 16, 16); });
       g.globalAlpha = 1; } });
 }
-const skShow = (e, h, w) => { ultFx(e, h, w); burstAt(w.x, w.y, NH[e][1], 78); sheet(SKF[e], w.x, w.y + 6, { s: .9, fl: h.x > w.x ? -1 : 1 }); sheet('arcane-magic-circle', w.x, w.y + 2, { tint: NH[e][1] }); /* the circle in the element's colour, not always purple */ floats.push({ x: h.x, y: h.y - 90, s: SKN[e], c: NH[e][1], t: 0 }); };
+const skShow = (e, h, w) => { ultFx(e, h, w); burstAt(w.x, w.y, NH[e][1], 78); sheet(SKF[e], w.x, w.y + 6, { s: .9, fl: isLeft(h, w) ? -1 : 1 }); sheet('arcane-magic-circle', w.x, w.y + 2, { tint: NH[e][1] }); /* the circle in the element's colour, not always purple */ floats.push({ x: h.x, y: h.y - 90, s: SKN[e], c: NH[e][1], t: 0 }); };
 // tells the others on this map what was just cast and on whom, the one aimed at first (Cloud.pres sends hero.told, seenCast shows it)
 const tell = (k, L) => { hero.told = [(hero.told ? hero.told[0] : 0) + 1, k, ...L.slice(0, 5).flatMap(o => [Math.round(o.x), Math.round(o.y)])]; };
 function castSkill(auto) {
@@ -1639,21 +1642,21 @@ function readBook(k) {
 }
 const TL = 'xf-tamlong';
 // one of the three dragons flying out from (x, y) at angle a; drawn as a streak of white gold until its sheet is there
-const dragon = (x, y, a, col, off = 0) => wfx({ W, dur: .55, draw: (e, cx, cy) => { const c = MUC.on ? fxg : g, u = Math.min(1, e.t / .55), d = 30 + u * (FAN_LEN - 40); c.save(); c.translate(x - cx + Math.cos(a) * d, y - cy + Math.sin(a) * d * .9); c.rotate(a); if (Math.cos(a) < 0) c.scale(1, -1); c.globalAlpha = u > .75 ? (1 - u) * 4 : 1;
+const dragon = (x0, y0, a0, col, off = 0, [x, y] = ISO.lift(W, x0, y0), a = ISO.turn(W, a0)) => wfx({ W, dur: .55, draw: (e, cx, cy) => { const c = MUC.on ? fxg : g, u = Math.min(1, e.t / .55), d = 30 + u * (FAN_LEN - 40); c.save(); c.translate(x - cx + Math.cos(a) * d, y - cy + Math.sin(a) * d * .9); c.rotate(a); if (Math.cos(a) < 0) c.scale(1, -1); c.globalAlpha = u > .75 ? (1 - u) * 4 : 1;
   const M = FXS[TL], im = FXIMG[TL]; if (FXP.has(TL)) FXP.draw(c, TL, (u + off * 1.7 + 1) % 1, 0, 0, off ? .92 : 1.12); else if (M && im.complete) { const f = M.f[Math.min(M.f.length - 1, u * M.f.length | 0)]; c.drawImage(im, f[0], f[1], M.w, M.h, -M.px, -M.py, M.w, M.h); }
   else { const q = c.createLinearGradient(-64, 0, 14, 0); q.addColorStop(0, 'rgba(240,200,90,0)'); q.addColorStop(.6, '#f4d878'); q.addColorStop(1, '#ffffff'); c.fillStyle = q; c.beginPath(); c.moveTo(14, 0); c.quadraticCurveTo(-4, -11, -64, 0); c.quadraticCurveTo(-4, 11, 14, 0); c.fill(); }
   c.restore(); } });
 const wskTint = k => /^(melee|impacts|wind|tr-|dt-)/.test(WSK[k][7]) ? { tint: WSK_COL[WSK[k][2]] } : {};
 // stun and root without waits between casts: once held, a foe shrugs off the next for a while (a boss longer), so no one can be locked for good
 const stunFor = (o, s) => { if ((o.ccT || 0) > T) return; o.ice = Math.max(o.ice || 0, s); o.ccT = T + s + (o.boss ? 3 : 1.5); };
-const wskOn = k => WSK[k][7].startsWith('tr-') ? 'impacts-crit-hit' : WSK[k][7] === 'dt-kiem' ? 'melee-x-slash' : WSK[k][7], wskLand = (k, o, h = hero) => sheet(wskOn(k), o.x, o.y + (/slash|hit|claw/.test(wskOn(k)) ? -20 : 2), { until: performance.now() + 1100, fl: h.x > o.x ? -1 : 1, ...wskTint(k) }); // on each one struck
+const wskOn = k => WSK[k][7].startsWith('tr-') ? 'impacts-crit-hit' : WSK[k][7] === 'dt-kiem' ? 'melee-x-slash' : WSK[k][7], wskLand = (k, o, h = hero) => sheet(wskOn(k), o.x, o.y + (/slash|hit|claw/.test(wskOn(k)) ? -20 : 2), { until: performance.now() + 1100, fl: isLeft(h, o) ? -1 : 1, ...wskTint(k) }); // on each one struck
 function wskShow(k, h, w) { // the cast itself: h the caster, w the one aimed at
   const row = WSK[k], shape = row[3], fx = row[7], col = WSK_COL[row[2]], tint = wskTint(k); floats.push({ x: h.x, y: h.y - 90, s: row[0], c: col, t: 0 }); ultFx(row[2], h, w);
   // the great ones (strokes.js) are one picture as wide as the skill reaches, or one sword of light from the hand to past the foe
   if (fx.startsWith('tr-')) { burstAt(w.x, w.y, col, 90); return void sheet(fx, w.x, w.y + 2, { s: Math.min(1, Math.max(.75, row[6] / 110)), tint: col }); }
-  if (fx === 'dt-kiem') { const a = Math.atan2(w.y - h.y, w.x - h.x), L = row[8].far ? 420 : Math.max(150, Math.hypot(w.x - h.x, w.y - h.y) + 70); for (let i = 0; i < row[5]; i++) wfx({ W, dur: .8 + i * .13, draw(e, cx, cy) { const u = (e.t - i * .13) / .8; if (u < 0) return; const c = MUC.on ? fxg : g; c.save(); c.translate(h.x - cx, h.y - 14 - cy); c.rotate(a + (row[5] > 1 ? (i - (row[5] - 1) / 2) * .16 : 0)); c.scale(1, Math.min(1, 200 / L)); /* a long one is no thicker */ if (FXP.has(fx)) FXP.draw(c, fx, u, 16, 0, L / 200, col); c.restore(); } }); return void sheet('arcane-magic-circle', w.x, w.y + 2, { tint: col }); }
+  if (fx === 'dt-kiem') { const [vx, vy] = ISO.dir(W, w.x - h.x, w.y - h.y), a = Math.atan2(vy, vx), L = row[8].far ? 420 : Math.max(150, Math.hypot(vx, vy) + 70), [hx, hy] = ISO.to(W, h.x, h.y); for (let i = 0; i < row[5]; i++) wfx({ W, dur: .8 + i * .13, draw(e, cx, cy) { const u = (e.t - i * .13) / .8; if (u < 0) return; const c = MUC.on ? fxg : g; c.save(); c.translate(hx - cx, hy - 14 - cy); c.rotate(a + (row[5] > 1 ? (i - (row[5] - 1) / 2) * .16 : 0)); c.scale(1, Math.min(1, 200 / L)); /* a long one is no thicker */ if (FXP.has(fx)) FXP.draw(c, fx, u, 16, 0, L / 200, col); c.restore(); } }); return void sheet('arcane-magic-circle', w.x, w.y + 2, { tint: col }); }
   if (shape === 'fan') { const a = Math.atan2(w.y - h.y, w.x - h.x); for (const d of FAN) dragon(h.x, h.y - 18, a + d, col, d); } else if (shape !== 'one') burstAt(w.x, w.y, col, Math.max(78, Math.min(140, row[6]))); sheet('arcane-magic-circle', w.x, w.y + 2, { tint: col }); // all of it on the foe, nothing over the caster (Ahn 1/1/2027)
-  if (shape === 'line') for (let i = 2; i < 5; i++) sheet(fx, h.x + (w.x - h.x) * i / 4, h.y + (w.y - h.y) * i / 4 - 14, { until: performance.now() + 700, fl: h.x > w.x ? -1 : 1, ...tint });
+  if (shape === 'line') for (let i = 2; i < 5; i++) sheet(fx, h.x + (w.x - h.x) * i / 4, h.y + (w.y - h.y) * i / 4 - 14, { until: performance.now() + 700, fl: isLeft(h, w) ? -1 : 1, ...tint });
   // the area the line speaks of, drawn as it says: one big at the middle, then a ring of them
   // going round one after another; a slash stays a slash, on the foe
   if (shape === 'ring' && !/slash|hit|claw/.test(fx)) { const o = w, R = Math.min(120, row[6]), W0 = W, n = R > 70 ? 6 : 4;
@@ -1664,7 +1667,7 @@ function wskShow(k, h, w) { // the cast itself: h the caster, w the one aimed at
 const ultFx = (e, h, w) => { if (!W.pvp || !MUC.on) return; const x = w.x, y = w.y, dx = h.x - x, dy = h.y - y; shake = Math.max(shake, .22); wfx({ W, dur: 1.3, draw: (o, cx, cy) => FXP.ult(fxg, e, o.t / 1.3, x - cx, y - cy, dx, dy) }); };
 const wepPose = k => { const G = GEAR_WEP[k]; return G && /thuong|riu/.test(G.kind) ? 'strike' : 'cast'; };
 // another player on this map (o, from Cloud.others) struck or cast: only the picture, what it does is counted on their side. Their data is untrusted
-const oPose = (o, w, pose, t) => { const dx = w.x - o.x, dy = w.y - o.y; if (T - (o.atk0 ?? -9) >= ACT_T || t > .4) { o.atk0 = T; o.pose = pose; } o.atkT = Math.max(T + t, o.atk0 + ACT_T); o.atF = dx >= 0 ? 1 : -1; o.atV = viewTo(dx, dy); o.aim = aimAt(dx, dy); };
+const oPose = (o, w, pose, t) => { const [dx, dy] = ISO.dir(W, w.x - o.x, w.y - o.y); if (T - (o.atk0 ?? -9) >= ACT_T || t > .4) { o.atk0 = T; o.pose = pose; } o.atkT = Math.max(T + t, o.atk0 + ACT_T); o.atF = dx >= 0 ? 1 : -1; o.atV = viewTo(dx, dy); o.aim = aimAt(dx, dy); };
 function seenStrike(o, at) {
   if (!Array.isArray(at) || !Number.isFinite(at[0]) || !Number.isFinite(at[1])) return; const w = { x: at[0], y: at[1] + 16 }, n = Math.min(4, at[2] ?? 1), a = Math.atan2(w.y - o.y, w.x - o.x);
   oPose(o, { x: w.x, y: at[1] + 16 }, n > 0 ? 'cast' : 'strike', .3); if (!(n > 0)) return sheet('impacts-hit-spark', w.x, w.y - 16);
@@ -1716,9 +1719,9 @@ function autoFight(dt) {
 // a scene: it moves itself (upd), draws itself (draw) and lands blows when its time comes
 const WFX = [], wfx = o => (WFX.push({ t: 0, dur: 1, ...o }), o);
 const bodyY = w => w.y - 22 - (BEAST[w.k] && BEAST[w.k].fly || 0), alive = (x, y, r) => W.mon.filter(w => !w.dead && Math.hypot(w.x - x, bodyY(w) - y) < r);
-const burstAt = (x, y, col, r) => wfx({ W, dur: .55, draw: (e, cx, cy) => PL.burst(MUC.on ? fxg : g, x - cx, y - cy, col, Math.min(1, e.t / .55), r) });
+const burstAt = (x0, y0, col, r, [x, y] = ISO.lift(W, x0, y0)) => wfx({ W, dur: .55, draw: (e, cx, cy) => PL.burst(MUC.on ? fxg : g, x - cx, y - cy, col, Math.min(1, e.t / .55), r) });
 function wfxStep(dt) { for (let i = WFX.length - 1; i >= 0; i--) { const e = WFX[i]; e.t += dt; e.upd && e.upd(e, dt); if (e.t >= e.dur || W !== e.W) WFX.splice(i, 1); } }
-function wfxDraw(cx, cy) { g.save(); for (const e of WFX) if (e.W === W) e.draw(e, cx, cy); g.restore(); }
+function wfxDraw(cx, cy) { g.save(); for (const e of WFX) if (e.W === (W.of || W)) e.draw(e, cx, cy); g.restore(); }
 const glowAt = (x, y, r, col, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${col},${a})`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
 function toggleMed() {
   if (!S) return; if (!S.open.meditate) return toast('Chưa biết tâm pháp. Làm xong việc "Phong thư bên thác" trước.');
@@ -2380,7 +2383,7 @@ function naFx(cx, cy, night) {
   if (W.cave) return;
   if (W.field === 'ran') { const t = performance.now() / 1000; g.save(); for (let k = 0; k < 9; k++) { const x = ((k * 263 + t * (8 + k % 3 * 4)) % (VW + 300)) - 150, y = (k * 97 % VH) + Math.sin(t * .3 + k) * 12; g.fillStyle = 'rgba(200,222,206,.07)'; g.beginPath(); g.ellipse(x, y, 160, 46, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(210,230,214,.05)'; g.beginPath(); g.ellipse(x + 40, y + 10, 90, 26, 0, 0, 7); g.fill(); } g.restore(); }
   const inView = (x, y) => x > cx - 60 && x < cx + VW + 60 && y > cy - 20 && y < cy + VH + 70; // fireflies used render()'s local, which threw at night
-  if (W === surf && night > .45) for (const [x, y] of FIREFLY) if (inView(x, y)) sheetAt('ambient-fireflies', sheetFrame('ambient-fireflies', performance.now() + x * 7), x, y - 20, 1, cx, cy); const P = NA.petal, L = NA.leaf, Sp = NA.splash;
+  if (vil() && night > .45) for (const [x, y] of W.iso ? FIREFLY.map(q => ISO.to(W.of, ...q)) : FIREFLY) if (inView(x, y)) sheetAt('ambient-fireflies', sheetFrame('ambient-fireflies', performance.now() + x * 7), x, y - 20, 1, cx, cy); const P = NA.petal, L = NA.leaf, Sp = NA.splash;
   if ((W.sect || W.T.sakura) && season !== 'winter' && P.complete) for (const [tx, ty] of [...(W.sect ? SAKURA : []), ...(W.T.sakura || [])]) { if (Math.abs(tx - cx - VW / 2) > VW || Math.abs(ty - cy - VH / 2) > VH) continue;
     for (let i = 0; i < (MUC.on ? 4 : 9); i++) { const u = (T * .16 + i * .111) % 1, x = tx + (hash(i, tx) - .5) * 70 + Math.sin(T * .9 + i) * 10 + u * 26, y = ty - 74 + u * 92, f = ((T * 7 + i) | 0) % 6;
       g.globalAlpha = Math.min(1, (1 - u) * 3); MUC.on ? leafAt(x - cx, y - cy, T * 3 + i, season === 'autumn' ? '#e2a84c' : '#f3b6c4') : g.drawImage(P, f * 12, 0, 12, 7, Math.round(x - cx), Math.round(y - cy), 12, 7); } g.globalAlpha = 1; }
@@ -2395,14 +2398,14 @@ function ambStep(dt) {
     if (o.act === 'fly') { o.a += o.sp * dt; const nx = o.cx0 + Math.cos(o.a) * o.rx; o.f = nx < o.x ? -1 : 1; o.x = nx; o.y = o.cy0 + Math.sin(o.a) * o.ry; continue; }
     if (o.act === 'animal') { const [x0, y0, x1, y1] = o.box; if (o.wait > 0) { o.wait -= dt; o.mv = 0; continue; } // wander the pen: walk somewhere, stop, graze or peck, walk on
       if (o.tx == null || Math.hypot(o.tx - o.x, o.ty - o.y) < 1.5) { if (o.tx != null) { o.wait = 1.5 + Math.random() * 4; o.graze = Math.random() < .6; } o.tx = x0 + Math.random() * (x1 - x0); o.ty = y0 + Math.random() * (y1 - y0); continue; }
-      const dx = o.tx - o.x, dy = o.ty - o.y, d = Math.hypot(dx, dy), st = Math.min(o.sp * dt, d); o.x += dx / d * st; o.y += dy / d * st; if (Math.abs(dx) > .5) o.f = dx > 0 ? 1 : -1; o.mv = 1; o.graze = 0; continue; }
+      const dx = o.tx - o.x, dy = o.ty - o.y, d = Math.hypot(dx, dy), st = Math.min(o.sp * dt, d); o.x += dx / d * st; o.y += dy / d * st; const sx = ISO.dir(W, dx, dy)[0]; if (Math.abs(sx) > .5) o.f = sx > 0 ? 1 : -1; o.mv = 1; o.graze = 0; continue; }
     if (o.act === 'pace') { const k = (o.t * o.sp) / o.d + (o.ph || 0), v = Math.cos(k), q = Math.sin(k) * o.d; // a guard walking his stretch of wall, there and back
-      if (o.ax === 'x') { o.x = o.x0 + q; o.f = v > 0 ? 1 : -1; o.view = 'side'; } else { o.y = o.y0 + q; o.view = v > 0 ? 'front' : 'back'; } o.mv = Math.abs(v) > .15; continue; }
-    if (o.act !== 'walk') { if (o.act === 'stand' || o.act === 'sit') o.f = hero.x < o.x ? -1 : 1; continue; }
+      if (o.ax === 'x') { o.x = o.x0 + q; o.f = v > 0 ? 1 : -1; o.view = 'side'; } else { o.y = o.y0 + q; if (ISO.of(W)) { o.f = v > 0 ? -1 : 1; o.view = 'side'; } else o.view = v > 0 ? 'front' : 'back'; } o.mv = Math.abs(v) > .15; continue; }
+    if (o.act !== 'walk') { if (o.act === 'stand' || o.act === 'sit') o.f = isLeft(o, hero) ? -1 : 1; continue; }
     if (o.wait > 0) { o.wait -= dt; o.mv = 0; continue; }
     const q = o.pts[o.pi], dx = q[0] - o.x, dy = q[1] - o.y, d = Math.hypot(dx, dy), st = o.sp * dt;
     if (d <= st) { o.x = q[0]; o.y = q[1]; if (q.stop) o.wait = 1 + Math.random() * 2.5; o.pi = (o.pi + 1) % o.pts.length; continue; }
-    o.x += dx / d * st; o.y += dy / d * st; o.mv = 1; o.view = Math.abs(dy) > Math.abs(dx) * 1.2 ? (dy < 0 ? 'back' : 'front') : 'side'; if (Math.abs(dx) > .2) o.f = dx < 0 ? -1 : 1;
+    o.x += dx / d * st; o.y += dy / d * st; o.mv = 1; const [sx, sy] = ISO.dir(W, dx, dy); o.view = Math.abs(sy) > Math.abs(sx) * 1.2 ? (sy < 0 ? 'back' : 'front') : 'side'; if (Math.abs(sx) > .2) o.f = sx < 0 ? -1 : 1;
   }
 }
 const ambNear = () => W.amb && W.amb.find(o => o.line && Math.hypot(o.x - hero.x, o.y - hero.y) < 34);
@@ -2423,6 +2426,7 @@ function hud() {
   $('rl').textContent = rname(S.r, S.s) + (S.sect ? ' · ' + SECTS[S.sect].n : '') + (member() ? ' · ' + rankOf()[1] : ''); $('stoneT').innerHTML = moneyHTML(); $('bacT').innerHTML = bacHTML(S.bac); $('nm').textContent = S.name;
   $('congT').textContent = '';
   $('medB').setAttribute('aria-pressed', !!hero.med);
+  { const mb = $('miniBox'), t = Math.max(222, mb.offsetTop + mb.offsetHeight + 14) + 'px', ac = $('acts'); if (ac.style.top !== t) ac.style.top = t; } // the buttons go under the words by the small map, however many lines they take (Ahn: bị che)
 }
 function playFx(p, cx, cy, night) {
   if (hero.med) {
@@ -2449,7 +2453,7 @@ function overlayPlay(cx, cy) {
   og.font = '700 15px "Be Vietnam Pro",system-ui'; og.textAlign = 'center';
   for (const f of floats) { og.globalAlpha = Math.min(1, 2.8 - f.t * 2); og.lineWidth = 4; og.strokeStyle = '#120c08'; og.strokeText(f.s, (f.x - cx) * K, (f.y - f.t * 22 - cy) * K); og.fillStyle = f.c; og.fillText(f.s, (f.x - cx) * K, (f.y - f.t * 22 - cy) * K); }
   og.globalAlpha = 1;
-  const t = S && !hero.med && qTarget();
+  const t = S && !hero.med && (W.iso ? ahead.to : qTarget());
   if (t && Math.hypot(t[0] - hero.x, t[1] - hero.y) > 70) { const a = Math.atan2(t[1] - hero.y, t[0] - hero.x), x = (hero.x - cx + Math.cos(a) * 30) * K, y = (hero.y - cy + 4 + Math.sin(a) * 14) * K; og.save(); og.translate(x, y); og.rotate(a); og.fillStyle = '#ffd040'; og.strokeStyle = '#4a3010'; og.lineWidth = 3; og.beginPath(); og.moveTo(14, 0); og.lineTo(-6, -9); og.lineTo(-1, 0); og.lineTo(-6, 9); og.closePath(); og.stroke(); og.fill(); og.restore(); }
   if (kiep) { const k = Math.min(1, kiep.t / 2); const gr = og.createLinearGradient(0, 0, 0, OVH * .45); gr.addColorStop(0, `rgba(10,8,20,${.85 * k})`); gr.addColorStop(1, 'rgba(10,8,20,0)'); og.fillStyle = gr; og.fillRect(0, 0, OVW, OVH * .45);
     kiepCloud(k, cx); og.fillStyle = '#ffe0a0'; og.font = '700 18px Georgia'; og.fillText(kiep.i >= kiep.n && kiep.marks.some(m => m.last && !m.hit) ? 'Lôi Long giáng thế!' : `Thiên kiếp · đạo lôi thứ ${Math.min(kiep.i, kiep.n)}/${kiep.n}`, OVW / 2, 40); }
@@ -2697,7 +2701,7 @@ document.getElementById('resetB').onclick = () => { if (confirm('Xóa nhân vậ
 
 // ======================= the sect's mountain and the world map =======================
 const SECTW = {}; let inSect = false;
-const vil = () => W === surf;
+const vil = () => (W.of || W) === surf;
 const SECT_MON = []; // the sect's beasts moved to Rừng củi Hằng Hà (FIELD.rungcui), behind a gate in the east wood
 const SECT_NPC = [
   { who: 'dtvang', x: 1052, y: 2446, n: 'Đệ tử tiếp dẫn' },
@@ -2942,7 +2946,7 @@ function openTasks() {
   <p style="margin:0;font-size:12px;color:#bfae8a">Việc gánh nước và đốn củi làm mới mỗi ngày (giờ thật).</p><div class="row2"><button id="cuX">Đóng</button></div>`;
   m.querySelector('#cuX').onclick = () => m.hidden = true; m.hidden = false; stopMed();
 }
-function npcWalk(dt) { for (const n of W.npc) { if (!n.path) continue; n.pi = n.pi || 0; const [tx, ty] = n.path[n.pi], dx = tx - n.x, dy = ty - n.y, dd = Math.hypot(dx, dy); if (n.wait > 0) { n.wait -= dt; n.mv = 0; continue; } if (dd < 2) { const k = n.pi; n.pi = (n.pi + 1) % n.path.length; if (n.kn != null) { n.pose = k === n.kn ? 'sit' : undefined; if (k === n.kn) n.view = 'back'; n.wait = k === n.kn ? 7 : k === 0 ? 4 : 0; } else n.wait = 1 + hash(n.pi, n.x | 0) * 2; continue; } const sp = Math.min(dd, 30 * dt); n.x += dx / dd * sp; n.y += dy / dd * sp; n.mv = 1; if (Math.abs(dx) > 1) n.f = dx > 0 ? 1 : -1; n.view = Math.abs(dx) >= Math.abs(dy) * .8 ? 'side' : dy < 0 ? 'back' : 'front'; } }
+function npcWalk(dt) { for (const n of W.npc) { if (!n.path) continue; n.pi = n.pi || 0; const [tx, ty] = n.path[n.pi], dx = tx - n.x, dy = ty - n.y, dd = Math.hypot(dx, dy); if (n.wait > 0) { n.wait -= dt; n.mv = 0; continue; } if (dd < 2) { const k = n.pi; n.pi = (n.pi + 1) % n.path.length; if (n.kn != null) { n.pose = k === n.kn ? 'sit' : undefined; if (k === n.kn) n.view = 'back'; n.wait = k === n.kn ? 7 : k === 0 ? 4 : 0; } else n.wait = 1 + hash(n.pi, n.x | 0) * 2; continue; } const sp = Math.min(dd, 30 * dt); n.x += dx / dd * sp; n.y += dy / dd * sp; n.mv = 1; const [sx, sy] = ISO.dir(W, dx, dy); if (Math.abs(sx) > 1) n.f = sx > 0 ? 1 : -1; n.view = viewTo(sx, sy); } }
 function sectPlay(dt) {
   const T2 = W.T;
   for (const t of T2.trees) t.cut -= dt; for (const h of T2.herbs) h.t -= dt;
@@ -3023,17 +3027,17 @@ const areaEl = document.getElementById('areaMap'), amC = document.getElementById
 let amBase = null, amT = 0; // the place drawn once, small: its ground and everything standing on it
 // the round map: the old ground out of focus, then each thing on it from its painting; one thing that has no painting yet per turn, so the game never waits
 function miniPaint(W) {
-  if (W.miniInk) return W.miniInk; const k = W.mini.width * 2.4 / W.w, c = document.createElement('canvas'), q = c.getContext('2d'); c.width = Math.round(W.w * k); c.height = Math.round(W.h * k); q.imageSmoothingQuality = 'high'; q.drawImage(W.cv, 0, 0, c.width, c.height);
+  if (W.miniInk) return W.miniInk; const k = W.mini.width * 2.4 / W.w, c = document.createElement('canvas'), q = c.getContext('2d'); c.width = Math.round(W.w * k); c.height = Math.round(W.h * k); q.imageSmoothingQuality = 'high'; q.drawImage(W.cv, 0, 0, c.width, c.height); for (const [p, x, y] of W.T.pads || []) q.drawImage(p, x * k, y * k, p.width * k, p.height * k);
   const f = document.createElement('canvas'); f.width = c.width; f.height = c.height; const z = f.getContext('2d'); z.imageSmoothingQuality = 'high'; z.drawImage(c, 0, 0);
-  const L = (W.bins ? [...W.bins.values()].flat() : W.P || []).slice().sort((a, b) => a[2] - b[2]), all = document.createElement('canvas'); all.width = c.width; all.height = c.height; const aq = all.getContext('2d'); aq.imageSmoothingQuality = 'high';
+  const L = (W.iso ? W.list() : W.bins ? [...W.bins.values()].flat() : W.P || []).slice().sort((a, b) => a[2] - b[2]), all = document.createElement('canvas'); all.width = c.width; all.height = c.height; const aq = all.getContext('2d'); aq.imageSmoothingQuality = 'high';
   for (const [p, x, y] of L) aq.drawImage(p, (x - p.width / 2) * k, (y - p.height) * k, p.width * k, p.height * k); q.drawImage(all, 0, 0); q.filter = 'none'; // blurred together, once: a blur for each of hundreds of trees froze the game 2 to 4 s on every arrival (1/1/2027)
   let i = 0; const was = W, step = () => { const t = performance.now(); while (i < L.length && performance.now() - t < 3) { const [p, x, y] = L[i++], { cv: m, p: e } = HD.of(p); z.drawImage(m, (x - p.width / 2 - e) * k, (y - p.height - e) * k, (p.width + 2 * e) * k, (p.height + 2 * e) * k); } if (i < L.length) setTimeout(step, 60); else was.miniInk = f; }; setTimeout(step, 1500);
   return W.miniInk = c; }
 function amPaint(k = Math.min(1631 / W.w, 843 / W.h)) {
   const cv = document.createElement('canvas'); cv.width = Math.round(W.w * k); cv.height = Math.round(W.h * k);
-  const q = cv.getContext('2d'); q.imageSmoothingQuality = MUC.on ? 'high' : 'low'; q.drawImage(W.cv, 0, 0, W.cv.width * k, W.cv.height * k);
+  const q = cv.getContext('2d'); q.imageSmoothingQuality = MUC.on ? 'high' : 'low'; q.drawImage(W.cv, 0, 0, W.cv.width * k, W.cv.height * k); if (MUC.on) for (const [p, x, y] of W.T.pads || []) q.drawImage(p, x * k, y * k, p.width * k, p.height * k);
   if (W.T.bridge) { const [b, x, y] = W.T.bridge; q.drawImage(b, x * k, y * k, b.width * k, b.height * k); }
-  const props = W.bins ? [...W.bins.values()].flat() : W.P || [];
+  const props = W.iso ? W.list() : W.bins ? [...W.bins.values()].flat() : W.P || [];
   for (const [c, x, y] of props.sort((a, b) => a[2] - b[2])) q.drawImage(c, (x - c.width / 2) * k, (y - c.height) * k, c.width * k, c.height * k);
   const o = { W, k, cv: MUC.land(cv) }; if (!MUC.on) return o;
   // then the same map as it is painted in the scene, a few tiles at a time, shown when it is whole and kept with the place
@@ -3066,16 +3070,16 @@ function amDraw() {
   const sd = sondaoHere(); if (sd) ways.push([sd[0], sd[1], 'Sơn đạo · bãi quái']);
   if (fieldId && W.T.exit) ways.push([W.T.exit[0], W.T.exit[1], 'Lối ra']);
   if (W.T.portal) ways.push([W.T.portal[0], W.T.portal[1], 'Trận truyền tống']);
-  const seen = new Set();
+  const seen = new Set(), n0 = ways.length - (W.T.portal ? 1 : 0) - (fieldId && W.T.exit ? 1 : 0); if (W.iso) for (const w of ways.slice(0, n0)) [w[0], w[1]] = ISO.to(W.of, w[0], w[1]); // the exits of the view's own list are there already
   for (const [x, y, t] of ways) { q.save(); q.translate(X(x), Y(y)); q.rotate(Math.PI / 4); q.fillStyle = '#7affd0'; q.strokeStyle = '#120c08'; q.lineWidth = 2; q.fillRect(-7, -7, 14, 14); q.strokeRect(-7, -7, 14, 14); q.restore(); if (!seen.has(t)) { seen.add(t); name(t, x, y, '#9affdc'); } }
   for (const w of W.mon) if (!w.dead && !w.pvp && w.boss) name(w.n, w.x, w.y, '#ffa860');
-  for (const [x, y, t] of (W.T.names || []).map(([x, y, n]) => [x, y, n]).concat(W.labels || [])) if (!seen.has(t)) { seen.add(t); name(t, x, y, '#ffe6a8'); }
+  for (const [x, y, t] of (W.T.names || []).map(([x, y, n]) => [x, y, n]).concat((W.labels || []).map(([x, y, t]) => W.iso ? [...ISO.to(W.of, x, y), t] : [x, y, t]))) if (!seen.has(t)) { seen.add(t); name(t, x, y, '#ffe6a8'); }
   for (const o of folk) name(o.n, o.x, o.y, '#bfe0c8', 18);
   for (const n of W.npc || []) if (!n.crowd && !n.quiet) name(n.n, n.x, n.y, n.q ? '#ffd040' : '#efe3c6', 18);
   const beasts = new Set(); for (const w of W.mon) if (!w.dead && !w.pvp && !w.boss && !beasts.has(w.n)) { beasts.add(w.n); name(`${w.n} · cấp ${w.lv}`, w.x, w.y, '#ff9a8a', 18); }
   q.textAlign = 'left'; q.font = '700 34px "Noto Serif",Georgia,serif'; q.fillStyle = '#8a241c'; q.fillText(document.querySelector('#miniCap b')?.textContent.replace(/[ ·]+$/, '') || W.name || 'Khu vực', 24, 52);
 }
-function openArea() { if (!S) return; stopMed(); closeModals(); closeWorld(); amBase = null; areaEl.hidden = false; amDraw(); }
+function openArea() { if (!S) return; stopMed(); closeModals(); closeWorld(); amBase = null; areaEl.hidden = false; if (!ISO.of(W)) amDraw(); /* the slanting one is drawn with the next frame */ }
 function cycleMap() { if (!document.getElementById('worldMap').hidden) closeWorld(); else if (!areaEl.hidden) openWorld(); else openArea(); }
 document.getElementById('amW').onclick = () => openWorld(); document.getElementById('amX').onclick = () => closeWorld();
 const togglePanel = id => { const m = document.getElementById(id), was = m.hidden; closeModals(); m.hidden = !was; if (!was) return; stopMed(); if (id === 'bagPanel') renderBag(); };
@@ -3199,6 +3203,7 @@ function step(dt) {
   wxStep(dt, season, cam.x, cam.y, VW, VH);
   // movement: keys, a clicked point, or the demo walk until the player takes over
   let mx = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0), my = (keys.arrowdown || keys.s ? 1 : 0) - (keys.arrowup || keys.w ? 1 : 0);
+  if (mx || my) [mx, my] = ISO.step(W, mx, my);
   if (demo) { const [tx, ty] = DEMO[demoI]; if (Math.hypot(tx - hero.x, ty - hero.y) < 3) demoI = (demoI + 1) % DEMO.length; hero.tx = tx; hero.ty = ty; }
   if (!mx && !my && hero.tx === null && hero.path && hero.path.length && !demo) [hero.tx, hero.ty] = hero.path.shift();
   if (!mx && !my && hero.tx !== null) { const dx = hero.tx - hero.x, dy = hero.ty - hero.y, d = Math.hypot(dx, dy); if (d < Math.max(2, 120 * dt)) hero.tx = null; /* at a low frame rate a step is longer than 2 px and would swing past the point for ever */ else { mx = dx / d; my = dy / d; } }
@@ -3208,12 +3213,12 @@ function step(dt) {
     const l = Math.hypot(mx, my), sp = (hero.fly ? 170 : 72) * rkSpd() * (1 + (S && robeGift().run || 0)) * dt, nx = hero.x + mx / l * sp, ny = hero.y + my / l * sp;
     if (hero.fly) { hero.x = clamp(nx, 10, W.w - 10); hero.y = clamp(ny, 30, W.h - 10); }
     else { let bump = false; if (walkable(nx | 0, hero.y | 0)) hero.x = nx; else bump = true; if (walkable(hero.x | 0, ny | 0)) hero.y = ny; else bump = true; if (bump && !demo && hero.tx !== null) blocked(); }
-    if (Math.abs(mx) > .2) hero.f = mx > 0 ? 1 : -1; hero.view = Math.abs(mx) >= Math.abs(my) * .8 ? 'side' : my < 0 ? 'back' : 'front'; hero.pose = 'walk';
+    const [sx, sy] = ISO.dir(W, mx, my); if (Math.abs(sx) > .2) hero.f = sx > 0 ? 1 : -1; hero.view = Math.abs(sx) >= Math.abs(sy) * .8 ? 'side' : sy < 0 ? 'back' : 'front'; hero.pose = 'walk';
   } else if (hero.cast > 0) hero.cast -= dt; else hero.pose = hero.med ? 'sit' : 'stand';
   if (S) play(dt);
   if (hero.fly) { hero.trail.unshift([hero.x, hero.y - hero.alt]); hero.trail.length = Math.min(hero.trail.length, 12); } else hero.trail.length = 0;
   hero.alt += ((hero.fly ? 18 : 0) - hero.alt) * Math.min(1, dt * 3);
-  const mid = W.pvp && pvpBack && pvpBack.mon || hero; /* a duel is watched from between the two */ cam.x = clamp((hero.x + mid.x) / 2 - VW / 2, 0, W.w - VW); cam.y = clamp((hero.y + mid.y) / 2 - 20 - VH / 2, 0, W.h - VH); // an arena is seen whole, statue and all
+  const mid = W.pvp && pvpBack && pvpBack.mon || hero; /* a duel is watched from between the two */ const [hx, hy] = ISO.to(W, (hero.x + mid.x) / 2, (hero.y + mid.y) / 2), [cw, ch] = ISO.size(W); cam.x = clamp(hx - VW / 2, 0, cw - VW); cam.y = clamp(hy - 20 - VH / 2, 0, ch - VH); // an arena is seen whole, statue and all
   if (season !== 'winter') for (const f of FIELDS) if (f.stage < 2 && (f.t += dt) > GROW) { f.stage++; f.t = 0; }
   for (const b of BIRDS) {
     b.t += dt;
@@ -3233,7 +3238,7 @@ function step(dt) {
     if (w.daze > 0) { w.daze -= dt; w.run = 0; continue; } // its soul knocked loose, the body stands stunned
     if (S && beastAct(w, dt)) continue; w.sk = null;
     if (w.ice <= 0 && (w.mv -= dt) <= 0) { w.mv = 2 + Math.random() * 3; const a = Math.random() * 6.28; w.gx = w.hx + Math.cos(a) * 40; w.gy = w.hy + Math.sin(a) * 25; }
-    if (w.gx !== undefined && w.ice <= 0) { const dx = w.gx - w.x, dy = w.gy - w.y, d = Math.hypot(dx, dy); if (d > 2) { w.x += dx / d * 26 * dt; w.y += dy / d * 26 * dt; w.f = dx > 0 ? 1 : -1; w.run = 1; } else w.run = 0; }
+    if (w.gx !== undefined && w.ice <= 0) { const dx = w.gx - w.x, dy = w.gy - w.y, d = Math.hypot(dx, dy); if (d > 2) { w.x += dx / d * 26 * dt; w.y += dy / d * 26 * dt; w.f = ISO.dir(W, dx, dy)[0] > 0 ? 1 : -1; w.run = 1; } else w.run = 0; }
   }
   if (S) Coop.step(dt, fieldId && FIELD[fieldId].co ? fieldId : null);
   eshotsStep(dt);
@@ -3305,9 +3310,18 @@ let miniN = -1; const LABELS = new Map(); document.fonts?.addEventListener('load
 function labelCv(t, c, font) { const k = font + c + t; let m = LABELS.get(k); if (m) return m; if (LABELS.size > 400) LABELS.clear();
   m = document.createElement('canvas'); const q = m.getContext('2d'), px = parseFloat(/([\d.]+)px/.exec(font)[1]); q.font = font; const w = q.measureText(t).width + 8; m.width = Math.ceil(w * 1.5); m.height = Math.ceil(px * 2.4); m.base = px * 1.15; m.live = 1;
   q.scale(1.5, 1.5); q.font = font; q.textAlign = 'center'; q.lineJoin = 'round'; q.lineWidth = 3; q.strokeStyle = '#120c08'; q.fillStyle = c; q.strokeText(t, m.width / 3, m.base); q.fillText(t, m.width / 3, m.base); LABELS.set(k, m); return m; }
+// the slanting view (iso.js): a frame is drawn with the map and everybody on it moved there, then all goes back to its place on the plan
+let ahead = null, later = [];
 function render() {
+  if (!ISO.of(W) || pxOn()) return renderView(); const W0 = W, O = [...Cloud.others.values()], eased = O.map(o => [o.x, o.y]);
+  ahead = { act: nearAct(), to: qTarget() }; if (ahead.act) { const a = ahead.act, [x, y] = ISO.lift(W, a.x, a.y, 60); ahead.act = { ...a, x, y }; } if (ahead.to) ahead.to = ISO.to(W, ahead.to[0], ahead.to[1]);
+  for (const o of O) { const d = o.d, far = Math.hypot(d.x - o.x, d.y - o.y); if (d !== o.seen0) { o.seen0 = d; o.sp0 = Math.max(30, far / .38); } const e = far > .5 ? Math.min(1, o.sp0 * (T - (o.t ?? T)) / far) : 1; o.x += (d.x - o.x) * e; o.y += (d.y - o.y) * e; o.far = far; }
+  try { ISO.frame(W, { hero, trail: hero.trail, feet: [[hero], W.npc, W.mon, W.amb, W === surf ? HERBS : W.T.herbs, ...(W === surf ? [FIELDS, BIRDS] : []), W.T.vats, W.T.trees, O], lift: [...SHEETS, ...floats, ...nums], live, spit: ESHOTS, shots }, V => { W = V; renderView(); }); } finally { W = W0; }
+  for (const f of later.splice(0)) f();
+}
+function renderView() {
   TQ.length = 0; pixiShow(pxOn());
-  setView(W.arena ? 1.06 : W.village ? .84 : .76); // close to the hero, as in Ahn's clips (1/1/2027)
+  setView(W.arena ? 1.06 : W.iso ? 1.02 : W.village ? .84 : .76); // the slanting view sits farther back: people about an eighth of the screen, as in Võ Lâm (Ahn 1/1/2027) // close to the hero, as in Ahn's clips (1/1/2027)
   const hd = MUC.on, HK = Math.min(sndSet.lite ? 1.5 : 2, Math.max(1, Math.min(2240, cv.clientWidth * (devicePixelRatio || 1)) / VW)); // never past 2240 across: a 4K screen would fill four times as much each frame // how much finer than the scene it is drawn (hd.js)
   g = hd ? HD.begin(VW, VH, HK) : sceneG; { const w = Math.round(VW * (hd ? HK : 1)), h = Math.round(VH * (hd ? HK : 1)); if (fxCv.width !== w) { fxCv.width = w; fxCv.height = h; } fxg.setTransform(w / VW, 0, 0, h / VH, 0, 0); fxg.clearRect(0, 0, VW, VH); }
   let [tint, night] = W.pvp ? [[1, 1, 1], 0] : sky(hour); /* the duelling stone hangs in a night of its own, already painted */ const sh = shake > 0 ? 3 : 0, cx = Math.round(cam.x + (Math.random() - .5) * sh * 2), cy = Math.round(cam.y + (Math.random() - .5) * sh * 2);
@@ -3315,11 +3329,11 @@ function render() {
   scene: { if (pxOn()) { pixiFrame(cx, cy, tint); break scene; } // the Pixi trial draws the village itself (?pixi=1)
   if (hd) HD.ground(W, cx, cy, VW, VH), HD.water(W, cx, cy, VW, VH, T); else g.drawImage(W.cv, -cx, -cy);
   if (W.T.leaves && season !== 'winter') { const LC = { spring: ['#f8b8cc', '#ffd8e4', '#6ab04a'], summer: ['#5aa040', '#7ac058', '#e8a0b8'], autumn: ['#e07a28', '#c8501e', '#f0b040'] }[season] || ['#8a6a3a', '#a8804a', '#6a5030'];
-    for (const l of W.T.leaves) { const { L, cum, w } = l.st || W.T.stream; let i = 1; while (i < cum.length - 1 && cum[i] < l.s) i++; const u = (l.s - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1), ax = L[i - 1][0] + (L[i][0] - L[i - 1][0]) * u, ay = L[i - 1][1] + (L[i][1] - L[i - 1][1]) * u, dl = Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]) || 1, nx = -(L[i][1] - L[i - 1][1]) / dl, ny = (L[i][0] - L[i - 1][0]) / dl;
+    for (const l of W.T.leaves) { const { L, cum, w } = W.iso ? W.line(l.st || W.of.T.stream) : l.st || W.T.stream; let i = 1; while (i < cum.length - 1 && cum[i] < l.s) i++; const u = (l.s - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1), ax = L[i - 1][0] + (L[i][0] - L[i - 1][0]) * u, ay = L[i - 1][1] + (L[i][1] - L[i - 1][1]) * u, dl = Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]) || 1, nx = -(L[i][1] - L[i - 1][1]) / dl, ny = (L[i][0] - L[i - 1][0]) / dl;
       const sw = Math.sin(T * 1.7 + l.ph) * .15, x = Math.round(ax + nx * w * (l.off + sw) - cx), y = Math.round(ay + ny * w * (l.off + sw) - cy); if (x < -4 || y < -4 || x > VW + 4 || y > VH + 4) continue;
       if ((W.T.bridgesAt || V2_BRIDGES).some(([bx, by, o, len]) => Math.abs(x + cx - bx) < (o === 'v' ? 24 : len / 2) && Math.abs(y + cy - by) < (o === 'v' ? len / 2 : 24))) continue;
       const turn = Math.sin(T * 2 + l.ph) > 0; g.fillStyle = LC[l.kind]; g.fillRect(x, y, turn ? 3 : 2, turn ? 2 : 3); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(x, y, 1, 1); } } // leaves and petals drifting down the stream
-  if (W.field && FIELD[W.field] && FIELD[W.field].city) drawBoats(g, cx, cy, VW, VH); // sampans on the moat
+  if (W.field && FIELD[W.field] && FIELD[W.field].city && !W.iso) /* shortcut: no boats on the slanting moat yet, their path is a line on the plan */ drawBoats(g, cx, cy, VW, VH); // sampans on the moat
   if (vil() && W.T.letter && S) { const q = Q(); if (q && q.id === 'bia' && S.qtake && !S.items.thutv) { const x = Math.round(W.T.letter[0] - cx), y = Math.round(W.T.letter[1] - cy), gl = .5 + .5 * Math.sin(T * 4); // the letter in the grass by the pool, catching the light
     g.fillStyle = `rgba(255,240,180,${.25 + gl * .3})`; g.beginPath(); g.ellipse(x, y, 12, 5, 0, 0, 7); g.fill(); g.fillStyle = '#efe2c0'; g.fillRect(x - 6, y - 5, 12, 8); g.fillStyle = '#c8b48a'; g.fillRect(x - 6, y - 5, 12, 1); g.fillRect(x - 6, y + 2, 12, 1);
     g.fillStyle = '#b81e14'; g.fillRect(x - 1, y - 5, 2, 8); g.fillRect(x - 6, y - 2, 12, 1); g.fillStyle = `rgba(255,255,255,${gl})`; g.fillRect(x + 3, y - 4, 1, 1); } }
@@ -3330,15 +3344,16 @@ function render() {
   const behind = (x, y, s) => PPL.some(o => o.y < y - 2 && o.y > y - s.height + 14 && Math.abs(o.x - x) < s.width * .42); /* a tree goes see-through over anyone behind it (Ahn: cây không che người) */
   for (let j = (cy >> 8) - 1; j <= ((cy + VH) >> 8) + 1; j++) for (let i = (cx >> 8) - 1; i <= ((cx + VW) >> 8) + 1; i++) {
     const L = W.bins.get(i + ',' + j); if (!L) continue;
-    for (const [s, x, y] of L) { if (x + s.width / 2 < cx || x - s.width / 2 > cx + VW || y < cy || y - s.height > cy + VH) continue; const fade = s.tree && behind(x, y, s); D.push([s.height < 34 && !s.tree ? y - 1e6 : y, s.wave ? () => waveDraw(s, Math.round(x - s.width / 2 - cx), Math.round(y - s.height - cy), x) : () => { if (fade) g.globalAlpha = .42; const X = Math.round(x - s.width / 2 - cx), Y = Math.round(y - s.height - cy); g.drawImage(s, X, Y); g.globalAlpha = 1; }]); }
+    for (const p of L) { const [s, x, y] = p; if (x + s.width / 2 < cx || x - s.width / 2 > cx + VW || y < cy || y - s.height > cy + VH) continue; const fade = s.tree && behind(x, y, s); D.push([s.height < 34 && !s.tree ? y - 1e6 : W.iso && s.width > 40 ? ISO.key(W, p) : y, s.wave ? () => waveDraw(s, Math.round(x - s.width / 2 - cx), Math.round(y - s.height - cy), x) : () => { if (fade) g.globalAlpha = .42; const X = Math.round(x - s.width / 2 - cx), Y = Math.round(y - s.height - cy); g.drawImage(s, X, Y); g.globalAlpha = 1; }]); }
   }
+  if (W.iso) { ISO.props(D, W, g, cx, cy, VW, VH); if (vil()) ISO.rails(D, W, g, cx, cy, VW, VH, V2_BRIDGES); }
   const shadow = (x, y, w) => { for (const [k, a] of [[1.5, .16], [1, .26]]) { g.fillStyle = `rgba(8,12,24,${a})`; g.beginPath(); g.ellipse(Math.round(x - cx) + 2, Math.round(y - cy), w * k, w * k * .34, 0, 0, 7); g.fill(); } }; // dark at the feet, fading out
   const draw = (c, x, y, f) => g.drawImage(f < 0 ? flipped(c) : c, Math.round(x - c.width / 2 - cx), Math.round(y - c.height - cy));
   TALL.pz = W.T.portal ? [W.T.portal[0] - cx, W.T.portal[1] - cy] : null;
   const drawP = (who, pose, fr, v, x, y, f) => { const t = LOOK[who] && tallSprite(LOOK[who], pose, fr, v); if (t) tallQ(g, t, Math.round(x - cx), Math.round(y - cy), f, VW, VH); else draw(P_(who, pose, fr, v), x, y, f); }; // everyone tall on the people layer
   for (const h of vil() ? HERBS : W.field ? W.T.herbs : []) if (inView(h.x, h.y)) D.push([h.y, () => g.drawImage(HN[h.t > 0 ? 0 : 1], Math.round(h.x - 9 - cx), Math.round(h.y - 14 - cy))]);
   if (W.sect) sectDraw(D, inView, cx, cy);
-  if (vil()) for (const f of FIELDS) if (inView(f.x, f.y)) D.push([f.y - 50, () => g.drawImage(FS(f.stage), Math.round(f.x - 40 - cx), Math.round(f.y - 52 - cy))]);
+  if (vil()) for (const f of FIELDS) if (inView(f.x, f.y)) D.push([f.y - 50, W.iso ? () => { g.save(); g.translate(f.x - cx, f.y - cy); g.transform(1, .5, -1, .5, 0, 0); g.drawImage(FS(f.stage), -40, -52); g.restore(); } : () => g.drawImage(FS(f.stage), Math.round(f.x - 40 - cx), Math.round(f.y - 52 - cy))]); // laid on the ground in the slanting view
   if (vil()) for (const b of BIRDS) if (b.fly < 2 && inView(b.x, b.y)) D.push([b.fly ? b.y + 200 : b.y, () => draw(bc[b.fly ? 2 + (((T * 14) | 0) % 2) : ((b.t * 2) | 0) % 3 === 0 ? 1 : 0], b.x, b.y - b.alt, b.f)]);
   for (const n of W.npc) if (inView(n.x, n.y)) D.push([n.y, () => { shadow(n.x, n.y, 6); const wk = LOOK[n.who] && LOOK[n.who].wep, nf = n.crowd ? n.f : n.mv ? n.f : n.x > hero.x ? -1 : 1, nv = n.crowd ? 'side' : n.mv ? n.view : n.pose ? n.view || 'front' : 'front', nfr = n.mv ? ((T * 14) | 0) % 12 : 0; drawP(folk(n), ...(n.crowd ? [W.cheer ? 'cheer' : 'stand', ((T * (W.cheer ? 5 : 1.6) + n.x * .37) | 0) % 2, 'side'] : n.mv ? ['walk', ((T * 14) | 0) % 12, n.view] : n.pose ? [n.pose, 0, n.view || 'front'] : ['stand', ((T * 3 + n.x) | 0) % 4, 'front']), n.x, n.y + 2, nf); if (n.fw) holdAt(n.fw, n.x, n.y, nf, nv, 'stand', 0, cx, cy); else if (wk && !isPhu(wk) && !n.pose) holdAt(wk, n.x, n.y, nf, nv, n.mv ? 'walk' : 'stand', nfr, cx, cy, LOOK[folk(n)]); if (n.hoe) { const f = n.mv ? n.f : 1, a = -.9 + Math.abs(Math.sin(T * 3.2 + n.x)) * 1.5; g.save(); g.translate(Math.round(n.x + f * 9 - cx), Math.round(n.y - 22 - cy)); g.scale(f, 1); g.rotate(a); g.drawImage(HOE, -2, -18); g.restore(); } }]); // a servant swinging a hoe as he works the field
   for (const o of W.amb || []) {
@@ -3392,9 +3407,9 @@ function render() {
   for (const [uid, o] of Cloud.others) { // other players online on this map, eased toward where they last said they were
     const d = o.d, w = 'pl_' + uid; if (d !== o.seen) { o.seen = d; const lk = JSON.stringify([d.l, d.sk, d.rk]); if (lk !== o.lk) { o.lk = lk; try { LOOK[w] = lookOf(d.l, d.sk, d.rk); o.bad = 0; } catch (e) { o.bad = 1; } for (const k in pc) if (k.startsWith(w)) delete pc[k]; }
       o.he = NH_K.includes(d.he) ? d.he : null; o.wep = CX_WEP.some(r => r[0] === d.w) ? d.w : null; o.sp = Math.max(30, Math.hypot(d.x - o.x, d.y - o.y) / .38); } // a little slower than the 0.33 s between two messages, so they walk without stopping
-    const dx = d.x - o.x, dy = d.y - o.y, far = Math.hypot(dx, dy), e = far > .5 ? Math.min(1, o.sp * (T - (o.t ?? T)) / far) : 1; o.t = T; o.mv = far > 1 || d.p === 'walk'; o.x += dx * e; o.y += dy * e;
-    if (d.a !== o.a) { if (o.a !== undefined && inView(o.x, o.y)) seenStrike(o, d.at); o.a = d.a; }
-    { const n = Array.isArray(d.c) ? d.c[0] : 0; if (n !== o.c) { if (o.c !== undefined && n) seenCast(o, d.c); o.c = n; } }
+    const dx = W.iso ? 0 : d.x - o.x, dy = W.iso ? 0 : d.y - o.y /* iso: already eased, on the plan */, far = W.iso ? o.far : Math.hypot(dx, dy), e = far > .5 ? Math.min(1, o.sp * (T - (o.t ?? T)) / far) : 1; o.t = T; o.mv = far > 1 || d.p === 'walk'; o.x += dx * e; o.y += dy * e;
+    if (d.a !== o.a) { if (o.a !== undefined && inView(o.x, o.y)) W.iso ? later.push(() => seenStrike(o, d.at)) : seenStrike(o, d.at); o.a = d.a; }
+    { const n = Array.isArray(d.c) ? d.c[0] : 0; if (n !== o.c) { if (o.c !== undefined && n) W.iso ? later.push(() => seenCast(o, d.c)) : seenCast(o, d.c); o.c = n; } }
     if (d.m && typeof d.m.t === 'string' && d.m.i !== o.mi) { const first = o.mi === undefined; o.mi = d.m.i; if (!first || Date.now() - (+d.m.mt || 0) < 15000) { const t = d.m.t.slice(0, 80); o.bub = { t, T: T + 6 }; say(String(d.n || 'Đạo hữu').slice(0, 16), t); } }
     if (o.bad || !inView(o.x, o.y)) continue;
     D.push([o.y, () => { try { const fly = d.p === 'fly', hit = T < (o.atkT || 0) && !fly, pose = hit ? o.pose : fly ? 'fly' : o.mv ? 'walk' : d.p === 'sit' ? 'sit' : 'stand', pt = T - o.atk0, fr = hit ? actFr(pose, pt) : pose === 'walk' ? ((T * 19) | 0) % 12 : pose === 'fly' ? ((T * 4) | 0) % 6 : pose === 'stand' ? ((T * 3) | 0) % 4 : 0;
@@ -3489,9 +3504,12 @@ function render() {
   for (const F of [].concat(W.T.fall || [])) { if (F.mine) continue; const fo = F.options, fx0 = fo.x, fy0 = fo.y; if (inView(fx0, fy0)) { fo.x = fx0 - cx; fo.y = fy0 - cy; F.draw(frame); fo.x = fx0; fo.y = fy0; } }
   const p = painterFor(frame); p.place(-cx, -cy, false, 0); p.fade = 1; p.lightK = 1;
   for (const F of [].concat(W.T.fall || [])) if (F.mine && !F.options.v2 && !MUC.on && inView(F.options.x, F.options.y - F.options.height / 2)) drawFall(p, F.options);
+  ISO.night = night;
   if (night > .05) {
     for (const [lx, ly, col, r] of W.T.lamps) if (inView(lx, ly)) { p.glow(lx, ly, r + 8, hex(col), .55 * night * (.92 + .08 * Math.sin(T * 9 + lx))); p.glow(lx, ly, 6, hex('#fff0c0'), .5 * night); }
-    for (const [wx, wy] of W.T.windows) if (inView(wx, wy)) { p.glow(wx, wy, 20, hex('#ffc070'), .45 * night); p.rect(wx - 5, wy - 4, 11, 9, hex('#ffd890'), night > .5 ? 1 : 0); }
+    if (W.iso) ISO.panes(W, cx, cy, VW, VH, (wx, wy) => { p.glow(wx, wy, 24, hex('#ffb060'), .5 * night); p.glow(wx, wy, 9, hex('#ffd890'), .6 * night); });
+    for (const [wx, wy] of W.iso ? [] : W.T.windows) if (inView(wx, wy)) { // slanting view: the painted panes light up instead (iso.js)
+      p.glow(wx, wy, 20, hex('#ffc070'), .45 * night); p.rect(wx - 5, wy - 4, 11, 9, hex('#ffd890'), night > .5 ? 1 : 0); }
     if (W.cave) { p.glow(hero.x, hero.y - 22, 90, hex('#ffc880'), .5); p.glow(W.T.exit[0], W.T.exit[1], 70, hex('#c8e0ff'), .7); for (const m of motes.slice(0, 30)) { const b = .5 + .5 * Math.sin(T * 2 + m.p * 3); p.dot(m.x + cx, m.y + cy, hex('#80fff0'), b * .8); } }
     if (season === 'summer' && !W.cave) for (const m of motes.slice(0, 40)) { const b = .5 + .5 * Math.sin(T * 3 + m.p * 3); if (b > .4) { p.px(m.x + cx, m.y + cy, hex('#e8ff90')); p.glow(m.x + cx, m.y + cy, 5, hex('#c0ff60'), .5 * night * b); } }
   }
@@ -3553,7 +3571,7 @@ function render() {
   for (const w of W.mon) if (!w.dead && !w.pvp && inView(w.x, w.y)) { const B = BEAST[w.k], bs = w.boss ? w.boss.sc : 1, ly = w.y - (B ? B.label * bs + (B.fly || 0) : 50 * bs); label((w.he ? `[${NH[w.he][0]}] ` : '') + (w.boss ? `${w.boss.title || 'Boss ' + (w.boss.tag || BOSS_TIER[w.boss.tier][0])} · ` : '') + w.n, w.x, ly - 11, w.boss ? w.boss.col || '#ff7a5a' : '#f6d27a'); og.font = '600 12px "Be Vietnam Pro",system-ui'; label((w.pvp || C2_CHIEF[w.k] ? 'Tu sĩ' : yaoGroup(w.k)) + ' cấp ' + w.lv, w.x, ly, '#ff7a6a'); og.font = '600 14px "Be Vietnam Pro",system-ui'; og.fillStyle = '#120c08'; og.fillRect((w.x - 16 - cx) * K - 2, (ly + 3 - cy) * K, 32 * K + 4, 7); og.fillStyle = '#5ac04a'; og.fillRect((w.x - 16 - cx) * K, (ly + 3 - cy) * K + 2, 32 * K * w.hp, 3); }
   const m = NPC[0];
   if (vil() && inView(m.x, m.y)) { og.fillStyle = '#f2c84a'; og.font = '900 24px "Be Vietnam Pro",system-ui'; og.strokeText('!', (m.x - cx) * K, (m.y - 70 - cy + Math.sin(T * 4) * 2) * K); og.fillText('!', (m.x - cx) * K, (m.y - 70 - cy + Math.sin(T * 4) * 2) * K); }
-  const nn = nearAct();
+  const nn = W.iso ? ahead.act : nearAct();
   if (nn) { og.font = '600 14px "Be Vietnam Pro",system-ui'; const t = nn.t, w = og.measureText(t).width + 20, x = (nn.x - cx) * K, y = (nn.y - cy) * K; og.fillStyle = 'rgba(20,14,8,.85)'; og.fillRect(x - w / 2, y - 14, w, 22); og.strokeStyle = '#c8a060'; og.strokeRect(x - w / 2, y - 14, w, 22); og.fillStyle = '#fff3d6'; og.fillText(t, x, y + 2); og.strokeStyle = '#120c08'; }
   if (++miniN % 6 === 0) { const mm = document.getElementById('mini').getContext('2d'); mm.save(); // ten times a second is plenty for the small map mm.clearRect(0, 0, 200, 200);
   const sc = 240 / W.w, ox = 100 - hero.x * sc * 2.4, oy = 100 - hero.y * sc * 2.4;

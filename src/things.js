@@ -1,9 +1,9 @@
 // What stands about the maps, drawn with the brush (Ahn 31/12: cờ, lư hương, quầy hàng, cây linh thụ và các đồ còn cũ). A painter draws round (0, 0), the
 // middle of its foot; W, H: the small picture's size twice over. asThing(c, kind, o) says what a small picture shows; hd.js paints it when the scene is fine.
 'use strict';
-const asThing = (c, k, o = {}) => { if (c && !c.hdp && THING[k]) c.hdp = { f: (W, H) => { BRUTE.kit.use(); THING[k](W, H, o); }, p: o.p == null ? 9 : o.p, s: o.s || 23, flip: o.flip }; return c; };
+const asThing = (c, k, o = {}) => { if (c && !c.hdp && THING[k]) c.hdp = { kind: k, f: (W, H) => { BRUTE.kit.use(); THING[k](W, H, o); }, p: o.p == null ? 9 : o.p, s: o.s || 23, flip: o.flip }; return c; };
 // a copy of a picture at another size is painted afresh at that size
-const pad = (g, T, c, x, y) => { g.drawImage(c, x, y); (T.pads = T.pads || []).push([c, x, y]); }; // laid on the ground: stamped small, and painted fine over the tile (earth.js)
+const pad = (g, T, c, x, y) => { if (!MUC.on) g.drawImage(c, x, y); (T.pads = T.pads || []).push([c, x, y]); }; // laid on the ground, painted fine over the tile (earth.js); never stamped under it too, or the slanting view (iso.js) would show it twice
 const hdAs = (c, from) => { if (from.hdp && !c.hdp) c.hdp = from.hdp.f ? { ...from.hdp } : { of: from, p: 0 }; return c; };
 const THING = (() => {
   const B = BR, { ink, shape, wash, spl, blob, grad, box, rr } = B, { lump, limb, poly, dot, flame, cracks, boulder, sh, tufts, at } = BRUTE.kit, LN = '#22262a', { sin, cos, PI, min, max, abs, atan2 } = Math;
