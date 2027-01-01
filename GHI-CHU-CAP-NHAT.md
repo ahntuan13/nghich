@@ -1,5 +1,28 @@
 # Ghi chú cập nhật NGHỊCH
 
+## Chương III phần cuối, 1/1/2027
+- File mới: `src/ch3end.js` (đồ mới, thợ rèn ghép mảnh, tâm ma, ba nhiệm vụ ẩn) và `src/ch3night.js` (giờ thật, chuỗi đêm, phân thân, nhiệm vụ ngày và tuần, vé). Nạp ngay sau `ch3.js`, trước `items2.js`.
+- Nhiệm vụ mới nối cuối `QUESTS`: `c3_an1`, `c3_an2`, `c3_an3`, `c3_vm`. Bản lưu cũ không đổi vị trí nhiệm vụ.
+- Bản lưu đã qua nhiệm vụ "Lõi Hồn Sở Miếu" / "Lõi Băng Hoàng" (hoặc đang giữ lõi, đã hạ boss hôm nay, đã Hóa Thần) không bị khóa cửa phụ bản. Người chưa tới đó phải làm chuỗi đêm của vùng trước.
+- Giờ: đã đăng nhập Google thì lấy giờ máy chủ (`window.c3Skew`), chưa thì giờ máy đổi sang giờ Việt Nam.
+- Màu đỏ: thêm bậc thứ sáu. Món đang có từ 6 tính năng chuyển từ vàng sang đỏ: Tinh Thần Trượng, Hư Không Phá Giới Đao, Bạch Kim Tam Long Phá, Hư Không Đạo Bào, Tinh Thần Pháp Bào.
+- Đang độ kiếp thì phím F không làm gì (lúc đấu tâm ma nhân vật đi lại được, bấm nhầm F ở cổng sẽ mất kiếp).
+- Sửa lỗi có sẵn: người không có món chống kiếp nào thì bấm "Độ kiếp" không chạy (`kiepSlotsRead` tạo ra `[undefined]`).
+
+**Claude tự chọn, Ahn chưa xác nhận:**
+- Chuỗi đêm: chỗ đặt năm gò đất và năm trụ; Đầu Lĩnh máu 12 lần quái thường (13,8 khi quá giờ), khiên ở 66% và 33%; mỗi bước thưởng 100 trung phẩm; xong bước 4 được 3 mảnh và 1 Bùa Kháng Tâm Ma (cao điểm 22:00–01:00: 60% được thêm 1 mảnh, bước 5 đồ hiếm rơi nhiều hơn 20%).
+- Việc ngày: nộp 6 nguyên liệu, được 1 Dấu Đêm, 1 Tàn phiến, 150 trung phẩm. Việc tuần Sở Quốc: hạ 2 Tinh Anh; Tuyết Vực: phá 3 ổ. Người giao: Đệ tử Vân Thiên Tông, Vệ binh Hàn Môn.
+- Tâm ma: máu bằng boss hạng trung; chém 7% khí huyết mỗi 1,2 giây, ba vòng kiếm 22% (né được) mỗi 3,3 giây, lao tới 14% mỗi 5,5 giây. Ấn Ký Hàn Uyên giảm 25%, Bùa 25%, Đan Tĩnh Tâm 20% (nhân với nhau; bùa và đan mất khi tâm ma hiện, kể cả thua).
+- Ba việc ẩn: gom hai Tàn Niệm của hai Tinh Anh (đang làm thì săn 25 quái thường là chắc gọi ra), trấn ba bia, đánh bại bản ngã.
+- Thợ rèn Sở Cổ (đứng ở cả hai vùng): Bùa Kháng Tâm Ma = 6 Mảnh Lệnh Bài Tàn + 6 Tinh Thể Hàn Sương; Đan Tĩnh Tâm = 10 Bột Tro Linh.
+- Chỉ số: Sở Vương Cổ Kiếm, Băng Phách Hàn Thương (`gear.js`), Sở Cổ Chiến Giáp, Băng Hoàng Tuyết Bào, Chấp Niệm Kiếm, Hóa Thần Quyết (`wskill.js`).
+
+**Còn lệch với điều Ahn chốt:** `THIET-KE.md` ghi Người Bí Ẩn chỉ hiện 21:00–03:00, nhưng ông vẫn đứng cả ngày (như đợt 1), vì ban ngày còn phải trả nhiệm vụ cho ông và gọi phân thân qua ông. Chờ Ahn chốt.
+
+**Chưa làm:** Đá Phá Trận và Hỏa Thạch Tinh Khiết (kế hoạch chưa nói dùng làm gì), nhạc riêng hai vùng, tổ đội trong phụ bản.
+
+**Đã thử:** trong trình duyệt trên bản `src/` và bản build, bằng cách gọi thẳng hàm và đổi giờ giả, chưa chơi tay trọn đường. Console còn 3 lỗi có từ trước (`skills`, `skill rows and prices`, `items2: weapons keep their height`). Chưa thử trên điện thoại, chưa thử đăng nhập Google (giờ máy chủ).
+
 ## Sinh Tử Đài, võ đài đấu giữa người chơi, 1/1/2027
 - Cách vào như cũ: đứng cạnh người chơi khác, bấm F, người kia Nhận. Nay cả hai được đưa lên đài riêng (`vd_pvp`, `makePvp`), 5 giây sau bắt đầu, xong thì về đúng chỗ cũ (`pvpBack`, `pvpLeave`). Luật Firebase không đổi; phòng `pres/vd_pvp_{mã trận}` nên người ngoài không thấy.
 - Đối thủ không lên đài trong 12 giây sau khi bắt đầu (`PVP_WAIT`, ví dụ máy còn bản cũ) thì hòa, không ai mất gì.

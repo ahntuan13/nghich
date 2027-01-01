@@ -64,6 +64,15 @@
   });
   OUT_ST[12] = [.36, 'thuy', .3, { def: .18, atk: .2, mpr: .2 }]; // Vấn Đỉnh keeps its old robe till the third batch: not weaker than Anh Biến's
   console.assert(OUTFITS.length === 29 && OUT_ST.length === 29 && OUTFITS.every(Boolean), 'gear robes');
+  // chapter III's two new robes (KE-HOACH-CHUONG-3.md, đợt 5): not steps of the sheet (GEAR14), so no beast's roll drops them;
+  // one is put together from shards, one comes from the Băng Hoàng (ch3end.js). Places 29 and 30
+  [['Sở Cổ Chiến Giáp', 'g16', 'Giáp đồng của cấm vệ Sở cung, ghép lại từ mảnh vỡ.',
+    { robe: R('#1a0a08', '#2e1410', '#4a2018', '#6a2e20', '#8c4430'), inner: R('#1a1410', '#2c2018', '#44301e'), trim: R('#140c04', '#2a1a08', '#4a3010', '#6a4a18'), sash: R('#4a0a0c', '#7a1418', '#a82420'), lower: R('#140806', '#241008', '#361a10', '#4a2418'), collar: '#e8c060', tassel: '#c83a2a' },
+    { plate: ['#2a1a08', '#6a4a14', '#a87c28', '#e8c060'], big: 1, chest: 2, hem: '#a87c28', belt: '#e8c060', tails: '#6a1018', gem: '#ff6040' }, [.32, 'kim', .22, { def: .18, reflect: .12, mpr: .18 }]],
+  ['Băng Hoàng Tuyết Bào', 'g17', 'Bào trắng của Hàn Uyên Băng Hoàng, đứng yên cũng có tuyết rơi quanh thân.',
+    { robe: R('#3a6a90', '#6a9cc0', '#a0cce4', '#d4ecf8', '#ffffff'), inner: R('#1a3a68', '#2a5a90', '#4a84c0'), trim: R('#102a48', '#1c4468', '#2c6490', '#4890c0'), sash: R('#1c4a78', '#2c6ca0', '#58a0d0'), lower: R('#5a88a8', '#88b0cc', '#b8d8ec', '#e4f4fc'), collar: '#a0e0ff', tassel: '#60d0ff' },
+    { plate: ['#1a3a5a', '#4a7ca8', '#9cc8e8', '#f0fcff'], spikes: 1, cape: ['#0e2440', '#1c3c60', '#a0e0ff'], frost: '#ffffff', hem: '#a0e0ff', belt: '#f0fcff', gem: '#60d0ff' }, [.36, 'thuy', .3, { def: .18, dodge: .12, mpr: .25, run: .15 }]],
+  ].forEach(([n, key, line, look, mark, st], i) => { LOOK[key] = { ...look, cut: '', gear: mark }; OUTFITS[29 + i] = [n, key, 'drop', line]; OUT_ST[29 + i] = st; DROP_NEED[29 + i] = [5, 0]; });
 
   const IMG = tallImg('gear');
   const piece = (x, y, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d'); if (IMG.complete && IMG.naturalWidth) q.drawImage(IMG, x, y, w, h, 0, 0, w, h); return c; };
@@ -90,6 +99,12 @@
   ];
   const W = Object.fromEntries(WEPS7.map((w, i) => [w[0], { i, at: w[5], price: w[6], kind: w[7], grip: w[8], h: w[9], g: w[10], col: w[11] }]));
   window.GEAR_WEP = W;
+  // chapter III's two new weapons; only: neither sold nor dropped by the roll (ch3end.js gives them)
+  const ONLY3 = [
+    ['g_sovuong', 'Sở Vương Cổ Kiếm', 'Tiên phẩm', 'Kiếm', 'Cổ kiếm của Sở Vương, chấp niệm còn rung trong lưỡi.', [5, 1], 60000, 'kiem', 12, 82, { mul: 5.6, pen: .15, leech: .006, boss: .2, el: ['kim', .12], slow: 1.2 }, '#ffd060', 'Sở Vương Chấp Niệm trong U Minh Sở Miếu (12%).'],
+    ['g_bangphach', 'Băng Phách Hàn Thương', 'Địa phẩm', 'Trường thương', 'Thương băng ghép từ mười mảnh ngọc tuyết.', [5, 0], 42000, 'thuong', 34, 92, { mul: 5.2, pen: .1, slow: 2, el: ['thuy', .14], stun: .4 }, '#a0e8ff', 'Ghép 10 Mảnh Ngọc Tuyết ở Thợ rèn Sở Cổ.'],
+  ];
+  ONLY3.forEach(([k, , , , , at, price, kind, grip, h, g, col], j) => { W[k] = { i: 15 + j, at, price, kind, grip, h, g, col, only: 1 }; });
   window.GEAR_OPEN = 5; // the last realm whose gear is in the game; the rest waits, ready, for its chapter: raise this when chapter III opens (Ahn 31/12)
   window.gearSoon = k => !!W[k] && W[k].at[0] > GEAR_OPEN;
   window.GEAR14 = WEPS7.map((w, i) => ({ wep: w[0], out: SLOT[i], at: ROBES_N[i][2] })); // step by step: the weapon, the robe's place in OUTFITS, the realm of both
@@ -97,6 +112,7 @@
   const pct = x => Math.round(x * 100) + '%';
   window.gearText = (k, g = W[k] && W[k].g) => { if (!g) return '';
     return (g.spd ? `Tốc đánh ${g.spd > 1 ? '+' : ''}${pct(g.spd - 1)}. ` : '') + [g.el ? `+${pct(g.el[1])} sát thương hệ ${({ kim: 'Kim', moc: 'Mộc', hoa: 'Hỏa', thuy: 'Thủy', tho: 'Thổ' })[g.el[0]]}` : '', g.burn ? 'thiêu đốt' : '', g.pen ? `phá giáp +${pct(g.pen)}` : '', g.leech ? 'hút máu' : '', g.boss ? `+${pct(g.boss)} lên boss` : '', g.slow ? 'làm chậm' : '', g.beast ? `+${pct(g.beast)} lên yêu thú` : '', g.mp ? 'đánh trúng hồi linh lực' : '', g.stun ? 'làm choáng' : '', g.full ? `+${pct(g.full)} khi đầy máu` : ''].filter(Boolean).join(' · '); };
+  for (const [k, n, grade, kind, line, , , , , , g, col, from] of ONLY3) CX_WEP.push([k, n, grade, kind, 200, `x${g.mul} sát thương`, line, from, col]);
   for (const [k, n, grade, kind, line, at, price, , , , g, col] of WEPS7) CX_WEP.push([k, n, grade, kind, 200, `x${g.mul} sát thương`, line, gearSoon(k) ? 'Mở ở chương III.' : `Binh Khí Các của phái, ${price} bạc.`, col]);
 
   // the weapon upright at k times its drawn size

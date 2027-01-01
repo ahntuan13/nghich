@@ -50,7 +50,7 @@ Ghi "Claude chọn" nghĩa là Claude đã chọn và Ahn chưa xác nhận. Đi
 - Bãi Ngũ Hành (Trúc Cơ) chỉ còn 5 map, mỗi map hai bầy cấp 13 và 14 (Ahn 1/1/2027: 10 map trùng, gộp lại). Thú Cốc đã bỏ, thú của nó ở Rừng củi Hằng Hà.
 - Chương II ở `src/ch2.js`: Động Hỏa Thú tầng 2, Hỏa Quốc, Loạn Tinh, Cổ Thần Chi Địa, Đấu Tà phái. Hai Chưởng môn từng quá trâu, đã giảm.
 
-### Chương III (đang lên kế hoạch, chưa làm; bản đầy đủ và cách chia việc: `KE-HOACH-CHUONG-3.md`)
+### Chương III (đã làm, còn nhạc hai vùng, tổ đội phụ bản, và Người Bí Ẩn vẫn đứng cả ngày; bản kế hoạch: `KE-HOACH-CHUONG-3.md`, chỗ Claude tự chọn: `GHI-CHU-CAP-NHAT.md`)
 
 Theo kịch bản `Kich_Ban_Game_Chuong_3_v2` của Ahn, Ahn chốt ngày 1/1/2027:
 

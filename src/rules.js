@@ -91,7 +91,7 @@ const ITEM = {
   hungqua: ['Thạch Hùng Quả', 'herb', 'Một vị của Trúc Cơ Đan. Rơi 40% mỗi lần từ Thạch Giáp Hùng Vương (Thổ, Bãi gấu tây) hoặc Hàn Sương Lang Vương (Thủy, Bờ sông đông).'],
   anhnguyen: ['Anh Nguyên Quả', 'herb', 'Cần để lên Kết Đan Viên Mãn. Hạ Chưởng môn Hỏa Quốc (bản đồ thế giới, từ Kết Đan) chắc chắn được.'],
   hoathan3: ['Hóa Thần Lệnh', 'talisman', 'Cần để từ Nguyên Anh Viên Mãn phá cảnh Hóa Thần. Nộp Lõi Hồn Sở Miếu và Lõi Băng Hoàng cho Người Bí Ẩn.'], loihon: ['Lõi Hồn Sở Miếu', 'core', 'Chấp niệm Sở Vương để lại. Hạ boss U Minh Sở Miếu chắc chắn được.'], loibang: ['Lõi Băng Hoàng', 'iceshard', 'Hàn ý kết thành lõi. Hạ boss Hàn Uyên Băng Cốc chắc chắn được.'],
-  hoathanlenh: ['Đấu Tà Lệnh', 'talisman', 'Cần để lên Nguyên Anh Viên Mãn. Hạ Chưởng môn Đấu Tà phái, ở sâu trong Cổ Thần Chi Địa, chắc chắn được.'], anhbienngoc: ['Anh Biến Ngọc', 'jade', 'Tông chủ Luyện Hồn Tông.'],
+  hoathanlenh: ['Đấu Tà Lệnh', 'talisman', 'Cần để lên Nguyên Anh Viên Mãn. Hạ Chưởng môn Đấu Tà phái, ở sâu trong Cổ Thần Chi Địa, chắc chắn được.'], anhbienngoc: ['Anh Biến Ngọc', 'jade', 'Cần để từ Hóa Thần Hậu Kỳ lên Viên Mãn. Người Bí Ẩn đội nón đen trao sau ba việc, khi bạn đã tới Hóa Thần Hậu Kỳ.'],
   loitienan: ['Lôi Tiên Ấn', 'crystal', 'Điện chủ Lôi Tiên Điện.'], tanphien: ['Tàn phiến môn phái', 'scroll', 'Thắng chiến môn phái.'], tienvat: ['Vật phẩm tiên môn', 'crystal', 'Chiến tiên môn.'],
 };
 // the village chain: from a mortal to Ngưng Khí tầng 1 and the choice of a sect

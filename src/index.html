@@ -492,6 +492,8 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 <script src="coop.js"></script>
 <script src="ch2.js"></script>
 <script src="ch3.js"></script>
+<script src="ch3end.js"></script>
+<script src="ch3night.js"></script>
 <script src="wskill.js"></script>
 <script src="scale.js"></script>
 <script src="path.js"></script>
@@ -1050,7 +1052,8 @@ function makeArena(id) {
 // the men on the arena: the vice master, then the master; a first win adds the sect's element, linh thạch and bạc and counts toward rank; a rematch pays a third
 let duelKind = 'pho';
 // a duel opponent is a person: drawn tall like everyone else (the beast's small figure is only the fallback while the sheet loads)
-function duelFig(w) {
+const duelFig = w => { const t = figOf(w); return t && w.tint ? tinted(t, w.tint, .45) : t; }; // tâm ma: the hero's own figure, darkened
+function figOf(w) {
   if (w.look && XB_FULL[w.look]) return null; // a sect chief with a painting (tranh.js) is drawn as a beast is
   if (!w.duel && !w.look) return null; const L = LOOK[w.look || DUEL[w.duel.sk][w.duel.kind][0]]; if (!L) return null;
   const since = w.look ? w.sk ? .3 : -1 : (w.duel.kind === 'cm' ? 3.2 : 4.2) - w.duel.t; // how long ago the sect's move went out
@@ -1210,6 +1213,7 @@ function fieldNpcAct(n) {
     if (q && q.from === n.n && !S.qtake) return { t: `F  Nhận việc · ${n.n}`, go: () => { S.qtake = true; S.qc = 0; toast(`${n.n}: "${q.text}"`); updQuest(); save(); } };
     if (q && q.to === n.n && qDone()) return { t: `F  Trả việc · ${n.n}`, go: finishQuest }; }
   { const t = teachAct(n); if (t) return t; }
+  { const c = C3.npc(n); if (c) return c; }
   if (n.shop === 'wep') return { t: 'F  Mua binh khí · ' + n.n, go: openWepShop };
   if (n.shop === 'med') return { t: 'F  Mua thuốc · ' + n.n, go: openMed };
   if (n.shop === 'dan') return { t: 'F  Luyện đan · ' + n.n, go: brew };
@@ -1252,7 +1256,7 @@ const MON = (k, x, y, n) => ({ k, he: kindNh(k), x, y, n: n || BEAST[k].name, lv
 const BOSS_FIXED = ['b_gau', 'b_suong', 'b_xa', 'b_cau', 'b_chu', 'b_ho', 'b_hoathu', 'b_kiem', 'b_thiem', ...BOSSES.filter(b => NH_FIELDS[b[4]]).map(b => b[0])]; // the Trúc Cơ herb kings, Hỏa Thú, the Rừng củi kings but Thương Giao, and the Ngũ Hành kings are always there
 const BOSS_MON = b => { const [key, art, n, lv, , x, y, sc, drops, tier] = b, w = MON(art, x, y, n); w.lv = lv; w.max = bossHp(lvPow(lv), tier); w.boss = { key, sc, drops, tier }; return w; };
 // what chapter III's own file may reach in here (ch3.js)
-C3.api = { MON, BOSS_MON, get W() { return W; }, get S() { return S; }, get hero() { return hero; }, toast: t => toast(t), banner: (t, c) => showBanner(t, c), sheet: (k, x, y, o) => sheet(k, x, y, o), walkable: (x, y) => walkable(x, y), hit: d => heroHit(d), hpMax: () => hpMax(), Q: () => Q(), qActive: () => qActive(), updQuest: () => updQuest(), save: () => save(), leave: () => leaveField() };
+C3.api = { MON, BOSS_MON, get W() { return W; }, get S() { return S; }, get hero() { return hero; }, toast: t => toast(t), banner: (t, c) => showBanner(t, c), sheet: (k, x, y, o) => sheet(k, x, y, o), walkable: (x, y) => walkable(x, y), hit: d => heroHit(d), hpMax: () => hpMax(), Q: () => Q(), qActive: () => qActive(), updQuest: () => updQuest(), save: () => save(), leave: () => leaveField(), gain: (k, n) => gain(k, n), renderBag: () => renderBag(), say: (n, t) => say(n, t), float: (x, y, s, c) => floats.push({ x, y, s, c, t: 0 }), qEvent: k => qEvent(k), heroLv: () => heroLv(), get kiep() { return kiep; }, kiepDone: () => kiepDone(), kiepFail: () => kiepFail() };
 const SURF = [
   // no beast grounds by the village any more; only a few wolves on the river bank west of it, for the first hunt (Ahn 27/12)
   ...BOSSES.filter(b => b[4] === 'village').map(BOSS_MON), // the wolves join when the village is first built (make), once the beast tables are ready
@@ -1305,7 +1309,7 @@ const REFINE = 11; /* 11 hạ phẩm make 1 trung phẩm: one lost in the refini
 const atPortal = () => W.T.portal && Math.hypot(hero.x - W.T.portal[0], hero.y - W.T.portal[1]) < 44;
 // a player standing by comes last, so a friend at the gate never hides the greeter, a shop or a door
 function nearAct() {
-  if (hero.fly) return null; const a = placeAct(); if (a) return a;
+  if (hero.fly || kiep) return null; /* a stray F must not walk out of a tribulation (tâm ma lets the hero move) */ const a = placeAct(); if (a) return a;
   if (S && S.r >= 2 && !pvp) { const pn = pvpNear(); if (pn) { const [uid, o] = pn; return { x: o.x, y: o.y - 84, t: 'F  Thách đấu · ' + String(o.d.n || 'Đạo hữu').slice(0, 16), go: () => pvpInvite(uid, o) }; } }
   return null;
 }
@@ -1393,7 +1397,7 @@ const floats = [];
 const tierIdx = () => !S ? 0 : S.r === 0 ? 0 : S.r === 1 ? 1 + S.s : 11 + (S.r - 2) * 4 + S.s;
 // what the weapon in hand adds: shop swords by their price, the rest by grade
 const SECT_SHOP = { hangnhac: [['thanhcuong', 300, 1.3], ['xichdong', 500, 1.6], ['huyenthiet', 700, 1.9]], huyendao: [['thapluc', 300, 1.3], ['thaplam', 500, 1.6], ['thaptim', 700, 1.9]], thiam: [['phienluc', 300, 1.3], ['phienlam', 500, 1.6], ['phientim', 700, 1.9]] }; // green, blue, purple by damage
-const GEAR_ALL = Object.entries(GEAR_WEP).map(([k, w]) => [k, w.price, w.g.mul]), GEAR_SHOP = GEAR_ALL.filter(([k]) => !HUNTED.has(GEAR_WEP[k].i) && !gearSoon(k)); // every sect's smith sells the sheet's weapons but those won on the shared grounds (coop.js)
+const GEAR_ALL = Object.entries(GEAR_WEP).map(([k, w]) => [k, w.price, w.g.mul]), GEAR_SHOP = GEAR_ALL.filter(([k]) => !HUNTED.has(GEAR_WEP[k].i) && !gearSoon(k) && !GEAR_WEP[k].only); // every sect's smith sells the sheet's weapons but those won on the shared grounds (coop.js)
 const SHOP_WEP = [...Object.values(SECT_SHOP).flat(), ...GEAR_ALL];
 // the smith's three weapons are held from Ngưng Khí tầng 2 / 4 / 7, the tầng of 2 / 3 / 4 volleys (Ahn 27/12)
 const wepReq = k => { if (GEAR_WEP[k]) return GEAR_WEP[k].at; for (const L of Object.values(SECT_SHOP)) { const i = L.findIndex(r => r[0] === k); if (i >= 0) return [1, [1, 3, 6][i]]; } return null; };
@@ -1419,7 +1423,7 @@ Object.assign(KIND_NH, NH_KIND);
 const kindNh = k => KIND_NH[k] || NH_K[[...k].reduce((a, c) => a + c.charCodeAt(0), 0) % 5];
 console.assert(nhRel('kim', 'moc') === 1.2 && nhRel('kim', 'thuy') === .8 && nhRel('tho', 'thuy') === 1.2 && nhRel('thuy', 'moc') === .8 && nhRel('kim', 'kim') === 1 && nhRel('kim', 'hoa') === 1 && NH_K.every(e => KHAC[KHAC[KHAC[KHAC[KHAC[e]]]]] === e), 'ngũ hành');
 const loiMul = () => 1 + ((S && S.loi) || 0) * .005; // every tribulation bolt taken: +0.5% for good
-const dmgMul = () => (1 + tierIdx() * .25) * wepMul(hero.weapon) * loiMul() * (1 + (robeGift().atk || 0) + (wepGift().pen || 0) + (wepGift().full && hero.hp >= hpMax() * .98 ? wepGift().full : 0));
+const dmgMul = () => (1 + tierIdx() * .25) * wepMul(hero.weapon) * loiMul() * (1 + (S && S.dahanh && c3Night() ? .05 : 0) /* Dạ Hành Giả */ + (robeGift().atk || 0) + (wepGift().pen || 0) + (wepGift().full && hero.hp >= hpMax() * .98 ? wepGift().full : 0));
 const GIFT_TXT = { tv: 'tu vi từ yêu thú', mp: 'linh lực', mpr: 'hồi linh lực', def: 'giảm sát thương', dodge: 'né đòn', atk: 'sát thương', kill: 'hồi máu khi hạ quái', reflect: 'phản đòn', run: 'tốc chạy', leech: 'hút máu', boss: 'sát thương lên boss', slow: 'làm chậm quái đánh gần' };
 const giftText = g => g ? Object.entries(g).map(([k, v]) => k === 'slow' || k === 'leech' ? ', ' + GIFT_TXT[k] : `, ${GIFT_TXT[k]} +${Math.round(v * 100)}%`).join('') : '';
 const outSt = () => S ? Coop.robe() || OUT_ST[S.look.robe] || [0] : [0]; // the worn robe's [khí huyết %, element resisted, share]
@@ -1465,21 +1469,23 @@ function dropGear(i, P = 1, w = hero) {
 const mobTv = (w, n) => Math.round(killTv(S.r, S.s, w.lv) * (w.boss ? 10 : 1) * (1 + (robeGift().tv || 0)) * PT_XP[Math.min(n, 5)] / n);
 function mobShare(w, n) { const tv = mobTv(w, n); addTv(tv); if (fight) { fight.kills++; fight.tv += tv; } floats.push({ x: w.x, y: w.y - 50, s: `+${tv} tu vi (chia ${n})`, c: '#9ad0ff', t: 0 }); const q = Q(); if (q && q.goal.kill === w.k && qActive()) { S.qc++; updQuest(); } save(); }
 function kill(w) {
+  if (w.trial) { Snd.play('kill'); sheet('impacts-death-poof', w.x, w.y - 8); w.dead = 1e9; w.hp = 0; return C3.ghostDown(w); } // one's own double leaves nothing
   Snd.play('kill'); sheet('impacts-death-poof', w.x, w.y - 8); w.dead = 25; w.deadT = T; w.hp = 0; w.aggro = 0; w.picked = 0;
   if (robeGift().kill) hero.hp = Math.min(hpMax(), hero.hp + hpMax() * robeGift().kill); const P = lvPow(w.lv), tv = mobTv(w, Coop.mates(w)), pay = w.boss ? 1 : byLv(...PURSE, w.lv), purse = Math.random() < pay, st = purse ? Math.round(stoneDrop(P, w.boss && !w.duel && w.boss.cb == null, 1) * (w.boss ? 1 : .3 / pay)) : 0, bc = purse ? Math.round((1 + P + Math.random() * P) / pay) * (w.boss ? 20 : 1) : 0; /* bạc and linh thạch fall together, seldomer and more at a time: over many beasts the same as before (Ahn's sheet, loot.js) */
   const t2 = payT2(w); /* chapter II grounds and Hỏa Thú pay trung phẩm, a tenth as many; the rest of chapter I pays hạ phẩm (Ahn 27/12) */ const sr = st * (fieldId && FIELD[fieldId].tp || 1) / 10, st2 = t2 ? Math.floor(sr) + (Math.random() < sr % 1 ? 1 : 0) + (w.boss && w.boss.tp || 0) : 0; addTv(tv); if (t2) S.stone2 = (S.stone2 | 0) + st2; else S.stone += st; S.bac = (S.bac || 0) + bc; if (fight) { fight.kills++; fight.tv += tv; fight.st += st; } floats.push({ x: w.x, y: w.y - 50, s: `+${tv} tu vi` + (t2 ? (st2 ? `  ◈${st2}` : '') : st ? `  ◆${st}` : '') + (bc ? `  ⬤${bc}` : ''), c: '#9ad0ff', t: 0 });
   const DL = w.boss ? w.boss.drops : DROPS[w.k] || []; for (const [it, ch] of DL) if (Math.random() < ch) { gain(it, 1); if (fight) fight.drops[it] = (fight.drops[it] || 0) + 1; }
-  if (!w.duel) { const rank = !w.boss ? 0 : w.boss.lure || w.boss.tier === 3 || w.boss.cb != null ? 2 : 1, i = gearRoll(Math.max(1, fieldCh()), rank, w.lv, Math.random(), S.dry | 0); /* weapons and robes by colour (loot.js) */ if (rank === 2) S.dry = i >= 0 && GEAR_Q[i] === 4 ? 0 : (S.dry | 0) + 1; if (i >= 0) dropGear(i, P, w);
+  C3.loot(w);
+  if (!w.duel) { const rank = !w.boss ? 0 : w.boss.lure || w.boss.tier === 3 || w.boss.cb != null ? 2 : 1, i = gearRoll(Math.max(1, fieldCh()), rank, w.lv, Math.random(), S.dry | 0); /* weapons and robes by colour (loot.js) */ if (rank === 2) S.dry = i >= 0 && GEAR_Q[i] >= 4 ? 0 : (S.dry | 0) + 1; if (i >= 0) dropGear(i, P, w);
     const bk = wskRoll(rank, w.lv, S.bt || {}); if (bk) { dropBook(bk, P, w); if (fight) fight.drops[bk] = (fight.drops[bk] || 0) + 1; } // a bí tịch (wskill.js)
     if (rank === 1 && Math.random() < byLv(...KING_CH, w.lv)) { const n = Math.max(1, Math.round(P / 2)); S.stone2 = (S.stone2 | 0) + n; toast(`${w.n} rơi thêm ${n} linh thạch trung phẩm.`); } }
-  if (!w.boss) { const e = c2Lure(W.mon, w.x, w.y, T); if (e) { showBanner('Tinh Anh xuất hiện'); toast(`${e.n} (cấp ${e.lv}) hiện ra ngay cạnh, ở lại ${C2_ELITE.stay / 60} phút. Bấm vào nó mới đánh.`); } }
+  if (!w.boss) { const e = c2Lure(W.mon, w.x, w.y, T, C3.lure()); if (e) { showBanner('Tinh Anh xuất hiện'); toast(`${e.n} (cấp ${e.lv}) hiện ra ngay cạnh, ở lại ${C2_ELITE.stay / 60} phút. Bấm vào nó mới đánh.`); } }
   if (w.boss && (w.boss.tier === 3 || (w.duel && w.duel.kind === 'cm'))) orbDrop(w.boss.tier === 3 ? ORB_DROP.hunt : ORB_DROP.cm);
   if (w.duel) duelWin(w); else if (w.boss && w.boss.cb != null) cbWin(w, P); else if (w.boss) { const rs = w.boss.lure ? 1e9 : w.boss.back || (w.boss.tier === 3 ? 900 : BOSS_RESPAWN); w.dead = rs; toast(w.boss.lure ? `Hạ ${w.n}! Săn tiếp, Tinh Anh khác lại tới.` : `Hạ ${w.n}! Nó sẽ hiện lại sau ${rs / 60} phút.`); if (fight) { fight.boss = w.n; setTimeout(() => showFight('Hạ ' + w.n), 1500); } }
   const q = Q(); if (q && q.goal.kill === w.k && qActive()) { S.qc++; updQuest(); }
   if (member() && (W.sect ? S.sect === 'hangnhac' : FIELD[W.field] && (FIELD[W.field].from === 'hangnhac' ? S.sect === 'hangnhac' : FIELD[FIELD[W.field].from] && FIELD[FIELD[W.field].from].sect === S.sect))) qEvent('yeu');
   boom(X.smallExplosion, { x: w.x, y: w.y, size: .6 }); save();
 }
-function heroHit(d, he) { if (kiep && kiep.immune) return; if (!kiep) { const O = robeGift(), dg = (O.dodge || 0) + wb('dodge'); if (dg && Math.random() < dg) { floats.push({ x: hero.x, y: hero.y - 70, s: 'Né!', c: '#c8f4ff', t: 0 }); return; } if (O.def) d = Math.round(d * (1 - O.def)); if (O.slow || O.reflect) for (const w of W.mon) if (!w.dead && w.aggro && Math.hypot(w.x - hero.x, w.y - hero.y) < 56) { if (O.slow) w.slow = Math.max(w.slow || 0, O.slow); if (O.reflect && !w.boss) w.hp = Math.max(.02, w.hp - d * O.reflect / w.max); } } Snd.play('hurt'); if (pass('tp_kimcang')) d = Math.round(d * .85); { const o = outSt(); if (he && o[1] === he) d = Math.round(d * (1 - o[2])); } if (orbOn('tho')) d = Math.round(d / 1.2); if (wb('guard')) d = Math.round(d * (1 - wb('guard'))); if (wb('shield') > 0) { const a = Math.min(d, hero.wb.shield[0]); hero.wb.shield[0] -= a; d -= a; if (!d) return void floats.push({ x: hero.x, y: hero.y - 60, s: 'Khiên', c: '#ffe890', t: 0 }); } hero.hp -= d; if (fight) fight.took += d; hero.hitT = 4; stopMed(); floats.push({ x: hero.x, y: hero.y - 60, s: '-' + d, c: '#ff6a5a', t: 0 }); if (hero.hp <= 0) faint(); }
+function heroHit(d, he) { if (kiep && kiep.immune) return; if (!kiep || kiep.trial) { const O = robeGift(), dg = (O.dodge || 0) + wb('dodge'); if (dg && Math.random() < dg) { floats.push({ x: hero.x, y: hero.y - 70, s: 'Né!', c: '#c8f4ff', t: 0 }); return; } if (O.def) d = Math.round(d * (1 - O.def)); if (O.slow || O.reflect) for (const w of W.mon) if (!w.dead && w.aggro && Math.hypot(w.x - hero.x, w.y - hero.y) < 56) { if (O.slow) w.slow = Math.max(w.slow || 0, O.slow); if (O.reflect && !w.boss) w.hp = Math.max(.02, w.hp - d * O.reflect / w.max); } } Snd.play('hurt'); if (pass('tp_kimcang')) d = Math.round(d * .85); { const o = outSt(); if (he && o[1] === he) d = Math.round(d * (1 - o[2])); } if (orbOn('tho')) d = Math.round(d / 1.2); if (wb('guard')) d = Math.round(d * (1 - wb('guard'))); if (wb('shield') > 0) { const a = Math.min(d, hero.wb.shield[0]); hero.wb.shield[0] -= a; d -= a; if (!d) return void floats.push({ x: hero.x, y: hero.y - 60, s: 'Khiên', c: '#ffe890', t: 0 }); } hero.hp -= d; if (fight) fight.took += d; hero.hitT = 4; stopMed(); floats.push({ x: hero.x, y: hero.y - 60, s: '-' + d, c: '#ff6a5a', t: 0 }); if (hero.hp <= 0) faint(); }
 function faint() {
   if (pvp) { hero.hp = 0; return pvpLose('Bị yêu thú đánh gục giữa trận.'); }
   if (kiep) return kiepFail();
@@ -1535,7 +1541,7 @@ function beastAct(w, dt) {
   if (w.ice > 0) { w.sk = null; return true; } // frozen mid-move: the move is lost
   if (beastSkill(w, dt, d)) return true;
   if (d > 18) { const v = (w.boss && w.boss.fast ? 64 : 46) * (w.slow > 0 ? (w.slowN ? Math.pow(.7, w.slowN) : .5) : 1); /* Canh Kim stacks: 70%, 49%, 34% speed */ w.x += (hero.x - w.x) / d * v * dt; w.y += (hero.y - w.y) / d * v * dt; w.f = isLeft(w, hero) ? -1 : 1; w.run = 1; }
-  else { w.run = 0; if (w.cd <= 0) { w.cd = 1.3; heroHit(Math.round((lvPow(w.lv) * 4 + 2) * (S.r === 0 ? .55 : 1) * (w.boss ? w.boss.bite || BOSS_TIER[w.boss.tier][2] : 1) * heIn(w)), w.he); w.kx = w.f * 12; sheet('xf-tiger_claw', hero.x, hero.y - 24, { s: w.boss ? .6 : .4, fl: w.x > hero.x ? -1 : 1 }); /* it lunges into the hero and the claw mark shows on them (Ahn 27/12: quái ra đòn trực tiếp vào nv) */ } }
+  else { w.run = 0; if (w.cd <= 0) { w.cd = 1.3; heroHit(Math.round((lvPow(w.lv) * 4 + 2) * (S.r === 0 ? .55 : 1) * (w.boss ? w.boss.bite || BOSS_TIER[w.boss.tier][2] : 1) * (w.rage || 1) * heIn(w)), w.he); w.kx = w.f * 12; sheet('xf-tiger_claw', hero.x, hero.y - 24, { s: w.boss ? .6 : .4, fl: w.x > hero.x ? -1 : 1 }); /* it lunges into the hero and the claw mark shows on them (Ahn 27/12: quái ra đòn trực tiếp vào nv) */ } }
   return true;
 }
 // safe ground: the village core and the sect's own grounds (x, y, rx, ry); beasts stay out of it
@@ -1643,7 +1649,7 @@ const wb = k => hero.wb && hero.wb[k] && hero.wb[k][1] > T ? hero.wb[k][0] : 0; 
 // a book found goes into the bag (S.items); a click there reads it, and the book is used up (Ahn 31/12). Bạc instead when there is no more to learn from it
 function dropBook(k, P = 1, w = hero) {
   const [n, , , , , , , , , q] = WSK[k], name = `Bí tịch ${n}`;
-  if (btLv(k) + (S.items[k] | 0) >= WSK_MAX) { const b = Math.round(P * [3, 5, 8, 20, 50][q]); S.bac = (S.bac || 0) + b; return void floats.push({ x: w.x, y: w.y - 66, s: `${name} (đã đủ tầng)  ⬤${b}`, c: QUAL[q][2], t: 0 }); }
+  if (btLv(k) + (S.items[k] | 0) >= WSK_MAX) { const b = Math.round(P * [3, 5, 8, 20, 50, 80][q]); S.bac = (S.bac || 0) + b; return void floats.push({ x: w.x, y: w.y - 66, s: `${name} (đã đủ tầng)  ⬤${b}`, c: QUAL[q][2], t: 0 }); }
   S.items[k] = (S.items[k] | 0) + 1; showBanner(name, QUAL[q][2]); toast(`Nhặt được ${name} (${QUAL[q][0]}, ${QUAL[q][1]}). Mở Túi đồ (I), mục Vật Phẩm, bấm vào cuốn sách để học.`);
   renderBag(); save();
 }
@@ -2131,7 +2137,7 @@ function doBreak() {
 }
 function startKiep(n, items, prot) { closeModals(); stopMed(); prot = prot || { cut: 0, shield: 0, rod: 0, pill: false }; kiep = { n, items, i: 0, t: 0, next: 2.4, marks: [], wx: [WX.kind, WX.auto], prot, shield: prot.shield * hpMax(), shield0: prot.shield * hpMax(), potCd: 0 }; WX.auto = false; wxSet('storm'); WX.mix = .7; hero.tx = hero.path = null; toast(`Thiên kiếp giáng xuống: ${n} đạo lôi. Ngồi yên hứng sét: chịu được đạo nào, thân thể mạnh thêm đạo đó. Giữ máu, bấm T uống thuốc.`); }
 const kiepSky = () => { if (kiep && kiep.wx) { WX.auto = kiep.wx[1]; wxSet(kiep.wx[0]); } };
-function kiepFail() { for (const [k, n] of Object.entries(kiep.items || {})) S.items[k] = (S.items[k] || 0) + n; kiepSky(); kiep = null; S.tv = Math.floor(S.tv * .5); hero.hp = Math.round(hpMax() * .3); toast('Độ kiếp thất bại. Mất nửa tu vi và linh thạch đã bỏ ra; vật phẩm còn giữ.'); renderBag(); save(); }
+function kiepFail() { for (const [k, n] of Object.entries(kiep.items || {})) S.items[k] = (S.items[k] || 0) + n; C3.trialEnd(kiep); kiepSky(); kiep = null; S.tv = Math.floor(S.tv * .5); hero.hp = Math.round(hpMax() * .3); toast('Độ kiếp thất bại. Mất nửa tu vi và linh thạch đã bỏ ra; vật phẩm còn giữ.'); renderBag(); save(); }
 // one bolt: a Trúc Cơ tribulation from full health leaves a fifth; each realm above hits a third harder, so the treasures matter
 function kiepBolt(m) { const P = 1 + (S.r - 1) * .35, pr = kiep.prot; let d = hpMax() * (m.last ? .3 : .6 / kiep.n) * P * (1 - pr.cut);
   if (pr.rod > 0 && m.last && (S.items.danloi || 0) > 0) { pr.rod--; S.items.danloi--; d = 0; floats.push({ x: hero.x, y: hero.y - 80, s: 'Dẫn Lôi Trâm hút trọn đạo sét!', c: '#9ae8ff', t: 0 }); renderBag(); }
@@ -2140,11 +2146,13 @@ function kiepBolt(m) { const P = 1 + (S.r - 1) * .35, pr = kiep.prot; let d = hp
 function kiepStep(dt) {
   kiep.t += dt; kiep.potCd -= dt;
   if (kiep.prot.pill && hero.hp > 0 && hero.hp < hpMax() * .4 && kiep.potCd <= 0 && (S.items.bothien || 0) > 0) { S.items.bothien--; hero.hp = Math.min(hpMax(), hero.hp + hpMax() * .35); kiep.potCd = 4; sheet('holy-holy-heal', 0, 0, { follow: hero, oy: 4 }); floats.push({ x: hero.x, y: hero.y - 80, s: 'Bổ Thiên Đan +35%', c: '#8af0a0', t: 0 }); renderBag(); }
+  if (kiep.trial) return C3.trialStep(dt);
   if (kiep.i < kiep.n && kiep.t >= kiep.next) { kiep.marks.push({ x: hero.x, y: hero.y, t: 0, last: kiep.i === kiep.n - 1 }); kiep.i++; kiep.next = kiep.t + 1.5; }
   for (const m of kiep.marks) { m.t += dt; if (!m.hit && m.t >= 1) { m.hit = 1; Snd.play('bolt'); sheet('xf-tribulation', m.x, m.y + 2); WX.flash = m.last ? 1 : .7; add(X.lightningStrike, { x: m.x, y: m.y }); if (m.last) { add(X.thunderclap, { x: m.x, y: m.y }); add(X.lightningStrike, { x: m.x - 18, y: m.y + 4 }, .08); add(X.lightningStrike, { x: m.x + 18, y: m.y - 2 }, .16); shake = .6; } kiepBolt(m); if (kiep) kiep.took = (kiep.took || 0) + 1; } }
   if (!kiep) return; kiep.marks = kiep.marks.filter(m => m.t < 1.7);
-  if (kiep.i >= kiep.n && !kiep.marks.length) { const n = kiep.took || kiep.n; kiepSky(); kiep = null; S.loi = (S.loi || 0) + n; doBreak(); setTimeout(() => toast(`Hứng trọn ${n} đạo lôi: thân thể tôi luyện, sát thương và khí huyết +${(n * .5).toFixed(1).replace('.0', '')}% (tổng +${(S.loi * .5).toFixed(1).replace('.0', '')}%).`), 2600); }
+  if (kiep.i >= kiep.n && !kiep.marks.length) { if (S.r === 4) return C3.trialStart(); /* into Hóa Thần the heart demon follows (ch3end.js) */ kiepDone(); }
 }
+function kiepDone() { const n = kiep.took || kiep.n; kiepSky(); kiep = null; S.loi = (S.loi || 0) + n; doBreak(); setTimeout(() => toast(`Hứng trọn ${n} đạo lôi: thân thể tôi luyện, sát thương và khí huyết +${(n * .5).toFixed(1).replace('.0', '')}% (tổng +${(S.loi * .5).toFixed(1).replace('.0', '')}%).`), 2600); }
 // ---------- omens, the tribulation sky ----------
 let asc = null, tpT = 0, shake = 0;
 const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -2278,7 +2286,7 @@ function play(dt) {
   if (clickMon && (clickMon.dead || !W.mon.includes(clickMon))) clickMon = null;
   if (clickMon && hero.path && hero.path.length && Math.hypot(clickMon.x - hero.x, clickMon.y - hero.y) <= reachOf()) hero.tx = hero.path = null; // close enough: stop and fight
   if (clickAct && hero.tx === null && !(hero.path && hero.path.length)) { const a = nearAct(); if (a && Math.hypot(a.x - clickAct[0], a.y - clickAct[1]) < 110) a.go(); clickAct = null; }
-  if (!hero.fly && !hero.med && !kiep && hero.cast <= 0) { const moving = hero.tx !== null || (hero.path && hero.path.length) || Object.values(keys).some(Boolean); if ((autoOn || !moving) && S.af !== false) autoFight(dt); if (!autoOn && !moving && S.af !== false) hunt(dt); else huntT = 0; }
+  if (!hero.fly && !hero.med && !(kiep && !kiep.trial) && hero.cast <= 0) { const moving = hero.tx !== null || (hero.path && hero.path.length) || Object.values(keys).some(Boolean); if ((autoOn || !moving) && S.af !== false) autoFight(dt); if (!autoOn && !moving && S.af !== false) hunt(dt); else huntT = 0; }
   if (autoOn && hero.hp < hpMax() * .25 && !(S.items.hoixuan > 0) && !(S.items.daihoan > 0)) { setAuto(false); toast('Tự làm nhiệm vụ tắt: máu dưới 25% mà hết thuốc. Về thôn hồi sức (P dùng phù).'); }
   if (hero.hp > hpMax()) hero.hp = hpMax(); if (hero.mp > mpMax()) hero.mp = mpMax(); // an orb's added share fades when it ends
   if (autoOn) unstick(dt);
@@ -3244,7 +3252,7 @@ function step(dt) {
   if (demo) { const [tx, ty] = DEMO[demoI]; if (Math.hypot(tx - hero.x, ty - hero.y) < 3) demoI = (demoI + 1) % DEMO.length; hero.tx = tx; hero.ty = ty; }
   if (!mx && !my && hero.tx === null && hero.path && hero.path.length && !demo) [hero.tx, hero.ty] = hero.path.shift();
   if (!mx && !my && hero.tx !== null) { const dx = hero.tx - hero.x, dy = hero.ty - hero.y, d = Math.hypot(dx, dy); if (d < Math.max(2, 120 * dt)) hero.tx = null; /* at a low frame rate a step is longer than 2 px and would swing past the point for ever */ else { mx = dx / d; my = dy / d; } }
-  if (!S || hero.med || kiep) { mx = 0; my = 0; if (kiep) hero.tx = hero.path = null; hero.tx = S ? hero.tx : hero.tx; if (hero.med) hero.tx = hero.path = null; }
+  if (!S || hero.med || (kiep && !kiep.trial)) { mx = 0; my = 0; if (kiep) hero.tx = hero.path = null; hero.tx = S ? hero.tx : hero.tx; if (hero.med) hero.tx = hero.path = null; }
   const moving = (mx || my) && hero.cast <= 0;
   if (moving) {
     const l = Math.hypot(mx, my), sp = (hero.fly ? 170 : 72) * rkSpd() * (1 + (S && robeGift().run || 0)) * dt, nx = hero.x + mx / l * sp, ny = hero.y + my / l * sp;
@@ -3272,6 +3280,7 @@ function step(dt) {
     w.t += dt; w.hit -= dt; w.kx *= .85; w.ice -= dt; w.slow = (w.slow || 0) - dt; if (w.slow <= 0) w.slowN = 0; w.burn -= dt; w.cd -= dt; if (w.hp < 1 && !w.aggro && T - (w.lastHit || -1e9) > (w.boss ? 90 : 8)) w.hp = Math.min(1, w.hp + dt * .05); // a boss heals only after a minute and a half left alone (Ahn 27/12)
     if (w.bleed > 0) { w.bleed -= dt; if ((w.bt = (w.bt || 0) + dt) > .5) { w.bt = 0; hurt(w, 3); } }
     if (w.dot && T >= w.dot.next) { const D = w.dot, s0 = src; D.next = T + 1; if (T > D.till) w.dot = null; else { src = D.src; hurt(w, D.d); src = s0; } }
+    if (w.trial) continue; // tâm ma: c3GhostStep (ch3end.js) moves and strikes for it
     if (w.daze > 0) { w.daze -= dt; w.run = 0; continue; } // its soul knocked loose, the body stands stunned
     if (S && beastAct(w, dt)) continue; w.sk = null;
     if (w.ice <= 0 && (w.mv -= dt) <= 0) { w.mv = 2 + Math.random() * 3; const a = Math.random() * 6.28; w.gx = w.hx + Math.cos(a) * 40; w.gy = w.hy + Math.sin(a) * 25; }
@@ -3579,7 +3588,7 @@ function renderView() {
   label(document.getElementById('nm').textContent, hero.x, hero.y - hero.alt - 72 - lh, '#ffffff');
   if (S) { og.font = '600 11px "Be Vietnam Pro",system-ui'; label(rname(S.r, S.s) + (member() ? ' · ' + rankOf()[1] : ''), hero.x, hero.y - hero.alt - 62 - lh, '#f2d070'); og.font = '600 14px "Be Vietnam Pro",system-ui'; }
   overlayPlay(cx, cy);
-  for (const w of W.mon) if (!w.dead && !w.pvp && inView(w.x, w.y)) { const B = BEAST[w.k], bs = w.boss ? w.boss.sc : 1, ly = w.y - (B ? B.label * bs + (B.fly || 0) : 50 * bs); label((w.he ? `[${NH[w.he][0]}] ` : '') + (w.boss ? `${w.boss.title || 'Boss ' + (w.boss.tag || BOSS_TIER[w.boss.tier][0])} · ` : '') + w.n, w.x, ly - 11, w.boss ? w.boss.col || '#ff7a5a' : '#f6d27a'); og.font = '600 12px "Be Vietnam Pro",system-ui'; label((w.pvp || C2_CHIEF[w.k] ? 'Tu sĩ' : yaoGroup(w.k)) + ' cấp ' + w.lv, w.x, ly, '#ff7a6a'); og.font = '600 14px "Be Vietnam Pro",system-ui'; og.fillStyle = '#120c08'; og.fillRect((w.x - 16 - cx) * K - 2, (ly + 3 - cy) * K, 32 * K + 4, 7); og.fillStyle = '#5ac04a'; og.fillRect((w.x - 16 - cx) * K, (ly + 3 - cy) * K + 2, 32 * K * w.hp, 3); }
+  for (const w of W.mon) if (!w.dead && !w.pvp && inView(w.x, w.y)) { const B = BEAST[w.k], bs = w.boss ? w.boss.sc : 1, ly = w.y - (B ? B.label * bs + (B.fly || 0) : 50 * bs); label((w.he ? `[${NH[w.he][0]}] ` : '') + (w.boss ? `${w.boss.title || 'Boss ' + (w.boss.tag || BOSS_TIER[w.boss.tier][0])} · ` : '') + w.n, w.x, ly - 11, w.boss ? w.boss.col || '#ff7a5a' : '#f6d27a'); og.font = '600 12px "Be Vietnam Pro",system-ui'; label((w.pvp || w.trial || C2_CHIEF[w.k] ? 'Tu sĩ' : yaoGroup(w.k)) + ' cấp ' + w.lv, w.x, ly, '#ff7a6a'); og.font = '600 14px "Be Vietnam Pro",system-ui'; og.fillStyle = '#120c08'; og.fillRect((w.x - 16 - cx) * K - 2, (ly + 3 - cy) * K, 32 * K + 4, 7); og.fillStyle = '#5ac04a'; og.fillRect((w.x - 16 - cx) * K, (ly + 3 - cy) * K + 2, 32 * K * w.hp, 3); }
   const m = NPC[0];
   if (vil() && inView(m.x, m.y)) { og.fillStyle = '#f2c84a'; og.font = '900 24px "Be Vietnam Pro",system-ui'; og.strokeText('!', (m.x - cx) * K, (m.y - 70 - cy + Math.sin(T * 4) * 2) * K); og.fillText('!', (m.x - cx) * K, (m.y - 70 - cy + Math.sin(T * 4) * 2) * K); }
   const nn = W.iso ? ahead.act : nearAct();

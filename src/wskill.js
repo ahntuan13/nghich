@@ -50,7 +50,11 @@ const WSK = {
   bt38: ['Âm Phong Quét Hồn', 'Gió âm quanh mục tiêu thổi bật kẻ địch.', 'ma', 'ring', 140, 1, 110, 'wind-tornado', { push: 34, slow: 2 }, 0, [1, 1], 'phienluc'],
   bt39: ['Vạn Quỷ Dạ Hành', 'Bầy quỷ tràn qua, hút khí huyết về.', 'ma', 'ring', 100, 2, 66, 'tr-hon', { heal: .05 }, 0, [1, 6], 'phientim'],
   bt40: ['Chấn Nhạc Nhất Kích', 'Đất quanh mục tiêu rung lên, làm choáng cả đám.', 'tho', 'ring', 180, 1, 100, 'tr-quyen', { stun: 1 }, 0, [2, 3], 'g_nhac'],
+  // chapter III: the Sở Vương's sword art, and the red art put together from three torn pages (ch3end.js); no beast's roll leaves them
+  bt41: ['Chấp Niệm Kiếm', 'Chấp niệm Sở Vương hóa kiếm, hai vòng chém quanh địch.', 'ma', 'ring', 260, 2, 80, 'tr-hon', { heal: .06, pierce: .2, ghost: .3 }, 0, [5, 0]],
+  bt42: ['Hóa Thần Quyết', 'Thần hồn xuất khiếu, ba lượt sao giáng khắp quanh địch.', 'tinh', 'ring', 150, 3, 120, 'tr-sao', { stun: .8, crit: .2, heal: .08, shield: .1 }, 0, [5, 0]],
 };
+const BT_ONLY = { bt41: 'Rơi từ Sở Vương Chấp Niệm trong U Minh Sở Miếu (5%).', bt42: 'Ghép 3 Tàn Trang Hóa Thần Quyết ở Thợ rèn Sở Cổ; Tàn Trang rơi từ Hàn Uyên Băng Hoàng.' };
 // no wait between casts (Ahn 31/12: linh lực is the price); a foe cannot be held for good because stun and root leave it immune for a while (stunFor in index.html)
 const WSK_ATK = 32; // four flying swords of 8
 const WSK_MAX = 3, WSK_UP = .2; // the same book again: the skill climbs a tầng, a fifth stronger each
@@ -98,7 +102,7 @@ const wskQ = k => WSK[k][9], wskLvAt = k => heroLvOf(...WSK[k][10]), wskSoon = k
 const BT_MOB = [.012, .006, .002], BT_KING = [.08, .14], BT_KING_GOLD = [.01, .02], BT_ELITE = [[.03, .06], [.10, .16]]; // a common beast's white, green, blue book; a king's purple; an elite's gold, then purple
 // have: { id: tầng }. A book of colour q for a beast of level L: one not yet at its last tầng if there is any. null: none of that colour at that level
 function wskPick(L, q, have, rnd = Math.random) {
-  const P = Object.keys(WSK).filter(k => wskQ(k) === q && !wskSoon(k) && wskLvAt(k) <= L + 2), T = P.filter(k => (have[k] | 0) < WSK_MAX), N = T.length ? T : P; return N.length ? N[rnd() * N.length | 0] : null;
+  const P = Object.keys(WSK).filter(k => (wskQ(k) === q || (q === 4 && wskQ(k) === 5)) && !BT_ONLY[k] && !wskSoon(k) && wskLvAt(k) <= L + 2), T = P.filter(k => (have[k] | 0) < WSK_MAX), N = T.length ? T : P; return N.length ? N[rnd() * N.length | 0] : null;
 }
 function wskRoll(rank, L, have, rnd = Math.random) {
   let r = rnd(), q; const best = q => { for (; q >= 0; q--) { const k = wskPick(L, q, have, rnd); if (k) return k; } return null; };
@@ -106,7 +110,7 @@ function wskRoll(rank, L, have, rnd = Math.random) {
   if (rank === 1) { const g = byLv(...BT_KING_GOLD, L); if (r < g) return wskPick(L, 4, have, rnd); r -= g; return r < byLv(...BT_KING, L) ? best(3) : null; }
   const gold = byLv(...BT_ELITE[0], L); return r < gold ? best(4) : r < gold + byLv(...BT_ELITE[1], L) ? best(3) : null;
 }
-const wskFrom = k => wskSoon(k) ? 'Mở ở chương sau.' : `Rơi từ ${[...BT_MOB.map((p, q) => `quái thường (${QUAL[q][1]} ${String(p * 100).replace('.', ',')}%)`), 'Quái Vương (8–14%)', 'Tinh Anh, boss SĂN, boss theo giờ (3–6%), Quái Vương (1–2%)'][wskQ(k)]}${wskQ(k) === 3 ? ', Tinh Anh và boss SĂN (10–16%)' : ''}, bãi từ cấp ${Math.max(1, wskLvAt(k) - 2)}.`;
+const wskFrom = k => BT_ONLY[k] ? BT_ONLY[k] : wskSoon(k) ? 'Mở ở chương sau.' : `Rơi từ ${[...BT_MOB.map((p, q) => `quái thường (${QUAL[q][1]} ${String(p * 100).replace('.', ',')}%)`), 'Quái Vương (8–14%)', 'Tinh Anh, boss SĂN, boss theo giờ (3–6%), Quái Vương (1–2%)'][Math.min(4, wskQ(k))]}${wskQ(k) === 3 ? ', Tinh Anh và boss SĂN (10–16%)' : ''}, bãi từ cấp ${Math.max(1, wskLvAt(k) - 2)}.`;
 for (const k in WSK) { const [n, , he, , , , , , , q, at] = WSK[k], bk = { thuy: 'bang', ma: 'kiem', tinh: 'phong' }[he] || he; ITEM[k] = [`Bí tịch ${n}`, `bk:${bk}:${Math.min(3, q)}`, `${qText(q)}, dùng từ ${rname(...at)}. ${wskText(k)} ${wskFrom(k)}`]; }
 { const i0 = itemIcon; itemIcon = k => { if (!WSK[k]) return i0(k); if (window.btIcon) return btIcon(WSK[k][2], WSK[k][9]); const c = document.createElement('canvas'), q = c.getContext('2d'); c.width = c.height = 40; q.imageSmoothingEnabled = false; q.drawImage(i0(k), 0, 0, 40, 40); return c; }; } // the bamboo scroll: btIcon(element, colour) draws it, the old manuals' picture stands in where there is none
 
@@ -116,7 +120,7 @@ const wskOfOld = (weps, lv) => { const o = {}; for (const k in WSK) if (WSK[k][1
 { const o = (x, y) => ({ x, y }), h = o(0, 0), a = o(100, 0), b = o(150, 10), c = o(-50, 0), d = o(100, 50), n = (k, w) => wskHits(k, [a, b, c, d], w, h).length, F = wskFan([a, b, c, d], a, h);
   console.assert(n('bt5', a) === 2 && n('bt10', a) === 1 && n('bt6', a) === 3 && wskHits('bt29', [d, c, b, o(110, 0), a], a, h)[0] === a && wskHits('bt29', [d, c, b, o(110, 0), a], a, h).length === 3 && n('bt40', a) === 2 && wskMul(0) === 1 && wskMul(9) === 1.4, 'skills');
   console.assert(F.get(a)[0] === 3 && F.get(a)[1] === 3 && F.get(b)[1] < F.get(b)[0] && !F.has(c), 'three dragons');
-  console.assert(Object.keys(WSK).length === 40 && Object.values(WSK).every(r => FXS[r[7]] && WSK_COL[r[2]]) && Object.keys(WSK).every(k => wskMp(k) >= 3 && wskMp(k) <= 120) && mpAt(3, 3) === 364 && wskMp("bt1") === 3, 'skill rows and prices');
-  console.assert(Object.values(WSK).every(r => r[10][0] < 4 || r[9] >= 3) && Object.keys(WSK).every(k => Object.keys(WSK[k][8]).every(m => WSK_SAY[m] || m === 'max' || m === 'far')) && new Set(Object.keys(WSK).filter(k => !wskSoon(k)).map(wskQ)).size === 5, 'colours of the skills'); const old = wskOfOld(['g_moc', 'thapluc'], { g_moc: 3 }); console.assert(old.bt1 === 3 && old.bt28 === 1 && Object.keys(old).length === 2, 'old skills kept');
+  console.assert(Object.keys(WSK).length === 42 && Object.values(WSK).every(r => FXS[r[7]] && WSK_COL[r[2]]) && Object.keys(WSK).every(k => wskMp(k) >= 3 && wskMp(k) <= 120) && mpAt(3, 3) === 364 && wskMp("bt1") === 3, 'skill rows and prices');
+  console.assert(Object.values(WSK).every(r => r[10][0] < 4 || r[9] >= 3) && Object.keys(WSK).every(k => Object.keys(WSK[k][8]).every(m => WSK_SAY[m] || m === 'max' || m === 'far')) && new Set(Object.keys(WSK).filter(k => !wskSoon(k)).map(wskQ)).size === 6, 'colours of the skills'); const old = wskOfOld(['g_moc', 'thapluc'], { g_moc: 3 }); console.assert(old.bt1 === 3 && old.bt28 === 1 && Object.keys(old).length === 2, 'old skills kept');
   const seen = new Set(); for (const L of [1, 8, 14, 15, 18, 22, 24]) for (const rk of [0, 1, 2]) for (let i = 0; i < 40; i++) for (const lo of [.001, .015, .019, .035, .07]) { let t = 0; const k = wskRoll(rk, L, {}, () => t++ ? (i + .5) / 40 : lo); if (k) seen.add(k); }
-  console.assert(seen.size === Object.keys(WSK).filter(k => !wskSoon(k)).length, 'every open book falls somewhere', seen.size); }
+  console.assert(seen.size === Object.keys(WSK).filter(k => !wskSoon(k) && !BT_ONLY[k]).length, 'every open book falls somewhere', seen.size); }
