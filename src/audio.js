@@ -21,9 +21,10 @@ function pluck(t,m,v,to,{d=1.8,bend=0}={}){const f=mtof(m);let b=pl[0];for(const
 const gong=(t,v,to)=>{for(const[f,k,d]of[[92,1,4],[138,.7,3.4],[211,.6,3],[287,.45,2.4],[402,.3,1.8],[533,.2,1.4]])tone_(t,d,'sine',f*1.012,f,v*k,to,.6,.02);noise(t,1.8,'bandpass',700,300,.8,v*.5,to,.5,.03)};
 /* ---- music: each tune loops by starting its next pass as the last one's echo dies away ---- */
 const bufs={},pos={},bad=new Set();
-// loop length in seconds of audio/<name>.mp3 (the one-file build carries them in window.TUNES); the length is fixed here because browsers disagree on trimming mp3 padding
+// 32 kHz: the tunes hold nothing above 16 kHz (60 dB down), and a decoded tune takes a third less memory than at 48 kHz
+// loop length in seconds of audio/<name>.mp3 (fetched beside the page, no longer carried inside it); the length is fixed here because browsers disagree on trimming mp3 padding
 const LEN={menu:80.55,walk:146,battle:68.571354,epic:80,cave:97.6,surf:140.4878};
-async function tune(k){if(bufs[k])return bufs[k];const r=await fetch((window.TUNES&&window.TUNES[k])||('audio/'+k+'.mp3'));if(!r.ok)throw new Error(r.status);return bufs[k]={b:await ac.decodeAudioData(await r.arrayBuffer()),L:LEN[k]}}
+async function tune(k){if(bufs[k])return bufs[k];const r=await fetch('audio/'+k+'.mp3');if(!r.ok)throw new Error(r.status);return bufs[k]={b:await ac.decodeAudioData(await r.arrayBuffer()),L:LEN[k]}}
 function stop(){if(!now_)return;const n=now_,t=ac.currentTime;now_=null;clearInterval(tm);if(n.L)pos[n.k]=((t-n.t0)%n.L+n.L)%n.L;if(n.k!=='walk'&&n.k!=='battle')delete bufs[n.k];n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.g.gain.value,t);n.g.gain.linearRampToValueAtTime(.0001,t+1.4);setTimeout(()=>{for(const s of n.src)try{s.stop()}catch{}n.g.disconnect()},1700)}
 async function start(k){const n=now_={k,g:G(.0001,mus),src:[]};let T;try{T=await tune(k)}catch(e){console.warn('Không mở được nhạc',e);if(k!=='walk'){bad.add(k);if(now_===n){now_=null;want='walk';start('walk')}}return}if(now_!==n)return;const t=ac.currentTime+.08,o=k==='walk'?pos[k]||0:0;n.L=T.L;n.t0=t-o;n.next=n.t0;n.g.gain.linearRampToValueAtTime(1,t+(k==='walk'?2:.5));
   const pass=(at,off)=>{const s=ac.createBufferSource();s.buffer=T.b;s.connect(n.g);s.start(at,off);n.src.push(s);if(n.src.length>3)n.src.shift();n.next=at-off+T.L};pass(t,o);tm=setInterval(()=>{if(n.next<ac.currentTime+2)pass(Math.max(n.next,ac.currentTime),0)},700)}
@@ -53,7 +54,7 @@ const FX={
   up:t=>{[0,2,4,7,9,12].forEach((k,i)=>pluck(t+i*.07,74+k,.17,fxB,{d:1.6}));gong(t,.1,fxB);flute(t+.35,86,1,.07,fxB)},
 };
 return{
-  wake(){try{if(!ac){init(new AudioContext());if(want)start(want)}ac.resume()}catch{}},
+  wake(){try{if(!ac){let c;try{c=new AudioContext({sampleRate:32000})}catch{c=new AudioContext()}init(c);if(want)start(want)}ac.resume()}catch{}},
   music(k){if(bad.has(k))k='walk';if(k===want)return;want=k;if(ac){stop();if(k)start(k)}},
   play(n){if(muted||!ac||!FX[n])return;const t=ac.currentTime;if(t-(last[n]||-1)<(n==='boom'||n==='bolt'?.09:.055))return;last[n]=t;FX[n](t+.005)},
   // wind while riding the sword

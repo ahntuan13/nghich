@@ -63,7 +63,7 @@ function curvePL(P, w) { const L = []; for (let i = 0; i < P.length - 1; i++) { 
   L.push(P[P.length - 1]); const xs = L.map(p => p[0]), ys = L.map(p => p[1]); return { L, w, box: [Math.min(...xs) - w - 8, Math.min(...ys) - w - 8, Math.max(...xs) + w + 8, Math.max(...ys) + w + 8] }; }
 const HN_CURVE_PL = HN_CURVES.map(([P, w]) => curvePL(P, w));
 // distance from (x, y) to a curve and which side of it: [d, signed]
-function curveDist(c, x, y) { let best = 1e9, sg = 1; for (let i = 0; i < c.L.length - 1; i++) { const [ax, ay] = c.L[i], [bx, by] = c.L[i + 1], vx = bx - ax, vy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy || 1))), dx = x - ax - vx * t, dy = y - ay - vy * t, d = Math.hypot(dx, dy); if (d < best) { best = d; sg = vx * dy - vy * dx > 0 ? 1 : -1; } } return [best, best * sg]; }
+function curveDist(c, x, y) { let best = 1e9, sg = 1; for (let i = 0; i < c.L.length - 1; i++) { const [ax, ay] = c.L[i], [bx, by] = c.L[i + 1], vx = bx - ax, vy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy || 1))), dx = x - ax - vx * t, dy = y - ay - vy * t, d = dx * dx + dy * dy; if (d < best) { best = d; sg = vx * dy - vy * dx > 0 ? 1 : -1; } } best = Math.sqrt(best); return [best, best * sg]; } // squared till the end: one root per call, not one per segment
 const rrect = (x, y, x0, y0, x1, y1, r) => { const dx = Math.max(x0 + r - x, 0, x - (x1 - r)), dy = Math.max(y0 + r - y, 0, y - (y1 - r)); return Math.hypot(dx, dy) - r; };
 // a trodden earth road: smooth broad shading instead of grain, two paler worn tracks along it, darker damp edges where grass
 // creeps in softly, and a few small pebbles; across: 0..1 from one side to the other, e: distance in from the edge

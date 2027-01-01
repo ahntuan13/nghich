@@ -97,7 +97,9 @@ const MUC = (() => {
   // the small pictures of the panels (items, weapons, robes, arts, faces) are painted by many hands: whoever puts one on the page or draws it anew gets it inked here
   const SKIP = '#scene,#ppl,#over,#inkCv,#pixiCv,#mini,#wmC,#crC,#amC,#stBg,#mBg,.live';
   function inkPage() {
-    const one = c => { if (!I.on || c.matches(SKIP) || !c.width || c.width > 200 || c.height > 260 || c.inkW === c.width) return; const st = getComputedStyle(c); if (!c.style.width && !c.inkW && c.isConnected && (st.width === c.width + 'px')) { c.style.width = c.width + 'px'; c.style.height = c.height + 'px'; }
+    // a picture in a shut panel waits till the panel opens: inking all of them at load held the first screen back a second
+    const io = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { io.unobserve(e.target); one(e.target); } });
+    const one = c => { if (!I.on || c.matches(SKIP) || !c.width || c.width > 200 || c.height > 260 || c.inkW === c.width) return; if (!c.getClientRects().length) return io.observe(c); const st = getComputedStyle(c); if (!c.style.width && !c.inkW && c.isConnected && (st.width === c.width + 'px')) { c.style.width = c.width + 'px'; c.style.height = c.height + 'px'; }
       const cp = document.createElement('canvas'); cp.width = c.width; cp.height = c.height; cp.getContext('2d').drawImage(c, 0, 0); const m = brush(cp, 3, 0); if (m === cp) return; c.width = c.inkW = m.width; c.height = m.height; c.getContext('2d').drawImage(m, 0, 0); };
     document.body.classList.toggle('ink', I.on);
     new MutationObserver(l => { const S = new Set(); for (const m of l) if (m.type === 'attributes') { if (m.target.nodeName === 'CANVAS') S.add(m.target); } else for (const n of m.addedNodes) if (n.nodeName === 'CANVAS') S.add(n); else if (n.querySelectorAll) n.querySelectorAll('canvas').forEach(c => S.add(c)); S.forEach(one); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['width'] });

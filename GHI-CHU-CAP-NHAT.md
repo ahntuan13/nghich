@@ -196,3 +196,9 @@ Theo 7 ảnh mẫu và các gói itch.io Ahn gửi. Chỉ học nét: các gói 
 - Bảng chiêu: hình chiêu nhớ sẵn (`btPics`), chỉ vẽ một lần khi mở. `renderBag` không chạy khi túi đồ đóng. Đồng hồ chỉ ghi khi đổi.
 - `findPath` (`src/path.js`): đích nằm trong hốc kín (cây thuốc giữa đá) thì đi tới chỗ gần nhất thay vì báo "Không có đường bộ". Lỗi này làm Tự động đứng im ngay nhiệm vụ đầu (Linh Chi cho mẹ). Hái thuốc trong 40 điểm thay vì 30.
 - Cách thử: Playwright mở `?acct=test`, đi qua mọi bãi, quét cây thuốc, NPC, cổng, bãi quái xem đi tới được không (`dbg.goTo`), hạ mọi boss, võ đài, bốn mùa, độ kiếp, tự làm nhiệm vụ từ đầu. `dbg.enterCave` là mã cũ, thôn không còn cửa hang.
+
+## Tải nhanh hơn, bớt bộ nhớ, 1/1/2027 (đợt 2)
+- Nhạc không còn nhét trong `index.html` (file 22,6 MB còn 11,2 MB). `build_game.sh` chép `src/audio/*.mp3` ra `audio/` ở gốc repo, game tải từng bài khi cần. Mở `index.html` một mình (không có thư mục `audio/`) thì không có nhạc.
+- Âm thanh chạy 32 kHz (`AudioContext({sampleRate: 32000})`): nhạc không có gì trên 16 kHz (thấp hơn 60 dB), bài đã giải mã tốn ít hơn khoảng một phần ba bộ nhớ.
+- Màn hình đầu trên máy thử 15 giây còn 7 giây: `ricePt` (ruộng bậc thang thôn) bỏ qua điểm ngoài khung từng thửa, `curveDist` so bình phương và chỉ khai căn một lần, hình nhỏ trong bảng đang đóng chờ tới khi mở mới tô mực (`IntersectionObserver` trong `inkPage`). Hình thôn giữ nguyên từng điểm.
+- Lỗi vẽ làm đứng hình: thử đổi cỡ cửa sổ, làm mất card WebGL, chơi lộn xộn gần 3 phút, không ra lỗi nào. Lỗi thật trên máy người chơi nằm ở Firebase, mục `loi` (chỉ đọc được trong Firebase console).
