@@ -105,3 +105,11 @@ const MUC = (() => {
   }
   return I;
 })();
+
+// a picture put on a canvas of a panel, painted at the panel's own size: copying the small one and enlarging it left steps like pixel art (Ahn 1/1/2027)
+function putPic(c, src) {
+  const s = MUC.pic(src, 3), w = s.width, h = s.height;
+  if (!s.box) { s.box = [0, 0, w, h]; if (MUC.on && w && h && w === h) { const d = s.getContext('2d').getImageData(0, 0, w, h).data; let a = w, b = h, e = -1, f = -1; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 24) { a = Math.min(a, x); e = Math.max(e, x); b = Math.min(b, y); f = Math.max(f, y); }
+    const n = Math.min(w, Math.max(e - a, f - b) * 1.1); if (e > 0 && n > w * .4) s.box = [(a + e - n) / 2, (b + f - n) / 2, n, n]; } } // every thing fills its slot alike
+  c.width = w; c.height = h; if (MUC.on) c.inkW = w; c.getContext('2d').drawImage(s, ...s.box, 0, 0, w, h);
+}

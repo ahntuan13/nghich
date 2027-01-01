@@ -1344,7 +1344,7 @@ const btBtns = [0, 1, 2, 3, 4].map(i => { const b = mkSlot('basic', 1 + i, 'Chi�
 const potBtn = mkSlot('basic', 'T', 'Uống thuốc hồi máu', () => drinkPot(), 'count p2');
 const mpBtn = mkSlot('basic', 'R', 'Uống thuốc hồi linh lực', () => drinkMp(), 'count p1');
 const phuBtn = mkSlot('basic', 'P', 'Phù truyền tống: về thôn, thành, sơn môn', () => openPhu(), 'count p0');
-setIcon(potBtn, drawnIcon('hoixuan')); setIcon(mpBtn, drawnIcon('hoilinh')); setIcon(phuBtn, drawnIcon('phu'));
+for (const [b, k] of [[potBtn, 'hoixuan'], [mpBtn, 'hoilinh1'], [phuBtn, 'phu_thon']]) setIcon(b, MUC.pic(itemIcon(k), 3)); // as in the bag
 // Space wears the weapon in hand (a fist while striking bare), 1 wears the element's skill: repainted only when that changes
 let barWep = '', barEl = '';
 const btPic = k => FXP.icon(WSK[k][7], WSK_COL[WSK[k][2]]) || itemIcon(k); // the button of a skill: its own stroke, the book where that cannot be drawn
@@ -2450,7 +2450,7 @@ const KIEP_ITEMS = Object.keys(KIEP_T);
 const rarity = k => /3$/.test(k) ? 3 : /2$/.test(k) || isGift(k) ? 2 : /1$/.test(k) || k === 'danloi' || k === 'bothien' ? 1 : 0;
 function eqSlot(name, cv, title, onclick, r) {
   const d = document.createElement('div'); d.className = 'eq' + (cv ? r ? ' r' + r : '' : ' off'); d.title = title;
-  if (cv) { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); d.append(c); }
+  if (cv) { const c = document.createElement('canvas'); putPic(c, cv); d.append(c); }
   d.insertAdjacentHTML('beforeend', `<small>${name}</small>`); if (onclick) d.onclick = onclick; return d;
 }
 function htEquip(mid, show, hide) {
@@ -2466,7 +2466,7 @@ function htEquip(mid, show, hide) {
     ['Đan Dược', pill && itemIcon(pill), pill ? `Bổ Thiên Đan · có ${S.items.bothien}: tự uống khi độ kiếp, máu dưới 40%` : 'Chưa có Bổ Thiên Đan.', null, 1],
   ];
   // the robe's own picture: the hero in it, small
-  { LOOK.pv = buildLook({ ...S.look }); cells[1][1] = person('pv', 'stand', 0, 'front'); }
+  { LOOK.pv = buildLook({ ...S.look }); cells[1][1] = OUTFITS[S.look.robe] && gearRobeIcon(OUTFITS[S.look.robe][1]) || tallSprite(LOOK.pv, 'stand', 0, 'front') || person('pv', 'stand', 0, 'front'); }
   const pos = [[1, 1], [1, 3], [2, 1], [3, 1], [2, 3], [3, 3]];
   cells.forEach(([n, cv, t, f, r], i) => { const d = eqSlot(n, cv, t, f, r); d.style.gridRow = pos[i][0]; d.style.gridColumn = pos[i][1]; if (cv) { d.onmouseenter = d.onfocus = () => show(n, t, cv, r); d.onmouseleave = d.onblur = hide; } fig.append(d); });
   const h = document.createElement('div'); h.className = 'hero'; const c = document.createElement('canvas'); c.className = 'live'; c.width = 168; c.height = TALL.FH * 3; h.append(c); fig.append(h);
@@ -2493,7 +2493,7 @@ function htAttr(mid) {
 }
 function renderBag() {
   const pnl = document.getElementById('bagPanel'), bag = document.getElementById('bag'); if (!bag || !S) return; bag.innerHTML = '';
-  const info = document.getElementById('bagInfo'), show = (n, t, cv, q) => { if (!cv) { info.innerHTML = ''; document.getElementById('htCap').innerHTML = t; return; } info.innerHTML = `<b>${n}</b>${t}`; const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); c.style.setProperty('--q', q ? QUAL[q][2] : '#8a8072'); info.prepend(c); }, hide = () => { info.innerHTML = ''; };
+  const info = document.getElementById('bagInfo'), show = (n, t, cv, q) => { if (!cv) { info.innerHTML = ''; document.getElementById('htCap').innerHTML = t; return; } info.innerHTML = `<b>${n}</b>${t}`; const c = document.createElement('canvas'); putPic(c, cv); c.style.setProperty('--q', q ? QUAL[q][2] : '#8a8072'); info.prepend(c); }, hide = () => { info.innerHTML = ''; };
   document.getElementById('htMe').innerHTML = `<b></b>${rname(S.r, S.s | 0)} · cấp ${heroLv()}<br>${S.sect ? SECTS[S.sect].n : 'Chưa vào môn phái'}`; document.querySelector('#htMe b').textContent = S.name; { const g = document.getElementById('htWho').getContext('2d'); g.clearRect(0, 0, 240, 240); g.drawImage(document.getElementById('ava'), 0, 0, 240, 240); }
   document.getElementById('htMoney').innerHTML = `<span>Linh thạch ${moneyHTML()}</span><span>${S.bac | 0} bạc</span>`;
   pnl.querySelectorAll('[data-ht]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.ht === HT.tab); b.onclick = () => {
@@ -2519,7 +2519,7 @@ function renderBag() {
     for (const k of S.weps || []) { n++; add(weapon(k), 1, wepName(k), `${qText(wepQ(k), GEAR_WEP[k] ? wepN(GEAR_WEP[k].g) : SECT_W[k] && sectN(k))}. Sát thương x${wepMul(k).toFixed(2).replace(/\.?0+$/, '')}.${gearText(k) ? ' ' + gearText(k) + '.' : ''}${SECT_W[k] ? ` ${gearText(k, SECT_W[k].g)} · +30% sát thương lên hệ mình khắc · chiêu riêng khi có bí tịch của Chưởng môn.` : ''}${k === hero.weapon ? ' Đang cầm.' : ' Bấm để cầm.'}`, () => { ownWep(k); save(); renderBag(); toast('Cầm ' + wepName(k) + '.'); }, wepQ(k)); }
     OUTFITS.forEach(([name, , req, line], i) => { if (!outfitOpen(i, S.r, S.s)) return; n++; LOOK.pv = buildLook({ ...S.look, robe: i });
       const st = OUT_ST[i] || [0], can = outfitWear(i, S.r, S.s), q = DROP_NEED[i];
-      add(gearRobeIcon(OUTFITS[i][1]) || person('pv', 'stand', 0, 'front'), 1, name, `${qText(ROBE_Q[i] || 0, robeN(st))}. ` + line + (st[0] ? ` Khí huyết +${Math.round(st[0] * 100)}%` + (st[1] ? `, kháng ${NH[st[1]][0]} ${Math.round(st[2] * 100)}%` : '') + giftText(st[3]) + '.' : '') + (S.look.robe === i ? ' Đang mặc.' : can ? ' Bấm để mặc.' : ` Cần ${rname(...q)} mới mặc được.`), () => { if (!can) return toast(`${name}: cần ${rname(...q)} mới mặc được.`); S.look.robe = i; S.gr = null; setPlayerLook(S.look); drawAva(); save(); renderBag(); toast('Đã thay ' + name + '.'); }, ROBE_Q[i] || 0); });
+      add(gearRobeIcon(OUTFITS[i][1]) || tallSprite(LOOK.pv, 'stand', 0, 'front') || person('pv', 'stand', 0, 'front'), 1, name, `${qText(ROBE_Q[i] || 0, robeN(st))}. ` + line + (st[0] ? ` Khí huyết +${Math.round(st[0] * 100)}%` + (st[1] ? `, kháng ${NH[st[1]][0]} ${Math.round(st[2] * 100)}%` : '') + giftText(st[3]) + '.' : '') + (S.look.robe === i ? ' Đang mặc.' : can ? ' Bấm để mặc.' : ` Cần ${rname(...q)} mới mặc được.`), () => { if (!can) return toast(`${name}: cần ${rname(...q)} mới mặc được.`); S.look.robe = i; S.gr = null; setPlayerLook(S.look); drawAva(); save(); renderBag(); toast('Đã thay ' + name + '.'); }, ROBE_Q[i] || 0); });
   }
   for (let k = n; k < 30; k++) { const d = document.createElement('div'); d.className = 'slot empty'; bag.append(d); }
   show(HT.grid === 'items' ? 'Vật phẩm' : HT.grid === 'bt' ? 'Chiêu đã học' : 'Trang bị', HT.grid === 'bt' ? `Đã học ${Object.keys(S.bt || {}).filter(k => WSK[k]).length} /${Object.keys(WSK).filter(k => !wskSoon(k)).length}. ${HT.tab === 'skill' ? `Đang chọn phím ${1 + (HT.sk | 0)}, bấm một chiêu để gán vào.` : 'Bấm một chiêu để gán hoặc gỡ phím.'} Học sách trùng thì lên tầng.` : HT.grid === 'items' ? `${n} loại. Rê chuột hoặc bấm vào một ô để xem.` : 'Vũ khí và y phục đã có. Bấm để cầm hoặc mặc.');
@@ -2842,7 +2842,7 @@ function openSell() {
   const m = document.getElementById('cult'), weps = (S.weps || []).filter(k => k !== hero.weapon && sellWepPrice(k) > 0), robes = Object.entries(S.spare || {}).filter(([k, n]) => n > 0 && SELL_ROBE[k]);
   const row = (img, name, sub, price, attr) => `<li>${img}<span style="flex:1">${name}<br><small>${sub}</small></span><button ${attr}>Đổi ${stoneHTML(price)}</button></li>`;
   m.innerHTML = `<h3>Sư huynh thu đồ</h3><p style="margin:0;font-size:13px">Vũ khí không cầm và y phục boss rơi trùng thì đổi lấy linh thạch hạ phẩm. Vũ khí đang cầm và vũ khí phái không đổi.</p><ul>${weps.map(k => row(`<canvas data-w="${k}" width="40" height="40" style="image-rendering:pixelated"></canvas>`, wepName(k), 'Vũ khí', sellWepPrice(k), `data-sw="${k}"`)).join('')}${robes.map(([k, n]) => row('', OUTFITS[ROBE_DROP[k]][0], `Y phục dư · có ${n}`, SELL_ROBE[k], `data-sr="${k}"`)).join('')}${weps.length || robes.length ? '' : '<li><span>Không có đồ dư.</span></li>'}</ul><div class="row2"><button id="cuX">Đóng</button></div>`;
-  m.querySelectorAll('canvas[data-w]').forEach(c => c.getContext('2d').drawImage(weapon(c.dataset.w), 0, 0));
+  m.querySelectorAll('canvas[data-w]').forEach(c => { c.style.width = c.style.height = '40px'; putPic(c, weapon(c.dataset.w)); });
   m.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => { const k = b.dataset.sw; S.weps = S.weps.filter(x => x !== k); S.stone += sellWepPrice(k); toast(`Đổi ${wepName(k)} lấy ${sellWepPrice(k)} linh thạch.`); renderBag(); save(); openSell(); });
   m.querySelectorAll('[data-sr]').forEach(b => b.onclick = () => { const k = b.dataset.sr; S.spare[k]--; S.stone += SELL_ROBE[k]; toast(`Đổi ${OUTFITS[ROBE_DROP[k]][0]} lấy ${SELL_ROBE[k]} linh thạch.`); save(); openSell(); });
   m.querySelector('#cuX').onclick = () => m.hidden = true; m.hidden = false; stopMed();
@@ -2863,7 +2863,7 @@ function openWepShop(sk) {
   const rows = [...own.filter(k => !SHOP_WEP.some(r => r[0] === k) || (GEAR_WEP[k] && (HUNTED.has(GEAR_WEP[k].i) || gearSoon(k)))).map(k => [k, 0, wepMul(k)]), ...SECT_SHOP[sk], ...GEAR_SHOP];
   m.innerHTML = `<h3>Binh khí ${SECTS[sk].n}</h3><p style="margin:0;font-size:13px">Có ${bacHTML(S.bac)}. Yêu thú rơi bạc và cả vũ khí. Vũ khí đắt hơn thì mọi đòn và chiêu đều mạnh hơn: đồ của phái giá 300, 500, 700 bạc; Thanh Mộc Kiếm 200, Xích Hỏa Đoản Đao 600. Vũ khí và y phục đại bậc từ Trúc Cơ tới Nguyên Anh không bán: rơi từ yêu thú các bãi Ngũ Hành, chương II và bãi săn chung (Bách khoa ghi từng món ở đâu). Vũ khí mua chỉ tăng sát thương; phóng phi kiếm, linh phù, đầu lâu thì học ở Đại đệ tử. Vũ khí dư đem đổi linh thạch ở Sư huynh thu đồ.</p><ul>${rows.map(([k, c, mul]) => { const has = own.includes(k), on = hero.weapon === k;
     return `<li><canvas data-w="${k}" width="40" height="40" style="image-rendering:pixelated"></canvas><span style="flex:1">${qName(wepQ(k), wepName(k))}<br><small>sát thương x${mul.toFixed(2).replace(/\.?0+$/, '')}${gearText(k) ? ' · ' + gearText(k) : ''} · ${has ? 'đã có' : 'giá ' + c + ' bạc'}${wepReq(k) ? ' · dùng từ ' + wepReqTxt(k) : ''}</small></span><button data-k="${k}" ${on || !wepOk(k) || (!has && (S.bac || 0) < c) ? 'disabled' : ''}>${on ? 'Đang dùng' : !wepOk(k) ? 'Chưa đủ tầng' : has ? 'Dùng' : 'Mua'}</button></li>`; }).join('')}</ul><div class="row2"><button id="cuX">Đóng</button></div>`;
-  m.querySelectorAll('canvas[data-w]').forEach(c => c.getContext('2d').drawImage(weapon(c.dataset.w), 0, 0));
+  m.querySelectorAll('canvas[data-w]').forEach(c => { c.style.width = c.style.height = '40px'; putPic(c, weapon(c.dataset.w)); });
   m.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k, sw = SHOP_WEP.find(r => r[0] === k); if (!own.includes(k)) { if (!sw || (S.bac || 0) < sw[1]) return; S.bac -= sw[1]; toast(`Mua ${wepName(k)}.`); } ownWep(k); save(); openWepShop(sk); });
   m.querySelector('#cuX').onclick = () => m.hidden = true; m.hidden = false; stopMed();
 }
@@ -3572,7 +3572,7 @@ for (const [k, n] of AV) { const b = document.createElement('button'); b.classNa
 const FR = [['Gỗ mộc', '#8a6038', '#5c3c24'], ['Huy chương', '#d8b25a', '#7a5a1a'], ['Sen trắng', '#f0f0e8', '#c8c0d0']], frames = document.getElementById('frames');
 for (const [n, a, b2] of FR) { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { const s = document.getElementById('avaBox').style; s.setProperty('--frame', a); s.setProperty('--frame2', b2); document.querySelectorAll('.av canvas').forEach(c => c.style.setProperty('--frame', a)); }; frames.append(b); }
 const BAG = [['chest', 'Rương báu', 1], ['talisman', 'Bùa hộ thân', 9], ['crystal', 'Ngũ sắc tinh thạch', 3], ['iceshard', 'Băng phách', 12], ['jade', 'Bạch ngọc', 5], ['herb', 'Linh chi', 2], ['salve', 'Cao cầm máu', 6], ['stone', 'Linh thạch', 40]];
-const slot = (cvs, n, title) => { const d = document.createElement('div'); d.className = 'slot'; d.title = title; const c = document.createElement('canvas'); c.width = cvs.width; c.height = cvs.height; c.getContext('2d').drawImage(cvs, 0, 0); d.append(c); if (n > 1) d.insertAdjacentHTML('beforeend', `<i>${n}</i>`); return d; };
+const slot = (cvs, n, title) => { const d = document.createElement('div'); d.className = 'slot'; d.title = title; const c = document.createElement('canvas'); putPic(c, cvs); d.append(c); if (n > 1) d.insertAdjacentHTML('beforeend', `<i>${n}</i>`); return d; };
 const bag = document.getElementById('bag'); for (const [k, n, c] of BAG) bag.append(slot(['chest', 'talisman', 'crystal', 'iceshard', 'jade'].includes(k) ? icon2(k) : icon(k), c, n));
 const WEPS = [['hanying', 'Hàn Ảnh kiếm', '寒影劍', 'Thân kiếm đúc từ băng tinh ngàn năm. Mỗi nhát chém để lại một bóng kiếm lạnh buốt.', '#7ae8ff'], ['xichdiem', 'Xích Diễm đao', '赤焰刀', 'Lưỡi đao âm ỉ lửa đỏ. Vết chém còn cháy thêm vài nhịp thở.', '#ff8a3a'], ['loivan', 'Lôi Văn thương', '雷紋槍', 'Mũi thương khắc lôi văn. Đâm trúng thì sét dội xuống đầu kẻ địch.', '#b8a0ff'], ['phongvu', 'Phong Vũ phiến', '風羽扇', 'Quạt kết từ lông chim gió. Phẩy một cái, cuồng phong quét sạch trước mặt.', '#9ae8b0'], ['huyetvan', 'Huyết Văn kiếm', '血紋劍', 'Lưỡi kiếm khía răng cưa, uống máu càng nhiều càng đỏ.', '#ff3a3a'], ['bachngoc', 'Bạch Ngọc trọng kiếm', '白玉重劍', 'Kiếm rộng bản tạc từ bạch ngọc, chuôi dát vàng. Một nhát đẩy lùi cả đám.', '#ffe890'], ['quydau', 'Quỷ Đầu trượng', '鬼頭杖', 'Ba sọ người buộc trên cán gỗ âm, lửa quỷ xanh bắn ra theo ý chủ.', '#7aff6a']];
 const equip = (k, gl) => { hero.weapon = k; hero.wglow = gl; };

@@ -135,6 +135,16 @@ File thiếu hình Huyết Kích, Linh Tiên, Phá Giới Đao (đang vẽ tạm
 - Màn đen (31/12): PR 21 giữ nền đất, nhà, cây sẵn ở cỡ màn hình và vẽ ô đất từng dải qua WebGL; trên máy Ahn (Edge) card đồ họa bị lỗi liên tục, mọi hình thành đen. Đã trả `hd.js`, `ink.js` về như trước PR 21. Đừng giữ thêm nhiều canvas lớn hay đổi cỡ canvas WebGL mỗi khung hình; thử trên Chromium có GPU (swiftshader) và kill tiến trình gpu.
 - Hình vũ khí (`src/items2.js`): `reach()` đo hình vẽ, `fit()` thu cho vừa khung, nên vũ khí mới không cần tự canh cỡ, không bị cắt góc. Bùa chỉ có một lá.
 
+## Vật phẩm, trang phục, chân dung, vòng xoáy chiêu, 1/1/2027 (Ahn góp ý lần 3)
+
+Theo 7 ảnh mẫu và các gói itch.io Ahn gửi. Chỉ học nét: các gói đó cấm phát lại file nên không có file nào trong repo.
+
+- `putPic(c, src)` (`ink.js`): đặt hình lên canvas của bảng thì gọi hàm này. Nó vẽ lại hình ở cỡ lớn và cho hình đầy ô. Trước đó túi đồ chép hình nhỏ rồi phóng to nên rỗ như pixel.
+- `ETCH.finish(..., { wash })`: lớp màu nước (loang, đọng ở mép). Vũ khí chỉ dùng `.3`, vì cao hơn thì lưỡi mảnh ngả nâu hết.
+- `items2.js`: đan trong hộp gỗ, bình nút đỏ, bùa giấy vàng, thẻ tre buộc dây, gương bát quái, ngọc trên mây, áo dài tay rộng. `drop()` trong `etch.js` là tua đỏ hạt ngọc. Vẽ đè `WEP` xong phải gọi `WEP_FRESH()` để đo lại cỡ.
+- `face.js`: mặt quay ba phần tư, mắt hẹp, tóc mai. `aged()` phủ lên CẢ canvas, nên chân dung phải vẽ trên canvas riêng (xem cảnh cuối ở `film.js`).
+- `strokes.js`: `swirl` là vòng xoáy trong vòng trận; `blow` là vết nổ theo hệ, hệ lấy từ màu (`elOf`).
+
 ## Hổ, mắt đỏ, vũ khí mỗi món một dáng, đại trận, 1/1/2027 (Ahn góp ý lần 2)
 
 - **Hổ**: họ hình mới `bigcat` trong `src/brute.js` (dáng theo tranh hổ mực ở bảo tàng Met, hết bản quyền): lưng cong, đầu thấp, vằn là từng chùm lông. Quái mới `ho` "Sơn hổ" ở Bãi gấu tây (6 gấu, 5 hổ, trước là 8 gấu); không có ảnh pixel riêng, khi tắt `ink.js` thì dùng ảnh Bạch hổ. Đầu sói và gấu vẽ lại, há miệng khi đánh.

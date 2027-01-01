@@ -61,7 +61,7 @@ function buildCodex(root, { beastSprite, toast, equip, outfit }) {
   root.innerHTML = '<nav class="cx-cats"></nav><div class="cx-mid"><input class="cx-q" type="search" placeholder="Tìm theo tên hoặc công dụng" aria-label="Tìm trong Bách khoa"><div class="cx-grid"></div></div><article class="cx-det" aria-live="polite"></article>';
   const nav = root.querySelector('.cx-cats'), grid = root.querySelector('.cx-grid'), det = root.querySelector('.cx-det'), q = root.querySelector('.cx-q');
   let cat = 'map', sel = E.find(e => e.cat === 'map');
-  const cv = (e, px) => { const c = document.createElement('canvas'), s = MUC.pic(e.icon(), 3); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); c.style.cssText = `width:${px}px;height:${px}px;object-fit:contain;image-rendering:${MUC.on ? 'auto' : 'pixelated'}`; return c; };
+  const cv = (e, px) => { const c = document.createElement('canvas'); putPic(c, e.icon()); c.style.cssText = `width:${px}px;height:${px}px;object-fit:contain;image-rendering:${MUC.on ? 'auto' : 'pixelated'}`; return c; };
   const show = e => {
     sel = e; det.innerHTML = '';
     const head = document.createElement('div'); head.className = 'cx-head'; const fr = document.createElement('div'); fr.className = 'cx-ic big'; fr.append(cv(e, 60)); if (e.extra) fr.style.setProperty('--g', e.extra.glow);

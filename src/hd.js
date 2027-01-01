@@ -13,7 +13,7 @@ const HD = (() => {
   // c.hdp painted k times as large with a margin of p. f: a painter of paint.js or figure.js; vec: the drawing of a small vector picture (vecSprite),
   // done again at this size with a line of ink round it; of: a resized or tinted copy of another
   // the ink finish (etch.js) goes on last, once for each picture
-  function painted(c, w, h, p, k) { const o = c.hdp; if (o.of) return bare(c, w, h, p, k); return ETCH.finish(bare(c, w, h, p, k), k, o.etch || (/* s: 5 is a figure of figure.js */ o.vec ? { mute: .1, grain: .35 } : o.s === 5 ? { line: .95, shade: .55, mute: .08 } : {})); }
+  function painted(c, w, h, p, k) { const o = c.hdp; if (o.of) return bare(c, w, h, p, k); return ETCH.finish(bare(c, w, h, p, k), k, o.etch || (/* s: 5 is a figure of figure.js */ o.vec ? { mute: .12, grain: .4, shade: .45, wash: 1 } : o.s === 5 ? { line: 1, shade: .5, mute: .1, grain: .42, wash: .7 } : {})); }
   function bare(c, w, h, p, k) { const o = c.hdp, cv = mkc((w + 2 * p) * k, (h + 2 * p) * k), q = cv.getContext('2d'); if (o.flip) { q.translate(cv.width, 0); q.scale(-1, 1); }
     if (o.of) q.drawImage(painted(o.of, o.of.width, o.of.height, 0, k), p * k, p * k, w * k, h * k);
     else if (o.vec) { const t = mkc(cv.width, cv.height), x = t.getContext('2d'); x.scale(k, k); x.translate(p, p); x.lineJoin = x.lineCap = 'round'; o.vec(x); x.setTransform(1, 0, 0, 1, 0, 0);
