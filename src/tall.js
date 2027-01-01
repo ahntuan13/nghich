@@ -18,8 +18,8 @@ TALL.ready = () => Object.values(TALL.src).every(i => i.complete && i.naturalWid
 TALL.px = {}; // decoded pixels of each sheet, read once
 function tallPixels(k) {
   if (TALL.px[k]) return TALL.px[k];
-  const i = TALL.src[k], c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const q = c.getContext('2d'); q.drawImage(i, 0, 0);
-  return TALL.px[k] = { w: c.width, h: c.height, d: q.getImageData(0, 0, c.width, c.height).data };
+  const i = TALL.src[k], c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(i, 0, 0);
+  const o = TALL.px[k] = { w: c.width, h: c.height, d: q.getImageData(0, 0, c.width, c.height).data }; c.width = 0; return o; // read on the CPU and let go at once: each sheet is a 17 MB picture, and at the start the card held several
 }
 // the brightness range each part was drawn in, so any ramp spreads over it
 function tallRange(map) {
