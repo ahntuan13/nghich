@@ -129,7 +129,7 @@ const Coop = (() => {
   // (maps are drawn from a fixed seed). mobp/{map}/{i} = { u, x, y, t }: whoever a beast chases says where it is. The colour bosses, the lured elites and the arena stay
   // each player's own. Signed out, or the rules not up yet (mOff): every machine keeps its own beasts, as before
   let mk = null, ms = {}, mp = {}, offM = [], mOff = false, mW = null, firstM = true;
-  const own = w => w.co || w.pvp || w.duel || (w.boss && (w.boss.cb != null || w.boss.lure));
+  const own = w => mW.dg || w.co || w.pvp || w.duel || (w.boss && (w.boss.cb != null || w.boss.lure));
   const back = w => (w.boss ? w.boss.back || (w.boss.tier === 3 ? 900 : BOSS_RESPAWN) : 25) * 1000; // as kill() in index.html keeps them down
   const down = (w, v) => v && v.dead && now() < v.dead + back(w) + 1500;
   const off = e => { console.warn('coop mobs', e); mOff = true; room(null); };

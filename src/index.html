@@ -482,6 +482,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 <script src="loot.js"></script>
 <script src="coop.js"></script>
 <script src="ch2.js"></script>
+<script src="ch3.js"></script>
 <script src="wskill.js"></script>
 <script src="scale.js"></script>
 <script src="path.js"></script>
@@ -754,7 +755,7 @@ function cityField(id) {
 }
 function makeField(id) {
   if (FIELD[id].city) return cityField(id);
-  if (FIELD[id].c2) return c2Map(id, { F: FIELD[id], season, exit: fExit(FIELD[id]), MON, BOSS_MON, glintsOn, gateArt, doors: Object.entries(FIELD).filter(([, D]) => D.from === id && D.door) });
+  if (FIELD[id].c2) return C3.built(id, c2Map(id, { F: FIELD[id], season, exit: fExit(FIELD[id]), MON, BOSS_MON, glintsOn, gateArt, doors: Object.entries(FIELD).filter(([, D]) => D.from === id && D.door) }));
   const F = FIELD[id], s = season, S0 = SEASON[s], snow = s === 'winter', [FW, FH] = fSize(F), EX = fExit(F), hdt = !!F.sect, city = !!F.city, RF = Object.assign(F_PAL[F.roof || 'R_P'].slice(), { style: F.sect === 'thiam' ? 'double' : 'gable' }); /* each sect its own roof (Ahn): Huyệt Phù gabled with ridge finials, Âm Phiến double-eaved with sharp horns */ SEED = 40 + id.charCodeAt(0) + id.length;
   const cv = document.createElement('canvas'); cv.width = FW; cv.height = FH; const g2 = cv.getContext('2d'), im = g2.createImageData(FW, FH), d = im.data, block = new Uint8Array((FW >> 2) * (FH >> 2));
   const KF = fK(F), [gx0, gy0, grx, gry, gn] = F.gl.map((v, i) => i < 4 ? v * KF : v), pathX = y => EX[0] + Math.sin(y / 90) * (hdt || city ? 0 : 26), riverY = x => (150 + Math.sin(x / 140 / KF) * 34) * KF, cxAt = y => FW / 2 + Math.sin(y / 130 / KF) * 330 * KF;
@@ -1106,7 +1107,7 @@ const fieldOpen = F => !F.req || S.r > F.req[0] || (S.r === F.req[0] && S.s >= F
 const FIELD_KEPT = {};
 function fieldW(id) { let w = FIELDW[id]; delete FIELDW[id]; if (!w) { w = FIELD[id].arena ? makeArena(id) : makeField(id); const o = FIELD_KEPT[id]; if (o) { w.mon = o.mon; w.T.herbs = o.herbs; } } FIELDW[id] = w; // the newest goes last
   for (const k of Object.keys(FIELDW).slice(0, -6)) { const o = FIELDW[k]; FIELD_KEPT[k] = { mon: o.mon, herbs: o.T.herbs }; delete FIELDW[k]; if (amBase && amBase.W === o) amBase = null; } return w; }
-function enterField(id) { const F = FIELD[id]; if (!fieldOpen(F)) return toast(`Đường lên ${F.n} dốc hiểm, phải tới ${rname(...F.req)} mới đi nổi.`); if (F.co && !Cloud.user) return toast('Bãi săn chung cần đăng nhập Google.'); const w1 = fieldW(id); fieldId = id; W = w1; const EX = fExit(F); if (F.arena) W.mon = [duelMon(F.arena, duelKind)]; if ((F.lv || F.arena) && (!fight || fight.f !== id)) fight = { f: id, n: F.n, t0: performance.now(), dmg: {}, took: 0, kills: 0, tv: 0, st: 0, drops: {} };
+function enterField(id) { const F = FIELD[id]; if (!fieldOpen(F)) return toast(`Đường lên ${F.n} dốc hiểm, phải tới ${rname(...F.req)} mới đi nổi.`); if (F.co && !Cloud.user) return toast('Bãi săn chung cần đăng nhập Google.'); const no = S && C3.refuse(id, S); if (no) return toast(no); if (C3.inside(id)) { delete FIELDW[id]; delete FIELD_KEPT[id]; } /* every run of an instance starts afresh */ const w1 = fieldW(id); fieldId = id; W = w1; const EX = fExit(F); if (F.arena) W.mon = [duelMon(F.arena, duelKind)]; if ((F.lv || F.arena) && (!fight || fight.f !== id)) fight = { f: id, n: F.n, t0: performance.now(), dmg: {}, took: 0, kills: 0, tv: 0, st: 0, drops: {} };
   hero.fly = 0; hero.alt = 0; hero.x = EX[0]; hero.y = EX[1] - 40; hero.view = 'back'; hero.tx = hero.path = null; demo = false; showBanner(F.n); if (F.arena) arenaArrive(); if (F.lv) setTimeout(() => toast(heroLv() < F.lv ? `Quái ở đây cấp ${F.lv}, quá sức bạn (bạn cấp ${heroLv()}). Cẩn thận, mang theo thuốc.` : `Quái ở đây cấp ${F.lv}.`), 900); }
 // ---------- colour bosses: every three hours one shows for an hour on the ground that fits the hero's level ----------
 // its colour is drawn from Ahn's table (green 28, blue 15, purple 6, gold 1), the same draw for every player in that slot;
@@ -1184,7 +1185,7 @@ function teachAct(n) {
 }
 const needTeach = () => S && S.sect && S.r === 1 && (S.phong | 0) < phongCan();
 // chapter II begins among the books: the elder of the scripture hall shows two of them (Ahn's sheet)
-const BOOKS2 = ['Kết Đan Lục: "Trúc Cơ Viên Mãn muốn kết đan, tìm Yêu đan cấp 2 dưới tầng hai Động Hỏa Thú. Muốn đan viên mãn, phải có Anh Nguyên Quả trong tay Chưởng môn Hỏa Quốc."', 'Nguyên Anh Chí: "Kết Đan Viên Mãn mới qua nổi cổng Ma Hải. Ngoại vi là Loạn Tinh, có Yêu đan cấp 3. Vào sâu là Cổ Thần Chi Địa, Đấu Tà phái giữ Hóa Thần Lệnh."'];
+const BOOKS2 = ['Kết Đan Lục: "Trúc Cơ Viên Mãn muốn kết đan, tìm Yêu đan cấp 2 dưới tầng hai Động Hỏa Thú. Muốn đan viên mãn, phải có Anh Nguyên Quả trong tay Chưởng môn Hỏa Quốc."', 'Nguyên Anh Chí: "Kết Đan Viên Mãn mới qua nổi cổng Ma Hải. Ngoại vi là Loạn Tinh, có Yêu đan cấp 3. Vào sâu là Cổ Thần Chi Địa, Đấu Tà phái giữ Đấu Tà Lệnh."'];
 const need2 = q => q.need && (S.r < q.need[0] || (S.r === q.need[0] && S.s < q.need[1])); // a quest that first wants a realm
 function bookAct(n) { const q = Q(); if (n.n !== 'Trưởng lão Tàng Kinh' || !q || q.goal.ev !== 'sach' || !qActive() || qDone()) return null;
   if (need2(q)) return { t: 'F  Nói chuyện · ' + n.n, go: () => toast(`${n.n}: "Sách này cho người đã ${rname(...q.need)}. Về tu thêm đi."`) };
@@ -1237,6 +1238,8 @@ const LV = Object.fromEntries(CX_BEAST.map(b => [b[0], b[2]]));
 const MON = (k, x, y, n) => ({ k, he: kindNh(k), x, y, n: n || BEAST[k].name, lv: LV[k] || 1, max: Math.round(80 * Math.pow(2.1, (LV[k] || 1) - 1)), dead: 0, cd: 0, hp: 1, hit: 0, kx: 0, ice: 0, burn: 0, t: Math.random() * 3, hx: x, hy: y, f: -1, mv: 0 });
 const BOSS_FIXED = ['b_gau', 'b_suong', 'b_xa', 'b_cau', 'b_chu', 'b_ho', 'b_hoathu', 'b_kiem', 'b_thiem', ...BOSSES.filter(b => NH_FIELDS[b[4]]).map(b => b[0])]; // the Trúc Cơ herb kings, Hỏa Thú, the Rừng củi kings but Thương Giao, and the Ngũ Hành kings are always there
 const BOSS_MON = b => { const [key, art, n, lv, , x, y, sc, drops, tier] = b, w = MON(art, x, y, n); w.lv = lv; w.max = bossHp(lvPow(lv), tier); w.boss = { key, sc, drops, tier }; return w; };
+// what chapter III's own file may reach in here (ch3.js)
+C3.api = { MON, BOSS_MON, get W() { return W; }, get S() { return S; }, get hero() { return hero; }, toast: t => toast(t), banner: (t, c) => showBanner(t, c), sheet: (k, x, y, o) => sheet(k, x, y, o), walkable: (x, y) => walkable(x, y), hit: d => heroHit(d), hpMax: () => hpMax(), Q: () => Q(), qActive: () => qActive(), updQuest: () => updQuest(), save: () => save(), leave: () => leaveField() };
 const SURF = [
   // no beast grounds by the village any more; only a few wolves on the river bank west of it, for the first hunt (Ahn 27/12)
   ...BOSSES.filter(b => b[4] === 'village').map(BOSS_MON), // the wolves join when the village is first built (make), once the beast tables are ready
@@ -1300,7 +1303,7 @@ function placeAct() {
   if (W.sect) return sectAct();
   if (W.field) { const F0 = FIELD[W.field]; if (Math.hypot(hero.x - W.T.exit[0], hero.y - W.T.exit[1]) < 50) return { x: W.T.exit[0], y: W.T.exit[1] - 50, t: 'F  Về ' + (F0.from === 'hangnhac' ? 'Hằng Hà Phái' : F0.from ? FIELD[F0.from].n : GEN.includes(W.field) || F0.land ? backName() : 'thôn'), go: leaveField };
     { const sd = SONDAO[W.field]; if (sd && Math.hypot(hero.x - sd[0], hero.y - sd[1]) < 46) return { x: sd[0], y: sd[1] - 74, t: 'F  Sơn đạo · chọn bãi quái', go: openSondao }; }
-    const dr = subDoor(W.field); if (dr) return dr;
+    const c3 = C3.act(W, hero); if (c3) return c3; const dr = subDoor(W.field); if (dr) return dr;
     { const hb = W.T.herbs.find(h => h.t <= 0 && Math.hypot(h.x - hero.x, h.y - hero.y) < 40); if (hb) return { x: hb.x, y: hb.y - 30, t: 'F  Hái ' + ITEM[hb.k][0], go: () => { hb.t = 90; gain(hb.k, 1); } }; }
     const n = W.npc.find(n => Math.hypot(n.x - hero.x, n.y - hero.y) < 40); if (!n) return null; const a = fieldNpcAct(n); return { x: n.x, y: n.y - 84, t: a.t, go: a.go }; }
   { const q = Q(), [lx, ly] = W.T.letter || [0, 0]; if (W.T.letter && q && q.id === 'bia' && S.qtake && !S.items.thutv && Math.hypot(hero.x - lx, hero.y - ly) < 40) return { x: lx, y: ly - 30, t: 'F  Nhặt phong thư', go: () => { gain('thutv', 1); toast('Phong thư cũ buộc dây đỏ, ngoài đề: "Gửi người có duyên". Mang về cho Trưởng thôn.'); save(); } }; }
@@ -1317,7 +1320,7 @@ function placeAct() {
 function interact() { const a = nearAct(); if (a) a.go(); }
 function flyToggle() {
   setTimeout(() => Snd.fly(hero.fly), 0);
-  if (W && W.cave) return toast('Trong hang không bay được.');
+  if (W && W.cave) return toast('Trong hang không bay được.'); if (W && W.dg) return toast('Trong phụ bản không ngự kiếm được.');
   if (!hero.learned) return toast(S.r >= 2 ? 'Chưa học ngự kiếm: gặp Phó chưởng môn của phái (trước tượng lớn).' : 'Chưa học ngự kiếm. Lên Trúc Cơ rồi gặp Phó chưởng môn.'); stopMed();
   if (hero.fly && !walkable(hero.x | 0, hero.y | 0)) return toast('Chỗ này không đáp xuống được.');
   hero.fly = !hero.fly; toast(hero.fly ? 'Ngự kiếm phi hành' : 'Đáp xuống');
@@ -1771,7 +1774,7 @@ function npcAct(n) {
   return { t: `F  Nói chuyện · ${n.n}`, go: () => toast(`${n.n}: "${q && q.to === n.n && S.qtake ? 'Xong việc rồi hẵng quay lại.' : CHAT[n.n] || 'Chào cháu.'}"`) };
 }
 const qTarget = () => {
-  const q = Q(); if (!q) return null; const npc = nm => { const n = W.npc.find(k => k.n === nm); return n ? [n.x, n.y] : null; };
+  const q = Q(); if (!q) return null; { const t = C3.target(q, S, W, fieldId, wayTo); if (t !== undefined) return t; } const npc = nm => { const n = W.npc.find(k => k.n === nm); return n ? [n.x, n.y] : null; };
   { const home = S.sect === 'huyendao' ? 'hdt' : S.sect === 'thiam' ? 'tat' : null, cave = S.sect === 'huyendao' ? 'hdcoc' : 'tacoc';
     if (q.sect && home && fieldId !== home && fieldId !== cave && ((q.from && !S.qtake) || qDone() || (q.where === 'cave' && qActive()))) return vil() && W.T.portal ? W.T.portal : null; // a sect task is given and handed in up the mountain
     if (q.where === 'cave' && home && fieldId === home && qActive() && !qDone()) return FIELD[cave].door;
@@ -2879,7 +2882,7 @@ function openTrade(n) {
   const m = document.getElementById('cult'), toc = n && n.toc, low = S.r < 2 || (S.r === 2 && S.s < 3), lowTxt = `Đồ của phàm tục ta không thu. ${rname(2, 3)} rồi hẵng tới.`;
   if (low && !toc) return toast(`Thương nhân: "${lowTxt}"`);
   const L = low ? [] : Object.keys(C2_SELL).filter(k => S.items[k] > 0);
-  m.innerHTML = `<h3>Thương nhân</h3>${toc ? `<ul><li><img src="${icoOf('hoanphat')}" width="28" height="28" alt=""><span style="flex:1">${ITEM.hoanphat[0]}${S.items.hoanphat > 0 ? ' · có ' + S.items.hoanphat : ''}<br><small>${ITEM.hoanphat[2]}</small></span><button id="buyToc" ${(S.bac || 0) < HAIR_COST ? 'disabled' : ''}>${bacHTML(HAIR_COST)}</button></li></ul>` : ''}${low ? `<p style="margin:0;font-size:13px">${lowTxt}</p><ul></ul>` : `<p style="margin:0;font-size:13px">Mỗi món bán được hoặc linh thạch hạ phẩm, hoặc bạc. Yêu đan, Anh Nguyên Quả, Hóa Thần Lệnh còn dùng để đột phá, bán rồi phải săn lại.</p><ul>${L.map(k => `<li><img src="${icoOf(k)}" width="28" height="28" style="image-rendering:pixelated" alt=""><span style="flex:1">${ITEM[k][0]} · có ${S.items[k]}</span><button data-st="${k}">${stoneHTML(C2_SELL[k])}</button><button data-ba="${k}">${bacHTML(C2_SELL[k] * C2_BAC)}</button></li>`).join('') || '<li><span>Túi không có món nào ta cần.</span></li>'}</ul>`}<div class="row2"><button id="cuX">Đóng</button></div>`;
+  m.innerHTML = `<h3>Thương nhân</h3>${toc ? `<ul><li><img src="${icoOf('hoanphat')}" width="28" height="28" alt=""><span style="flex:1">${ITEM.hoanphat[0]}${S.items.hoanphat > 0 ? ' · có ' + S.items.hoanphat : ''}<br><small>${ITEM.hoanphat[2]}</small></span><button id="buyToc" ${(S.bac || 0) < HAIR_COST ? 'disabled' : ''}>${bacHTML(HAIR_COST)}</button></li></ul>` : ''}${low ? `<p style="margin:0;font-size:13px">${lowTxt}</p><ul></ul>` : `<p style="margin:0;font-size:13px">Mỗi món bán được hoặc linh thạch hạ phẩm, hoặc bạc. Yêu đan, Anh Nguyên Quả, hai loại Lệnh còn dùng để đột phá, bán rồi phải săn lại.</p><ul>${L.map(k => `<li><img src="${icoOf(k)}" width="28" height="28" style="image-rendering:pixelated" alt=""><span style="flex:1">${ITEM[k][0]} · có ${S.items[k]}</span><button data-st="${k}">${stoneHTML(C2_SELL[k])}</button><button data-ba="${k}">${bacHTML(C2_SELL[k] * C2_BAC)}</button></li>`).join('') || '<li><span>Túi không có món nào ta cần.</span></li>'}</ul>`}<div class="row2"><button id="cuX">Đóng</button></div>`;
   const sell = (k, bac) => { if (!(S.items[k] > 0)) return; S.items[k]--; const v = C2_SELL[k]; if (bac) S.bac = (S.bac || 0) + v * C2_BAC; else S.stone += v; toast(`Bán ${ITEM[k][0]} được ${bac ? v * C2_BAC + ' bạc' : v + ' linh thạch hạ phẩm'}.`); qEvent('ban'); renderBag(); save(); openTrade(n); };
   { const b = m.querySelector('#buyToc'); if (b) b.onclick = () => { if ((S.bac || 0) < HAIR_COST) return; S.bac -= HAIR_COST; gain('hoanphat', 1); toast(`Mua ${ITEM.hoanphat[0]}. Mở túi đồ (I), bấm vào bình để đổi tóc.`); renderBag(); save(); openTrade(n); }; }
   m.querySelectorAll('[data-st]').forEach(b => b.onclick = () => sell(b.dataset.st)); m.querySelectorAll('[data-ba]').forEach(b => b.onclick = () => sell(b.dataset.ba, 1));
@@ -3261,6 +3264,7 @@ function step(dt) {
     if (w.ice <= 0 && (w.mv -= dt) <= 0) { w.mv = 2 + Math.random() * 3; const a = Math.random() * 6.28; w.gx = w.hx + Math.cos(a) * 40; w.gy = w.hy + Math.sin(a) * 25; }
     if (w.gx !== undefined && w.ice <= 0) { const dx = w.gx - w.x, dy = w.gy - w.y, d = Math.hypot(dx, dy); if (d > 2) { w.x += dx / d * 26 * dt; w.y += dy / d * 26 * dt; w.f = ISO.dir(W, dx, dy)[0] > 0 ? 1 : -1; w.run = 1; } else w.run = 0; }
   }
+  if (S) C3.step(dt);
   if (S) Coop.step(dt, fieldId && FIELD[fieldId].co ? fieldId : null);
   eshotsStep(dt);
   for (let i = shots.length; i--;) {
@@ -3337,7 +3341,7 @@ function render() {
   if (!ISO.of(W) || pxOn()) return renderView(); const W0 = W, O = [...Cloud.others.values()], eased = O.map(o => [o.x, o.y]);
   ahead = { act: nearAct(), to: qTarget() }; if (ahead.act) { const a = ahead.act, [x, y] = ISO.lift(W, a.x, a.y, 60); ahead.act = { ...a, x, y }; } if (ahead.to) ahead.to = ISO.to(W, ahead.to[0], ahead.to[1]);
   for (const o of O) { const d = o.d, far = Math.hypot(d.x - o.x, d.y - o.y); if (d !== o.seen0) { o.seen0 = d; o.sp0 = Math.max(30, far / .38); } const e = far > .5 ? Math.min(1, o.sp0 * (T - (o.t ?? T)) / far) : 1; o.x += (d.x - o.x) * e; o.y += (d.y - o.y) * e; o.far = far; }
-  try { ISO.frame(W, { hero, trail: hero.trail, feet: [[hero], W.npc, W.mon, W.amb, W === surf ? HERBS : W.T.herbs, ...(W === surf ? [FIELDS, BIRDS] : []), W.T.vats, W.T.trees, O], lift: [...SHEETS, ...floats, ...nums], live, spit: ESHOTS, shots }, V => { W = V; renderView(); }); } finally { W = W0; }
+  try { ISO.frame(W, { hero, trail: hero.trail, feet: [[hero], W.npc, W.mon, W.amb, W === surf ? HERBS : W.T.herbs, ...(W === surf ? [FIELDS, BIRDS] : []), W.T.vats, W.T.trees, W.c3, O], lift: [...SHEETS, ...floats, ...nums], live, spit: ESHOTS, shots }, V => { W = V; renderView(); }); } finally { W = W0; }
   for (const f of later.splice(0)) f();
 }
 function renderView() {
@@ -3374,6 +3378,7 @@ function renderView() {
   const drawP = (who, pose, fr, v, x, y, f) => { const t = LOOK[who] && tallSprite(LOOK[who], pose, fr, v); if (t) tallQ(g, t, Math.round(x - cx), Math.round(y - cy), f, VW, VH); else draw(P_(who, pose, fr, v), x, y, f); }; // everyone tall on the people layer
   for (const h of vil() ? HERBS : W.field ? W.T.herbs : []) if (inView(h.x, h.y)) D.push([h.y, () => g.drawImage(HN[h.t > 0 ? 0 : 1], Math.round(h.x - 9 - cx), Math.round(h.y - 14 - cy))]);
   if (W.sect) sectDraw(D, inView, cx, cy);
+  for (const o of W.c3 || []) if (inView(o.x, o.y)) D.push([o.y, () => o.draw(g, o.x - cx, o.y - cy)]); // chapter III's tablets, stoves, pillars and gates
   if (vil()) for (const f of FIELDS) if (inView(f.x, f.y)) D.push([f.y - 50, W.iso ? () => { g.save(); g.translate(f.x - cx, f.y - cy); g.transform(1, .5, -1, .5, 0, 0); g.drawImage(FS(f.stage), -40, -52); g.restore(); } : () => g.drawImage(FS(f.stage), Math.round(f.x - 40 - cx), Math.round(f.y - 52 - cy))]); // laid on the ground in the slanting view
   if (vil()) for (const b of BIRDS) if (b.fly < 2 && inView(b.x, b.y)) D.push([b.fly ? b.y + 200 : b.y, () => draw(bc[b.fly ? 2 + (((T * 14) | 0) % 2) : ((b.t * 2) | 0) % 3 === 0 ? 1 : 0], b.x, b.y - b.alt, b.f)]);
   for (const n of W.npc) if (inView(n.x, n.y)) D.push([n.y + (W.iso && n.zk || 0), () => { const up = W.iso && n.z || 0; if (up) { g.save(); g.translate(0, -up); } shadow(n.x, n.y, 6); const wk = LOOK[n.who] && LOOK[n.who].wep, nf = n.crowd ? n.f : n.mv ? n.f : n.x > hero.x ? -1 : 1, nv = n.crowd ? 'side' : n.mv ? n.view : n.pose ? n.view || 'front' : 'front', nfr = n.mv ? ((T * 14) | 0) % 12 : 0; drawP(folk(n), ...(n.crowd ? [W.cheer ? 'cheer' : 'stand', ((T * (W.cheer ? 5 : 1.6) + n.x * .37) | 0) % 2, 'side'] : n.mv ? ['walk', ((T * 14) | 0) % 12, n.view] : n.pose ? [n.pose, 0, n.view || 'front'] : ['stand', ((T * 3 + n.x) | 0) % 4, 'front']), n.x, n.y + 2, nf); if (n.fw) holdAt(n.fw, n.x, n.y, nf, nv, 'stand', 0, cx, cy); else if (wk && !isPhu(wk) && !n.pose) holdAt(wk, n.x, n.y, nf, nv, n.mv ? 'walk' : 'stand', nfr, cx, cy, LOOK[folk(n)]); if (n.hoe) { const f = n.mv ? n.f : 1, a = -.9 + Math.abs(Math.sin(T * 3.2 + n.x)) * 1.5; g.save(); g.translate(Math.round(n.x + f * 9 - cx), Math.round(n.y - 22 - cy)); g.scale(f, 1); g.rotate(a); g.drawImage(HOE, -2, -18); g.restore(); } if (up) g.restore(); }]); // a servant swinging a hoe as he works the field
@@ -3546,7 +3551,8 @@ function renderView() {
     if (s.kind === 'sword') { p.glow(s.x, s.y, 14, hex('#ffd060'), .5); p.line(s.x - c * 30, s.y - sn * 30, s.x - c * 12, s.y - sn * 12, hex('#fff0a0'), .6); }
   }
   playFx(p, cx, cy, night);
-  if (!W.cave && !W.pvp) wxDraw(p, hex, cx, cy, VW, VH, night, season);
+  if (!W.cave && !W.pvp && W.field !== 'umieu') wxDraw(p, hex, cx, cy, VW, VH, night, season);
+  c3Sky(p, hex, cx, cy, VW, VH, T, W);
   if (W.T.portal) { const [px, py] = W.T.portal; if (Math.abs(px - cx - VW / 2) < VW && Math.abs(py - cy - VH / 2) < VH) { const gc = hex(GATE_TH[W.T.portalTh || ''].glow); for (let k = 0; k < 12; k++) { const a = T * .9 + k * Math.PI / 6; p.glow(px + Math.cos(a) * 52, py + Math.sin(a) * 28, 3, gc, .55); } p.glow(px, py, 16 + Math.sin(T * 3) * 3, gc, .25); (W.T.portalFire || []).forEach(([dx, dy], i) => p.glow(px + dx, py + dy, 8 + Math.sin(T * 9 + i * 2) * 2, gc, .5 + .15 * Math.sin(T * 13 + i))); } }
   if (hero.weapon && !MUC.on && !hero.fly && !hero.med) { const x = hero.x - hero.f * 19, y = hero.y - hero.alt - 40; p.glow(x, y, 26, hex(hero.wglow), .5); for (let k = 0; k < 5; k++) { const a = (T * .8 + k * .2) % 1; p.dot(x + Math.sin(k * 9 + T) * 7, y + 20 - a * 44, hex(hero.wglow), 1 - a); } }
   // the beasts' eyes glow, brighter in the dark

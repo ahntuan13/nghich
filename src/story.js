@@ -32,7 +32,7 @@ const STORY_Q = {
   c2_ct: 'Bộ xương lớn bằng quả núi, mắt vẫn sáng. Người ta gọi chỗ này là Cổ Thần Chi Địa.',
   c2_ta: 'Hỏa Quốc và Đấu Tà phái đánh nhau mấy trăm năm. Một người đã ngã dưới tay bạn, còn một người.',
   c2_tn: 'Hai phái đều lặng. Túi đồ thì nặng trĩu, Thành Triệu vẫn họp chợ như ngày bạn rời thôn.',
-  c2_nv: 'Nguyên Anh còn ba tầng nữa. Hóa Thần Lệnh đã ở trong tay, chỉ còn đường tu.',
+  c2_nv: 'Nguyên Anh còn ba tầng nữa. Đấu Tà Lệnh đã ở trong tay, chỉ còn đường tu.',
   truc: 'Ngưng Khí mới là bậc đầu. Muốn lên Trúc Cơ phải chịu thiên kiếp: trời không để ai nghịch dễ dàng.',
 };
 const GUIDE = [
