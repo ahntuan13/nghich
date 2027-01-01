@@ -126,7 +126,7 @@ const TQ = [];
 function tallQ(g, c, sx, sy, f, VW, VH, under, o) {
   const hw = o ? Math.ceil(c.foot[0] / TALL_K) + 4 : 24, x0 = Math.max(0, sx - hw), y0 = Math.max(0, sy - (o ? Math.ceil(c.foot[1] / TALL_K) + 6 : 70)), w = Math.min(VW, sx + hw) - x0, h = Math.min(VH, sy + 2) - y0;
   if (MUC.on) { // the fine scene takes the figure at once, in its turn (hd.js)
-    if (w <= 0 || h <= 0) return; const F = c.foot || TALL_FOOT, k = 1 / TALL_K; g.save(); g.translate(sx, sy); if (under) { g.save(); g.scale(k, k); under(g, 0, 0); g.restore(); } if (f < 0) g.scale(-1, 1); if (o) { g.globalAlpha *= o.al; g.rotate(o.rot); g.scale(o.kx, o.ky); } g.scale(k, k); g.drawImage(c, -F[0], -F[1]); g.restore(); return; }
+    if (w <= 0 || h <= 0) return; const F = c.foot || TALL_FOOT, k = 1 / TALL_K; g.save(); g.translate(sx, sy); if (under) { g.save(); g.scale(k, k); under(g, 0, 0); g.restore(); } if (f < 0) g.scale(-1, 1); if (o) { g.globalAlpha *= o.al; g.rotate(o.rot); g.scale(o.kx, o.ky); } g.scale(k, k); if (o && o.rig) o.rig(g, c, F); else g.drawImage(c, -F[0], -F[1]); g.restore(); return; }
   tallWatch(g); if (w > 0 && h > 0) TQ.push({ c, sx, sy, f, x0, y0, w, h, under, o, nofx: !!o || !!(TALL.pz && Math.abs(sx - TALL.pz[0]) < 70 && Math.abs(sy - TALL.pz[1]) < 46) }); // a falling body is drawn turned, so its own lit copy no longer matches; on the teleport circle its glow is light, not something in front
 }
 // listen to the scene canvas once: while figures are waiting, every picture, rectangle and shape drawn may stand in front of one
