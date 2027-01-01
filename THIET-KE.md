@@ -74,3 +74,7 @@ Theo kịch bản `Kich_Ban_Game_Chuong_3_v2` của Ahn, Ahn chốt ngày 1/1/20
 
 - 6 bài miễn phí: Kevin MacLeod (CC BY 4.0) và BiteMe Games (CC0). Cách thay bài ở mục "Nhạc nền" trong ghi chú.
 - Trần bộ nhớ hình (Ahn duyệt 1/1/2027, sau khi card Intel lỗi nhiều): khoảng 200 MB canvas. PR nào đụng tới hình phải đo bộ nhớ trên cùng một vòng đi (thôn, thành, Hằng Hà) và không vượt trần. Không thêm thư viện vẽ mới (Pixi, WebGL mỗi khung hình), không thêm lớp làm mờ.
+
+## Góc nhìn (Ahn chốt 1/1/2027, tối)
+- Quay về góc nhìn thẳng cũ, không nghiêng 45° nữa. Chỉ nâng camera cao lên như Võ Lâm: nhìn rộng hơn, người nhỏ hơn (zoom 1.02 mọi map, trừ võ đài 1.06).
+- Góc nghiêng vẫn còn trong code, chỉ bật khi mở với `?goc=xien` (để thử, không phải bản chính).

@@ -4,7 +4,7 @@
 // A new kind of building needs a line in KIND below, or it stays drawn from the front.
 'use strict';
 const ISO = (() => {
-  const I = { on: !/[?&]goc=thang\b/.test(location.search), cur: null }, views = new WeakMap(), B = BR, mkc = (w, h) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; };
+  const I = { on: /[?&]goc=xien\b/.test(location.search), cur: null } /* Ahn 1/1/2027: back to the straight view, only the camera higher; the slant stays behind ?goc=xien */, views = new WeakMap(), B = BR, mkc = (w, h) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; };
   const P = (x, y, H) => [x - y + H, (x + y) / 2], Q = (X, Y, H) => [Y + (X - H) / 2, Y - (X - H) / 2];
   // is this place seen on the slant? The sects, the town, the arenas and the caves keep the old view until their halls are drawn for it
   I.of = W => !!(I.on && MUC.on && W && !W.iso && !W.pvp); // everywhere but the duelling stone, a picture painted whole for its own view

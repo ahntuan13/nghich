@@ -3316,7 +3316,7 @@ function render() {
 }
 function renderView() {
   TQ.length = 0;
-  setView(W.arena ? 1.06 : W.iso ? 1.02 : W.village ? .84 : .76); // the slanting view sits farther back: people about an eighth of the screen, as in Võ Lâm (Ahn 1/1/2027) // close to the hero, as in Ahn's clips (1/1/2027)
+  setView(W.arena ? 1.06 : 1.02); // the camera higher, people small, as in Võ Lâm, the map kept straight (Ahn 1/1/2027: không nghiêng, chỉ chỉnh góc cao lên) // the slanting view sits farther back: people about an eighth of the screen, as in Võ Lâm (Ahn 1/1/2027) // close to the hero, as in Ahn's clips (1/1/2027)
   const hd = MUC.on, HK = Math.min(sndSet.lite ? 1.5 : HD.K, Math.max(1, Math.min(2240, cv.clientWidth * (devicePixelRatio || 1)) / VW)); // never past 2240 across: a 4K screen would fill four times as much each frame // how much finer than the scene it is drawn (hd.js)
   g = hd ? HD.begin(VW, VH, HK) : sceneG; { const w = Math.round(VW * (hd ? HK : 1)), h = Math.round(VH * (hd ? HK : 1)); if (fxCv.width !== w) { fxCv.width = w; fxCv.height = h; } fxg.setTransform(w / VW, 0, 0, h / VH, 0, 0); fxg.clearRect(0, 0, VW, VH); }
   let [tint, night] = W.pvp ? [[1, 1, 1], 0] : sky(hour); /* the duelling stone hangs in a night of its own, already painted */ const sh = shake > 0 ? 3 : 0, cx = Math.round(cam.x + (Math.random() - .5) * sh * 2), cy = Math.round(cam.y + (Math.random() - .5) * sh * 2);
