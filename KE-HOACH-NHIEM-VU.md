@@ -1,4 +1,4 @@
-# Kế hoạch hệ thống nhiệm vụ (đợt 1 và 2 đã lên main; đợt 4 mới làm Kết Đan, Nguyên Anh; đợt 3, 5 chờ duyệt)
+# Kế hoạch hệ thống nhiệm vụ (đợt 1 và 2 đã lên main; đợt 4 đã làm Kết Đan tới Anh Biến; đợt 3, 5 chờ duyệt)
 
 Soạn ngày 2/1/2027. Toàn bộ phần đề xuất là **Claude tự đề xuất, Ahn chưa xác nhận**.
 
@@ -50,7 +50,8 @@ Nguồn tìm trên mạng chỉ rõ cho Thiên Long ([sư môn](https://news.171
 - Tới nơi phá cấm chế (đạp trận kỳ đúng thứ tự, chất liệu Tiên Nghịch), ra ngẫu nhiên: động phủ cổ tu, tà tu mai phục, tàn hồn truyền công.
 
 ### Đợt 4: Cốt truyện phụ mỗi cảnh giới (lớn, nhiều chữ)
-- **Đã lên main (2/1/2027):** Kết Đan (Đan phương cổ) và Nguyên Anh (Hóa Phàm), xem `src/phutuyen.js`. Còn Trúc Cơ, Hóa Thần trở lên.
+- **Đã lên main (2/1/2027):** Kết Đan (Đan phương cổ) và Nguyên Anh (Hóa Phàm), xem `src/phutuyen.js`. Còn Trúc Cơ.
+- **Đã lên main (2/1/2027):** Hóa Thần (Nhân quả) và Anh Biến (Mộng trung đạo), xem `src/phutuyen2.js`.
 - Mỗi cảnh 5–8 nhiệm vụ phụ, ưu tiên Trúc Cơ (đang có 2).
 - Chủ đề kiểu Tiên Nghịch, viết cốt mới: Hóa Phàm (sống đời người thường trong thôn để ngộ), ý cảnh, cấm chế, chiến trường ngoại vực.
 

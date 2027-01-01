@@ -76,8 +76,10 @@ Theo kịch bản `Kich_Ban_Game_Chuong_3_v2` của Ahn, Ahn chốt ngày 1/1/20
 ## Phụ tuyến (đã lên main, **Claude tự viết, Ahn chưa xác nhận**)
 
 - Kết Đan: **Đan phương cổ** (đường tu cẩn trọng, bạn đường phản trắc, động phủ cổ tu). Nguyên Anh: **Hóa Phàm** (sống như người phàm để ngộ, rồi đấu tâm ma). Mỗi mạch làm một lần.
+- Hóa Thần: **Nhân quả** (em gái của Tề Vân tìm tới; kẻ giật dây là đồ đệ của Khô Mộc). Anh Biến: **Mộng trung đạo** (giấc mộng nơi không ai phải chết; chân và giả).
+- Bốn mạch là một chuỗi: Nhân quả mở khi xong hai mạch đầu, Mộng trung đạo mở sau Nhân quả. Lựa chọn cũ đổi người gặp và lời nói về sau (đan cho ai, thật hay dối, giết hay tha); không đổi thưởng, trừ mạch Đan phương cổ.
 - Không chép cốt truyện, tên người hay vật của truyện nào. Không thêm vật phẩm mới, không phụ kiện, không cường hóa, không danh vọng.
-- Số thưởng ở `PP_STEP`, `PP_END` trong `src/phutuyen.js`: cả mạch khoảng 32% thanh tu vi và 23% linh thạch đột phá của một bậc Trung Kỳ, nhận một lần.
+- Số thưởng ở `PP_STEP`, `PP_END` trong `src/phutuyen.js`, nhận một lần mỗi mạch, tính theo một bậc Trung Kỳ: Đan phương cổ 32% thanh tu vi và 23% linh thạch đột phá, Hóa Phàm 28% và 20%, Nhân quả 36% và 26%, Mộng trung đạo 40% và 29%.
 
 ## Online
 

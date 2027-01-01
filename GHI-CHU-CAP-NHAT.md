@@ -10,6 +10,13 @@
 - **Sửa lỗi tìm đường có sẵn** (`src/path.js`, `src/index.html`): tự đi từ Sơn đạo xuống Động Hỏa Thú có thể kẹt ở góc đá trong Hẻm núi đông rồi đứng mãi. Nay ô xuất phát ưu tiên ô đi thẳng tới được, và nhân vật đứng đúng điểm ngoặt rồi mới rẽ. Thử 200 đường ngẫu nhiên giống nhau trên 5 bản đồ: bản cũ hỏng 3, bản mới không hỏng.
 - Đã thử bằng script trên máy: chạy trọn cả hai mạch, 7 loại việc ngày sau khi tách code, màn hình 1280×720 và 812×375. Chưa chơi tay, chưa thử chơi nhóm, chưa thử trên điện thoại thật. Độ khó hai trận đấu chưa đo với đồ thật của người chơi.
 
+## Phụ tuyến Hóa Thần và Anh Biến, 2/1/2027 (đã lên main)
+- File mới: `src/phutuyen2.js` (nạp sau `phutuyen.js`): **Nhân quả** (`nq`, Hóa Thần, 14 bước) và **Mộng trung đạo** (`mong`, Anh Biến, 16 bước). Cốt, người và lời thoại Claude tự viết, Ahn chưa xác nhận.
+- Thêm vào máy chạy (`src/phutuyen.js`): `need` (mạch phải xong trước), `on` / `by` (đổi người gặp, trùm, lời nói theo lựa chọn cũ), `key` (lưu lựa chọn riêng từng chỗ), bước `escort` (hộ tống, người đi chỉ bước khi mình ở cạnh, quái chặn ở 30% và 65%), `loot` (quái rơi đồ nhiệm vụ), `clues` (vật nhặt lên có lời), `dream` (phủ màu `#ppDream`), `mark` (vẽ con suối ở đích).
+- Lưu thêm `ke`, `mac` (mạch `nq`) và `di` (mạch `mong`) trong `S.nv.pp.arcs`.
+- **Sửa khi thử:** bước hộ tống không bắt đầu được vì câu chào đè nút "Lên đường"; bước ngồi cho bấm `F` ở chỗ bị tính là ngoài vòng nên đứng dậy ngay (giờ vòng ngồi là vòng tròn).
+- Đã thử bằng script trên máy: chạy trọn cả hai mạch một nhánh lựa chọn; các nhánh còn lại chỉ kiểm dữ liệu (đủ người, đủ lời, đủ trùm); nạp lại giữa đoạn hộ tống giữ đúng tiến độ. Trùm đấu bằng vũ khí thử `g_lien`: Mạc Cửu khoảng 23 giây, Mộng Chủ khoảng 1 phút. Người giao việc chơi thử thấy ổn trước khi đẩy. Chưa thử chơi nhóm, chưa thử điện thoại thật, chưa cân độ khó với đồ thật.
+
 ## Truy Sát Lệnh và Cơ duyên (đợt 2 của KE-HOACH-NHIEM-VU.md), 2/1/2027 (đã lên main)
 - File mới: `src/truysat.js` và `src/coduyen.js`, nạp ngay sau `nhiemvu.js`. Cả hai mở từ Trúc Cơ. **Mọi con số bên dưới do Claude chọn, Ahn chưa xác nhận.**
 - Truy sát (thẻ mới trong sổ `J`): mỗi ngày 3 mục tiêu (2 tà tu, 1 yêu vương), mỗi tuần 1 đại mục tiêu mang 2 tính chất. Chúng đứng ở bãi cao nhất người vào được, không tự đánh; bấm chuột hoặc `F` để khiêu chiến. Tính chất: Phân thân (còn nửa máu gọi 2 bóng), Hút máu (mỗi đòn áp sát hồi 0,4% máu), Độn thổ (7 giây trồi lên sát người).

@@ -1,4 +1,5 @@
-// Phụ tuyến: a side story for Kết Đan and one for Nguyên Anh, walked step by step beside the main quest (KE-HOACH-NHIEM-VU.md, đợt 4).
+// Phụ tuyến: side stories walked step by step beside the main quest (KE-HOACH-NHIEM-VU.md, đợt 4). The engine, with the stories of
+// Kết Đan and Nguyên Anh; those of Hóa Thần and Anh Biến are in phutuyen2.js.
 // The stories, people and words are this game's own: the mood of xianxia novels (a cautious cultivator and a scheming one;
 // living as a mortal to grasp what power cannot teach), no plot or line taken from any book. Names and numbers are Claude's, not yet confirmed by Ahn.
 // A save holds its place in a story by step number: add new steps only at the end of a story.
@@ -6,6 +7,7 @@
 
 const PP_STEP = [.04, .03], PP_END = [.12, .08]; // share of the tu vi bar and of the breakthrough stones of the story's realm (Trung Kỳ), once each
 const PP_DUEL = .5; // a duel of the story has this share of an ordinary boss's health: a fight, not a wall
+const PP_WALK = 48; // how fast one who is escorted walks
 const PP_RING = 110, PP_NEAR = 72; // PP_NEAR no smaller than where the guidance stops (nvFollow, 70)
 
 const PP_NPC = {
@@ -13,12 +15,14 @@ const PP_NPC = {
   mo: { n: 'Thủ Mộ lão nhân', who: 'monk' }, ba: { n: 'Bà cụ Trần', who: 'balao' }, linh: { n: 'Lão lính què', who: 'hunter' },
 };
 // those who can be fought, drawn as the arena masters are
-for (const [k, look, n] of [['pp_te', 'phuclang', 'Tề Vân'], ['pp_sat', 'cm_ta', 'Sát Niệm']]) { BEAST[k] = { w: 36, h: 64, sh: 10, label: 70, name: n, eyes: [] }; B4[k] = f => duelSprite(look, f); }
+const ppFoe = (k, look, n) => { BEAST[k] = { w: 36, h: 64, sh: 10, label: 70, name: n, eyes: [] }; B4[k] = f => duelSprite(look, f); };
+ppFoe('pp_te', 'phuclang', 'Tề Vân'); ppFoe('pp_sat', 'cm_ta', 'Sát Niệm');
 
 const PP_KHO = [770, 1030], PP_HOAQUOC = [780, 1180], PP_MO = [860, 1300], PP_BA = [1270, 730];
 const PP_CUI = [[-70, -10], [10, -75], [90, -30], [-70, -130], [-150, -70]]; // round her house, clear of the treetops to the south
 
-// k: talk, kill, gather, guard, seal, duel, sit. g: a field; at: a town ('thon', 'thanh', 'hoaquoc')
+// k: talk, kill, loot, gather, escort, guard, seal, duel, sit. g: a field; at: a town ('thon', 'thanh', 'hoaquoc')
+// on: [story, choice] picks which of by / npc / foe is used; key: where this step's own choice is kept (else 'flag'); need: stories to finish first
 const PP_ARCS = [
   { id: 'dan', r: 3, n: 'Đan phương cổ', intro: 'Nửa tờ đan phương, một người bạn đường không nên tin, một động phủ đã khóa nghìn năm.', steps: [
     { k: 'talk', at: 'thanh', npc: 'kho', spot: PP_KHO, goal: 'Gặp Khô Mộc lão nhân ở Thành Triệu Quốc', btn: 'Vãn bối đi ngay', lines: [
@@ -106,18 +110,26 @@ const PP = { set: null, engage: false, talking: false, sig: '' };
 
 Object.assign(C3_DRAW, {
   ppRing: (o, g, x, y, t) => { g.save(); g.setLineDash([9, 8]); g.lineDashOffset = -t * 14; g.lineWidth = 2; g.strokeStyle = o.on() ? 'rgba(150,235,255,.9)' : 'rgba(240,210,130,.7)'; g.beginPath(); g.ellipse(x, y, PP_RING, PP_RING * .6, 0, 0, 7); g.stroke(); g.restore(); c3Glow(g, x, y - 8, 40, 'rgba(190,225,255,.35)'); },
+  ppClue: (o, g, x, y, t) => { c3Glow(g, x, y - 10, 26 + Math.sin(t * 3) * 3, 'rgba(200,230,255,.55)'); c3Box(g, x - 11, y - 10, 22, 12, '#e8d8ac'); c3Box(g, x - 14, y - 12, 5, 16, '#8a5a34'); c3Box(g, x + 9, y - 12, 5, 16, '#8a5a34'); g.fillStyle = '#6a4a30'; g.fillRect(x - 6, y - 7, 12, 1.5); g.fillRect(x - 6, y - 3, 9, 1.5); },
+  ppSpring: (o, g, x, y, t) => { g.save(); const pool = (rx, ry, c) => { g.beginPath(); g.ellipse(x, y + 6, rx, ry, 0, 0, 7); g.fillStyle = c; g.fill(); }; pool(62, 34, '#6a7480'); pool(55, 29, '#4f86a0'); pool(38, 19, '#79b4c8'); g.strokeStyle = 'rgba(230,250,255,.7)'; g.lineWidth = 1.5; for (let i = 0; i < 2; i++) { const k = (t * .45 + i / 2) % 1; g.globalAlpha = 1 - k; g.beginPath(); g.ellipse(x, y + 6, 8 + 40 * k, 4 + 20 * k, 0, 0, 7); g.stroke(); } g.restore(); for (let i = 0; i < 3; i++) c3Glow(g, x - 30 + i * 30, y - 8 - (t * 14 + i * 13) % 34, 14, 'rgba(220,245,255,.35)'); },
   ppWood: (o, g, x, y) => { c3Glow(g, x, y - 10, 22, 'rgba(255,215,140,.45)'); for (const [dx, dy] of [[-4, -4], [4, -6], [0, -12]]) { c3Box(g, x - 13 + dx, y + dy - 3, 24, 6, '#7a5434'); g.beginPath(); g.arc(x + 11 + dx, y + dy, 3, 0, 7); g.fillStyle = '#c8a070'; g.fill(); c3Ink(g, 1); } },
 });
 
 // ---------- where one stands in a story ----------
 function ppState() { const N = nvState(); return N.pp || (N.pp = { cur: null, arcs: {} }); }
 const ppSt = arc => { const P = ppState(); return P.arcs[arc.id] || (P.arcs[arc.id] = { i: 0, got: 0 }); };
-const ppOpen = () => PP_ARCS.filter(a => NV.api.S.r >= a.r && ppSt(a).i < a.steps.length);
+const ppArc = id => PP_ARCS.find(a => a.id === id);
+const ppDone = id => ppSt(ppArc(id)).i >= ppArc(id).steps.length;
+const ppReady = a => NV.api.S.r >= a.r && (a.need || []).every(ppDone);
+const ppOpen = () => PP_ARCS.filter(a => ppReady(a) && ppSt(a).i < a.steps.length);
+// one of several by an earlier choice: on is [story, where the choice is kept]
+const ppBy = (map, arc, p) => { const [id, key] = p.on || [arc.id, 'flag']; return map[(ppState().arcs[id] || {})[key]] || Object.values(map)[0]; };
+const ppOne = (v, arc, p) => v && typeof v === 'object' ? ppBy(v, arc, p) : v;
 function ppCur() { const open = ppOpen(); return open.find(a => a.id === ppState().cur) || open[0] || null; }
 const ppStep = arc => arc.steps[ppSt(arc).i];
 function ppGoal(arc) {
   const st = ppSt(arc), p = arc.steps[st.i]; if (!p) return '';
-  return p.goal + (p.n ? ` (${Math.min(st.got | 0, p.n)}/${p.n})` : p.secs ? ` (${Math.min(Math.floor(st.got || 0), p.secs)}/${p.secs} giây)` : '');
+  return p.goal + (p.n ? ` (${Math.min(st.got | 0, p.n)}/${p.n})` : p.secs ? ` (${Math.min(Math.floor(st.got || 0), p.secs)}/${p.secs} giây)` : p.k === 'escort' ? ` (${Math.floor(st.got || 0)}%)` : '');
 }
 // is this the map the step happens on
 const ppHere = p => { const M = NV.api.W; return p.at === 'thon' ? !M.field && !M.sect && !M.cave : M.field === (p.at || p.g); };
@@ -147,35 +159,53 @@ function ppSpot(M, sp) {
   const homes = M.mon.filter(o => !o.boss && !o.duel && !o.nv), h = homes.length ? homes[sp === 'mid' ? homes.length >> 1 : 0] : { hx: NV.api.hero.x, hy: NV.api.hero.y };
   return c3Free(M, h.hx + 50, h.hy + 40);
 }
+// the way an escorted one walks, and where they are after a share t of it
+function ppRoute(M, from, to) {
+  const path = [from, ...(findPath(M.block, M.w, M.h, from[0], from[1], to[0], to[1]) || [to])];
+  return { path, len: path.reduce((s, p, i) => i ? s + Math.hypot(p[0] - path[i - 1][0], p[1] - path[i - 1][1]) : 0, 0) || 1 };
+}
+function ppAlong(R, t) {
+  let left = R.len * Math.min(1, t);
+  for (let i = 1; i < R.path.length; i++) {
+    const [ax, ay] = R.path[i - 1], [bx, by] = R.path[i], d = Math.hypot(bx - ax, by - ay);
+    if (left <= d && d > 0) return [ax + (bx - ax) * left / d, ay + (by - ay) * left / d, bx - ax, by - ay];
+    left -= d;
+  }
+  return [...R.path[R.path.length - 1], 0, 1];
+}
 function ppClear() {
   const T = PP.set; if (!T) return; PP.set = null; if (T.sub) nvDrop(T.sub); nvDrop(T);
   T.M.npc = T.M.npc.filter(n => !T.npcs.includes(n));
 }
 function ppBuild(arc, p) {
   const A = NV.api, M = A.W, st = ppSt(arc), T = PP.set = { M, st, key: arc.id + ':' + st.i, things: [], mons: [], labels: [], npcs: [] };
-  if (p.npc) { const who = PP_NPC[p.npc], [x, y] = ppSpot(M, p.spot); T.npc = { n: who.n, who: who.who, x, y, q: p.k === 'gather' ? 0 : 1, line: p.idle || '...', pose: p.k === 'guard' || p.npc === 'ba' && p.k === 'sit' ? 'sit' : undefined }; M.npc.push(T.npc); T.npcs.push(T.npc); }
+  if (p.npc) { const who = PP_NPC[ppOne(p.npc, arc, p)], [x, y] = ppSpot(M, p.spot || p.from); T.npc = { n: who.n, who: who.who, x, y, q: p.k === 'gather' ? 0 : 1, line: p.idle || '...', pose: p.pose || (p.k === 'guard' || p.npc === 'ba' && p.k === 'sit' ? 'sit' : undefined) }; M.npc.push(T.npc); T.npcs.push(T.npc); }
+  if (p.mark) { const [x, y] = ppSpot(M, p.to || p.spot); nvAdd(T, x, y - 30, p.mark, {}); } // what the place is known by, drawn behind whoever is there
+  if (p.k === 'escort') {
+    T.route = ppRoute(M, ppSpot(M, p.from), ppSpot(M, p.to)); [T.npc.x, T.npc.y] = ppAlong(T.route, (st.got || 0) / 100); T.wave = st.got >= 65 ? 2 : st.got >= 30 ? 1 : 0;
+  }
   if (p.k === 'gather') {
-    const wood = p.thing === 'Bó củi', around = wood ? PP_CUI.map(([dx, dy]) => c3Free(M, p.spot[0] + dx, p.spot[1] + dy)) : null;
-    T.task = { k: 'linh', id: 1, need: p.n, spots: around, kind: wood ? 'ppWood' : 'nvHerb', label: p.thing, actText: `F  ${wood ? 'Nhặt' : 'Hái'} ${p.thing.toLowerCase()}`, get got() { return st.got | 0; }, set got(v) { st.got = v; } };
+    const wood = p.thing === 'Bó củi', around = p.spot ? PP_CUI.map(([dx, dy]) => c3Free(M, p.spot[0] + dx, p.spot[1] + dy)) : null;
+    T.task = { k: 'linh', id: 1, need: p.n, spots: around, kind: wood ? 'ppWood' : p.clues ? 'ppClue' : 'nvHerb', label: p.thing, actText: `F  ${wood ? 'Nhặt' : p.clues ? 'Xem' : 'Hái'} ${p.thing.toLowerCase()}`, get got() { return st.got | 0; }, set got(v) { st.got = v; if (p.clues && v > 0) A.say(p.thing, p.clues[v - 1]); } };
     T.sub = nvBuild(M, T.task, () => ppAdvance(arc));
   }
   if (p.k === 'seal') { T.task = { k: 'tran', id: 1, got: 0, spot: ppSpot(M, p.spot) }; T.sub = nvBuild(M, T.task, () => ppAdvance(arc)); }
   if (p.k === 'guard' || p.k === 'sit') {
     const [x, y] = T.npc ? [T.npc.x, T.npc.y] : ppSpot(M, p.spot); T.at = { x, y };
-    T.inside = () => Math.hypot(A.hero.x - x, (A.hero.y - y) / .6) < PP_RING;
+    T.inside = () => Math.hypot(A.hero.x - x, (A.hero.y - y) / (p.k === 'sit' ? 1 : .6)) < PP_RING; // sitting is offered within PP_NEAR all round, so all of that counts
     nvAdd(T, x, y, 'ppRing', { on: () => T.live && T.inside() }); T.wave = 0;
   }
   if (p.k === 'duel') {
-    const lv = A.FIELD[M.field].lv, [x, y] = ppSpot(M, p.spot), w = T.foe = A.BOSS_MON(['pp', p.foe, BEAST[p.foe].name, lv, M.field, x, y, 1.15, [], p.tier]);
+    const lv = A.FIELD[M.field].lv, [x, y] = ppSpot(M, p.spot), foe = ppOne(p.foe, arc, p), w = T.foe = A.BOSS_MON(['pp', foe, BEAST[foe].name, lv, M.field, x, y, 1.15, [], p.tier]);
     Object.assign(w, { nv: 'pp', max: Math.round(w.max * PP_DUEL) }); Object.assign(w.boss, { bite: 1.3, once: 1, back: 1e9 }); M.mon.push(w); T.mons.push(w);
-    if (PP.engage) { PP.engage = false; Object.assign(w, { aggro: 1, provoked: 1 }); A.pick(w); A.banner(BEAST[p.foe].name + ' ra tay!', '#ff9a7a'); }
+    if (PP.engage) { PP.engage = false; Object.assign(w, { aggro: 1, provoked: 1 }); A.pick(w); A.banner(BEAST[foe].name + ' ra tay!', '#ff9a7a'); }
   }
 }
 
 // ---------- talking ----------
 function ppTalk(arc, n) {
   const A = NV.api, S = A.S, p = ppStep(arc), key = PP.set && PP.set.key, m = document.getElementById('cult');
-  let lines = p.by ? p.by[ppSt(arc).flag] || p.by.cuu : p.lines, k = 0, chosen = false; PP.talking = true;
+  let lines = p.by ? ppBy(p.by, arc, p) : p.lines, k = 0, chosen = false; PP.talking = true;
   const close = () => { m.hidden = true; PP.talking = false; };
   const show = () => {
     const [who, text] = lines[k], me = who === 'ta'; m.innerHTML = '';
@@ -188,7 +218,7 @@ function ppTalk(arc, n) {
     const foot = add('div'); foot.className = 'row2';
     const button = (label, go) => { add('button', label, foot).onclick = go; };
     if (k < lines.length - 1) button('Tiếp', () => { k++; show(); });
-    else if (p.choose && !chosen) for (const [label, v] of p.choose) button(label, () => { chosen = true; ppSt(arc).flag = v; lines = p.after[v]; k = 0; show(); });
+    else if (p.choose && !chosen) for (const [label, v] of p.choose) button(label, () => { chosen = true; ppSt(arc)[p.key || 'flag'] = v; lines = p.after[v]; k = 0; show(); });
     else button(p.btn || 'Được', () => { close(); if (!PP.set || PP.set.key !== key) return; PP.engage = !!p.engage; ppAdvance(arc); });
     button('Để sau', close);
     m.hidden = false;
@@ -203,6 +233,7 @@ PP.step = dt => {
   if (PP.set && (PP.set.M !== A.W || !p || PP.set.st !== ppSt(arc) || PP.set.key !== arc.id + ':' + ppSt(arc).i)) ppClear(); // st: another character's save
   if (PP.talking && document.getElementById('cult').hidden) PP.talking = false;
   ppHud(arc);
+  document.getElementById('ppDream').hidden = !(p && p.dream && ppHere(p));
   if (!p) return;
   const st = ppSt(arc); if (!st.told) { st.told = 1; A.toast(`Phụ tuyến mới: ${arc.n}. Bấm bảng ở góc trái hoặc mở sổ (J).`); A.save(); }
   if (!PP.set && ppHere(p)) ppBuild(arc, p);
@@ -214,13 +245,25 @@ PP.step = dt => {
     if (T.wave === 0 || (T.wave === 1 && st.got > p.secs * .5)) { T.wave++; const kin = nvRaise(T.M, T.at.x, T.at.y, 3); for (const o of kin) o.nv = 'pp'; T.mons.push(...kin); A.banner('Yêu thú kéo tới!', '#ff9a7a'); }
     if (st.got >= p.secs) ppAdvance(arc);
   }
+  if (p.k === 'escort' && T.live) {
+    const n = T.npc, near = Math.hypot(A.hero.x - n.x, A.hero.y - n.y) < 130; // they only walk with someone at their side
+    n.mv = near ? 1 : 0;
+    if (near) {
+      st.got = Math.min(100, (st.got || 0) + 100 * PP_WALK * dt / T.route.len);
+      const [x, y, dx, dy] = ppAlong(T.route, st.got / 100), [sx, sy] = ISO.dir(T.M, dx, dy); n.x = x; n.y = y;
+      if (Math.abs(sx) > .2 * Math.hypot(sx, sy)) n.f = sx > 0 ? 1 : -1; n.view = Math.abs(sx) >= Math.abs(sy) * .8 ? 'side' : sy < 0 ? 'back' : 'front';
+    }
+    if (T.wave < 2 && st.got >= [30, 65][T.wave]) { T.wave++; const kin = nvRaise(T.M, n.x, n.y, 3); for (const o of kin) o.nv = 'pp'; T.mons.push(...kin); A.banner('Yêu thú chặn đường!', '#ff9a7a'); A.save(); }
+    if (st.got >= 100) ppAdvance(arc);
+  }
   if (p.k === 'sit' && T.live) {
     if (!A.hero.med || !T.inside()) { T.live = 0; A.toast('Đã đứng dậy. Ngồi lại để tiếp.'); A.save(); }
     else { st.got = (st.got || 0) + dt; if (st.got >= p.secs) { A.hero.med = 0; ppAdvance(arc); } }
   }
 };
 PP.killed = w => {
-  const A = NV.api, arc = ppCur(), p = arc && ppStep(arc); if (!p || p.k !== 'kill' || A.W.field !== p.g || w.duel || w.boss) return;
+  const A = NV.api, arc = ppCur(), p = arc && ppStep(arc); if (!p || (p.k !== 'kill' && p.k !== 'loot') || A.W.field !== p.g || w.duel || w.boss) return;
+  if (p.k === 'loot') { if ((p.mob && w.k !== p.mob) || Math.random() >= p.chance) return; A.float(w.x, w.y - 64, '+1 ' + p.thing, '#ffd860'); }
   const st = ppSt(arc); if (++st.got >= p.n) ppAdvance(arc);
 };
 PP.down = w => { const T = PP.set; if (!T || T.foe !== w) return false; const arc = ppCur(); if (arc) ppAdvance(arc); return true; };
@@ -233,9 +276,10 @@ PP.act = () => {
   if (T.foe && !T.foe.dead && !T.foe.picked && Math.hypot(T.foe.x - h.x, T.foe.y - h.y) < 80) return at(T.foe, 'F  Khiêu chiến · ' + T.foe.n, () => A.pick(T.foe));
   const o = T.npc || T.at; if (!o || Math.hypot(o.x - h.x, o.y - h.y) > PP_NEAR) return null;
   if (p.k === 'talk') return at(o, 'F  Nói chuyện · ' + o.n, () => ppTalk(arc, o));
-  if (p.idle) return at(o, 'F  Nói chuyện · ' + o.n, () => A.say(o.n, p.idle));
+  if (p.k === 'escort' && !T.live) return at(o, 'F  Lên đường · ' + o.n, () => { T.live = 1; A.toast('Đi sát bên. Người được hộ tống chỉ bước khi có ngươi ở cạnh.'); });
   if (p.k === 'guard' && !T.live) return at(o, 'F  Hộ pháp · ' + o.n, () => { T.live = 1; A.toast('Đứng trong vòng sáng, đừng để yêu thú tới gần.'); });
   if (p.k === 'sit' && !T.live) return at(o, 'F  ' + p.act, () => { A.stopAuto(); h.med = 1; h.tx = h.path = null; T.live = 1; });
+  if (p.idle) return at(o, 'F  Nói chuyện · ' + o.n, () => A.say(o.n, p.idle));
   return null;
 };
 // no blow lands on one who is sitting to understand, or reading what someone says
@@ -245,12 +289,13 @@ PP.shelter = () => { const T = PP.set; return !!(T && T.M === NV.api.W && (PP.ta
 PP.go = () => {
   const arc = ppCur(); if (!arc) return; const p = ppStep(arc), A = NV.api;
   const near = list => list.sort((a, b) => Math.hypot(a.x - A.hero.x, a.y - A.hero.y) - Math.hypot(b.x - A.hero.x, b.y - A.hero.y))[0];
-  const find = () => { const T = PP.set; if (p.k === 'kill') return near(A.W.mon.filter(o => !o.dead && !o.boss && !o.duel && !o.nv));
+  const find = () => { const T = PP.set; if (p.k === 'kill' || p.k === 'loot') return near(A.W.mon.filter(o => !o.dead && !o.boss && !o.duel && !o.nv && (!p.mob || o.k === p.mob)));
     if (!T) return null; if (p.k === 'gather') return near(T.sub.things.slice()); if (p.k === 'seal') return T.sub.eye; return T.foe || T.npc || T.at; };
   NV.goDest(p.at ? { at: p.at, find } : { g: p.g, find, close: p.k === 'gather' || p.k === 'seal' });
 };
 function ppHud(arc) {
   const box = document.getElementById('ppBox'), sig = arc ? arc.id + ppGoal(arc) : '';
+  if (!arc) document.getElementById('ppDream').hidden = true; // the tint goes with the story (a closed menu, another character)
   if (sig === PP.sig) return; PP.sig = sig; box.hidden = !arc; if (!arc) return;
   box.querySelector('b').textContent = `Phụ tuyến · ${arc.n}`; box.querySelector('i').textContent = ppGoal(arc);
 }
@@ -258,6 +303,7 @@ PP.page = (line, row, close) => {
   const S = NV.api.S, cur = ppCur();
   for (const arc of PP_ARCS) {
     if (S.r < arc.r) { line(`Mạch “${arc.n}” mở khi đạt ${RLM[arc.r]}.`); continue; }
+    if (!(arc.need || []).every(ppDone)) { line(`Mạch “${arc.n}” mở sau khi đi hết: ${arc.need.filter(id => !ppDone(id)).map(id => '“' + ppArc(id).n + '”').join(', ')}.`, 'margin-top:12px'); continue; }
     const st = ppSt(arc), done = st.i >= arc.steps.length;
     line(arc.intro, 'opacity:.75;margin-top:12px');
     row(done ? `${arc.n} ✓` : `${arc.n} · bước ${st.i + 1}/${arc.steps.length}${arc === cur ? ' (đang theo)' : ''}`, done ? 'Đã đi hết mạch này.' : ppGoal(arc), done ? null : 'Đi tới', true,

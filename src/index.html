@@ -346,6 +346,8 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 .hud,.quest,#banner,#frame .modal,#ptHud,.tut,#miniBox,#log,#talk,#bossBar,.skillbar,.acts,#toast{zoom:var(--z,1)}
 /* the main quest and the task of the day, one under the other (nhiemvu.js) */
 .qcol{position:absolute;top:186px;left:14px;width:256px;display:flex;flex-direction:column;gap:6px;zoom:var(--z,1);pointer-events:none}.qcol .quest{position:static;width:100%;zoom:1;pointer-events:auto}#nvBox[hidden],#ppBox[hidden],.creating .qcol{display:none}
+/* the tint of a dream (phutuyen2.js): a still layer over the world, under the boxes */
+#ppDream{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,214,150,.10) 30%,rgba(170,120,200,.34) 100%)}#ppDream[hidden],.creating #ppDream{display:none}
 /* a low screen has no room for three full boxes above the messages: with a side story showing, each keeps a line or two */
 @media (max-height:640px){.qcol:has(#ppBox:not([hidden])) .quest i{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}.qcol:has(#ppBox:not([hidden])) #questBox i{-webkit-line-clamp:2}.qcol:has(#ppBox:not([hidden])) #ppBox i{-webkit-line-clamp:2}}
 </style>
@@ -384,6 +386,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
       <div class="bar tvb"><em>Tu vi</em><i id="tvI" style="width:0%"></i><span id="tvT">0/60</span></div>
       <div class="tags" id="tags"></div>
       <div class="cur"><span id="stoneT">◆ 10</span><span id="bacT"></span><span id="congT"></span></div></div></div>
+  <div id="ppDream" hidden></div>
   <div class="qcol"><button class="quest" id="questBox" title="Bấm để tự đi tới chỗ làm"><b>Nhiệm vụ chính</b><span id="qT"></span><i id="qD"></i></button>
   <button class="quest" id="nvBox" title="Bấm để tự đi tới chỗ làm việc ngày (J: sổ nhiệm vụ)" hidden><b></b><i></i></button>
   <button class="quest" id="ppBox" title="Bấm để tự đi tới chỗ làm phụ tuyến (J: sổ nhiệm vụ)" hidden><b></b><i></i></button></div>
@@ -506,6 +509,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 <script src="truysat.js"></script>
 <script src="coduyen.js"></script>
 <script src="phutuyen.js"></script>
+<script src="phutuyen2.js"></script>
 <script src="wskill.js"></script>
 <script src="scale.js"></script>
 <script src="path.js"></script>
