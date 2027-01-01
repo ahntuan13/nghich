@@ -86,7 +86,10 @@
   // which pieces of a painting have any paint in them (looked at once for each)
   const painted = new WeakMap();
   const filled = art => { let m = painted.get(art); if (m) return m; const c = document.createElement('canvas'); c.width = NX * 8; c.height = NY * 8; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(art, 0, 0, c.width, c.height);
-    const d = q.getImageData(0, 0, c.width, c.height).data; m = new Uint8Array(NX * NY); for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 8) m[(y >> 3) * NX + (x >> 3)] = 1; painted.set(art, m); return m; };
+    m = new Uint8Array(NX * NY);
+    try { const d = q.getImageData(0, 0, c.width, c.height).data; for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 8) m[(y >> 3) * NX + (x >> 3)] = 1; }
+    catch (e) { m.fill(1); } // opened straight from a file, the browser lets no picture be read: draw every piece
+    painted.set(art, m); return m; };
   // draws painting c with its foot point at (0, 0), in the transform tallQ has set
   const draw = (g, c, F, kind, s, col, art) => {
     const W = c.width, H = c.height, P = [], use = art && filled(art), M = g.getTransform();

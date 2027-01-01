@@ -257,6 +257,12 @@ Theo 7 ảnh mẫu và các gói itch.io Ahn gửi. Chỉ học nét: các gói 
 ### Hằng Hà trong góc chéo: vách tầng sân đứng lên (1/1/2027)
 - Góc thẳng vẽ vách đá dưới mỗi tầng sân thành một dải trên nền; xoay chéo thì dải đó thành vệt xiên bẹp. `buildSect` nay trả `terr` (mép trước [x0, x1, y, cao], mép phải [y0, y1, x, cao, 1]) và `stairs`. Ở góc chéo `ISO.terr` dựng vách đá đứng thẳng dưới mép (vẽ đường, không giữ hình), bậc đá có lan can qua `ISO.rails`. Dải cũ bỏ đi trong bản nền chéo (`flatTerr`, chỉ dùng cho đồ họa nhẹ; HD dùng `sectGround`).
 
+### Quái vẽ thủy mặc: thu nhỏ và cử động (1/1/2027)
+- `src/tranh.js`: 64 con đã vẽ thay hình vẽ bằng mã, cao còn 55% so với bản đầu (bảng `TALL`, người cao khoảng 75). Ảnh trong `src/img/quai/` nén theo cỡ mới (~2,6 MB).
+- `src/tranhdong.js`: tranh chỉ có một tấm nên được vẽ thành lưới 6x6 mảnh, góc mảnh dịch đi: bước chân, vỗ cánh, uốn thân, thủ thế, chồm đánh kèm vệt mực. Không giữ thêm canvas. Kiểu cử động của từng con ở bảng `KIND`; thêm con mới nhớ thêm vào đó.
+- `tallQ` (tall.js) nhận `o.rig` để vẽ theo cách đó. Bãi sói hơn chục con: render tốn thêm khoảng 1,7 ms mỗi khung trên máy thử.
+- Chưa build `index.html`. Chân không bước thật như hình vẽ tách khớp; muốn thật hơn thì cần vẽ thêm dáng cho từng con.
+
 ### Bớt bộ nhớ hình của góc chéo (1/1/2027)
 - Máy thử đi thôn, thành, Hằng Hà: canvas giữ 522 MB trên main, còn 395 MB. Script: `/tmp/mem.js` (đếm mọi canvas còn sống sau `gc()`).
 - Không giữ cả bức nền chéo (12 đến 44 MB một map) nữa: `V.ground(q, x, y, w, h)` vẽ đúng mảnh của từng ô nền; ai còn đọc `V.cv` (đồ họa nhẹ, bản đồ lớn, bản đồ nhỏ) thì được làm tạm, ở HD 4 giây sau bỏ.
@@ -277,9 +283,3 @@ Theo 7 ảnh mẫu và các gói itch.io Ahn gửi. Chỉ học nét: các gói 
 - Vách đá là chuỗi điểm theo mép sân (`terr`: `{side, p: [[x, y, cao]]}`), góc bo tròn thành một vách cong liền, không còn dải sọc 2 px.
 - Cây, cờ đứng trên chỗ nay là mặt vách: sát mép thì dời lên sân, xa hơn thì bỏ (chỉ vật nhỏ hơn 70 px).
 - Cổng Sơn Môn (`paifangArt`) dựng lại trong góc chéo: `KIND.gate` trong iso.js, cột, xà, biển, ba mái theo đúng bố cục cổng phẳng.
-
-### Quái vẽ thủy mặc: thu nhỏ và cử động (1/1/2027)
-- `src/tranh.js`: 64 con đã vẽ thay hình vẽ bằng mã, cao còn 55% so với bản đầu (bảng `TALL`, người cao khoảng 75). Ảnh trong `src/img/quai/` nén theo cỡ mới (~2,6 MB).
-- `src/tranhdong.js`: tranh chỉ có một tấm nên được vẽ thành lưới 6x6 mảnh, góc mảnh dịch đi: bước chân, vỗ cánh, uốn thân, thủ thế, chồm đánh kèm vệt mực. Không giữ thêm canvas. Kiểu cử động của từng con ở bảng `KIND`; thêm con mới nhớ thêm vào đó.
-- `tallQ` (tall.js) nhận `o.rig` để vẽ theo cách đó. Bãi sói hơn chục con: render tốn thêm khoảng 1,7 ms mỗi khung trên máy thử.
-- Chưa build `index.html`. Chân không bước thật như hình vẽ tách khớp; muốn thật hơn thì cần vẽ thêm dáng cho từng con.
