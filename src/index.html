@@ -349,7 +349,10 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 <body>
 <script>
 // ?cpu=1 (kept after): every 2D picture lives in memory, not on the graphics card, so a card reset cannot wipe it. A trial for the Intel cards that reset in the first minute (Firebase 1/1/2027); ?cpu=0 goes back
-{ const q = /[?&]cpu=([01])/.exec(location.search); try { if (q) localStorage.setItem('nghich_cpu', q[1]); } catch (e) {} let on = q ? q[1] === '1' : false; try { on = on || (!q && localStorage.getItem('nghich_cpu') === '1'); } catch (e) {} window.CPU_CANVAS = on;
+// Ahn 1/1/2027: with ?cpu=1 his Intel card stopped failing, so an Intel card, or any card that has failed here before, starts in it; ?cpu=0 says no for good
+{ const q = /[?&]cpu=([01])/.exec(location.search); let kept = null; try { if (q) localStorage.setItem('nghich_cpu', q[1]); kept = localStorage.getItem('nghich_cpu'); } catch (e) {}
+  const intel = () => { try { const x = document.createElement('canvas').getContext('webgl'); if (!x) return false; const e = x.getExtension('WEBGL_debug_renderer_info'), v = String(x.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : x.RENDERER)), l = x.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); return /intel/i.test(v); } catch (e) { return false; } };
+  const on = kept === '1' || (kept !== '0' && intel()); window.CPU_CANVAS = on;
   if (on) { const gc = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, o) { return gc.call(this, t, t === '2d' ? Object.assign({}, o, { willReadFrequently: true }) : o); }; } }
 // every canvas made, held weakly, so a card error can say how many pixels the page was keeping (Ahn 1/1/2027: card vẫn lỗi, need to know why)
 { const ce = Document.prototype.createElement, refs = []; Document.prototype.createElement = function (n, o) { const e = ce.call(this, n, o); if (e.localName === 'canvas') { refs.push(new WeakRef(e)); if (refs.length > 6000) window.cvMem(); } return e; };
@@ -547,7 +550,7 @@ let reported = 0; const report = (k, m) => { if (reported >= 5 || !Cloud.user) r
   Cloud.rt().then(({ d, db }) => d.push(d.ref(db, 'loi/' + uid), { k, m: (String(m || '').slice(0, 180) + ' | ' + how()).slice(0, 300), gpu: GPU.slice(0, 120), b: String(window.BUILD || 'nháp').slice(0, 20), ua: navigator.userAgent.slice(0, 200), map: String(map).slice(0, 30), t: d.serverTimestamp() })).catch(() => {}); };
 addEventListener('error', e => report('loi', `${e.message} @${String(e.filename || '').split('/').pop()}:${e.lineno}`));
 addEventListener('unhandledrejection', e => { const r = e.reason; report('hua', r && (r.stack || r.message) || r); });
-ov.addEventListener('contextlost', () => { report('card', 'card đồ họa lỗi, hình bị mất'); if (S) save();
+ov.addEventListener('contextlost', () => { report('card', 'card đồ họa lỗi, hình bị mất'); if (S) save(); try { if (localStorage.getItem('nghich_cpu') !== '0') localStorage.setItem('nghich_cpu', '1'); } catch (e) {} /* the reload the player presses starts with every picture off the card */
   /* a reset card wipes every picture kept on it, so only a reload brings them back; the player presses it, the page never reloads by itself.
      Ahn's Intel card reset again within a minute or two of F5 (Firebase, 1/1/2027), so from now on it draws light: half the frames, smaller sheets */
   const lite = !sndSet.lite; if (lite) { sndSet.lite = 1; sndSet.liteSet = 1; sndUI(); }
