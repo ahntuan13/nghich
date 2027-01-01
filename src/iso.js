@@ -79,8 +79,13 @@ const ISO = (() => {
 
   // ---------- a town wall standing up: flat it was only painted, a top and a face. Built in short pieces so each goes in the depth order;
   // what stood on it (the gate tower, the corner towers) is lifted onto its top, and soldiers walk there (city2.js) ----------
-  const WALL_H = 44;
-  function rampart(V, R, p) { const Hf = WALL_H * 2, parts = [], { x0, x1, yN, yS, gate, arches, doors, face } = R, [xi0, xi1] = R.xi;
+  const WALL_H = 52;
+  // the flat picture with the painted wall faces taken off: beside the standing wall they are only ground, a stone foot outside, paving inside
+  function flatWall(W, R) { const c = mkc(W.cv.width, W.cv.height), q = c.getContext('2d'); q.drawImage(W.cv, 0, 0); const { x0, x1, yN, yS, top, gate } = R;
+    q.drawImage(W.cv, x0, yN[1], x1 - x0, yN[1] - yN[0] - top, x0, yN[0] + top, x1 - x0, yN[1] - yN[0] - top); // inside the north wall: the ground just south of it, once more
+    const a = yS[0] + top, b = yS[1]; q.fillStyle = '#948e7e'; q.fillRect(x0, a, x1 - x0, b - a); q.fillStyle = 'rgba(60,54,46,.35)'; for (let y = a + 8; y < b; y += 9) q.fillRect(x0, y, x1 - x0, 1); for (let y = a, r = 0; y < b; y += 9, r++) for (let x = x0 + (r % 2) * 11; x < x1; x += 22) q.fillRect(x, y, 1, 9);
+    q.fillStyle = 'rgba(40,36,30,.3)'; q.fillRect(x0, a, x1 - x0, 4); q.drawImage(W.cv, gate[0], yS[0] + 4, gate[1] - gate[0], top - 8, gate[0], a, gate[1] - gate[0], b - a); return c; } // the way out through the gate, paved
+  function rampart(V, R, p) { const Hf = WALL_H * 2, parts = [], { x0, x1, yN, yS, gate, arches, doors, face, top } = R, [xi0, xi1] = R.xi;
     const piece = (xa, xb, ya, yb, o = {}) => { const a = (xb - xa) * 2, d = (yb - ya) * 2, A = a / 2, m = 6, l = a / 4 + m, rt = a / 4 + d / 2 + m, t = (a / 2 + d) / 4 + WALL_H + 12, b = a / 8 + m, k = mkc(l + rt, t + b), along = a >= d;
       k.hdp = { s: 7 + xa * 13 + ya * 7, p: 0, f: () => { B.g.translate(l - rt, -b * 2); paint(); } };
       const box = (u0, u1, v0, v1, h0, h1, c) => { poly([R3(u0, v0, h1), R3(u1, v0, h1), R3(u1, v1, h1), R3(u0, v1, h1)], c[0], 1.1); poly([R3(u0, v0, h0), R3(u1, v0, h0), R3(u1, v0, h1), R3(u0, v0, h1)], c[1], 1.1); poly([R3(u1, v0, h0), R3(u1, v1, h0), R3(u1, v1, h1), R3(u1, v0, h1)], c[2], 1.1); };
@@ -98,12 +103,15 @@ const ISO = (() => {
       const q = { c: k, ax: l, ay: t, edge, X, Y, wall: 1 }; V.props.push(q); parts.push(q); };
     const run = (from, to, f, cuts = []) => { const S = [from, ...cuts.filter(c => c > from && c < to), to]; for (let i = 0; i < S.length - 1; i++) { const n = Math.ceil((S[i + 1] - S[i]) / 100); for (let j = 0; j < n; j++) f(S[i] + (S[i + 1] - S[i]) * j / n, S[i] + (S[i + 1] - S[i]) * (j + 1) / n); } };
     const inArch = (a0, a1) => arches.filter(([c]) => c >= a0 && c < a1);
-    run(x0, x1, (a0, a1) => piece(a0, a1, yN[0], yN[1]));
-    run(x0, x1, (a0, a1) => piece(a0, a1, yS[0], yS[1], { arches: inArch(a0, a1) }), [gate[0], gate[1], ...arches.map(([c, w]) => c - w / 2 - 20), ...arches.map(([c, w]) => c + w / 2 + 20)]);
-    for (const [xa, xb] of [[x0, xi0], [xi1, x1]]) run(yN[1], yS[0], (a0, a1) => piece(xa, xb, a0, a1, a0 <= doors[0] && a1 >= doors[1] ? { door: [(a1 - doors[1]) * 2, (a1 - doors[0]) * 2] } : {}), [doors[0] - 10, doors[1] + 10]);
+    const tN = [yN[0], yN[0] + top], tS = [yS[0], yS[0] + top]; // only the top strip stands: the painted face beside it was the flat picture's way of showing its height
+    run(x0, x1, (a0, a1) => piece(a0, a1, tN[0], tN[1]));
+    run(x0, x1, (a0, a1) => piece(a0, a1, tS[0], tS[1], { arches: inArch(a0, a1) }), [gate[0], gate[1], ...arches.map(([c, w]) => c - w / 2 - 20), ...arches.map(([c, w]) => c + w / 2 + 20)]);
+    for (const [xa, xb] of [[x0, xi0], [xi1, x1]]) run(tN[1], tS[0], (a0, a1) => piece(xa, xb, a0, a1, a0 <= doors[0] && a1 >= doors[1] ? { door: [(a1 - doors[1]) * 2, (a1 - doors[0]) * 2] } : {}), [doors[0] - 10, doors[1] + 10]);
     // what stood on the wall goes up onto it, drawn after the pieces under it
-    const on = (x, y) => x >= x0 - 2 && x <= x1 + 2 && (y >= yN[0] - 2 && y <= yN[1] + 2 || y >= yS[0] - 2 && y <= yS[1] + 2 || (x <= xi0 + 2 || x >= xi1 - 2) && y >= yN[0] && y <= yS[1]);
-    for (const m of V.props) { if (m.wall || m.px == null || !on(m.px, m.py)) continue; m.up = WALL_H; const L = m.X - m.ax, Rr = L + m.c.width; let key = -1e9;
+    const on = (x, y) => x >= x0 - 2 && x <= x1 + 2 && (y >= tN[0] - 2 && y <= tN[1] + 2 || y >= tS[0] - 2 && y <= tS[1] + 2 || (x <= xi0 + 2 || x >= xi1 - 2) && y >= tN[0] && y <= tS[1]);
+    for (let i = 0; i < V.props.length; i++) { let m = V.props[i]; if (m.wall || m.px == null || !on(m.px, m.py)) continue;
+      if ((m.px <= xi0 + 2 || m.px >= xi1 - 2) && m.py > tN[1] + 2 && m.py < tS[0] - 2) { const c = m.c, k = mkc(c.width, c.height), f0 = c.hdp.f, e0 = m.edge; k.hdp = { ...c.hdp, f: (...a) => { B.g.scale(-1, 1); f0(...a); } }; m = V.props[i] = { ...m, c: k, ax: c.width - m.ax, edge: x => e0(-x), cols: null }; } // on the west and east walls a tower turns to run along them
+      m.up = WALL_H; const L = m.X - m.ax, Rr = L + m.c.width; let key = -1e9;
       for (const w of parts) { const wl = w.X - w.ax, wr = wl + w.c.width; if (wr < L || wl > Rr) continue; for (let x = Math.max(L, wl); x <= Math.min(Rr, wr); x += 10) key = Math.max(key, w.Y + w.edge(x - w.X)); }
       if (key > -1e9) m.key = key + 1; } }
 
@@ -111,7 +119,7 @@ const ISO = (() => {
   function view(W) { let V = views.get(W); if (V) return V; const H = W.h, w = W.w + H, h = w / 2, T0 = W.T, p = (x, y) => P(x, y, H);
     V = Object.create(W); Object.assign(V, { of: W, iso: 1, w, h, hdT: null, hdOps: null, bins: new Map(), props: [], miniInk: null }); views.set(W, V);
     // the ground: the old picture laid down on the slant; past its edges the last strip of it is mirrored on and on
-    const cv = mkc(w, h), g = cv.getContext('2d'); g.fillStyle = '#4c6a3a'; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = 'high'; g.setTransform(1, .5, -1, .5, H, 0); const S = 30, src = W.cv;
+    const cv = mkc(w, h), g = cv.getContext('2d'); g.fillStyle = '#4c6a3a'; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = 'high'; g.setTransform(1, .5, -1, .5, H, 0); const S = 30, src = T0.rampart ? flatWall(W, T0.rampart) : W.cv;
     for (let k = Math.ceil(w / 2 / S); k >= 0; k--) { const m = k & 1; for (const [x, y, sx, sy, sw, sh, fx, fy] of [[-S * (k + 1), 0, 0, 0, S, H, !m, 0], [W.w + S * k, 0, W.w - S, 0, S, H, !m, 0], [0, -S * (k + 1), 0, 0, W.w, S, 0, !m], [0, H + S * k, 0, H - S, W.w, S, 0, !m]]) { g.save(); g.translate(x + (fx ? sw : 0), y + (fy ? sh : 0)); g.scale(fx ? -1 : 1, fy ? -1 : 1); g.drawImage(src, sx, sy, sw, sh, 0, 0, sw + .6, sh + .6); g.restore(); } }
     g.drawImage(src, 0, 0); V.cv = cv;
     const bw = w >> 2, bh = h >> 2, WB = W.w >> 2, blk = new Uint8Array(bw * bh); for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { const [a, b] = Q(x * 4 + 2, y * 4 + 2, H); blk[y * bw + x] = a < 0 || b < 0 || a >= W.w || b >= H ? 1 : W.block[(b >> 2) * WB + (a >> 2)]; } V.block = blk; V.w = bw * 4; V.h = bh * 4;

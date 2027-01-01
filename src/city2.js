@@ -34,9 +34,9 @@ const C2_NPC = [
   { who: 't1', x: 1600, y: 872, n: 'Phu xe', path: [[1600, 872], [1390, 872]], line: 'Xe lên phủ thành chủ, năm đồng một chuyến.' },
   { who: 't5', x: 436, y: 1150, n: 'Người khách lạ', path: [[436, 1150], [436, 420]], line: 'Ta từ Sở Quốc tới, nghe nói Triệu Quốc có ba tông thu đồ.' },
   // soldiers walking the top of the wall (Ahn 1/1/2027: tường thành có lối tuần cho lính); z, zk: how high they walk and how far in front of the wall's foot they count, in the slanting view
-  { who: 'linhgac', x: 300, y: 1227, n: 'Lính tuần thành', quiet: 1, z: 44, zk: 42, path: [[300, 1227], [880, 1227]], line: 'Trên thành gió lớn lắm.' },
-  { who: 'linhgac', x: 1700, y: 1227, n: 'Lính tuần thành', quiet: 1, z: 44, zk: 42, path: [[1700, 1227], [1120, 1227]], line: 'Canh hết đêm nay là được về.' },
-  { who: 'linhgac', x: 500, y: 169, n: 'Lính tuần thành', quiet: 1, z: 44, zk: 42, path: [[500, 169], [1500, 169]], line: 'Phía bắc yên ổn.' },
+  { who: 'linhgac', x: 300, y: 1227, n: 'Lính tuần thành', quiet: 1, z: 52, zk: 10, path: [[300, 1227], [880, 1227]], line: 'Trên thành gió lớn lắm.' },
+  { who: 'linhgac', x: 1700, y: 1227, n: 'Lính tuần thành', quiet: 1, z: 52, zk: 10, path: [[1700, 1227], [1120, 1227]], line: 'Canh hết đêm nay là được về.' },
+  { who: 'linhgac', x: 500, y: 169, n: 'Lính tuần thành', quiet: 1, z: 52, zk: 10, path: [[500, 169], [1500, 169]], line: 'Phía bắc yên ổn.' },
 ];
 
 function city2Build(season) {
@@ -112,7 +112,7 @@ function city2Build(season) {
 
   // ---- what stands on the ground ----
   const P = [], solid = [], T = { lamps: [], windows: [], names: [], glows: [], smoke: [], seclude: null };
-  T.rampart = { x0: C2.x0 - C2.top, x1: C2.x1 + C2.top, xi: [C2.x0, C2.x1], yN: [C2.y0 - C2.top - C2.face, C2.y0], yS: [C2.y1, C2.y1 + C2.top + C2.face], gate: [C2_GATE[0] - 26, C2_GATE[0] + 26], arches: [[C2_GATE[0], 60, 56], [C2_GATE[0] - 92, 34, 40], [C2_GATE[0] + 92, 34, 40]], doors: [830, 890], face: C2.face }; // the wall as it stands, for the slanting view (iso.js)
+  T.rampart = { x0: C2.x0 - C2.top, x1: C2.x1 + C2.top, xi: [C2.x0, C2.x1], yN: [C2.y0 - C2.top - C2.face, C2.y0], yS: [C2.y1, C2.y1 + C2.top + C2.face], gate: [C2_GATE[0] - 26, C2_GATE[0] + 26], arches: [[C2_GATE[0], 60, 56], [C2_GATE[0] - 92, 34, 40], [C2_GATE[0] + 92, 34, 40]], doors: [830, 890], face: C2.face, top: C2.top }; // the wall as it stands, for the slanting view (iso.js)
   const at = (img, x, y, fw, fh = 6) => { P.push([img, x, y]); if (fw) solid.push([x - fw / 2, y - fh, fw, fh]); return img; };
   const win = (img, x, y) => { for (const [a, b] of img.win || []) T.windows.push([x + a, y + b]); };
   const TH = [0, 1, 2, 3].map(k => BLD.townHouse(season, k)), TW = TH.map(t => t.width - 8);
