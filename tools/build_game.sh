@@ -16,4 +16,5 @@ t = '<title>Nghịch Mệnh, nháp pixel</title>'; assert s.count(t) == 1
 open(repo + '/index.html', 'w', encoding='utf-8', newline='').write(s.replace(t, '<title>NGHỊCH</title>'))
 open(repo + '/version.txt', 'w', encoding='utf-8', newline='').write(open(out + '/version.txt', encoding='utf-8').read())
 PY
+mkdir -p "$R/audio" && cp "$R"/src/audio/*.mp3 "$R/audio/"
 cat version.txt; echo

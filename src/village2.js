@@ -101,7 +101,9 @@ function village2Build(season) {
   const mask = draw => { const c = document.createElement('canvas'); c.width = V2W; c.height = V2H; const q = c.getContext('2d'); q.lineCap = q.lineJoin = 'round'; q.strokeStyle = q.fillStyle = '#fff'; draw(q); return q.getImageData(0, 0, V2W, V2H).data; };
   const path = (q, c, w) => { q.lineWidth = w; q.beginPath(); c.L.forEach(([x, y], k) => k ? q.lineTo(x, y) : q.moveTo(x, y)); q.stroke(); };
   const MR = mask(q => V2_ROADS.forEach(c => path(q, c, c.w * 2 + 8))), MS = mask(q => { path(q, V2_STREAM, V2_STREAM.w * 2 + 22); q.beginPath(); q.ellipse(V2_POOL[0], V2_POOL[1], V2_POOL[2] + 12, V2_POOL[3] + 10, 0, 0, 7); q.fill(); });
-  const ricePt = (x, y) => { for (const [cx, cy, rx, ry, a] of V2_RICE) { const dx = x - cx, dy = y - cy, u = (dx * Math.cos(a) + dy * Math.sin(a)) / rx, v = (-dx * Math.sin(a) + dy * Math.cos(a)) / ry, r = Math.pow(Math.abs(u), 3) + Math.pow(Math.abs(v), 3); if (r < 1.3) return [r, u, v, ry]; } return null; };
+  // a box round each paddy (|u|, |v| < 1.1 covers r < 1.3) skips the trig for the million pixels nowhere near one
+  const RB = V2_RICE.map(([cx, cy, rx, ry, a]) => [cx, cy, 1.1 * (rx * Math.abs(Math.cos(a)) + ry * Math.abs(Math.sin(a))), 1.1 * (rx * Math.abs(Math.sin(a)) + ry * Math.abs(Math.cos(a)))]);
+  const ricePt = (x, y) => { for (let n = 0; n < V2_RICE.length; n++) { const B = RB[n]; if (Math.abs(x - B[0]) > B[2] || Math.abs(y - B[1]) > B[3]) continue; const [cx, cy, rx, ry, a] = V2_RICE[n], dx = x - cx, dy = y - cy, u = (dx * Math.cos(a) + dy * Math.sin(a)) / rx, v = (-dx * Math.sin(a) + dy * Math.cos(a)) / ry, r = Math.pow(Math.abs(u), 3) + Math.pow(Math.abs(v), 3); if (r < 1.3) return [r, u, v, ry]; } return null; };
   const GOLD = ramp('#7a5a14', '#a88424', '#c8a232', '#e0bc48', '#f2d468', '#fff0a8'), BANK = ramp('#4e3a22', '#6a5030', '#86683e');
   const TOP = G.map(c => mixv(c, [14, 28, 30], .3)), ROCK = ramp('#3a2412', '#5a3a1e', '#7a5230', '#9a6c40', '#b88850', '#d4a868');
   const put = (i, c) => { d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2]; d[i * 4 + 3] = 255; };

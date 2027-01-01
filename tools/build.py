@@ -21,9 +21,9 @@ out = out.replace('<p class="sub">Đi:', '<p class="sub" hidden>Đi:', 1).replac
 for _n in ('petal', 'leaf', 'splash'):
     out = out.replace('"img/na/" + k + ".png"', 'NA_IMG[k]', 1)
 _na_img = {n: 'data:image/png;base64,' + base64.b64encode((D/'img'/'na'/(n + '.png')).read_bytes()).decode() for n in ('petal', 'leaf', 'splash')}
-_tunes = {f.stem: 'data:audio/mpeg;base64,' + base64.b64encode(f.read_bytes()).decode() for f in sorted((D/'audio').glob('*.mp3'))}
+# the tunes stay files in audio/ beside the page (build_game.sh copies them): inside the page they doubled its size and the time before the first screen
 import json as _json
-out = out.replace('<script>', '<script>window.NA_IMG=' + _json.dumps(_na_img) + ';window.TUNES=' + _json.dumps(_tunes) + ';</script>\n<script>', 1)
+out = out.replace('<script>', '<script>window.NA_IMG=' + _json.dumps(_na_img) + ';</script>\n<script>', 1)
 
 _fx = {f.stem: 'data:image/png;base64,' + base64.b64encode(f.read_bytes()).decode() for f in sorted((D/'img'/'fx').glob('*.png'))}
 out = out.replace('<script>', '<script>window.FX_IMG=' + _json.dumps(_fx) + ';</script>\n<script>', 1)
