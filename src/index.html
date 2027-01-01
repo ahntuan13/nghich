@@ -291,7 +291,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 :root{--pap:#f3eee1;--pap2:#e4dccb;--nib:#26221f;--jade:#7fa79b}
 .brush{font-family:'Charm','Noto Serif',Georgia,serif;font-weight:700}
 .modal{background:var(--pap);border:0;color:#3a332c;box-shadow:0 14px 40px #0009;padding:18px 24px;isolation:isolate}
-.modal::before,.paper::before{content:"";position:absolute;inset:3px;border:5px solid var(--nib);border-right-width:3px;border-bottom-width:6px;filter:url(#rough);pointer-events:none;z-index:-1}
+.modal::before,.paper::before{content:"";position:absolute;inset:-1px;border:12px solid transparent;border-image:var(--rough) 24 round;pointer-events:none;z-index:-1}
 /* quality colours were picked for a dark board: on paper they go darker */
 .modal [style*="color:#"]:not(button):not(canvas),.paper [style*="color:#"]{filter:brightness(.6) saturate(1.6)}
 .modal h3,.modal h4,#coTrade h4,#cult h4,.guide h4,#guidePanel h4{color:#231e1a;font-family:'Charm','Noto Serif',Georgia,serif}.modal h3{font-size:27px;line-height:1.3}
@@ -301,7 +301,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 .guide p,.tale,.cx-det dd{color:#3a332c}.tale b{color:#8a2018}.guide section{border-left-color:#8a8072}
 .codex,.cx-card,.cx-cats button{background:#efe8d8!important;color:#2c2621!important;border-color:#b9ae9a!important}.cx-card[aria-pressed=true],.cx-cat[aria-pressed=true]{background:#c9dad2!important;border-color:#26403a!important;box-shadow:none}.cx-ic{background:#f7f1e2!important;border-color:#b9ae9a!important;box-shadow:none!important}.cx-cat i{color:#8a2018}.cx-det dt{color:#7a6e5e}.cx-det p,.guide p,#guidePanel p{color:#4a433b}.modal input{background:#faf6ec;color:#2c2621;border:1.5px solid #8a8072}.modal a{color:#8a2018}.cx-det dt,.cx-det dd{border-color:#cfc5b1}.cx-det h4{color:#231e1a}
 #toast{border-image:none;border:0;background:linear-gradient(90deg,#17141200,#171412d8 18%,#171412d8 82%,#17141200);padding:7px 60px;color:#f6ecd2}
-#talk{border-image:none;border:0;background:var(--pap);color:#2c2621;padding:14px 22px;isolation:isolate}#talk::before{content:"";position:absolute;inset:2px;border:4px solid var(--nib);filter:url(#rough);z-index:-1;pointer-events:none}#talk b{color:#8a2018;font:700 19px 'Charm','Noto Serif',serif}.ink #talkP{background:none}
+#talk{border-image:none;border:0;background:var(--pap);color:#2c2621;padding:14px 22px;isolation:isolate}#talk::before{content:"";position:absolute;inset:-2px;border:10px solid transparent;border-image:var(--rough) 24 round;z-index:-1;pointer-events:none}#talk b{color:#8a2018;font:700 19px 'Charm','Noto Serif',serif}.ink #talkP{background:none}
 /* the hero and the bag: two sheets side by side */
 .modal.ht{width:min(1010px,97%);max-height:94%;padding:0;background:none;box-shadow:none;overflow:visible}.modal.ht::before{display:none}
 .htBody{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:26px;margin:0;align-items:start}
@@ -325,7 +325,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 #bagPanel .slot,.ink #bagPanel .slot{width:auto;height:auto;aspect-ratio:1;padding:6px;border:3px solid #c2baab;outline:0;box-shadow:inset 0 0 12px #0002;background:linear-gradient(135deg,#e3dccd,#bdb5a6);cursor:pointer}#bagPanel .slot::before,#bagPanel .slot::after{display:none}#bagPanel .slot.empty{opacity:1;background:#ddd6c8;border-color:#cfc8ba;border-width:1px;cursor:default}
 #bagPanel .slot:hover,#bagPanel .slot:focus{outline:2px solid #fff;outline-offset:-2px}#bagPanel .slot i{color:#fff;font-size:12px;text-shadow:0 0 2px #000,0 1px 2px #000,0 0 4px #000}
 .htCap{margin:8px 0 0;font:600 12.5px 'Be Vietnam Pro',system-ui;color:#3a332c}
-#bagInfo{position:absolute;right:calc(100% + 8px);top:0;width:236px;margin:0;padding:18px 18px 16px;background:linear-gradient(115deg,#f8f4e9,var(--pap2));color:#3a332c;font-size:12.5px;line-height:1.5;z-index:6;pointer-events:none;box-shadow:0 10px 30px #000a;isolation:isolate;text-align:left}#bagInfo:empty{display:none}#bagInfo::before{content:"";position:absolute;inset:2px;border:4px solid var(--nib);filter:url(#rough);z-index:-1}
+#bagInfo{position:absolute;right:calc(100% + 8px);top:0;width:236px;margin:0;padding:18px 18px 16px;background:linear-gradient(115deg,#f8f4e9,var(--pap2));color:#3a332c;font-size:12.5px;line-height:1.5;z-index:6;pointer-events:none;box-shadow:0 10px 30px #000a;isolation:isolate;text-align:left}#bagInfo:empty{display:none}#bagInfo::before{content:"";position:absolute;inset:-2px;border:10px solid transparent;border-image:var(--rough) 24 round;z-index:-1}
 #bagInfo canvas{display:block;width:66px;height:66px;margin:0 auto 6px;padding:5px;background:linear-gradient(135deg,#e3dccd,#aaa294);border:3px solid var(--q,#8a8072);box-sizing:border-box}#bagInfo b:first-of-type{text-align:center;font:700 20px/1.2 'Charm','Noto Serif',serif;color:#1d1916;border-bottom:1px solid #b9ae9a;padding-bottom:6px;margin-bottom:6px}#bagInfo b{display:inline;color:#8a2018;font:inherit;font-weight:700}#bagInfo b:first-of-type{display:block}#bagInfo b span{color:inherit!important}
 .skRow,.ink .skRow{background:#ebe4d4;border:1.5px solid #8a8072;color:#4a433b;border-radius:3px}.skRow b{color:#1d1916}.skNote,#coBag,.htAttr{color:#3a332c!important}#coBag{max-height:352px}
 /* in the field */
@@ -348,7 +348,16 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<script>
+// The torn ink edge of the paper panels, drawn once into a small picture and laid on as a border image. It used to be an SVG filter
+// (turbulence + displacement) worked out by the graphics card over every open panel; Intel cards of three players reset again and again,
+// and Ahn's opened the bag (two big panels) when it did (Firebase "loi", 1/1/2027). The wobble repeats every 160 px (80 on screen) so the edge tiles.
+{ const c = document.createElement('canvas'), q = c.getContext('2d'), P = 160, N = P + 48, TAU = Math.PI * 2; c.width = c.height = N; q.fillStyle = '#26221f';
+  const wob = (t, s) => 3 * Math.sin(TAU * t / P + s) + 1.6 * Math.sin(TAU * 2 * t / P + 2.1 * s) + .9 * Math.sin(TAU * 5 * t / P + 4.3 * s) + .5 * Math.sin(TAU * 11 * t / P + s * 5); // a slow wander of some 3 px on screen with a little grain, like the old filter's
+  const side = (k, th) => { q.beginPath(); for (let t = 0; t <= N; t += 1) q.lineTo(t, 12 + wob(t, k) - th / 2 - .7 * Math.sin(TAU * 7 * t / P + k)); for (let t = N; t >= 0; t -= 1) q.lineTo(t, 12 + wob(t, k) + th / 2 + .7 * Math.sin(TAU * 9 * t / P + k * 3)); q.fill(); };
+  [[0, 12], [1, 8], [2, 14], [3, 12]].forEach(([k, th]) => { q.save(); q.translate(N / 2, N / 2); q.rotate(k * Math.PI / 2); q.translate(-N / 2, -N / 2); side(k + 1, th); q.restore(); }); // top, right, bottom, left: thinner on the right, heavier below, as the brush went
+  document.documentElement.style.setProperty('--rough', `url(${c.toDataURL()})`); }
+</script>
 <main>
 <div class="kban" id="kban"><span class="kart"></span><b>NGHỊCH</b><i>·</i><em id="kbChap">Chương I: Triệu Quốc</em><small>bản thử</small></div>
 <p class="sub">Đi: WASD, phím mũi tên hoặc bấm chuột · F nói chuyện, làm việc · Space đánh · T uống thuốc · P phù truyền tống · X bật/tắt tự đánh (tự tìm quái) · G tự làm nhiệm vụ · Q bế quan (ở am thờ, tĩnh thất, chỗ bế quan của phái) · F cạnh người chơi khác: thách đấu (từ Trúc Cơ, cùng cảnh giới) · B tu luyện · M bản đồ · I túi đồ · K bách khoa · V ngự kiếm · H hướng dẫn. Game tự lưu.</p>
