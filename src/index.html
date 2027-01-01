@@ -713,6 +713,7 @@ const FIELD = {
   vd_hangnhac: { arena: 'hangnhac', n: 'Võ đài Hằng Hà', from: 'hangnhac', back: [1100, 2484], w: 1800, h: 1340 },
   vd_huyendao: { arena: 'huyendao', n: 'Võ đài Huyệt Phù', from: 'hdt', back: [1000, 1190], w: 1800, h: 1340 },
   vd_thiam: { arena: 'thiam', n: 'Võ đài Âm Phiến', from: 'tat', back: [1000, 1190], w: 1800, h: 1340 },
+  vd_pvp: { arena: 'pvp', n: 'Sinh Tử Đài', back: [850, 760], w: 1800, h: 1340 }, // two players' duel; only pvpStart leads here, back is never used
   // each sect's cultivation cave (Ahn: Hằng Hà Cốc, Huyền Cốc, Âm Cốc), off its back mountain; cavern: the glow of its pad
   hhcoc: { layout: 'canyon', cave: 1, cavern: '#7ac8ff', n: 'Hằng Hà Cốc', from: 'hangnhac', door: [2090, 164], back: [2090, 190], req: [1, 0], gl: [700, 430, 560, 340, .5], tint: [40, 70, 110, .25], trees: [], plants: [], rocks: 12, rockSet: ['rockD', 'rockTallD', 'pebD'], mon: [] },
   hdcoc: { layout: 'canyon', cave: 1, cavern: '#ffd27a', n: 'Huyền Cốc', from: 'hdt', door: [1500, 128], back: [1500, 156], req: [1, 0], gl: [700, 430, 560, 340, .5], tint: [80, 60, 110, .25], trees: [], plants: [], rocks: 12, rockSet: ['rockD', 'rockTallD', 'pebD'], mon: [] },
@@ -1012,7 +1013,13 @@ function makeField(id) {
 // ---------- the arenas: one round court per sect, after Ahn's pictures ----------
 // Hằng Hà: a flagstone circle with a gold taiji, a ring of water crossed by red bridges, cherry trees, the jade pagoda behind;
 // Âm Phiến: a purple stepped circle floating in cloud, graves round its rim, two black towers; Huyệt Phù: a hall, a carved disc, lions, braziers, a throne
+function makePvp(F) { const FW = F.w, FH = F.h, G = { W: FW, H: FH, CX: FW / 2, CY: 690, RX: 430, RY: 250, DROP: 110 }, hdOps = ARENA.pvpOps(G), cv = document.createElement('canvas'), block = new Uint8Array((FW >> 2) * (FH >> 2)); cv.width = FW; cv.height = FH; const g2 = cv.getContext('2d');
+  for (const [, , , , f] of hdOps) { g2.save(); f(g2); g2.restore(); }
+  for (let y = 2; y < FH; y += 4) for (let x = 2; x < FW; x += 4) if (((x - G.CX) / G.RX) ** 2 + ((y - G.CY) / G.RY) ** 2 > .93) block[(y >> 2) * (FW >> 2) + (x >> 2)] = 1;
+  const mini = document.createElement('canvas'); mini.width = 240; mini.height = Math.round(240 * FH / FW); mini.getContext('2d').drawImage(cv, 0, 0, mini.width, mini.height);
+  return { cv, block, bins: new Map(), T: { lamps: [], windows: [], exit: [-999, -999], herbs: [] }, mini, w: FW, h: FH, field: 'vd_pvp', name: F.n, mon: [], npc: [], hdOps, arena: 'pvp', pvp: G, center: [G.CX, G.CY] }; }
 function makeArena(id) {
+  if (FIELD[id].arena === 'pvp') return makePvp(FIELD[id]);
   const F = FIELD[id], sk = F.arena, s = season, FW = F.w, FH = F.h; SEED = 70 + sk.length;
   const cv = document.createElement('canvas'); cv.width = FW; cv.height = FH; const g2 = cv.getContext('2d'), block = new Uint8Array((FW >> 2) * (FH >> 2)), HN = sk === 'hangnhac', TA = sk === 'thiam';
   // after Ahn's picture: a great round stone floor hanging over cloud, a stone way from each side of the map to it, the sect's statue in the cloud behind (arena.js)
@@ -1402,7 +1409,7 @@ const hpMax = () => Math.round((100 + tierIdx() * 35) * loiMul() * (orbOn('moc')
 // Linh lực (Ahn, 26/12): the mana a skill spends; it grows with the realm, and comes back slowly by itself, fast in meditation, at once from a Hồi Linh bottle
 const mpBase = () => Math.round((40 + tierIdx() * 18) * loiMul()), mpMax = () => Math.round(mpBase() * (orbOn('thuy') ? 1.2 : 1) * (1 + (robeGift().mp || 0)));
 const orbOn = e => !!(S && S.items['chau_' + e] > 0), orbHave = () => ORB_K.filter(orbOn); // an owned Ngũ Hành Châu
-const save = () => S && (S.hp = hero.hp, S.weapon = hero.weapon, S.place = inSect ? 'hangnhac' : 'village', S.x = inCave ? 0 : fieldId ? fBack(fieldId)[0] : Math.round(hero.x), S.y = inCave ? 0 : fieldId ? fBack(fieldId)[1] : Math.round(hero.y), writeSave(S));
+const save = () => S && (S.hp = hero.hp, S.weapon = hero.weapon, !pvpBack && (S.place = inSect ? 'hangnhac' : 'village', S.x = inCave ? 0 : fieldId ? fBack(fieldId)[0] : Math.round(hero.x), S.y = inCave ? 0 : fieldId ? fBack(fieldId)[1] : Math.round(hero.y)), writeSave(S));
 // Linh Chi grows at the edge of the south-west woods; picked ones come back after 45 seconds
 // linh chi: a patch in the herb glade, and single ones scattered round the village, by houses, fields and wood edges
 const herbK = (i, lv) => lv >= 8 && i % 3 === 0 ? 'tuyetnam' : i % 5 === 4 ? 'huyetsam' : i % 3 === 2 ? 'thanhdiep' : 'linhchi';
@@ -1594,7 +1601,7 @@ function orbStreak(h, w, has, land) { // the picture of it, for the one who cast
         if (im && im.complete && im.naturalWidth) g.drawImage(im, Math.round(ox - 8 - cx), Math.round(oy - 8 - cy), 16, 16); });
       g.globalAlpha = 1; } });
 }
-const skShow = (e, h, w) => { burstAt(w.x, w.y, NH[e][1], 78); sheet(SKF[e], w.x, w.y + 6, { s: .9, fl: h.x > w.x ? -1 : 1 }); sheet('arcane-magic-circle', w.x, w.y + 2, { tint: NH[e][1] }); /* the circle in the element's colour, not always purple */ floats.push({ x: h.x, y: h.y - 90, s: SKN[e], c: NH[e][1], t: 0 }); };
+const skShow = (e, h, w) => { ultFx(e, h, w); burstAt(w.x, w.y, NH[e][1], 78); sheet(SKF[e], w.x, w.y + 6, { s: .9, fl: h.x > w.x ? -1 : 1 }); sheet('arcane-magic-circle', w.x, w.y + 2, { tint: NH[e][1] }); /* the circle in the element's colour, not always purple */ floats.push({ x: h.x, y: h.y - 90, s: SKN[e], c: NH[e][1], t: 0 }); };
 // tells the others on this map what was just cast and on whom, the one aimed at first (Cloud.pres sends hero.told, seenCast shows it)
 const tell = (k, L) => { hero.told = [(hero.told ? hero.told[0] : 0) + 1, k, ...L.slice(0, 5).flatMap(o => [Math.round(o.x), Math.round(o.y)])]; };
 function castSkill(auto) {
@@ -1642,7 +1649,7 @@ const wskTint = k => /^(melee|impacts|wind|tr-|dt-)/.test(WSK[k][7]) ? { tint: W
 const stunFor = (o, s) => { if ((o.ccT || 0) > T) return; o.ice = Math.max(o.ice || 0, s); o.ccT = T + s + (o.boss ? 3 : 1.5); };
 const wskOn = k => WSK[k][7].startsWith('tr-') ? 'impacts-crit-hit' : WSK[k][7] === 'dt-kiem' ? 'melee-x-slash' : WSK[k][7], wskLand = (k, o, h = hero) => sheet(wskOn(k), o.x, o.y + (/slash|hit|claw/.test(wskOn(k)) ? -20 : 2), { until: performance.now() + 1100, fl: h.x > o.x ? -1 : 1, ...wskTint(k) }); // on each one struck
 function wskShow(k, h, w) { // the cast itself: h the caster, w the one aimed at
-  const row = WSK[k], shape = row[3], fx = row[7], col = WSK_COL[row[2]], tint = wskTint(k); floats.push({ x: h.x, y: h.y - 90, s: row[0], c: col, t: 0 });
+  const row = WSK[k], shape = row[3], fx = row[7], col = WSK_COL[row[2]], tint = wskTint(k); floats.push({ x: h.x, y: h.y - 90, s: row[0], c: col, t: 0 }); ultFx(row[2], h, w);
   // the great ones (strokes.js) are one picture as wide as the skill reaches, or one sword of light from the hand to past the foe
   if (fx.startsWith('tr-')) { const o = shape === 'nova' && fx !== 'tr-quyen' ? h : w; /* the fist lands on the foe, not on the caster */ burstAt(o.x, o.y, col, 90); return void sheet(fx, o.x, o.y + 2, { s: Math.min(1.5, Math.max(.8, row[6] / 95)), tint: col }); }
   if (fx === 'dt-kiem') { const a = Math.atan2(w.y - h.y, w.x - h.x), L = row[8].far ? 420 : Math.max(150, Math.hypot(w.x - h.x, w.y - h.y) + 70); for (let i = 0; i < row[5]; i++) wfx({ W, dur: .8 + i * .13, draw(e, cx, cy) { const u = (e.t - i * .13) / .8; if (u < 0) return; const c = MUC.on ? fxg : g; c.save(); c.translate(h.x - cx, h.y - 14 - cy); c.rotate(a + (row[5] > 1 ? (i - (row[5] - 1) / 2) * .16 : 0)); c.scale(1, Math.min(1, 200 / L)); /* a long one is no thicker */ if (FXP.has(fx)) FXP.draw(c, fx, u, 16, 0, L / 200, col); c.restore(); } }); return void sheet('arcane-magic-circle', h.x, h.y + 2, { tint: col }); }
@@ -1654,6 +1661,8 @@ function wskShow(k, h, w) { // the cast itself: h the caster, w the one aimed at
     const end = () => ({ until: performance.now() + 900 }); sheet(fx, o.x, o.y + 2, { s: Math.min(1.4, Math.max(.9, R / 70)), ...end(), ...tint });
     for (let i = 0; i < n; i++) setTimeout(() => { if (W !== W0) return; const a = i / n * 6.283 + .4; sheet(fx, o.x + Math.cos(a) * R * .7, o.y + Math.sin(a) * R * .7 * .55 + 2, { s: .6, ...end(), ...tint }); }, 70 + i * 70); }
 }
+// on the duelling stone each skill also brings the great blow of its element; only the picture, the same on both sides
+const ultFx = (e, h, w) => { if (!W.pvp || !MUC.on) return; const x = w.x, y = w.y, dx = h.x - x, dy = h.y - y; shake = Math.max(shake, .22); wfx({ W, dur: 1.3, draw: (o, cx, cy) => FXP.ult(fxg, e, o.t / 1.3, x - cx, y - cy, dx, dy) }); };
 const wepPose = k => { const G = GEAR_WEP[k]; return G && /thuong|riu/.test(G.kind) ? 'strike' : 'cast'; };
 // another player on this map (o, from Cloud.others) struck or cast: only the picture, what it does is counted on their side. Their data is untrusted
 const oPose = (o, x, pose, t) => { o.atk0 = T; o.atkT = T + t; o.atF = x > o.x ? 1 : -1; o.pose = pose; };
@@ -1838,9 +1847,9 @@ function hunt(dt, now) {
 }
 // ---------- duels between players: from Trúc Cơ, same realm, invited and accepted; health to zero loses, and the loser hands 10% of linh thạch to the winner
 // nobody referees in between: each side keeps its own health and pays only out of its own purse, so a cheat can dodge paying but never take from anyone
-const PVP_RING = 200, PVP_TIME = 180, PVP_PAY = .1, PVP_DMG = .1, PVP_ORB_DUP = 300; /* an orb the winner already has turns into linh thạch */ // a tenth of what a blow would do to a beast: about half a minute of plain strikes to fell someone, less with moves
+const PVP_WAIT = 12, PVP_TIME = 180, PVP_PAY = .1, PVP_DMG = .1, PVP_ORB_DUP = 300; /* an orb the winner already has turns into linh thạch */ // a tenth of what a blow would do to a beast: about half a minute of plain strikes to fell someone, less with moves
 const pvpLive = () => pvp && performance.now() >= pvp.at; // by the clock, not by frames: a hidden tab still takes its blows
-let pvp = null; // { id, foe, foeN, mon, W, cx, cy, t, live, sentHp }
+let pvp = null, pvpBack = null; // { id, foe, foeN, mon, W, t, live, met, sentHp }; where each was standing before the arena
 function pvpCheck(o) {
   if (!Cloud.user) return 'Phải đăng nhập Google mới đấu được.';
   if (S.r < 2) return 'Từ Trúc Cơ trở lên mới đấu pháp được.';
@@ -1858,7 +1867,7 @@ function pvpAsk(d) { // someone challenges: a card with their name (as text, nev
   const v = d.s, o = Cloud.others.get(v.a), why = o ? pvpCheck(o) : 'Người thách đấu không còn ở map này.';
   if (why) return void Cloud.answer(d.id, false);
   const m = document.getElementById('cult'); m.textContent = ''; const el = (t, x, c) => { const e = document.createElement(t); if (x) e.textContent = x; if (c) c.append(e); return e; };
-  el('h3', 'Thách đấu', m); el('p', `${String(v.an).slice(0, 16)} (${rname(o.d.r, o.d.s | 0)}) thách bạn đấu pháp. Máu về 0 trước là thua; người thua mất 10% linh thạch cho người thắng. Di chuyển để né đòn. Đấu trong ${PVP_TIME / 60} phút.`, m);
+  el('h3', 'Thách đấu', m); el('p', `${String(v.an).slice(0, 16)} (${rname(o.d.r, o.d.s | 0)}) thách bạn lên Sinh Tử Đài. Máu về 0 trước là thua; người thua mất 10% linh thạch và một Ngũ Hành Châu (nếu có) cho người thắng. Di chuyển để né đòn. Đấu trong ${PVP_TIME / 60} phút.`, m);
   const row = el('div', '', m); row.className = 'row2'; const yes = el('button', 'Nhận', row), no = el('button', 'Từ chối', row);
   const done = ok => { if (m.dataset.pvp !== d.id) return; m.dataset.pvp = ''; m.hidden = true; Cloud.answer(d.id, ok); };
   yes.onclick = () => done(true); no.onclick = () => done(false); m.dataset.pvp = d.id; m.hidden = false; stopMed();
@@ -1866,9 +1875,14 @@ function pvpAsk(d) { // someone challenges: a card with their name (as text, nev
 }
 function pvpStart(id, foe, foeN) {
   const o = Cloud.others.get(foe); if (!o) { Cloud.set({ st: 'end', win: null, pay: 0 }); return; }
-  const w = MON('grey', o.x, o.y, foeN); w.pvp = foe; w.he = NH_K.includes(o.d.he) ? o.d.he : undefined; /* the other side's main element: khắc/sinh scales our blows (theirs are scaled on their side) */ w.lv = heroLv(); w.max = 1; w.hp = 1; w.aggro = 0; W.mon.push(w);
-  pvp = { id, foe, foeN, mon: w, W, cx: (hero.x + o.x) / 2, cy: (hero.y + o.y) / 2, t: -3, at: performance.now() + 3000, sentHp: 1 };
-  Cloud.arm(); stopMed(); setAuto(false); hero.fly = 0; hero.hp = hpMax(); showBanner('Đấu pháp'); toast(`Đấu với ${foeN}: 3 giây nữa bắt đầu. Ra khỏi vòng hay rời map là chịu thua.`);
+  save(); pvpBack = { id, fieldId, inSect, inCave, W, x: hero.x, y: hero.y }; fieldId = 'vd_pvp'; inSect = inCave = false; W = fieldW(fieldId); // both go up; where they stood is kept for afterwards
+  const { CX, CY } = W.pvp, side = Cloud.duel.s.a === Cloud.user.uid ? -1 : 1, w = MON('grey', CX - side * 170, CY, foeN); w.pvp = foe; w.he = NH_K.includes(o.d.he) ? o.d.he : undefined; /* the other side's main element: khắc/sinh scales our blows (theirs are scaled on their side) */ w.lv = heroLv(); w.max = 1; w.hp = 1; w.aggro = 0; W.mon = [w];
+  pvp = { id, foe, foeN, mon: w, W, t: -5, at: performance.now() + 5000, sentHp: 1 };
+  pvpBack.mon = w; Cloud.arm(); closeModals(); stopMed(); setAuto(false); Object.assign(hero, { x: CX + side * 170, y: CY, f: -side, view: 'side', fly: 0, alt: 0, tx: null, path: null, hp: hpMax(), mp: mpMax() }); clickMon = clickAct = null;
+  sheet('arcane-teleport-in', hero.x, hero.y); showBanner('Sinh Tử Đài'); toast(`Đấu với ${foeN}: 5 giây nữa bắt đầu. Rời đài là chịu thua.`);
+}
+function pvpLeave(p) { // down again, to where the challenge was made; someone who has already gone elsewhere stays there
+  const b = pvpBack; pvpBack = null; if (!b || W !== p.W) return; ({ fieldId, inSect, inCave } = b); W = b.fieldId ? fieldW(b.fieldId) : b.inSect ? sectWorld(season) : b.inCave ? b.W : surf; Object.assign(hero, { x: b.x, y: b.y, tx: null, path: null }); sheet('arcane-teleport-in', hero.x, hero.y); save();
 }
 function pvpHit(w, d) { if (!pvpLive() || w !== pvp.mon) return; Cloud.hit(w.pvp, d, w.x, w.y); w.hit = .16; Snd.play('hit'); sheet('impacts-hit-spark', w.x, w.y - 22); nums.push({ x: w.x, y: w.y - 42, v: d, t: 0 }); }
 function pvpTake(h) { // a blow lands only if we are still about where the other side saw us
@@ -1882,7 +1896,8 @@ function pvpTake(h) { // a blow lands only if we are still about where the other
 function pvpStep(dt) {
   pvp.t = (performance.now() - pvp.at) / 1000; if (!pvp.live && pvp.t >= 0) { pvp.live = true; showBanner('Bắt đầu!'); }
   if (W !== pvp.W) return pvpLose('Rời khỏi chỗ đấu.');
-  const d = Math.hypot(hero.x - pvp.cx, (hero.y - pvp.cy) / .6); if (d > PVP_RING) { const k = PVP_RING / d; hero.x = pvp.cx + (hero.x - pvp.cx) * k; hero.y = pvp.cy + (hero.y - pvp.cy) * k; hero.path = null; } // the ring holds you in
+  if (pvp.t > -4 && Cloud.others.has(pvp.foe)) pvp.met = 1; else if (!pvp.met && pvp.t > PVP_WAIT) { Cloud.set({ st: 'end', win: null, pay: 0 }); return; } // they never came up (an old copy of the game, a dead line): nobody loses
+  const { CX, CY, RX, RY } = W.pvp, d = Math.hypot((hero.x - CX) / RX, (hero.y - CY) / RY); if (d > .95) { hero.x = CX + (hero.x - CX) * .95 / d; hero.y = CY + (hero.y - CY) * .95 / d; hero.path = null; } // the edge holds you in
   const f = Math.max(0, hero.hp / hpMax()); if (Math.abs(f - pvp.sentHp) > .01) { pvp.sentHp = f; Cloud.hp(f); }
   if (pvp.live && pvp.t > PVP_TIME) { const fh = pvp.mon.hp; if (f < fh) pvpLose('Hết giờ, máu còn ít hơn.'); else if (f === fh && Cloud.duel && Cloud.duel.s && Cloud.duel.s.a === Cloud.user.uid) Cloud.set({ st: 'end', win: null, pay: 0 }); }
 }
@@ -1896,7 +1911,7 @@ function pvpEnd(v, why) {
     toast(`Thắng ${p.foeN}` + (pay ? `, nhận ${pay} linh thạch` : '. Đối thủ bỏ chạy nên không có linh thạch') + (orb ? (dup ? `; ${ITEM[orb][0]} đã có nên đổi thành ${PVP_ORB_DUP} linh thạch.` : `, đoạt được ${ITEM[orb][0]}.`) : '.')); }
   else if (v.win == null) toast(`Hòa với ${p.foeN}.`);
   else { showBanner('Thua'); toast(`Thua ${p.foeN}${why ? ' (' + why + ')' : ''}, mất ${v.pay | 0} linh thạch` + (v.orb && ITEM[v.orb] ? ` và ${ITEM[v.orb][0]}.` : '.')); }
-  Cloud.drop(); hero.hp = Math.max(hero.hp, Math.round(hpMax() * .3)); renderBag(); save(); Cloud.push();
+  Cloud.drop(); if (W === p.W && v.win) ultFx('hoa', { x: p.mon.x, y: p.mon.y }, v.win === me ? p.mon : { x: hero.x, y: hero.y }); setTimeout(() => pvpLeave(p), W === p.W ? 2600 : 0); hero.hp = Math.max(hero.hp, Math.round(hpMax() * .3)); renderBag(); save(); Cloud.push();
 }
 Cloud.onDuel((kind, d) => {
   if (!S) return; const me = Cloud.user && Cloud.user.uid;
@@ -2250,7 +2265,7 @@ function play(dt) {
   if (autoOn && hero.hp < hpMax() * .25 && !(S.items.hoixuan > 0) && !(S.items.daihoan > 0)) { setAuto(false); toast('Tự làm nhiệm vụ tắt: máu dưới 25% mà hết thuốc. Về thôn hồi sức (P dùng phù).'); }
   if (hero.hp > hpMax()) hero.hp = hpMax(); if (hero.mp > mpMax()) hero.mp = mpMax(); // an orb's added share fades when it ends
   if (autoOn) unstick(dt);
-  if (autoOn) autoQuest(dt); else if (routeGoal && (routeT -= dt) <= 0) { routeT = .4; routeStep(); }
+  if (pvp) { if (autoOn) setAuto(false); routeGoal = null; } else if (autoOn) autoQuest(dt); else if (routeGoal && (routeT -= dt) <= 0) { routeT = .4; routeStep(); }
   if (pvp) pvpStep(dt);
   if (S && hero.med && (fieldId === 'hdcoc' || fieldId === 'tacoc')) { hero.csT = (hero.csT || 0) + dt; if (hero.csT > 4) { hero.csT = -1e9; qEvent('hauson'); } } else if (!hero.med) hero.csT = 0;
   hero.medT = hero.med ? (hero.medT || 0) + dt : 0;
@@ -2978,7 +2993,7 @@ function travel(id) {
   else if (id === 'hangnhac') { inCave = false; inSect = true; W = sectWorld(season); hero.x = HN_IN[0]; hero.y = HN_IN[1]; hero.view = 'back'; onPad(); showBanner('Hằng Hà Phái'); setTimeout(() => toast(S.invite === 'hangnhac' && !S.sect ? 'Đệ tử tiếp dẫn đứng dưới cổng sơn môn. Trình thư tiến cử cho hắn.' : member() ? 'Lên bậc đá tới ngoại viện, gặp Quản sự tạp vụ.' : 'Bạn tới làm khách. Việc tông môn chỉ dành cho đệ tử Hằng Hà.'), 1500); }
   updQuest(); save();
 }
-const mapKey = () => inCave ? 'cave' : fieldId || (inSect ? 'hangnhac' : 'thon'); // other players are seen only on the same map
+const mapKey = () => pvpBack ? 'vd_pvp_' + pvpBack.id : inCave ? 'cave' : fieldId || (inSect ? 'hangnhac' : 'thon'); // other players are seen only on the same map
 const placeId = () => { const r = fieldId && rootOf(fieldId); return inSect ? 'hangnhac' : r === 'hdt' ? 'huyendao' : r === 'tat' ? 'thiam' : r === 'thanh' || (r && FIELD[r].land) ? r : 'thon'; };
 let WMART = null;
 function openWorld() {
@@ -3198,7 +3213,7 @@ function step(dt) {
   if (S) play(dt);
   if (hero.fly) { hero.trail.unshift([hero.x, hero.y - hero.alt]); hero.trail.length = Math.min(hero.trail.length, 12); } else hero.trail.length = 0;
   hero.alt += ((hero.fly ? 18 : 0) - hero.alt) * Math.min(1, dt * 3);
-  cam.x = clamp(hero.x - VW / 2, 0, W.w - VW); cam.y = clamp(hero.y - 20 - VH / 2, 0, W.h - VH); // an arena is seen whole, statue and all
+  const mid = W.pvp && pvpBack && pvpBack.mon || hero; /* a duel is watched from between the two */ cam.x = clamp((hero.x + mid.x) / 2 - VW / 2, 0, W.w - VW); cam.y = clamp((hero.y + mid.y) / 2 - 20 - VH / 2, 0, W.h - VH); // an arena is seen whole, statue and all
   if (season !== 'winter') for (const f of FIELDS) if (f.stage < 2 && (f.t += dt) > GROW) { f.stage++; f.t = 0; }
   for (const b of BIRDS) {
     b.t += dt;
@@ -3295,7 +3310,7 @@ function render() {
   setView(W.arena ? 1.06 : W.village ? .84 : .76); // close to the hero, as in Ahn's clips (1/1/2027)
   const hd = MUC.on, HK = Math.min(sndSet.lite ? 1.5 : 2, Math.max(1, Math.min(2240, cv.clientWidth * (devicePixelRatio || 1)) / VW)); // never past 2240 across: a 4K screen would fill four times as much each frame // how much finer than the scene it is drawn (hd.js)
   g = hd ? HD.begin(VW, VH, HK) : sceneG; { const w = Math.round(VW * (hd ? HK : 1)), h = Math.round(VH * (hd ? HK : 1)); if (fxCv.width !== w) { fxCv.width = w; fxCv.height = h; } fxg.setTransform(w / VW, 0, 0, h / VH, 0, 0); fxg.clearRect(0, 0, VW, VH); }
-  let [tint, night] = sky(hour); const sh = shake > 0 ? 3 : 0, cx = Math.round(cam.x + (Math.random() - .5) * sh * 2), cy = Math.round(cam.y + (Math.random() - .5) * sh * 2);
+  let [tint, night] = W.pvp ? [[1, 1, 1], 0] : sky(hour); /* the duelling stone hangs in a night of its own, already painted */ const sh = shake > 0 ? 3 : 0, cx = Math.round(cam.x + (Math.random() - .5) * sh * 2), cy = Math.round(cam.y + (Math.random() - .5) * sh * 2);
   const inView = (x, y) => x > cx - 60 && x < cx + VW + 60 && y > cy - 20 && y < cy + VH + 70;
   scene: { if (pxOn()) { pixiFrame(cx, cy, tint); break scene; } // the Pixi trial draws the village itself (?pixi=1)
   if (hd) HD.ground(W, cx, cy, VW, VH), HD.water(W, cx, cy, VW, VH, T); else g.drawImage(W.cv, -cx, -cy);
@@ -3420,7 +3435,7 @@ function render() {
         const arc = (r, w, col, a0, a1) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, a0, a1); g.stroke(); };
         arc(R - 4, 8, H ? H.col[1] : '#c8e6ff', -1.5, fr === 1 ? .35 : 1.15); arc(R, 3, H ? H.col[2] : '#f0f8ff', -1.7, fr === 1 ? .4 : 1.2); arc(R + 1, 1, '#ffffff', -1.3, fr === 1 ? .3 : 1); g.restore(); }); }
   }]);
-  if (pvp && pvp.W === W) { g.save(); g.strokeStyle = `rgba(240,90,60,${.55 + .2 * Math.sin(T * 4)})`; g.lineWidth = 3; g.setLineDash([10, 6]); g.beginPath(); g.ellipse(pvp.cx - cx, pvp.cy - cy, PVP_RING, PVP_RING * .6, 0, 0, 7); g.stroke(); g.restore(); }
+  if (W.pvp) ARENA.pvpLive(g, W.pvp, cx, cy, T); // under the two of them
   for (const F of [].concat(W.T.fall || [])) if (F.mine && F.options.v2 && !MUC.on && inView(F.options.x, F.options.y - F.options.height / 2)) D.push([F.options.y - 2, () => fallSoft(F.options, cx, cy)]); else if (F.mine && MUC.on && inView(F.options.x, F.options.y - F.options.height / 2)) D.push([F.options.y - 2, () => EARTH.fall(g, F.options, cx, cy, T)]); // in the depth order: what stands in front of the pool (the old cherry) covers it
   D.sort((a, b) => a[0] - b[0]).forEach(d => d[1]());
   for (const [x, y, ph] of W.T.glint || []) { if (!inView(x, y)) continue; const a = Math.sin(T * 2.3 + ph); if (a < .55) continue; const al = (a - .55) / .45, X = Math.round(x - cx), Y = Math.round(y - cy); // light catching the water
@@ -3463,7 +3478,7 @@ function render() {
   if (!hd) tallPost(d8, VW);
   if (W.cave) { tint = [.72, .76, .92]; night = 1; }
   if (W.T.dark) { tint = [.9, .88, 1]; night = .72; } // the spider hole: dim, lit by torches and crystals
-  if (!W.cave) [tint, night] = wxTint(tint, night);
+  if (!W.cave && !W.pvp) [tint, night] = wxTint(tint, night);
   if (W.field === 'hdt') { tint = tint.map((v, i) => v * [.8, .78, .9][i]); night = Math.max(night, .25); }
   if (W.field === 'tat' || W.field === 'modia') { tint = tint.map((v, i) => v * [.7, .82, .76][i]); night = Math.max(night, .32); } // Âm Phiến under corpse-green mist // Huyệt Phù lies under a grey, heavy sky
   else if (W.sect) tint = tint.map((v, i) => Math.min(1.08, v * [1.05, 1.02, .97][i])); // Hằng Hà in warm, bright light
@@ -3492,7 +3507,7 @@ function render() {
     if (s.kind === 'sword') { p.glow(s.x, s.y, 14, hex('#ffd060'), .5); p.line(s.x - c * 30, s.y - sn * 30, s.x - c * 12, s.y - sn * 12, hex('#fff0a0'), .6); }
   }
   playFx(p, cx, cy, night);
-  if (!W.cave) wxDraw(p, hex, cx, cy, VW, VH, night, season);
+  if (!W.cave && !W.pvp) wxDraw(p, hex, cx, cy, VW, VH, night, season);
   if (W.T.portal) { const [px, py] = W.T.portal; if (Math.abs(px - cx - VW / 2) < VW && Math.abs(py - cy - VH / 2) < VH) { const gc = hex(GATE_TH[W.T.portalTh || ''].glow); for (let k = 0; k < 12; k++) { const a = T * .9 + k * Math.PI / 6; p.glow(px + Math.cos(a) * 52, py + Math.sin(a) * 28, 3, gc, .55); } p.glow(px, py, 16 + Math.sin(T * 3) * 3, gc, .25); (W.T.portalFire || []).forEach(([dx, dy], i) => p.glow(px + dx, py + dy, 8 + Math.sin(T * 9 + i * 2) * 2, gc, .5 + .15 * Math.sin(T * 13 + i))); } }
   if (hero.weapon && !MUC.on && !hero.fly && !hero.med) { const x = hero.x - hero.f * 19, y = hero.y - hero.alt - 40; p.glow(x, y, 26, hex(hero.wglow), .5); for (let k = 0; k < 5; k++) { const a = (T * .8 + k * .2) % 1; p.dot(x + Math.sin(k * 9 + T) * 7, y + 20 - a * 44, hex(hero.wglow), 1 - a); } }
   // the beasts' eyes glow, brighter in the dark
@@ -3550,7 +3565,7 @@ function render() {
   { let b = null, bd = 300; for (const w of W.mon) if (w.boss && !w.dead) { const d = Math.hypot(w.x - hero.x, w.y - hero.y); if (d < bd && (w.aggro || d < 200)) { bd = d; b = w; } }
     if (pvp && pvp.W === W) { bossBar.hidden = false; bbN.textContent = `Đấu pháp · ${pvp.foeN}` + (pvp.live ? ` · còn ${Math.max(0, Math.ceil(PVP_TIME - pvp.t))} giây` : ` · bắt đầu sau ${Math.ceil(-pvp.t)}`); bbF.style.width = (pvp.mon.hp * 100).toFixed(1) + '%'; bbT.textContent = `${Math.round(pvp.mon.hp * 100)}%`; } else
     bossBar.hidden = !b; if (b) { const hp = Math.max(0, Math.round(b.hp * b.max)); bbN.textContent = `${b.boss.title || 'Boss ' + (b.boss.tag || BOSS_TIER[b.boss.tier][0])} · ${b.n} · hệ ${b.he ? NH[b.he][0] : '—'} · cấp ${b.lv}`; bbF.style.width = (b.hp * 100).toFixed(1) + '%'; bbT.textContent = `${hp.toLocaleString('vi')} / ${b.max.toLocaleString('vi')}`; } }
-  hazeEl.style.opacity = W.cave ? 0 : Math.max(0, 1 - night * 1.6) * (WX.kind === 'sun' ? 1 : .45);
+  hazeEl.style.opacity = W.cave || W.pvp ? 0 : Math.max(0, 1 - night * 1.6) * (WX.kind === 'sun' ? 1 : .45);
   { const el = document.getElementById('clock'), t = `${W.cave ? 'Trong hang' : SN[season] + ' · ' + WX_NAME[WX.kind]} · ${String(Math.floor(hour)).padStart(2, '0')}:${String(Math.floor(hour % 1 * 60)).padStart(2, '0')}`; if (el.textContent !== t) el.textContent = t; } // written only when the minute turns: each write lays the page out again
   if (!areaEl.hidden && Math.abs(T - amT) > .1) { amT = T; amDraw(); } // the open area map follows people and beasts
 }
