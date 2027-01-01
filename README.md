@@ -14,6 +14,9 @@ Hình, nhạc và phông chữ dùng trong game, cùng giấy phép của chúng
 
 ## Mã nguồn
 
+Người cùng làm: đọc `THIET-KE.md` (các quyết định thiết kế đã chốt) và `GHI-CHU-CAP-NHAT.md` (chi tiết từng đợt sửa) trước.
+
+
 - `index.html` ở gốc: bản gộp một file để chơi (trang GitHub Pages mở file này). Không sửa trực tiếp.
 - `src/`: mã nguồn chia theo phần, mỗi file một việc. Sửa ở đây rồi gộp lại.
   - `index.html`: khung trang, giao diện và vòng chơi chính. `pxfx.js`: bộ hiệu ứng điểm ảnh.

@@ -137,7 +137,7 @@ details.dev{margin-top:14px}
 .wmFoot{position:absolute;left:0;right:0;bottom:30px;text-align:center;font:13px 'Be Vietnam Pro',system-ui;color:#3a2c1c;text-shadow:0 0 3px #f6eed9,0 0 3px #f6eed9}
 #wmCard{position:absolute;left:50%;bottom:36px;z-index:1;transform:translateX(-50%);width:min(440px,90%);background:#f6eed9;border:1px solid #2b3038;border-top:4px solid #b5332a;padding:10px 14px;color:#2a2018}
 #wmCard h4{margin:0;font:700 18px 'Noto Serif',Georgia,serif;color:#8a241c}#wmCard small{color:#6a5a44}#wmCard p{margin:6px 0;font-size:13px}
-.modal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,92%);max-height:86%;box-sizing:border-box;box-shadow:0 10px 40px #000a;background:#21160ef2;border:2px solid #c8a060;color:#efe3c6;padding:14px 18px;overflow:auto;z-index:5}
+.modal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,92%);max-height:86%;box-sizing:border-box;box-shadow:none;background:#21160ef2;border:2px solid #c8a060;color:#efe3c6;padding:14px 18px;overflow:auto;z-index:5}
 .modal h3{margin:0 0 6px;color:#f6d27a;font:700 20px 'Noto Serif',Georgia,serif}.modal ul{list-style:none;padding:0;margin:8px 0}.modal li{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #3a2818}.modal li canvas{width:28px;height:28px;image-rendering:pixelated}
 .modal .ok{color:#8ae07a}.modal .no{color:#ff8a7a}.modal .row2{display:flex;gap:8px;margin-top:10px}
 .spw{display:flex;justify-content:center;margin:6px 0}.spw canvas{height:96px;image-rendering:pixelated}.sects small b{display:inline;color:var(--c);font-size:inherit}.sects small+small{display:block;margin-top:6px;opacity:.85}.sects{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.sects button{display:block;text-align:left;border-radius:4px;background:#2e2016;border:2px solid var(--c);color:#efe3c6;padding:10px;box-shadow:none;font-weight:400}.sects b{display:block;color:var(--c);font-size:17px}.sects em{display:block;color:#d8b25a;font-style:normal;margin:2px 0 6px;font-size:13px}.sects small{font-size:12.5px;line-height:1.45}
@@ -180,7 +180,6 @@ details.dev{margin-top:14px}
 @media (max-width:900px){.codex{grid-template-columns:1fr}.cx-cats{flex-direction:row;flex-wrap:wrap;border-right:0}}
 #bossBar{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:360px;text-align:center;pointer-events:none;font:700 13px 'Noto Serif',Georgia,serif;color:#ffd0a0;text-shadow:0 1px 2px #000}#bossBar b{display:block;margin-bottom:3px}.bb{position:relative;height:16px;background:#1a0c08;border:2px solid #b8904a;outline:1px solid #000}.bb i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#e05a3a,#8a1e14)}.bb span{position:relative;font:700 11px/16px 'Be Vietnam Pro',system-ui;color:#fff3e0}
 #autoB[aria-pressed=true]{filter:drop-shadow(0 0 6px #ffd040)}
-#haze{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 90% 70% at 18% 0%,rgba(255,236,180,.5),rgba(255,220,150,.12) 45%,transparent 70%),linear-gradient(transparent 60%,rgba(20,30,40,.18));mix-blend-mode:soft-light}.nohd #haze{display:none}
 #talk{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);width:min(640px,72%);display:flex;gap:14px;align-items:center;padding:6px 14px;border:12px solid transparent;border-image:var(--frame) 9 fill / 12px round;image-rendering:pixelated;color:#f4ead2;font:14px/1.5 'Noto Serif',Georgia,serif;cursor:pointer;z-index:5}#talk[hidden]{display:none}#talk b{color:#ffd070;font-size:15px}#talk p{margin:2px 0 0}#talkP{width:144px;height:128px;margin:-56px 0 -7px;image-rendering:pixelated;flex:none;filter:drop-shadow(0 2px 5px #0009)}
 #toast{border:10px solid transparent;border-image:var(--frame2) 9 fill / 10px round;background:none;padding:2px 12px}#stoneT img,img.lt{width:16px;height:16px;image-rendering:pixelated;vertical-align:-3px;margin-right:3px}img.lt2{width:21px;height:21px}
 #ascP{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:340px;padding:26px 20px 16px;text-align:center;color:#fff0d0;cursor:pointer;z-index:6;border-radius:50%;aspect-ratio:1;display:flex;flex-direction:column;justify-content:center;background:radial-gradient(circle,#7a1410 0,#4a0a0a 55%,transparent 71%),repeating-conic-gradient(rgba(255,200,80,.25) 0 6deg,transparent 6deg 15deg);text-shadow:0 2px 2px #000;font:14px/1.5 'Noto Serif',Georgia,serif}#ascP[hidden]{display:none}#ascP small{color:#ffd070;font-size:13px;letter-spacing:.1em}#ascP b{font-size:26px;color:#fff;margin:4px 0 8px}#ascP p{margin:2px 0}#ascP i{color:#8aff8a;font-style:normal}#ascP em{font-size:11px;opacity:.6;margin-top:6px}
@@ -290,7 +289,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 /* The ink skin (Ahn 1/1/2027, sau clip mẫu): cream paper with a rough ink edge, titles on a hand scroll, round skill stones in an arc at the right */
 :root{--pap:#f3eee1;--pap2:#e4dccb;--nib:#26221f;--jade:#7fa79b}
 .brush{font-family:'Charm','Noto Serif',Georgia,serif;font-weight:700}
-.modal{background:var(--pap);border:0;color:#3a332c;box-shadow:0 14px 40px #0009;padding:18px 24px;isolation:isolate}
+.modal{background:var(--pap);border:0;color:#3a332c;box-shadow:none;padding:18px 24px;isolation:isolate}
 .modal::before,.paper::before{content:"";position:absolute;inset:-1px;border:12px solid transparent;border-image:var(--rough) 24 round;pointer-events:none;z-index:-1}
 /* quality colours were picked for a dark board: on paper they go darker */
 .modal [style*="color:#"]:not(button):not(canvas),.paper [style*="color:#"]{filter:brightness(.6) saturate(1.6)}
@@ -305,7 +304,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 /* the hero and the bag: two sheets side by side */
 .modal.ht{width:min(1010px,97%);max-height:94%;padding:0;background:none;box-shadow:none;overflow:visible}.modal.ht::before{display:none}
 .htBody{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:26px;margin:0;align-items:start}
-.paper{position:relative;background:linear-gradient(115deg,#f8f4e9,var(--pap) 45%,var(--pap2));padding:44px 20px 18px;isolation:isolate;box-shadow:0 12px 34px #0009;min-width:0}
+.paper{position:relative;background:linear-gradient(115deg,#f8f4e9,var(--pap) 45%,var(--pap2));padding:44px 20px 18px;isolation:isolate;box-shadow:none;min-width:0}
 .scrollT{position:absolute;left:50%;top:-27px;transform:translateX(-50%);min-width:236px;padding:5px 26px 6px;text-align:center;background:linear-gradient(#d9d2c2,#f9f5ea 22%,#f4eee0 78%,#cfc7b6);box-shadow:0 3px 7px #0007;white-space:nowrap;z-index:2}
 .scrollT::before,.scrollT::after{content:"";position:absolute;top:-5px;bottom:-5px;width:12px;background:linear-gradient(90deg,#5d5850,#d8d2c4 45%,#6a645b);border-radius:3px;box-shadow:0 0 0 1.5px #26221f}.scrollT::before{left:-7px}.scrollT::after{right:-7px}
 .scrollT b{display:block;font:700 29px/1.15 'Charm','Noto Serif',serif;color:#1d1916;letter-spacing:.02em}.scrollT small{display:block;font:600 11px/1.3 'Be Vietnam Pro',system-ui;color:#4a433b!important}.scrollT i{position:absolute;right:16px;top:9px;width:17px;height:17px;background:#b5322a;color:#fbeee0;font:700 12px/17px 'Noto Serif',serif;border-radius:2px;text-align:center;font-style:normal;opacity:.9}
@@ -325,7 +324,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 #bagPanel .slot,.ink #bagPanel .slot{width:auto;height:auto;aspect-ratio:1;padding:6px;border:3px solid #c2baab;outline:0;box-shadow:inset 0 0 12px #0002;background:linear-gradient(135deg,#e3dccd,#bdb5a6);cursor:pointer}#bagPanel .slot::before,#bagPanel .slot::after{display:none}#bagPanel .slot.empty{opacity:1;background:#ddd6c8;border-color:#cfc8ba;border-width:1px;cursor:default}
 #bagPanel .slot:hover,#bagPanel .slot:focus{outline:2px solid #fff;outline-offset:-2px}#bagPanel .slot i{color:#fff;font-size:12px;text-shadow:0 0 2px #000,0 1px 2px #000,0 0 4px #000}
 .htCap{margin:8px 0 0;font:600 12.5px 'Be Vietnam Pro',system-ui;color:#3a332c}
-#bagInfo{position:absolute;right:calc(100% + 8px);top:0;width:236px;margin:0;padding:18px 18px 16px;background:linear-gradient(115deg,#f8f4e9,var(--pap2));color:#3a332c;font-size:12.5px;line-height:1.5;z-index:6;pointer-events:none;box-shadow:0 10px 30px #000a;isolation:isolate;text-align:left}#bagInfo:empty{display:none}#bagInfo::before{content:"";position:absolute;inset:-2px;border:10px solid transparent;border-image:var(--rough) 24 round;z-index:-1}
+#bagInfo{position:absolute;right:calc(100% + 8px);top:0;width:236px;margin:0;padding:18px 18px 16px;background:linear-gradient(115deg,#f8f4e9,var(--pap2));color:#3a332c;font-size:12.5px;line-height:1.5;z-index:6;pointer-events:none;box-shadow:none;isolation:isolate;text-align:left}#bagInfo:empty{display:none}#bagInfo::before{content:"";position:absolute;inset:-2px;border:10px solid transparent;border-image:var(--rough) 24 round;z-index:-1}
 #bagInfo canvas{display:block;width:66px;height:66px;margin:0 auto 6px;padding:5px;background:linear-gradient(135deg,#e3dccd,#aaa294);border:3px solid var(--q,#8a8072);box-sizing:border-box}#bagInfo b:first-of-type{text-align:center;font:700 20px/1.2 'Charm','Noto Serif',serif;color:#1d1916;border-bottom:1px solid #b9ae9a;padding-bottom:6px;margin-bottom:6px}#bagInfo b{display:inline;color:#8a2018;font:inherit;font-weight:700}#bagInfo b:first-of-type{display:block}#bagInfo b span{color:inherit!important}
 .skRow,.ink .skRow{background:#ebe4d4;border:1.5px solid #8a8072;color:#4a433b;border-radius:3px}.skRow b{color:#1d1916}.skNote,#coBag,.htAttr{color:#3a332c!important}#coBag{max-height:352px}
 /* in the field */
@@ -364,7 +363,6 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 <div class="frame" id="frame">
   <canvas id="scene" class="px" width="960" height="540"></canvas>
   <canvas id="ppl" width="1440" height="810"></canvas>
-  <div id="haze"></div>
   <canvas id="over" width="2160" height="1215"></canvas>
   <div class="hud"><div class="ava" id="avaBox"><canvas id="ava" class="live" width="240" height="240"></canvas></div>
     <div><div class="plate"><span id="nm">Vô Danh</span><small id="rl">Phàm Nhân</small></div>
@@ -593,7 +591,7 @@ function make(s) {
 const walkable = (x, y) => x > 8 && y > 8 && x < W.w - 8 && y < W.h - 8 && !W.block[(y >> 2) * (W.w >> 2) + (x >> 2)];
 
 // ---------- the cave: built once, the same in every season ----------
-let CAVE = null, inCave = false, surf = null; const CAVE_C = ramp('#0a090e', '#201d28', '#3d3848', '#625a6c', '#8c8292', '#bcb0ba');
+let inCave = false, surf = null; const CAVE_C = ramp('#0a090e', '#201d28', '#3d3848', '#625a6c', '#8c8292', '#bcb0ba'); // the rock of the cave grounds; inCave stays false: the village cave is gone (Ahn 1/1/2027)
 // a waterfall of our own, after Ahn's pixel references: bands of falling water with bright streaks running down, darker
 // seams, a bright lip at the top, white foam and spray at the foot
 const FALLC = ['#1e5a96', '#2e7cc0', '#4a9edc', '#8ed2f6', '#dff6ff', '#ffffff'].map(c => hex(c));
@@ -632,25 +630,6 @@ function clearUnder(gr, bins, x, y, rx, ry) {
   for (const [k, a] of bins) bins.set(k, a.filter(([, px, py]) => !inE(px, py)));
   const bw = gr.w >> 2; for (let yy = y - ry; yy <= y + ry; yy += 4) for (let xx = x - rx; xx <= x + rx; xx += 4) { const i = (yy >> 2) * bw + (xx >> 2); if (inE(xx, yy) && gr.block[i] === 1) gr.block[i] = 0; }
 }
-function makeCave() {
-  SEED = 5; const gr = buildCave(), P = [], T = { lamps: [], windows: [], exit: [CAVE_IN[0], CAVE_IN[1]] };
-  const floor = (x, y, r = 10) => { for (let a = -r; a <= r; a += 4) for (let b = -r; b <= 2; b += 4) if (gr.Wm[(y + b) * CW + x + a] !== 0) return false; return true; };
-  const pick = (minD) => { for (let k = 0; k < 400; k++) { const x = 40 + rnd() * (CW - 80) | 0, y = 60 + rnd() * (CHT - 100) | 0; if (floor(x, y, 14) && Math.hypot(x - CAVE_IN[0], y - CAVE_IN[1]) > minD) return [x, y]; } return null; };
-  for (let n = 0; n < 34; n++) { const q = pick(90); if (!q) continue; const pur = n % 4 === 0; P.push([crystal(2 + n % 3, pur), q[0], q[1]]); T.lamps.push([q[0], q[1] - 12, pur ? '#a890ff' : '#50f0d8', 34]); gr.block[(q[1] >> 2) * (CW >> 2) + (q[0] >> 2)] = 1; }
-  for (let n = 0; n < 40; n++) { const q = pick(60); if (q) { P.push([mushroom(), q[0], q[1]]); T.lamps.push([q[0], q[1] - 6, '#5a8aff', 16]); } }
-  for (let n = 0; n < 50; n++) { const q = pick(60); if (q) { P.push([stalagmite(n), q[0], q[1]]); gr.block[(q[1] >> 2) * (CW >> 2) + (q[0] >> 2)] = 1; } }
-  for (let n = 0; n < 16; n++) { const q = pick(80); if (q) P.push([n % 2 ? bones() : prop('rock', 'summer'), q[0], q[1]]); }
-  let far = null; for (let k = 0; k < 60; k++) { const q = pick(300); if (q && (!far || Math.hypot(q[0] - CAVE_IN[0], q[1] - CAVE_IN[1]) > Math.hypot(far[0] - CAVE_IN[0], far[1] - CAVE_IN[1]))) far = q; }
-  if (far) { P.push([stele(), far[0], far[1]]); T.stele = far; T.lamps.push([far[0], far[1] - 33, '#7ae8d8', 46]); gr.block[(far[1] >> 2) * (CW >> 2) + (far[0] >> 2)] = 1; }
-  const mon = []; for (const k of ['bat', 'bat', 'bat', 'bat', 'spider', 'spider', 'spider', 'scorpion', 'scorpion', 'scorpion']) { const q = pick(220); if (q) { const w = MON(k, q[0], q[1]); w.lv = 1; w.max = beastHp(1); mon.push(w); } } // the quest cave of a mortal: level 1
-  { const q = pick(320) || pick(200); const b = BOSSES.find(b => b[4] === 'cave'); if (q && b) { const bb = b.slice(); bb[5] = q[0]; bb[6] = q[1]; mon.push(BOSS_MON(bb)); } }
-  const bins = new Map(); for (const p of P) { const k = (p[1] >> 8) + ',' + (p[2] >> 8); (bins.get(k) || bins.set(k, []).get(k)).push(p); }
-  const mini = document.createElement('canvas'); mini.width = 240; mini.height = Math.round(240 * CHT / CW); mini.getContext('2d').drawImage(gr.cv, 0, 0, mini.width, mini.height);
-  // no teleport circle down here: the way out is the way you came in
-  return { ...gr, bins, T, mini, w: CW, h: CHT, cave: true, mon, npc: [], rock: { G: EARTH.cov(CW, CHT, i => !gr.Wm[i]), L: EARTH.cov(CW, CHT, (i, x, y) => gr.block[(y >> 2) * (CW >> 2) + (x >> 2)] === 2), up: 1, H: 120, dark: 1, C: CAVE_C } };
-}
-function enterCave() { if (!CAVE) CAVE = makeCave(); inCave = true; W = CAVE; hero.fly = 0; hero.alt = 0; hero.x = CAVE_IN[0]; hero.y = CAVE_IN[1] + 50; hero.tx = hero.path = null; demo = false; toast('Hang viên châu. Trong hang tối, cẩn thận dơi và nhện.'); }
-function leaveCave() { inCave = false; W = surf; hero.x = W.T.cave[0]; hero.y = W.T.cave[1] + 26; hero.tx = hero.path = null; toast('Ra khỏi hang.'); }
 
 // ---------- beast grounds: each road's end opens on a small map of its own, beasts live there and not in the village ----------
 // door: where the road ends in the village; back: where you stand on the road after walking out again
@@ -690,10 +669,10 @@ const FIELD = {
   hdt: { n: 'Huyệt Phù Phái', sect: 'huyendao', door: [1600, 805], back: [1540, 800], req: [1, 0], w: 1800, h: 1400, gl: [900, 720, 840, 520, .18], tint: [110, 186, 96, .24], roof: 'R_H', patch: 'hdt', trees: ['oak', 'willow', 'oak', 'oak', 'willow'], plants: ['sprout', 'fern', 'leafy'], rocks: 14, rockSet: ['rockD', 'pebD'],
     mon: [],
     npc: [{ who: 'pho_hd', x: 974, y: 602, n: 'Phó chưởng môn Huyệt Phù', fw: 'phuto', teach: 'fly', sk: 'huyendao', line: '' }, { who: 'hd1', x: 900, y: 692, n: 'Đại đệ tử Huyệt Phù', teach: 'phong', sk: 'huyendao', line: '' },
-      { who: 'phuclang', x: 826, y: 602, fw: 'phuto', n: 'Phúc Lãng Khách', line: 'Huyệt Phù Phái luyện phù: bùa vẽ bằng huyết mực, tung ra là nổ. Muốn thử bùa thì vào Thú Cốc phía tây Ngoại Môn, Thương Giao ở cuối cốc chưa ai hạ nổi.' },
-      { who: 'hd1', x: 780, y: 680, n: 'Đệ tử Huyệt Phù', line: 'Kim thiềm ngậm tiền, Lôi điểu gọi sấm. Đừng vào cốc khi chưa đủ Ngưng Khí.' },
+      { who: 'phuclang', x: 826, y: 602, fw: 'phuto', n: 'Phúc Lãng Khách', line: 'Huyệt Phù Phái luyện phù: bùa vẽ bằng huyết mực, tung ra là nổ. Muốn thử bùa thì sang Rừng củi Hằng Hà, Thương Giao ở đó chưa ai hạ nổi.' },
+      { who: 'hd1', x: 780, y: 680, n: 'Đệ tử Huyệt Phù', line: 'Kim thiềm ngậm tiền, nay kéo hết sang Rừng củi Hằng Hà. Đừng tới đó khi chưa đủ Ngưng Khí.' },
       { who: 'hd2', x: 1020, y: 680, n: 'Nữ đệ tử Huyệt Phù', line: 'Hoa đào trong tông nở quanh năm, nhờ linh mạch dưới núi.' },
-      { who: 'hd1', x: 170, y: 960, n: 'Đệ tử gác cốc', line: 'Qua cổng này là Thú Cốc. Thú ở đó không nhận người lạ.' },
+      { who: 'hd1', x: 170, y: 960, n: 'Đệ tử gác cốc', line: 'Thú Cốc bỏ hoang rồi, thú kéo cả sang Rừng củi Hằng Hà.' },
       { who: 'hd1', x: 1266, y: 998, n: 'Tạp dịch cày ruộng', hoe: 1, path: [[1266, 998], [1320, 998], [1320, 984], [1266, 984]], line: 'Ruộng linh mễ này nuôi cả phái.' },
       { who: 'hd1', ...bowWalk(0), n: 'Đệ tử bái tượng', line: 'Mỗi sáng bái Linh Phù một lạy, tâm mới tĩnh.' }, { who: 'hd2', ...bowWalk(1), n: 'Nữ đệ tử bái tượng', line: 'Chữ trên Linh Phù sáng hơn mỗi khi có người đột phá.' },
       { who: 'hd2', x: 960, y: 1160, n: 'Đệ tử tiếp dẫn', join: 'huyendao', line: 'Ai có thư tiến cử thì đưa ta xem. Không có thư thì chỉ được làm khách.' },
@@ -715,8 +694,6 @@ const FIELD = {
       { who: 'smith', x: 440, y: 950, n: 'Thợ rèn Âm Phiến', shop: 'wep', line: 'Phiên nhuộm trong nước xác thì âm khí bám mãi không đi. Trả bằng bạc.' }, { who: 'ta2', x: 680, y: 356, n: 'Trưởng lão Tàng Kinh', line: 'Sách ở đây viết bằng máu. Tới bậc nào thì đọc quyển ấy.' },
       { who: 'monk', x: 400, y: 296, n: 'Sư chùa U Minh', line: 'A Di Đà Phật. Người sống luyện xác, chùa này tụng kinh cho người chết được yên.' }] },
   // each sect's beasts are kept off the sect's own ground, through a gate of their own
-  thucoc: { layout: 'lake', n: 'Thú Cốc', from: 'hdt', door: [130, 870], back: [130, 912], gl: [700, 430, 580, 360, .35], tint: [58, 64, 86, .38], patch: 'scree', wall: ['rockTallD', 'rockD', 'rockTallG'], trees: ['pine', 'bonsai', 'willow'], plants: ['sprout', 'fern', 'leafy'], rocks: 12, rockSet: ['rockD', 'pebD'],
-    lv: 5, mon: [['toad', 11, 0]], cb: ['hoyeu', 'loidieu', 'luchoa'] },
   modia: { layout: 'canyon', graves: 1, n: 'Mộ Địa Âm Phiến', from: 'tat', door: [130, 870], back: [130, 912], gl: [700, 430, 580, 360, .4], tint: [30, 46, 40, .5], patch: 'swamp', wall: ['rockTallD', 'rockD'], trees: ['willow', 'pine'], plants: ['mushB', 'mush', 'twigs'], rocks: 14, rockSet: ['rockD', 'pebD'],
     lv: 7, mon: [['thima', 11, 0]], cb: ['lamthi', 'hacquy', 'tuthan'] }, // Âm Phiến's own dead, led by the grey lizard-demon (BOSSES)
   // Động Hỏa Thú: a lava cave behind the head of the east canyon; Hỏa Thú at the bottom waits
@@ -735,7 +712,7 @@ const FIELD = {
   hdcoc: { layout: 'canyon', cave: 1, cavern: '#ffd27a', n: 'Huyền Cốc', from: 'hdt', door: [1500, 128], back: [1500, 156], req: [1, 0], gl: [700, 430, 560, 340, .5], tint: [80, 60, 110, .25], trees: [], plants: [], rocks: 12, rockSet: ['rockD', 'rockTallD', 'pebD'], mon: [] },
   tacoc: { layout: 'canyon', cave: 1, cavern: '#5affb0', n: 'Âm Cốc', from: 'tat', door: [1660, 976], back: [1610, 1000], req: [1, 0], gl: [700, 430, 560, 340, .5], tint: [30, 70, 50, .3], trees: [], plants: [], rocks: 12, rockSet: ['rockD', 'rockTallD', 'pebD'], mon: [] },
   rungcui: { layout: 'islands', n: 'Rừng củi Hằng Hà', from: 'hangnhac', door: RUNGCUI_DOOR, back: [RUNGCUI_DOOR[0] - 40, RUNGCUI_DOOR[1] + 10], gl: [700, 430, 580, 360, .4], tint: [80, 110, 70, .3], trees: ['pine', 'oak', 'pine', 'maple'], plants: ['twigs', 'fern', 'sprout'], rocks: 10, rockSet: ['rockG', 'pebD'],
-    lv: 2, mon: [['kiemlinh', 9, 0]], cb: ['kimkiem', 'boar', 'snake'] },
+    lv: 2, mon: [['kiemlinh', 9, 0], ['toad', 11, 0, 5]], cb: ['kimkiem', 'boar', 'snake'] }, // Thú Cốc's toads came here (Ahn 1/1/2027)
 };
 // Huyệt Phù's garden, after Ahn's reference (31/12): clipped hedges down both sides of each stair
 const GARDEN = TZ => { const bush = (q, x, y, r) => { q.fillStyle = '#1e4a26'; q.beginPath(); q.arc(x, y + 1.5, r, 0, 7); q.fill(); q.fillStyle = '#3a7e3c'; q.beginPath(); q.arc(x, y, r * .9, 0, 7); q.fill(); q.fillStyle = '#6aae58'; q.beginPath(); q.arc(x - r * .3, y - r * .35, r * .45, 0, 7); q.fill(); },
@@ -897,7 +874,7 @@ function makeField(id) {
     hallAt(1400, 920, 96, false, 'Tạp Vụ Phòng'); hallAt(1370, 1040, 90, false, 'Đệ Tử Xá');
     for (const [x, y] of [[560, 1044], [1240, 1044], [560, 870], [1240, 870]]) lantern(x, y); for (const x of [700, 1100]) { putB(flagOf(F.sect), x, 872, 6); if (TA) T.glows.push([x + 8, 872 - 46, '190,110,255', 18]); }
     // west: the gate to the sect's beasts (Thú Cốc, or Mộ Địa where Âm Phiến keeps its graves)
-    T.names.push([130, 870, TA ? 'Cổng Mộ Địa' : 'Cổng Thú Cốc', 70]);
+    if (TA) T.names.push([130, 870, 'Cổng Mộ Địa', 70]);
     if (TA) { const ST = stele(); for (const [x, y] of [[80, 1010], [120, 1040], [196, 1024], [92, 1090], [150, 1104], [206, 1086]]) { putB(ST, x, y, 12); if ((x + y) % 3 === 0) P.push([bones(), x + 14, y + 8]); } } // a few graves beside the man who guards Mộ Địa
     // east: Huyệt Phù's spring with the spring-keeper's house on its north bank; Âm Phiến's Âm Cốc, its place of seclusion
     if (!TA) { hallAt(1660, 960, 80, false, 'Nhà Giữ Suối'); putB(prop('barrel', s), 1716, 964, 8, 5); putB(prop('barrel', s), 1728, 968, 8, 5); lantern(1596, 966); }
@@ -1009,9 +986,11 @@ function makeField(id) {
   // a herd (nguhanh.js) has its heart in the open ground, the king there and the pack in two rings round it
   const near = (x, y) => { for (let r = 0; r < 400; r += 8) for (let a = 0; a < 6.28; a += .4) { const px = x + Math.cos(a) * r | 0, py = y + Math.sin(a) * r * .7 | 0; if (freeF(px, py)) return [px, py]; } return spot(); };
   const heart = F.herd && near(LAY === 'canyon' ? cxAt(FH * .45) : gx0, LAY === 'canyon' ? FH * .45 : gy0);
-  const mon = []; for (const [k, n, nm] of F.mon) for (let j = 0, N = Math.round(n * KF * 1.15); j < N; j++) { const a = j / N * 6.283, r = j % 2 ? 290 : 180, [x, y] = heart ? near(heart[0] + Math.cos(a) * r, heart[1] + Math.sin(a) * r * .7) : spot(), w = MON(k, x, y, nm || undefined); w.lv = F.lv; w.max = F.hp || beastHp(lvPow(F.lv)); mon.push(w); }
+  // a second herd (nguhanh.js: Viên Mãn) has its own heart, deeper in; a pack may carry its own level and health: [kind, count, name, lv, hp]
+  const hearts = F.mon.map((m, e) => e && heart ? near(LAY === 'canyon' ? cxAt(FH * .16) : gx0 + grx * .55, LAY === 'canyon' ? FH * .16 : gy0 - gry * .35) : heart);
+  const mon = []; F.mon.forEach(([k, n, nm, lv, hp], e) => { const H = hearts[e]; for (let j = 0, N = Math.round(n * KF * 1.15); j < N; j++) { const a = j / N * 6.283, r = j % 2 ? 290 : 180, [x, y] = H ? near(H[0] + Math.cos(a) * r, H[1] + Math.sin(a) * r * .7) : spot(), w = MON(k, x, y, nm || undefined); w.lv = lv || F.lv; w.max = hp || (lv ? beastHp(lvPow(lv)) : F.hp || beastHp(lvPow(F.lv))); mon.push(w); } });
   { const L = BOSSES.filter(b => b[4] === id), R = L.filter((b, i) => i > 0 && !BOSS_FIXED.includes(b[0])); // the ground's king and the herb kings stay; the others take turns by the hour (Ahn 27/12)
-    for (const b0 of L) { const b = b0.slice(), [x, y] = heart || spot(); b[5] = x; b[6] = y; const w = BOSS_MON(b), i = R.indexOf(b0); if (i >= 0) w.rot = [i, Math.max(2, R.length)]; if (heart) { w.max = F.hp * NH_KING_HP; w.boss.title = 'Quái Vương'; } mon.push(w); } }
+    for (const b0 of L) { const b = b0.slice(), e = Math.max(0, F.mon.findIndex(m => m[0] + '_v' === b0[1])), [x, y] = hearts[e] || spot(); b[5] = x; b[6] = y; const w = BOSS_MON(b), i = R.indexOf(b0); if (i >= 0) w.rot = [i, Math.max(2, R.length)]; if (heart) { w.max = (F.mon[e][4] || F.hp) * NH_KING_HP; w.boss.title = 'Quái Vương'; } mon.push(w); } }
   if (F.deco) for (let n = 0, m = 0; n < 1200 && m < 24; n++) { const x = 60 + rnd() * (FW - 120) | 0, y = 80 + rnd() * (FH - 140) | 0; if (!freeF(x, y) || Math.hypot(x - EX[0], y - EX[1]) < 120) continue; putB(nhDeco(F.deco, m % 3), x, y, 18); if (m % 2) T.lamps.push([x, y - 20, NH_GLOW[F.deco], 26]); m++; }
   T.herbs = []; if (!city) for (let n = 0; n < 800 && T.herbs.length < (F.cave ? 5 : 9); n++) { const x = 60 + rnd() * (FW - 120) | 0, y = 60 + rnd() * (FH - 120) | 0; if (freeF(x, y) && !P.some(p => Math.abs(p[1] - x) < 18 && Math.abs(p[2] - y) < 14)) T.herbs.push({ x, y, t: 0, k: herbK(T.herbs.length + id.length, F.lv || 0) }); }
   const bins = new Map(); for (const p of P) { const k = (p[1] >> 8) + ',' + (p[2] >> 8); (bins.get(k) || bins.set(k, []).get(k)).push(p); }
@@ -1116,7 +1095,7 @@ const sectOfHome = () => ({ hangnhac: 'hangnhac', huyendao: 'hdt', thiam: 'tat' 
 function goSondao(id) { const sd = sondaoHere(); fieldBack = sd ? (inSect && !fieldId ? 'hangnhac' : fieldId) : sectOfHome(); enterField(id); }
 function openSondao() {
   const m = document.getElementById('cult'), L = GEN.map(id => [id, FIELD[id]]).sort((a, b) => a[1].lv - b[1].lv);
-  m.innerHTML = `<h3>Sơn đạo · bãi quái</h3><p style="margin:0;font-size:13px">Đường xuống các bãi quái chương I. Ra khỏi bãi là về lại Sơn đạo này. Bạn cấp ${heroLv()}.</p><ul>${L.map(([id, F]) => `<li><span style="flex:1">${F.co ? 'Bãi săn chung · ' : ''}${F.n} · yêu thú cấp ${F.lv}<br><small>${F.co ? 'Tinh anh và boss vương, cả nhóm cùng đánh · ' : ''}${F.lv <= heroLv() ? 'Hợp sức' : F.lv <= heroLv() + 2 ? 'Hơi quá sức, mang thuốc' : 'Quá sức'}</small></span><button data-g="${id}" ${fieldOpen(F) ? '' : 'disabled'}>Đi</button></li>`).join('')}</ul><div class="row2"><button id="cuX">Đóng</button></div>`;
+  m.innerHTML = `<h3>Sơn đạo · bãi quái</h3><p style="margin:0;font-size:13px">Đường xuống các bãi quái chương I. Ra khỏi bãi là về lại Sơn đạo này. Bạn cấp ${heroLv()}.</p><ul>${L.map(([id, F]) => `<li><span style="flex:1">${F.co ? 'Bãi săn chung · ' : ''}${F.n} · yêu thú cấp ${F.lv}${F.mon && F.mon.length > 1 && F.mon[1][3] ? '–' + F.mon[1][3] : ''}<br><small>${F.co ? 'Tinh anh và boss vương, cả nhóm cùng đánh · ' : ''}${F.lv <= heroLv() ? 'Hợp sức' : F.lv <= heroLv() + 2 ? 'Hơi quá sức, mang thuốc' : 'Quá sức'}</small></span><button data-g="${id}" ${fieldOpen(F) ? '' : 'disabled'}>Đi</button></li>`).join('')}</ul><div class="row2"><button id="cuX">Đóng</button></div>`;
   m.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { m.hidden = true; goSondao(b.dataset.g); });
   m.querySelector('#cuX').onclick = () => m.hidden = true; m.hidden = false; stopMed();
 }
@@ -1256,7 +1235,7 @@ const NPC = [{ who: 'mother', x: 612, y: 334, n: 'Mẹ', q: 1 }, { who: 'father'
 const hero = { hp: 100, med: 0, atk: 0, hitT: 0, weapon: null, wglow: '#c8d2dc', view: 'front', x: 850, y: 700, f: 1, t: 0, cast: 0, pose: 'stand', fly: 0, alt: 0, trail: [], learned: false, tx: null, ty: null, look: 'hero', path: null, goal: null, replan: 0 };
 const LV = Object.fromEntries(CX_BEAST.map(b => [b[0], b[2]]));
 const MON = (k, x, y, n) => ({ k, he: kindNh(k), x, y, n: n || BEAST[k].name, lv: LV[k] || 1, max: Math.round(80 * Math.pow(2.1, (LV[k] || 1) - 1)), dead: 0, cd: 0, hp: 1, hit: 0, kx: 0, ice: 0, burn: 0, t: Math.random() * 3, hx: x, hy: y, f: -1, mv: 0 });
-const BOSS_FIXED = ['b_gau', 'b_suong', 'b_xa', 'b_cau', 'b_chu', 'b_ho', 'b_hoathu']; // the Trúc Cơ herb kings and Hỏa Thú are always there
+const BOSS_FIXED = ['b_gau', 'b_suong', 'b_xa', 'b_cau', 'b_chu', 'b_ho', 'b_hoathu', 'b_kiem', 'b_thiem', ...BOSSES.filter(b => NH_FIELDS[b[4]]).map(b => b[0])]; // the Trúc Cơ herb kings, Hỏa Thú, the Rừng củi kings but Thương Giao, and the Ngũ Hành kings are always there
 const BOSS_MON = b => { const [key, art, n, lv, , x, y, sc, drops, tier] = b, w = MON(art, x, y, n); w.lv = lv; w.max = bossHp(lvPow(lv), tier); w.boss = { key, sc, drops, tier }; return w; };
 const SURF = [
   // no beast grounds by the village any more; only a few wolves on the river bank west of it, for the first hunt (Ahn 27/12)
@@ -1324,7 +1303,6 @@ function placeAct() {
     const dr = subDoor(W.field); if (dr) return dr;
     { const hb = W.T.herbs.find(h => h.t <= 0 && Math.hypot(h.x - hero.x, h.y - hero.y) < 40); if (hb) return { x: hb.x, y: hb.y - 30, t: 'F  Hái ' + ITEM[hb.k][0], go: () => { hb.t = 90; gain(hb.k, 1); } }; }
     const n = W.npc.find(n => Math.hypot(n.x - hero.x, n.y - hero.y) < 40); if (!n) return null; const a = fieldNpcAct(n); return { x: n.x, y: n.y - 84, t: a.t, go: a.go }; }
-  if (W.cave) { if (W.T.stele && Math.hypot(hero.x - W.T.stele[0], hero.y - W.T.stele[1] - 10) < 40) return { x: W.T.stele[0], y: W.T.stele[1] - 48, t: 'F  Đọc bia đá', go: readStele }; return Math.hypot(hero.x - W.T.exit[0], hero.y - W.T.exit[1] - 20) < 44 ? { x: W.T.exit[0], y: W.T.exit[1] - 10, t: 'F  Ra khỏi hang', go: leaveCave } : null; }
   { const q = Q(), [lx, ly] = W.T.letter || [0, 0]; if (W.T.letter && q && q.id === 'bia' && S.qtake && !S.items.thutv && Math.hypot(hero.x - lx, hero.y - ly) < 40) return { x: lx, y: ly - 30, t: 'F  Nhặt phong thư', go: () => { gain('thutv', 1); toast('Phong thư cũ buộc dây đỏ, ngoài đề: "Gửi người có duyên". Mang về cho Trưởng thôn.'); save(); } }; }
   const fl = FIELDS.find(f => Math.abs(hero.x - f.x) < 44 && hero.y > f.y - 58 && hero.y < f.y + 16);
   if (fl) return season === 'winter' ? { x: fl.x, y: fl.y - 60, t: 'Đất đóng băng, mùa xuân mới trồng lại', go: () => {} } : fl.stage === 2 ? { x: fl.x, y: fl.y - 60, t: 'F  Thu hoạch', go: () => { fl.stage = 0; fl.t = 0; toast('Thu hoạch 6 Linh thảo.'); } } : { x: fl.x, y: fl.y - 60, t: `Linh thảo · chín sau ${Math.ceil(GROW * (2 - fl.stage) - fl.t)} giây`, go: () => {} };
@@ -1491,7 +1469,7 @@ function faint() {
   if (kiep) return kiepFail();
   setAuto(false);
   toast(inSect ? 'Bạn ngất đi, tỉnh lại ở sơn môn. Mất 10% linh thạch.' : 'Bạn ngất đi, tỉnh lại ở nhà. Mất 10% linh thạch.'); S.stone = Math.floor(S.stone * .9); hero.hp = hpMax();
-  if (inCave) leaveCave(); if (fight) showFight('Ngất đi', true); if (fieldId) { fieldId = null; W = inSect ? sectWorld(season) : surf; } hero.fly = 0; hero.carry = null; if (inSect) { hero.x = HN_IN[0]; hero.y = HN_IN[1] - 30; } else { hero.x = 590; hero.y = 752; } hero.tx = hero.path = null; for (const w of W.mon) w.aggro = 0; save();
+  if (fight) showFight('Ngất đi', true); if (fieldId) { fieldId = null; W = inSect ? sectWorld(season) : surf; } hero.fly = 0; hero.carry = null; if (inSect) { hero.x = HN_IN[0]; hero.y = HN_IN[1] - 30; } else { hero.x = 590; hero.y = 752; } hero.tx = hero.path = null; for (const w of W.mon) w.aggro = 0; save();
 }
 // beasts' own moves, each kind one, always shown before they land so they can be dodged (Ahn 27/12: tự tạo chiêu cho boss và quái, chiêu boss mạnh hơn)
 // lunge: a short leap along a red mark; charge: a long run along it; spit: a ball of venom or fire; slam: the ground breaks round the beast.
@@ -1792,7 +1770,6 @@ function npcAct(n) {
   { const t = teachAct(n); if (t) return t; }
   return { t: `F  Nói chuyện · ${n.n}`, go: () => toast(`${n.n}: "${q && q.to === n.n && S.qtake ? 'Xong việc rồi hẵng quay lại.' : CHAT[n.n] || 'Chào cháu.'}"`) };
 }
-function readStele() { const q = Q(); if (q && q.id === 'bia' && S.qtake) { S.qc = 1; toast('Bia khắc Dẫn Khí Quyết, lối thở dẫn linh khí vào người. Về báo Lão tiều phu.'); updQuest(); save(); } else toast('Bia đá cổ, chữ khắc phát sáng mờ mờ.'); }
 const qTarget = () => {
   const q = Q(); if (!q) return null; const npc = nm => { const n = W.npc.find(k => k.n === nm); return n ? [n.x, n.y] : null; };
   { const home = S.sect === 'huyendao' ? 'hdt' : S.sect === 'thiam' ? 'tat' : null, cave = S.sect === 'huyendao' ? 'hdcoc' : 'tacoc';
@@ -1842,7 +1819,7 @@ function updQuest() {
 document.getElementById('questBox').onclick = () => { const t = qTarget(), h = questHint(); if (h) toast(h); if (t) { stopMed(); demo = false; goTo(t[0], t[1] + 18); } else if (!h) toast('Việc này làm ngay tại chỗ.'); };
 // doing the quest by itself: walk to whoever or whatever the quest points at, then do what F would do there
 let autoOn = false, autoT = 0, autoSig = '', autoActT = 0;
-const autoBtn = document.getElementById('autoB'), hazeEl = document.getElementById('haze');
+const autoBtn = document.getElementById('autoB');
 // Ahn 26/12: if the auto run stalls for a reason that has nothing to do with the hero (no step, no quest progress, no damage dealt
 // for 25 s), drop what it was walking to or fighting and let it carry on: the beasts near are skipped for a minute
 let stuckT = 0, stuckSig = '', stuckHp = 0;
@@ -2299,7 +2276,6 @@ function play(dt) {
   if ((hero.hitT -= dt) <= 0) hero.hp = Math.min(hpMax(), hero.hp + hpMax() * (hero.med ? .06 : .02) * (pass('tp_hoixuan') ? 2 : 1) * dt);
   for (const h of HERBS) h.t -= dt; if (W.field) { for (const h of W.T.herbs) h.t -= dt; npcWalk(dt); if (W.cheer) cheerStep(dt); }
   if (kiep) kiepStep(dt);
-  if (W.cave && W.T.stele) { /* reading is by F */ }
   if ((qT2 -= dt) <= 0) { qT2 = .5; const q = Q(); if (q && !q.to && qActive() && qDone()) finishQuest(); }
   ambStep(dt);
   if ((hudT -= dt) <= 0) { hudT = .2; hud(); cbTick(); mood(.2); }
@@ -3048,10 +3024,10 @@ function wmCard(w, ok, here) {
 const closeWorld = () => { document.getElementById('worldMap').hidden = true; areaEl.hidden = true; };
 // ---------- the map of the place the hero is in (Ahn 28/12): M once for this, M again for the world, M or Esc to close ----------
 const areaEl = document.getElementById('areaMap'), amC = document.getElementById('amC');
-let amBase = null, amT = 0; const soften = 'blur(1.6px) saturate(.6) brightness(.93)'; // the place drawn once, small: its ground and everything standing on it
+let amBase = null, amT = 0; // the place drawn once, small: its ground and everything standing on it
 // the round map: the old ground out of focus, then each thing on it from its painting; one thing that has no painting yet per turn, so the game never waits
 function miniPaint(W) {
-  if (W.miniInk) return W.miniInk; const k = W.mini.width * 2.4 / W.w, c = document.createElement('canvas'), q = c.getContext('2d'); c.width = Math.round(W.w * k); c.height = Math.round(W.h * k); q.imageSmoothingQuality = 'high'; q.filter = soften; q.drawImage(W.cv, 0, 0, c.width, c.height); for (const [p, x, y] of W.T.pads || []) q.drawImage(p, x * k, y * k, p.width * k, p.height * k);
+  if (W.miniInk) return W.miniInk; const k = W.mini.width * 2.4 / W.w, c = document.createElement('canvas'), q = c.getContext('2d'); c.width = Math.round(W.w * k); c.height = Math.round(W.h * k); q.imageSmoothingQuality = 'high'; q.drawImage(W.cv, 0, 0, c.width, c.height); for (const [p, x, y] of W.T.pads || []) q.drawImage(p, x * k, y * k, p.width * k, p.height * k);
   const f = document.createElement('canvas'); f.width = c.width; f.height = c.height; const z = f.getContext('2d'); z.imageSmoothingQuality = 'high'; z.drawImage(c, 0, 0);
   const L = (W.iso ? W.list() : W.bins ? [...W.bins.values()].flat() : W.P || []).slice().sort((a, b) => a[2] - b[2]), all = document.createElement('canvas'); all.width = c.width; all.height = c.height; const aq = all.getContext('2d'); aq.imageSmoothingQuality = 'high';
   for (const [p, x, y] of L) aq.drawImage(p, (x - p.width / 2) * k, (y - p.height) * k, p.width * k, p.height * k); q.drawImage(all, 0, 0); q.filter = 'none'; // blurred together, once: a blur for each of hundreds of trees froze the game 2 to 4 s on every arrival (1/1/2027)
@@ -3063,7 +3039,6 @@ function amPaint(k = Math.min(1631 / W.w, 843 / W.h)) {
   if (W.T.bridge) { const [b, x, y] = W.T.bridge; q.drawImage(b, x * k, y * k, b.width * k, b.height * k); }
   const props = W.iso ? W.list() : W.bins ? [...W.bins.values()].flat() : W.P || [];
   for (const [c, x, y] of props.sort((a, b) => a[2] - b[2])) q.drawImage(c, (x - c.width / 2) * k, (y - c.height) * k, c.width * k, c.height * k);
-  if (MUC.on) { const t = document.createElement('canvas'); t.width = cv.width; t.height = cv.height; t.getContext('2d').drawImage(cv, 0, 0); q.filter = soften; q.drawImage(t, 0, 0); q.filter = 'none'; } // one blur over the whole, as in miniPaint
   const o = { W, k, cv: MUC.land(cv) }; if (!MUC.on) return o;
   // then the same map as it is painted in the scene, a few tiles at a time, shown when it is whole and kept with the place
   if (W.fineMap) { o.cv = W.fineMap; return o; } const f = document.createElement('canvas'), N = Math.ceil(W.w / 256), M = Math.ceil(W.h / 256); f.width = cv.width; f.height = cv.height; const z = f.getContext('2d'); z.imageSmoothingQuality = 'high'; let i = 0;
@@ -3608,7 +3583,6 @@ function renderView() {
   { let b = null, bd = 300; for (const w of W.mon) if (w.boss && !w.dead) { const d = Math.hypot(w.x - hero.x, w.y - hero.y); if (d < bd && (w.aggro || d < 200)) { bd = d; b = w; } }
     if (pvp && pvp.W === W) { bossBar.hidden = false; bbN.textContent = `Đấu pháp · ${pvp.foeN}` + (pvp.live ? ` · còn ${Math.max(0, Math.ceil(PVP_TIME - pvp.t))} giây` : ` · bắt đầu sau ${Math.ceil(-pvp.t)}`); bbF.style.width = (pvp.mon.hp * 100).toFixed(1) + '%'; bbT.textContent = `${Math.round(pvp.mon.hp * 100)}%`; } else
     bossBar.hidden = !b; if (b) { const hp = Math.max(0, Math.round(b.hp * b.max)); bbN.textContent = `${b.boss.title || 'Boss ' + (b.boss.tag || BOSS_TIER[b.boss.tier][0])} · ${b.n} · hệ ${b.he ? NH[b.he][0] : '—'} · cấp ${b.lv}`; bbF.style.width = (b.hp * 100).toFixed(1) + '%'; bbT.textContent = `${hp.toLocaleString('vi')} / ${b.max.toLocaleString('vi')}`; } }
-  hazeEl.style.opacity = W.cave || W.pvp ? 0 : Math.max(0, 1 - night * 1.6) * (WX.kind === 'sun' ? 1 : .45);
   { const el = document.getElementById('clock'), t = `${W.cave ? 'Trong hang' : SN[season] + ' · ' + WX_NAME[WX.kind]} · ${String(Math.floor(hour)).padStart(2, '0')}:${String(Math.floor(hour % 1 * 60)).padStart(2, '0')}`; if (el.textContent !== t) el.textContent = t; } // written only when the minute turns: each write lays the page out again
   if (!areaEl.hidden && Math.abs(T - amT) > .1) { amT = T; amDraw(); } // the open area map follows people and beasts
 }
@@ -3629,7 +3603,7 @@ Coop.init({ S: () => S, W: () => W, T: () => T, hero, MON, kill, mobShare, NH, w
     const tv = Math.round(killTv(S.r, S.s, w.lv) * x * PT_XP[N] * (1 + (robeGift().tv || 0)) / n), bc = last ? Math.round(lvPow(w.lv) * x) : 0; addTv(tv); S.bac = (S.bac || 0) + bc; if (fight) { fight.kills++; fight.tv += tv; }
     if (last) { if (robeGift().kill) hero.hp = Math.min(hpMax(), hero.hp + hpMax() * robeGift().kill); Snd.play('kill'); } floats.push({ x: w.x, y: w.y - 50, s: `+${tv} tu vi` + (n > 1 ? ` (chia ${n})` : '') + (bc ? `  ⬤${bc}` : ''), c: '#9ad0ff', t: 0 }); save(); } });
 document.getElementById('ptB').onclick = () => S && Coop.open();
-window.dbg = { WFX, mobHit: (w, d) => hurt(w, d / (dmgMul() * heOut(w))), castWep: a => castWep(a), dropGear: i => dropGear(i), enter: id => enterField(id), duel: k => { duelKind = k; }, brew: () => brew(), refine: () => openRefine(), wepName: () => wepName(hero.weapon), walkable: (x, y) => walkable(x, y), qTarget: () => qTarget(), needTv: (r, s) => needTv(r, s), ff: sec => { for (let t = 0; t < sec; t += .05) { T += .05; hero.t += .05; step(.05); } }, cost: (r, s) => cost(r, s), kiep: () => kiep, autoOn: () => autoOn, W_, P_, WV, BLADE: () => BLADE, fid: () => fieldId, pvp: () => pvp, nearAct, near: r => near(r), shots: () => shots.length, atk: () => [hero.atk, hero.cast, hero.pose], rankUp, openShop, duelAsk, fieldW: () => FIELDW, enterField, leaveField, joinSect, openWepShop, openMed, drinkPot, FIELD, asc: () => asc, view: () => [VW, VH], buildLook, teleport, say, goTo, setAuto, auto: () => autoOn, hero, cam, setSeason, W: () => W, enterCave, leaveCave, FIELDS, interact, prof: () => PROF, travel, openWorld, sectWorld: () => sectWorld(season), today: () => today(), S: () => S, Q: () => Q(), npcAct, kill, openCult, doBreak, startKiep, HERBS, NPC, toggleMed, demoOff: () => { demo = false; hero.tx = hero.path = null; } };
+window.dbg = { WFX, mobHit: (w, d) => hurt(w, d / (dmgMul() * heOut(w))), castWep: a => castWep(a), dropGear: i => dropGear(i), enter: id => enterField(id), duel: k => { duelKind = k; }, brew: () => brew(), refine: () => openRefine(), wepName: () => wepName(hero.weapon), walkable: (x, y) => walkable(x, y), qTarget: () => qTarget(), needTv: (r, s) => needTv(r, s), ff: sec => { for (let t = 0; t < sec; t += .05) { T += .05; hero.t += .05; step(.05); } }, cost: (r, s) => cost(r, s), kiep: () => kiep, autoOn: () => autoOn, W_, P_, WV, BLADE: () => BLADE, fid: () => fieldId, pvp: () => pvp, nearAct, near: r => near(r), shots: () => shots.length, atk: () => [hero.atk, hero.cast, hero.pose], rankUp, openShop, duelAsk, fieldW: () => FIELDW, enterField, leaveField, joinSect, openWepShop, openMed, drinkPot, FIELD, asc: () => asc, view: () => [VW, VH], buildLook, teleport, say, goTo, setAuto, auto: () => autoOn, hero, cam, setSeason, W: () => W, FIELDS, interact, prof: () => PROF, travel, openWorld, sectWorld: () => sectWorld(season), today: () => today(), S: () => S, Q: () => Q(), npcAct, kill, openCult, doBreak, startKiep, HERBS, NPC, toggleMed, demoOff: () => { demo = false; hero.tx = hero.path = null; } };
 let PROF = 0;
 let rAcc = 0, slowT = 0, GAP = 0; // GAP: s between frames, which also shows a graphics card that cannot keep up
 // one bad frame is told and passed over: before, any error here ended the loop and the game stood still until F5

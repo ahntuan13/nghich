@@ -1,5 +1,5 @@
-// Ten Ngũ Hành hunting grounds for Trúc Cơ (Ahn's list): five for Hậu Kỳ (cấp 13), five for Viên Mãn (cấp 14). Each has one
-// pack of common beasts with its Quái Vương standing in the middle of them: twice their height, ringed in the element's colour,
+// Five Ngũ Hành hunting grounds for Trúc Cơ (Ahn's list), one per element. Each has two packs of common beasts, Hậu Kỳ (cấp 13)
+// and Viên Mãn (cấp 14), each with its Quái Vương standing in the middle of them: twice their height, ringed in the element's colour,
 // several times as hard to bring down, and worth x10 tu vi like every king. To tune a ground, change its row below.
 'use strict';
 // a common beast's health grows from the cấp 12 beast in step with the tu vi it pays (both follow lvPow), so farming here is
@@ -30,9 +30,11 @@ const NH_LOOK = {
 };
 const NH_GLOW = { moc: '#7aff8a', thuy: '#7ad0ff', hoa: '#ff8a3a', kim: '#e8f0ff', tho: '#ffc24a' };
 
+// the Viên Mãn rows share the Hậu Kỳ ground of their element (Ahn 1/1/2027: 10 map trùng, gộp lại): a second herd with its king, deeper in
 const NH_FIELDS = {}, NH_KIND = {};
-for (const [id, el, lv, name, art, mob, king, a, b] of NH_ROWS) {
-  NH_FIELDS[id] = { ...NH_LOOK[el], n: name, lv, hp: NH_HP(lv), herd: 1, deco: el, noweb: 1, mon: [[art, 8, mob]] };
+for (const [id0, el, lv, name0, art, mob, king, a, b] of NH_ROWS) {
+  const id = 'nh_' + el, F = NH_FIELDS[id] || (NH_FIELDS[id] = { ...NH_LOOK[el], n: name0, lv, hp: NH_HP(lv), herd: 1, deco: el, noweb: 1, mon: [] }), name = F.n;
+  F.mon.push([art, 8, mob, lv, NH_HP(lv)]);
   const kingArt = art + '_v';
   for (const [k, [w, h], n] of [[art, a, mob], [kingArt, b, king]]) {
     XB[k] = [w, h, 3, n, Math.round(w * .34)]; BEAST[k] = { w, h, sh: XB[k][4], label: h + 4, name: n, fly: 0, eyes: [] };
@@ -40,7 +42,7 @@ for (const [id, el, lv, name, art, mob, king, a, b] of NH_ROWS) {
   }
   DROPS[art] = [['yeudan1', .3]];
   CX_BEAST.push([art, mob, lv, name, 'Yêu đan']);
-  BOSSES.push(['b_' + id, kingArt, king, lv, id, 0, 0, 1, [['yeudan1', 1], ['tuyetnam', .5]], 2]);
+  BOSSES.push(['b_' + id0, kingArt, king, lv, id, 0, 0, 1, [['yeudan1', 1], ['tuyetnam', .5]], 2]);
 }
 
 // the things that make each ground its element: roots and glowing caps, ice, smoking rock, swords left in the stone, carved pillars
@@ -69,4 +71,4 @@ function nhDeco(el, v) {
   }
   return NH_DECO[key] = c;
 }
-console.assert(NH_ROWS.length === 10 && Object.keys(NH_FIELDS).length === 10 && BOSSES.filter(b => NH_FIELDS[b[4]]).length === 10, 'ngũ hành grounds');
+console.assert(NH_ROWS.length === 10 && Object.keys(NH_FIELDS).length === 5 && BOSSES.filter(b => NH_FIELDS[b[4]]).length === 10 && NH_FIELDS.nh_moc.mon[1][3] === 14, 'ngũ hành grounds');

@@ -234,3 +234,9 @@ Theo 7 ảnh mẫu và các gói itch.io Ahn gửi. Chỉ học nét: các gói 
 - Cầu trong thôn: lan can và cột đứng lên trên mặt cầu phẳng (`ISO.rails`), người đi trên cầu đứng giữa hai lan can.
 - Ahn 1/1: bỏ thuyền hào thành; võ đài lớn hơn màn hình là được.
 - File lỗi 1/1 chiều: 24 lần `card`, 3 người chơi, đều card Intel (UHD, Iris Xe), ở mọi map; Ahn thấy bấm I (mở túi, hai bảng to) là lỗi. Viền mực rách của bảng trước là bộ lọc SVG (`#rough`, feTurbulence + feDisplacementMap) card tính lại trên cả bảng; nay vẽ một lần ra hình nhỏ (`--rough`, script ngay đầu `<body>`) và đặt làm `border-image`. Không còn `filter:url(#rough)` nào. Chưa chứng minh trên card Intel thật.
+
+## Bỏ chi tiết thừa, gộp map, 1/1/2027
+- Ahn duyệt danh sách: bỏ lớp nắng `#haze` phủ cả màn hình (mix-blend-mode, hd.js nay neo vào `#over`); bỏ bóng đổ lớn sau `.modal`, `.paper`, `#bagInfo` (bóng nhỏ của nút giữ); bản đồ nhỏ và bản đồ M thôi dùng `ctx.filter` làm mờ, chỉ thu nhỏ; xóa code hang cũ trong thôn (`makeCave`, `enterCave`, `leaveCave`, `buildCave`, bia đá). `inCave` còn đó nhưng luôn false.
+- 10 map Ngũ Hành còn 5 (`nh_moc`, `nh_thuy`, `nh_hoa`, `nh_kim`, `nh_tho`): mỗi map hai bầy, bầy Hậu Kỳ cấp 13 ở giữa, bầy Viên Mãn cấp 14 sâu bên trong, mỗi bầy một Quái Vương luôn có mặt. Dòng `NH_ROWS` giữ nguyên, mã boss (`b_vm_*`) giữ nguyên. Một bầy trong `mon` nay có thể mang cấp và máu riêng: `[loài, số, tên, cấp, máu]`.
+- Thú Cốc bỏ: Kim thiềm (cấp 5), Kim Thiềm Vương, Thương Giao sang Rừng củi Hằng Hà. Kim Thiềm Vương và Huyết Kiếm Linh Vương luôn có mặt, Thương Giao hiện giờ chẵn lẻ như cũ. Cổng Thú Cốc ở Huyệt Phù bỏ, lời NPC sửa theo.
+- Bản lưu chỉ nhớ thôn hay Hằng Hà Phái, không nhớ bãi quái, nên không cần chuyển bản lưu.
