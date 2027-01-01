@@ -659,7 +659,7 @@ const FIELD = {
   heo: { n: 'Bãi heo rừng', door: [702, 1252], back: [790, 1262], gl: [700, 430, 560, 350, .3], tint: [90, 130, 40, .1], patch: 'mud', trees: ['oak', 'oak', 'maple'], plants: ['fern', 'leafy', 'mush', 'mushR', 'sprout'], rocks: 10, rockSet: ['rockB', 'pebB'], mud: 1,
     lv: 3, mon: [['boar', 8]], cb: ['thomoc', 'daotinh'] },
   gau: { n: 'Bãi gấu tây', door: [276, 944], back: [300, 870], gl: [700, 430, 560, 360, .45], tint: [124, 128, 120, .42], patch: 'scree', wall: ['rockTallG', 'rockTallD', 'rockG'], trees: ['pine', 'pine', 'pine', 'oak'], plants: ['twigs2', 'fern', 'sprout', 'pebbles'], rocks: 60, rockSet: ['rockG', 'rockTallG', 'rockD', 'rockTallD', 'pebG', 'pebD'], den: 1, dry: 1,
-    lv: 6, mon: [['bear', 8, 0]], cb: ['baho', 'thachnhan', 'hacbuc'] },
+    lv: 6, mon: [['bear', 6, 0], ['ho', 5, 0]], cb: ['baho', 'thachnhan', 'hacbuc'] },
   ran: { n: 'Hốc rắn', door: [1010, 1292], back: [1012, 1214], gl: [700, 430, 580, 350, .3], tint: [36, 60, 40, .4], patch: 'swamp', trees: ['willow', 'willow', 'oak'], plants: ['cattail', 'reeds', 'leafy', 'mushB'], rocks: 8, rockSet: ['rockD', 'pebD'], ponds: 1,
     lv: 8, mon: [['snake', 8, 0]], cb: ['uminh', 'lucxa', 'thuyquy'] },
   dong: { layout: 'canyon', n: 'Hẻm núi đông', door: [1552, 986], back: [1470, 1000], gl: [700, 430, 560, 340, .5], tint: [150, 80, 50, .32], patch: 'red', wall: ['rockTallB', 'rockB', 'rockTallD'], trees: ['pine', 'maple', 'pine'], plants: ['twigs', 'twigs2', 'pebbles'], rocks: 46, rockSet: ['rockB', 'rockTallB', 'rockD', 'pebB', 'pebD'], dry: 1,
@@ -1347,7 +1347,7 @@ const phuBtn = mkSlot('basic', 'P', 'Phù truyền tống: về thôn, thành, s
 setIcon(potBtn, drawnIcon('hoixuan')); setIcon(mpBtn, drawnIcon('hoilinh')); setIcon(phuBtn, drawnIcon('phu'));
 // Space wears the weapon in hand (a fist while striking bare), 1 wears the element's skill: repainted only when that changes
 let barWep = '', barEl = '';
-const btPic = k => FXP.icon(WSK[k][7]) || itemIcon(k); // the button of a skill: its own stroke, the book where that cannot be drawn
+const btPic = k => FXP.icon(WSK[k][7], WSK_COL[WSK[k][2]]) || itemIcon(k); // the button of a skill: its own stroke, the book where that cannot be drawn
 function barIcons() {
   const armed = !!S && S.r >= 1 && !!hero.weapon, w = armed ? hero.weapon : !S || S.r < 1 ? 'fist' : 'sword', e = (S && S.r >= 1 && heMain()) || 'none';
   if (w !== barWep) { barWep = w; setIcon(spaceBtn, armed ? MUC.pic(weapon(hero.weapon), 3) : drawnIcon(w === 'fist' ? 'fist' : 'basic')); }
@@ -1383,7 +1383,7 @@ const heMain = () => S && S.hes && S.hes[0]; window.heMain = () => heMain() || '
 const heOut = w => !S || !S.hes || !w.he ? 1 : Math.max(...S.hes.map(e => { const r = nhRel(e, w.he); return r !== 1 && isGift(hero.weapon) ? 1 + (r - 1) * 1.5 : r; })); // the sect's weapon: ±30% instead of ±20% (Ahn's sheet) // the hero picks the element that suits the foe best
 const heIn = w => !heMain() || !w.he ? 1 : KHAC[w.he] === heMain() ? 1.3 : KHAC[heMain()] === w.he ? .8 : 1;
 // beasts' elements: by what they are where it is plain, else a fixed draw from the kind's name
-const KIND_NH = { grey: 'kim', kiemlinh: 'kim', kimkiem: 'kim', thima: 'kim', frost: 'thuy', toad: 'thuy', toad_v: 'thuy', bat: 'thuy', thuyquy: 'thuy', thuonggiao: 'thuy', boar: 'tho', bear: 'tho', thachnhan: 'tho', thomoc: 'moc', snake: 'moc', lucxa: 'moc', nhenbach: 'moc', spider: 'moc', daotinh: 'moc', blood: 'hoa', hoama: 'hoa', hoatinh: 'hoa', xichhoa: 'hoa', hohoa: 'hoa', luchoa: 'hoa' };
+const KIND_NH = { grey: 'kim', kiemlinh: 'kim', kimkiem: 'kim', thima: 'kim', frost: 'thuy', toad: 'thuy', toad_v: 'thuy', bat: 'thuy', thuyquy: 'thuy', thuonggiao: 'thuy', boar: 'tho', bear: 'tho', ho: 'kim', thachnhan: 'tho', thomoc: 'moc', snake: 'moc', lucxa: 'moc', nhenbach: 'moc', spider: 'moc', daotinh: 'moc', blood: 'hoa', hoama: 'hoa', hoatinh: 'hoa', xichhoa: 'hoa', hohoa: 'hoa', luchoa: 'hoa' };
 Object.assign(KIND_NH, NH_KIND);
 const kindNh = k => KIND_NH[k] || NH_K[[...k].reduce((a, c) => a + c.charCodeAt(0), 0) % 5];
 console.assert(nhRel('kim', 'moc') === 1.2 && nhRel('kim', 'thuy') === .8 && nhRel('tho', 'thuy') === 1.2 && nhRel('thuy', 'moc') === .8 && nhRel('kim', 'kim') === 1 && nhRel('kim', 'hoa') === 1 && NH_K.every(e => KHAC[KHAC[KHAC[KHAC[KHAC[e]]]]] === e), 'ngũ hành');
@@ -1459,7 +1459,7 @@ function faint() {
 // beasts' own moves, each kind one, always shown before they land so they can be dodged (Ahn 27/12: tự tạo chiêu cho boss và quái, chiêu boss mạnh hơn)
 // lunge: a short leap along a red mark; charge: a long run along it; spit: a ball of venom or fire; slam: the ground breaks round the beast.
 // A boss does its kind's move harder and wider, and in between marks the ground under the hero for a heavy blow
-const SK_OF = k => /grey|frost|blood|haclang|nganmao|bat|hacbuc|songduc|tamkhuyen|hohoa|xichhoa|luchoa|hc_cot|lt_sao/.test(k) ? 'lunge' : /boar|bull|thomoc|ngu|lt_v/.test(k) ? 'charge' : /hc_bung|hc_v|lt_muc|ct_mat|ct_tram|snake|spider|nhen|uminh|hoama|hoatinh|hoanguyen|mosquito|lucxa|thuyquy|toad|loidieu/.test(k) ? 'spit' : 'slam';
+const SK_OF = k => /^ho$|^baho$|^hovuong$|grey|frost|blood|haclang|nganmao|bat|hacbuc|songduc|tamkhuyen|hohoa|xichhoa|luchoa|hc_cot|lt_sao/.test(k) ? 'lunge' : /boar|bull|thomoc|ngu|lt_v/.test(k) ? 'charge' : /hc_bung|hc_v|lt_muc|ct_mat|ct_tram|snake|spider|nhen|uminh|hoama|hoatinh|hoanguyen|mosquito|lucxa|thuyquy|toad|loidieu/.test(k) ? 'spit' : 'slam';
 const SK_NAME = { lunge: 'Vồ', charge: 'Húc', spit: 'Phun', slam: 'Đập đất', mark: 'Đại chiêu' };
 const ESHOTS = []; // what beasts spit: { x, y, vx, vy, t, dmg, he, col, W }
 const skBite = w => (lvPow(w.lv) * 4 + 2) * (S.r === 0 ? .55 : 1) * heIn(w) * (w.boss ? (w.boss.bite || BOSS_TIER[w.boss.tier][2]) : 1); // a king's move hits as its bite does, times the move's own weight (eased 27/12: auto could not beat the herb kings)
@@ -1631,12 +1631,15 @@ const dragon = (x, y, a, col, off = 0) => wfx({ W, dur: .55, draw: (e, cx, cy) =
   const M = FXS[TL], im = FXIMG[TL]; if (FXP.has(TL)) FXP.draw(c, TL, (u + off * 1.7 + 1) % 1, 0, 0, off ? .92 : 1.12); else if (M && im.complete) { const f = M.f[Math.min(M.f.length - 1, u * M.f.length | 0)]; c.drawImage(im, f[0], f[1], M.w, M.h, -M.px, -M.py, M.w, M.h); }
   else { const q = c.createLinearGradient(-64, 0, 14, 0); q.addColorStop(0, 'rgba(240,200,90,0)'); q.addColorStop(.6, '#f4d878'); q.addColorStop(1, '#ffffff'); c.fillStyle = q; c.beginPath(); c.moveTo(14, 0); c.quadraticCurveTo(-4, -11, -64, 0); c.quadraticCurveTo(-4, 11, 14, 0); c.fill(); }
   c.restore(); } });
-const wskTint = k => /^(melee|impacts|wind)/.test(WSK[k][7]) ? { tint: WSK_COL[WSK[k][2]] } : {};
+const wskTint = k => /^(melee|impacts|wind|tr-|dt-)/.test(WSK[k][7]) ? { tint: WSK_COL[WSK[k][2]] } : {};
 // stun and root without waits between casts: once held, a foe shrugs off the next for a while (a boss longer), so no one can be locked for good
 const stunFor = (o, s) => { if ((o.ccT || 0) > T) return; o.ice = Math.max(o.ice || 0, s); o.ccT = T + s + (o.boss ? 3 : 1.5); };
-const wskLand = (k, o, h = hero) => sheet(WSK[k][7], o.x, o.y + (/slash|hit|claw/.test(WSK[k][7]) ? -20 : 2), { until: performance.now() + 1100, fl: h.x > o.x ? -1 : 1, ...wskTint(k) }); // on each one struck
+const wskOn = k => WSK[k][7].startsWith('tr-') ? 'impacts-crit-hit' : WSK[k][7] === 'dt-kiem' ? 'melee-x-slash' : WSK[k][7], wskLand = (k, o, h = hero) => sheet(wskOn(k), o.x, o.y + (/slash|hit|claw/.test(wskOn(k)) ? -20 : 2), { until: performance.now() + 1100, fl: h.x > o.x ? -1 : 1, ...wskTint(k) }); // on each one struck
 function wskShow(k, h, w) { // the cast itself: h the caster, w the one aimed at
   const row = WSK[k], shape = row[3], fx = row[7], col = WSK_COL[row[2]], tint = wskTint(k); floats.push({ x: h.x, y: h.y - 90, s: row[0], c: col, t: 0 });
+  // the great ones (strokes.js) are one picture as wide as the skill reaches, or one sword of light from the hand to past the foe
+  if (fx.startsWith('tr-')) { const o = shape === 'nova' && fx !== 'tr-quyen' ? h : w; /* the fist lands on the foe, not on the caster */ burstAt(o.x, o.y, col, 90); return void sheet(fx, o.x, o.y + 2, { s: Math.min(1.5, Math.max(.8, row[6] / 95)), tint: col }); }
+  if (fx === 'dt-kiem') { const a = Math.atan2(w.y - h.y, w.x - h.x), L = row[8].far ? 420 : Math.max(150, Math.hypot(w.x - h.x, w.y - h.y) + 70); for (let i = 0; i < row[5]; i++) wfx({ W, dur: .8 + i * .13, draw(e, cx, cy) { const u = (e.t - i * .13) / .8; if (u < 0) return; const c = MUC.on ? fxg : g; c.save(); c.translate(h.x - cx, h.y - 14 - cy); c.rotate(a + (row[5] > 1 ? (i - (row[5] - 1) / 2) * .16 : 0)); c.scale(1, Math.min(1, 200 / L)); /* a long one is no thicker */ if (FXP.has(fx)) FXP.draw(c, fx, u, 16, 0, L / 200, col); c.restore(); } }); return void sheet('arcane-magic-circle', h.x, h.y + 2, { tint: col }); }
   if (shape === 'fan') { const a = Math.atan2(w.y - h.y, w.x - h.x); for (const d of FAN) dragon(h.x, h.y - 18, a + d, col, d); } else if (shape === 'nova') burstAt(h.x, h.y, col, Math.min(200, row[6])); else if (shape !== 'one') burstAt(w.x, w.y, col, 78); if (shape === 'fan' && FXS[TL + '-tu']) sheet(TL + '-tu', h.x, h.y + 2); else sheet('arcane-magic-circle', shape === 'nova' || shape === 'fan' ? h.x : w.x, (shape === 'nova' || shape === 'fan' ? h.y : w.y) + 2, { tint: col });
   if (shape === 'line') for (let i = 1; i < 4; i++) sheet(fx, h.x + (w.x - h.x) * i / 4, h.y + (w.y - h.y) * i / 4 - 14, { until: performance.now() + 700, fl: h.x > w.x ? -1 : 1, ...tint });
   // the area the line speaks of, drawn as it says (Ahn 31/12: Âm Phong Quét Hồn showed no wind round the hero): one big at the middle, then a ring of them
@@ -1668,7 +1671,8 @@ function castWep(i = 0, auto) {
   const [name, , he, shape, pct, n, , , E] = row, col = WSK_COL[he], W0 = W, foes = auto ? [w] : W.mon.filter(o => !o.dead && (o === w || !o.duel)); // on its own it strikes only the foe it is fighting
   if (E.blink && !pvp) { const d = Math.hypot(w.x - hero.x, w.y - hero.y) || 1, x = w.x - (w.x - hero.x) / d * 30, y = w.y - (w.y - hero.y) / d * 30; if (d > 40 && walkable(x | 0, y | 0)) { sheet('arcane-teleport-in', hero.x, hero.y + 2); hero.x = x; hero.y = y; hero.tx = hero.path = null; } }
   const L = wskHits(k, foes, w, hero), fan = shape === 'fan' && wskFan(foes, w, hero), s0 = src, m0 = skMul, hp = hero.hp / hpMax(), sure = wb('sure');
-  hero.mp = Math.min(mpMax(), hero.mp - c + Math.min(c / 2, ((E.mp || 0) + (E.mpHit || 0) * Math.min(5, L.length)) * mpMax())); // points are cheap next to a big pool: what comes back never passes half the price stopMed(); face(w); hero.cast = .4; hero.pose = wepPose(hero.weapon); hero.ring = .8; Snd.play('sword'); tell(k, [w, ...L.filter(o => o !== w)]);
+  hero.mp = Math.min(mpMax(), hero.mp - c + Math.min(c / 2, ((E.mp || 0) + (E.mpHit || 0) * Math.min(5, L.length)) * mpMax())); // points are cheap next to a big pool: what comes back never passes half the price
+  stopMed(); face(w); hero.cast = .4; hero.pose = wepPose(hero.weapon); hero.ring = .8; Snd.play('sword'); tell(k, [w, ...L.filter(o => o !== w)]);
   if (sure) hero.wb.sure = 0;
   if (!pvp) { if (E.heal) hero.hp = Math.min(hpMax(), hero.hp + hpMax() * E.heal); const B = hero.wb = { ...hero.wb }; for (const m of ['up', 'dodge', 'guard', 'hot']) if (E[m]) B[m] = [E[m][0], T + E[m][1]]; if (E.shield) B.shield = [Math.round(hpMax() * E.shield), T + 8]; if (E.sure) B.sure = [1, T + 12]; }
   wskShow(k, hero, w); src = name; skMul = wskMul(btLv(k));
@@ -3105,7 +3109,7 @@ function tool(o, f, up, cx, cy) { const ham = o.act === 'hammer', hy = o.y - (LO
   if (ham && !up && ((o.t * 2.6) % 1) < .35) { g.fillStyle = '#ffc040'; for (let k = 0; k < 4; k++) g.fillRect(Math.round(o.x + f * (14 + (hash(k, o.t * 9 | 0) - .5) * 14) - cx), Math.round(o.y - 11 - hash(o.t * 9 | 0, k) * 8 - cy), 1, 1); } // sparks off the iron
 }
 // weapons are shown at their true size: swords slim and short, sabres heavy, Huyết Sát kiếm huge as the novel has it
-const WEP_H = k => ({ 'Phi kiếm': 32 })[(CX_WEP.find(r => r[0] === k) || [])[3]] || 0;
+const WEP_H = k => ({ 'Phi kiếm': 32, 'Phi câu': 32, 'Giản': 32 })[(CX_WEP.find(r => r[0] === k) || [])[3]] || 0;
 function sizedWeapon(k) { const b = weaponSmall(k), want = WEP_H(k); if (!want) return b; const d = b.getContext('2d').getImageData(0, 0, b.width, b.height).data; let y0 = b.height, y1 = 0;
   for (let i = 3; i < d.length; i += 4) if (d[i] > 20) { const y = (i >> 2) / b.width | 0; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   const q = want / Math.max(1, y1 - y0 + 1), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(b.width * q)); c.height = Math.max(1, Math.round(b.height * q)); const x = c.getContext('2d'); x.imageSmoothingEnabled = q < 1; x.drawImage(b, 0, 0, c.width, c.height); if (b.hdp) c.hdp = { of: b }; return c; }
@@ -3345,6 +3349,7 @@ function render() {
     const tone = s => w.hit > 0 ? tinted(s, '#ffffff', 1) : w.ice > 0 ? tinted(s, '#8ad8ff') : w.burn > 0 ? tinted(s, '#ff6a2a') : s;
     if (full) { const own = full[2] > 6, still = w.ice > 0 ? 0 : 1, k = own ? .4 : 1, c = tone(s); c.foot = s.foot;
       tallQ(g, c, Math.round(px + w.kx), Math.round(py + 2 - fly - (w.jz || 0) + bob * still), w.f, VW, VH, null, { rot: mv ? (.04 + Math.sin(ph) * .025) * still : (wind * -.13 + hitting * .1) * k, kx: 1 - wind * .08 * k + hitting * .09 * k + (mv || wind || hitting ? 0 : -Math.sin(ph) * .012 * still), ky: 1 - wind * .1 * k - hitting * .04 * k + (mv ? Math.sin(ph * 2) * .025 : wind || hitting ? 0 : Math.sin(ph) * .03) * still, al: 1 });
+      if (still) BRUTE.gaze(MUC.on ? fxg : g, s, px + w.kx, py + 2 - fly - (w.jz || 0) + bob, w.f, w.t + (w.hx || 0), hitting);
       if (w.he && NH[w.he]) PL.qi(MUC.on ? fxg : g, px, py - fly, NH[w.he][1], T + (w.hx || 0), w.boss ? 14 : 5, w.boss ? 60 * sc : 34, .8); return; }
     if (xb) { g.save(); g.translate(px, py); g.rotate((w.f || 1) * (mv ? .05 + Math.sin(ph) * .03 : wind * -.13 + hitting * .1)); g.scale(mv ? 1 : 1 - Math.sin(ph) * .015 - wind * .08 + hitting * .09, mv ? 1 + Math.sin(ph * 2) * .03 : 1 + Math.sin(ph) * .035); g.translate(-px, -py); }
     draw(tone(s), w.x + w.kx, w.y + 2 - fly - (w.jz || 0) + bob, w.f);
@@ -3406,7 +3411,7 @@ function render() {
   onFx(() => { naFx(cx, cy, night); sheetDraw(cx, cy); wfxDraw(cx, cy); });
   onFx(() => { for (const s of shots) if (s.delay <= 0 && (s.kind === 'fly' || s.kind === 'blade')) { const L = 64, ex = Math.cos(s.a), ey = Math.sin(s.a), X = s.x - cx, Y = s.y - cy, gr = g.createLinearGradient(X - ex * L, Y - ey * L, X, Y); // a streak of light behind each flying sword
     const hc = (NH[s.seen ? s.he : heMain()] || ['', '#96ebff'])[1]; gr.addColorStop(0, hc + '00'); gr.addColorStop(1, hc + 'dd'); /* the element shows in the light, not as a wash over the blade */ g.strokeStyle = gr; g.lineCap = 'round'; g.lineWidth = 5; g.beginPath(); g.moveTo(X - ex * L, Y - ey * L); g.lineTo(X, Y); g.stroke(); g.lineWidth = 1.5; g.strokeStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.moveTo(X - ex * L * .5, Y - ey * L * .5); g.lineTo(X, Y); g.stroke(); g.lineCap = 'butt'; }
-  for (const s of shots) if (s.delay <= 0 && s.kind === 'fly') { const sk = s.wep && (s.wep.startsWith('phien') || s.wep === 'amthi'), he = s.seen ? s.he : heMain(), c = sk ? skullOf(he || 'kim') : asHe(he, () => MUC.on ? WV(s.wep) : elShot(s.wep, he)); const SK = 1.7; /* flying swords, talismans and skulls drawn larger (Ahn 27/12: kiếm bắn ra quá nhỏ) */ if (sk) { g.drawImage(c, Math.round(s.x - c.width * SK / 2 - cx), Math.round(s.y - c.height * SK / 2 - cy), Math.round(c.width * SK), Math.round(c.height * SK)); continue; } g.save(); g.translate(Math.round(s.x - cx), Math.round(s.y - cy)); g.rotate(s.a + Math.PI / 2); g.scale(MUC.on ? 1.3 : SK, MUC.on ? 1.45 : SK); g.drawImage(c, -c.width / 2 | 0, -c.height / 2 | 0); g.restore(); }
+  for (const s of shots) if (s.delay <= 0 && s.kind === 'fly') { const sk = s.wep && (s.wep.startsWith('phien') || s.wep === 'amthi'), he = s.seen ? s.he : heMain(), c = sk ? skullOf(he || 'kim') : asHe(he, () => MUC.on ? WV(s.wep) : elShot(s.wep, he)); const SK = 1.7; /* flying swords, talismans and skulls drawn larger (Ahn 27/12: kiếm bắn ra quá nhỏ) */ if (sk) { g.drawImage(c, Math.round(s.x - c.width * SK / 2 - cx), Math.round(s.y - c.height * SK / 2 - cy), Math.round(c.width * SK), Math.round(c.height * SK)); continue; } g.save(); g.translate(Math.round(s.x - cx), Math.round(s.y - cy)); g.rotate(s.a + Math.PI / 2 + (s.wep === 'g_loi' || s.wep === 'g_lien' ? T * 20 : 0)); /* the wheel and the parasol fly spinning */ g.scale(MUC.on ? 1.3 : SK, MUC.on ? 1.45 : SK); g.drawImage(c, -c.width / 2 | 0, -c.height / 2 | 0); g.restore(); }
   for (const s of shots) if (s.delay <= 0 && s.kind !== 'fire' && s.kind !== 'fly') { const c = s.kind === 'ice' ? ICE : BLADE; g.save(); g.translate(Math.round(s.x - cx), Math.round(s.y - cy)); g.rotate(s.a); g.drawImage(c, -c.width / 2 | 0, -c.height / 2 | 0); g.restore(); } });
   for (const m of motes) {
     m.y += (season === 'winter' ? 14 : season === 'summer' ? -3 : 10) * m.v / 60; m.x += Math.sin(T + m.p) * .15 + (season === 'autumn' ? .1 : 0);
@@ -3476,7 +3481,7 @@ function render() {
   for (const w of W.mon) if (!w.dead && !w.pvp && inView(w.x, w.y)) {
     const B = BEAST[w.k], fly = B && B.fly ? B.fly + Math.round(Math.sin(w.t * 3) * 3) : 0, sw = B ? B.w : 70, sh = B ? B.h : 46;
     const E = B ? B.eyes : [eyeOf(w.k, 4)];
-    for (const [ex, ey, col] of E) { const x = w.x + w.kx - sw / 2 + (w.f < 0 ? sw - 1 - ex : ex) + .5, y = w.y + 2 - fly - sh + ey + .5; p.glow(x, y, 6, hex(col), .25 + .45 * night); p.dot(x, y, hex('#ffffff'), .5 + .4 * night); }
+    for (const [ex, ey, col] of E) { const x = w.x + w.kx - sw / 2 + (w.f < 0 ? sw - 1 - ex : ex) + .5, y = w.y + 2 - fly - sh + ey + .5; p.glow(x, y, 7, hex('#ff2a14'), .45 + .12 * Math.sin(w.t * 4) + .4 * night); p.dot(x, y, hex('#ffe0b0'), .6 + .3 * night); /* red for all of them (Ahn 1/1/2027) */ }
   }
   if (W.T.fire && inView(W.T.fire[0], W.T.fire[1])) { const [fx, fy] = W.T.fire; p.glow(fx, fy - 4, 22, hex('#ff8a30'), .55); for (let k = 0; k < 7; k++) { const a = (T * 2.2 + k * .37) % 1; p.disc(fx + Math.sin(T * 7 + k * 2.1) * 2.5 * (1 - a), fy - a * 14, 3.2 * (1 - a) + .6, hex(a < .3 ? '#fff0a0' : a < .6 ? '#ffa030' : '#d8401a'), 1 - a * .7); } }
   // effects live in world space; shift them by the camera while they draw

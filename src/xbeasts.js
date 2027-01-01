@@ -10,7 +10,7 @@ const XB = {
   xichhoa: [51, 51, 3, 'Xích hồ hỏa', 10, 12], kiemlinh: [99, 45, 3, 'Kiếm linh', 14, 16], kimkiem: [99, 45, 3, 'Kim kiếm linh', 14, 16],
   // the four-legged beasts redrawn on the pack's wolf (Ahn, 25/12: sói đen làm chuẩn): its legs and gait, repainted, reshaped, new heads
   grey: [84, 53, 3, 'Sói gió', 18], frost: [84, 53, 3, 'Hàn sương lang', 18], blood: [84, 53, 3, 'Huyết lang', 18], nganmao: [84, 53, 3, 'Ngân Mao Hống', 18],
-  tamkhuyen: [85, 61, 3, 'Tam đầu khuyển', 20], hovuong: [99, 57, 3, 'Hổ Vương', 22], baho: [99, 57, 3, 'Bạch hổ', 22], songduc: [99, 77, 3, 'Song Dực Ma Báo', 22],
+  tamkhuyen: [85, 61, 3, 'Tam đầu khuyển', 20], hovuong: [99, 57, 3, 'Hổ Vương', 22], baho: [99, 57, 3, 'Bạch hổ', 22], ho: [99, 57, 3, 'Sơn hổ', 22], songduc: [99, 77, 3, 'Song Dực Ma Báo', 22],
   bear: [93, 66, 3, 'Hắc nguyệt hùng', 30], boar: [74, 52, 3, 'Thiết bối trư', 20],
   snake: [127, 53, 3, 'Thanh lân xà', 20], hacacau: [90, 59, 3, 'Hắc A Cẩu', 24],
   // the seven hunt bosses (Ahn 26/12: boss SĂN theo chương), after Sơn Hải Kinh and old ghost tales, our own drawings (beastgen: baohao, tuonglieu, humans)
@@ -27,11 +27,11 @@ const XB_FULL = {
   thachnhan: [130, 75, 13], hacbuc: [98, 80, 13], thuyquy: [186, 80, 13], lucxa: [216, 80, 13], haclang: [164, 80, 13], hohoa: [178, 77, 13],
   xichhoa: [178, 77, 13], kiemlinh: [304, 67, 13], kimkiem: [304, 67, 13], toad_v: [236, 81, 13, 1.5], kiemlinh_v: [304, 67, 13, 1.5], jiangshi: [144, 87, 13],
   thuonggiao: [392, 200, 13], snake: [216, 80, 13], grey: [164, 80, 13], frost: [164, 80, 13], blood: [164, 80, 13], nganmao: [164, 80, 13],
-  tamkhuyen: [130, 92, 6], hovuong: [154, 85, 6], baho: [154, 85, 6], songduc: [154, 115, 6], bear: [128, 83, 6, 1.2], boar: [120, 78, 6],
+  tamkhuyen: [130, 92, 6], hovuong: [154, 85, 6], baho: [154, 85, 6], ho: [154, 85, 6], songduc: [154, 115, 6], bear: [128, 83, 6, 1.2], boar: [120, 78, 6],
   hacacau: [138, 89, 6], baohao: [124, 87, 6, 1.2], tuonglieu: [144, 121, 6, 1.4],
 };
 const XB_IMG = {}, XB_C = {};
-for (const k in XB) { const [w, h, , name, sh, fly] = XB[k]; BEAST[k] = { w, h, sh, label: h + 4, name, fly: fly || 0, eyes: [] }; const im = new Image(); im.src = (window.XP_IMG && XP_IMG[k]) || 'img/xp/' + k + '.png'; XB_IMG[k] = im; }
+for (const k in XB) { const [w, h, , name, sh, fly] = XB[k]; BEAST[k] = { w, h, sh, label: h + 4, name, fly: fly || 0, eyes: [] }; const im = new Image(); { const f = k === 'ho' ? 'baho' : k; im.src = (window.XP_IMG && XP_IMG[f]) || 'img/xp/' + f + '.png'; } /* the tiger has no small sheet: without ink.js it is the white one */ XB_IMG[k] = im; }
 // the beast frames the game asks for: 0-3 on the move, 4-5 standing; a blank frame until the picture has loaded
 function xbeast(k, f) {
   if (XB_FULL[k]) { const key = k + (f < 4), a = xfull(k, f < 4 ? 3 : 0), c = XB_C[key] || document.createElement('canvas'); if (XB_C[key]) return c; // a small likeness for the codex and the menus

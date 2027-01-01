@@ -135,6 +135,14 @@ File thiếu hình Huyết Kích, Linh Tiên, Phá Giới Đao (đang vẽ tạm
 - Màn đen (31/12): PR 21 giữ nền đất, nhà, cây sẵn ở cỡ màn hình và vẽ ô đất từng dải qua WebGL; trên máy Ahn (Edge) card đồ họa bị lỗi liên tục, mọi hình thành đen. Đã trả `hd.js`, `ink.js` về như trước PR 21. Đừng giữ thêm nhiều canvas lớn hay đổi cỡ canvas WebGL mỗi khung hình; thử trên Chromium có GPU (swiftshader) và kill tiến trình gpu.
 - Hình vũ khí (`src/items2.js`): `reach()` đo hình vẽ, `fit()` thu cho vừa khung, nên vũ khí mới không cần tự canh cỡ, không bị cắt góc. Bùa chỉ có một lá.
 
+## Hổ, mắt đỏ, vũ khí mỗi món một dáng, đại trận, 1/1/2027 (Ahn góp ý lần 2)
+
+- **Hổ**: họ hình mới `bigcat` trong `src/brute.js` (dáng theo tranh hổ mực ở bảo tàng Met, hết bản quyền): lưng cong, đầu thấp, vằn là từng chùm lông. Quái mới `ho` "Sơn hổ" ở Bãi gấu tây (6 gấu, 5 hổ, trước là 8 gấu); không có ảnh pixel riêng, khi tắt `ink.js` thì dùng ảnh Bạch hổ. Đầu sói và gấu vẽ lại, há miệng khi đánh.
+- **Mắt đỏ**: mọi quái gọi `eye()` đều có mắt đỏ. Mắt được ghi lại lúc vẽ rồi thắp lại sau lớp mực (`relit`, qua `etch.over`), nếu không lớp mực làm mờ. Phần động là `BRUTE.gaze` (chớp, kéo vệt khi vồ). Muốn quái mới có mắt đỏ chỉ cần gọi `eye()`.
+- **Vũ khí**: `over` trong `src/etch.js`, mỗi món một dáng. Bốn món đổi loại để bớt kiếm, **mã giữ nguyên** nên bản lưu không đổi: `xichdong` Xích Đồng câu, `huyenthiet` Huyền Thiết giản, `g_loi` Tử Tiêu Lôi Luân, `g_lien` Thanh Liên Tán. Chỉ số và giá không đổi. Luân và tán xoay khi bay.
+- **Chiêu**: 9 trận lớn `tr-*` và một kiếm quang `dt-kiem` trong `src/strokes.js`; `wskShow` vẽ chúng một hình to theo tầm chiêu thay vì nhiều hình nhỏ. 22 bí tịch dùng (cột 8 của `WSK`). Màu theo hệ. Nút chiêu cũng lấy màu theo hệ.
+- **Sửa lỗi**: trong `castWep` một ghi chú `//` nuốt mất phần sau của dòng, nên dùng bí tịch không có động tác ra chiêu, không quay mặt về quái và người chơi khác không thấy chiêu. Đã tách dòng.
+
 ## Nét mực khắc, góc nhìn gần, bảng giấy, 1/1/2027 (theo ảnh và 3 clip của Ahn)
 - `src/etch.js` (`ETCH`): mọi hình đi qua `painted()` của `hd.js` được phủ thêm nét cọ khô, viền mực đậm, lông thú. Hình giữ sẵn nên không tốn mỗi khung hình. `WEP_ART` trong file này vẽ lại 22 vũ khí; vũ khí mới thêm một dòng `[độ dài, hàm vẽ]`. Đổi độ đậm của một hình: thuộc tính `etch` trong `hdp`.
 - Ảnh mẫu có dấu của tác giả 没用的阿生: chỉ học nét, không chép hình.
