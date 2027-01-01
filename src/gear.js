@@ -90,7 +90,7 @@
   ];
   const W = Object.fromEntries(WEPS7.map((w, i) => [w[0], { i, at: w[5], price: w[6], kind: w[7], grip: w[8], h: w[9], g: w[10], col: w[11] }]));
   window.GEAR_WEP = W;
-  window.GEAR_OPEN = 4; // the last realm whose gear is in the game; the rest waits, ready, for its chapter: raise this when chapter III opens (Ahn 31/12)
+  window.GEAR_OPEN = 5; // the last realm whose gear is in the game; the rest waits, ready, for its chapter: raise this when chapter III opens (Ahn 31/12)
   window.gearSoon = k => !!W[k] && W[k].at[0] > GEAR_OPEN;
   window.GEAR14 = WEPS7.map((w, i) => ({ wep: w[0], out: SLOT[i], at: ROBES_N[i][2] })); // step by step: the weapon, the robe's place in OUTFITS, the realm of both
   console.assert(WEPS7.every((w, i) => w[5].join() === ROBES_N[i][2].join()) && ROBES_N.every(r => !r[7].atk && !r[7].leech && !r[7].boss), 'gear steps');
