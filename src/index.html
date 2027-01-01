@@ -2683,7 +2683,7 @@ function importSave(file, i) {
 function enterSlot(i) { useSlot(slotKey(acct, i)); const sv = loadSave(); menuOn = false; $m('menu').hidden = true; if (sv) startGame(sv); else creation(); }
 function startGame(save0) {
   // full screen on entering the game: the page always fills the window; the browser's own full screen only where it is allowed
-  document.body.classList.add('play'); const de = document.documentElement; if (!document.fullscreenElement && de.requestFullscreen) de.requestFullscreen().catch(() => {});
+  document.body.classList.add('play'); const de = document.documentElement; if (/[?&]full=1\b/.test(location.search) && !document.fullscreenElement && de.requestFullscreen) de.requestFullscreen().catch(() => {}); /* no longer goes full screen by itself (Ahn 1/1/2027: the Intel cards reset in the first minute, right after it); F11, or ?full=1 */
   document.getElementById('frame').classList.remove('creating');
   S = save0; if (S.sect && SECTS[S.sect] && (S.weps || []).includes(SECTS[S.sect].wep) && !S.bitich) S.bitich = { [SECTS[S.sect].wep]: 1 }; // the skill came with the weapon before (26/12)
   { const v = c2Clean(S.items = S.items || {}); if (v) { S.stone += v; setTimeout(() => toast(`Vật phẩm không còn dùng trong túi đã đổi thành ${v} linh thạch hạ phẩm.`), 2600); } }
