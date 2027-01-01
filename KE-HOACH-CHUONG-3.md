@@ -198,3 +198,7 @@ Quy tắc tránh đụng nhau:
 | `hb_khoi` | Băng Giáp Khôi Lỗi | Tinh Anh | tho | Hàn Uyên Băng Cốc |
 | `hb_boss` | Hàn Uyên Băng Hoàng | Boss phụ bản | thuy | Hàn Uyên Băng Cốc |
 | `nonden` | Người Bí Ẩn Đội Nón Đen | NPC | | Sở Quốc, Tuyết Vực |
+
+### Hình đã vẽ (PR vẽ hình chương III)
+
+Quái và boss vẽ bằng bút mực lúc chạy, như mọi quái khác: mỗi mã một dòng trong bảng `K` ở `src/yao.js` (họ hình và màu). Không có file ảnh `img/xp/<mã>.png` nào. Muốn hình hiện ra, `src/ch3.js` chỉ cần khai `BEAST[mã]` (và `XB`, `XB_FULL` nếu muốn cỡ khung riêng) như `src/ch2.js`, rồi `BRUTE.wire()` tự nhận. Người Bí Ẩn: `LOOK.nonden`, mặt `nonden` (nón lá đen) ở `face.js`, `figure.js`; NPC khai `{ who: 'nonden', ... }`.
