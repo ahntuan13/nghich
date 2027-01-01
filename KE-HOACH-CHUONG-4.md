@@ -1,8 +1,8 @@
 # Kế hoạch Chương IV: Chu Tước (Anh Biến)
 
-**2/1/2027:** đã làm trên máy theo các đề xuất dưới đây, chưa đẩy lên. Khác bản nháp ở hai chỗ: Kim Bạch Chiến Bào không phải đồ rơi (tự mở theo cảnh giới), và đấu lại tông chỉ được 1 Vật phẩm tiên môn mỗi ngày tính chung. Tên và số đã chọn: `GHI-CHU-CAP-NHAT.md`.
+**2/1/2027:** đã làm theo các đề xuất dưới đây và đã lên main. Khác bản nháp ở hai chỗ: Kim Bạch Chiến Bào không phải đồ rơi (tự mở theo cảnh giới), và đấu lại tông chỉ được 1 Vật phẩm tiên môn mỗi ngày tính chung. Tên và số đã chọn: `GHI-CHU-CAP-NHAT.md`.
 
-Bản nháp ngày 1/1/2027. **Chưa viết dòng code nào cho chương IV**, chờ duyệt. Chưa có kịch bản cho chương này, nên trừ mục đầu, mọi thứ là Claude đề xuất.
+Bản nháp ngày 1/1/2027, viết trước khi làm. Chưa có kịch bản cho chương này, nên trừ mục đầu, mọi thứ là Claude đề xuất.
 
 ## Trong game đã có gì
 

@@ -63,7 +63,7 @@ Theo kịch bản `Kich_Ban_Game_Chuong_3_v2` của Ahn, Ahn chốt ngày 1/1/20
 - Chuỗi ẩn Người Bí Ẩn 3 việc, cuối chuỗi được Anh Biến Ngọc.
 - Làm 5 đợt: nền và hai vùng; nhiệm vụ ngày và giờ thật; phụ bản Sở Miếu; phụ bản Băng Cốc; đồ, tâm ma, kết chương. Tổ đội trong phụ bản làm sau.
 
-### Chương IV (đã làm thử trên máy, **Claude tự đề xuất, Ahn chưa xác nhận**; bản kế hoạch: `KE-HOACH-CHUONG-4.md`, tên và số cụ thể: `GHI-CHU-CAP-NHAT.md`)
+### Chương IV (đã lên main, **Claude tự đề xuất, Ahn chưa xác nhận**; bản kế hoạch: `KE-HOACH-CHUONG-4.md`, tên và số cụ thể: `GHI-CHU-CAP-NHAT.md`)
 
 - Chu Tước, Anh Biến: hai vùng, hai phụ bản, võ đài ba tông cho Vật phẩm tiên môn, Điện Chủ Lôi Tiên Điện giữ Lôi Tiên Ấn.
 - Có kịch bản của Ahn thì làm theo kịch bản, sửa lại các chỗ trên.
