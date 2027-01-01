@@ -398,3 +398,4 @@ Object.assign(window.TRANH_XUONG, {
     D 42,31 7: 33,9 44,7 53,18 51,30 42,37 33,26
     W 54,42 7 (.3 -.3 .1 -.04 1.08): 71,5 81,5 77,18 69,32 71,42 63,53 51,63 43,77 33,87 9,101 9,86 19,75 27,65 35,57 41,49 45,39 51,31 57,27 63,19` },
 });
+for (const [k, of] of Object.entries(window.TRANH_SAME || {})) if (window.TRANH_XUONG[of]) window.TRANH_XUONG[k] = window.TRANH_XUONG[of];

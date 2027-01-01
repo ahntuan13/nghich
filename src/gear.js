@@ -73,6 +73,14 @@
     { robe: R('#3a6a90', '#6a9cc0', '#a0cce4', '#d4ecf8', '#ffffff'), inner: R('#1a3a68', '#2a5a90', '#4a84c0'), trim: R('#102a48', '#1c4468', '#2c6490', '#4890c0'), sash: R('#1c4a78', '#2c6ca0', '#58a0d0'), lower: R('#5a88a8', '#88b0cc', '#b8d8ec', '#e4f4fc'), collar: '#a0e0ff', tassel: '#60d0ff' },
     { plate: ['#1a3a5a', '#4a7ca8', '#9cc8e8', '#f0fcff'], spikes: 1, cape: ['#0e2440', '#1c3c60', '#a0e0ff'], frost: '#ffffff', hem: '#a0e0ff', belt: '#f0fcff', gem: '#60d0ff' }, [.36, 'thuy', .3, { def: .18, dodge: .12, mpr: .25, run: .15 }]],
   ].forEach(([n, key, line, look, mark, st], i) => { LOOK[key] = { ...look, cut: '', gear: mark }; OUTFITS[29 + i] = [n, key, 'drop', line]; OUT_ST[29 + i] = st; DROP_NEED[29 + i] = [5, 0]; });
+  // chapter IV's two new robes (ch4.js gives them): places 31 and 32
+  [['Niết Bàn Hỏa Y', 'g18', 'Áo đỏ thêu phượng, tàn lửa bay quanh thân, ghép từ lông Chu Tước.',
+    { robe: R('#3a0604', '#6a100a', '#a82010', '#e04418', '#ff8a30'), inner: R('#5a2a08', '#8a4a10', '#c07820'), trim: R('#4a2a04', '#8a5808', '#d09a20', '#ffe070'), sash: R('#2a0404', '#540a08', '#8a1810'), lower: R('#2a0604', '#480c08', '#6a160e', '#902818'), collar: '#ffd860', tassel: '#ff7a20' },
+    { plate: ['#3a1004', '#8a3008', '#d06818', '#ffc050'], big: 1, cape: ['#4a0804', '#8a1808', '#ff8a20'], frost: '#ffb040', hem: '#ffd060', belt: '#ffe080', gem: '#ff5020' }, [.38, 'hoa', .3, { def: .2, mpr: .25, reflect: .14, kill: .04 }]],
+  ['Lôi Tiên Chiến Giáp', 'g19', 'Chiến giáp của Lôi Tiên Điện Chủ, sấm chạy dọc từng phiến.',
+    { robe: R('#140c2c', '#221650', '#382478', '#5438a8', '#7a58d8'), inner: R('#0c0818', '#181030', '#281c4c'), trim: R('#2a2048', '#4a3a80', '#8a78c8', '#d8ccff'), sash: R('#3a2a6a', '#5a44a0', '#8a70d8'), lower: R('#0c0820', '#181038', '#281a54', '#3a2874'), collar: '#d8ccff', tassel: '#a080ff' },
+    { plate: ['#241850', '#4a34a0', '#8a6ae0', '#e4d8ff'], spikes: 1, big: 1, chest: 2, cape: ['#0c0820', '#201448', '#a080ff'], frost: '#c8b0ff', hem: '#b49aff', belt: '#f0e8ff', gem: '#ffffff' }, [.42, 'kim', .3, { def: .22, dodge: .14, reflect: .15, mpr: .3, run: .18 }]],
+  ].forEach(([n, key, line, look, mark, st], i) => { LOOK[key] = { ...look, cut: '', gear: mark }; OUTFITS[31 + i] = [n, key, 'drop', line]; OUT_ST[31 + i] = st; DROP_NEED[31 + i] = [6, i]; });
 
   const IMG = tallImg('gear');
   const piece = (x, y, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d'); if (IMG.complete && IMG.naturalWidth) q.drawImage(IMG, x, y, w, h, 0, 0, w, h); return c; };
@@ -103,9 +111,11 @@
   const ONLY3 = [
     ['g_sovuong', 'Sở Vương Cổ Kiếm', 'Tiên phẩm', 'Kiếm', 'Cổ kiếm của Sở Vương, chấp niệm còn rung trong lưỡi.', [5, 1], 60000, 'kiem', 12, 82, { mul: 5.6, pen: .15, leech: .006, boss: .2, el: ['kim', .12], slow: 1.2 }, '#ffd060', 'Sở Vương Chấp Niệm trong U Minh Sở Miếu (12%).'],
     ['g_bangphach', 'Băng Phách Hàn Thương', 'Địa phẩm', 'Trường thương', 'Thương băng ghép từ mười mảnh ngọc tuyết.', [5, 0], 42000, 'thuong', 34, 92, { mul: 5.2, pen: .1, slow: 2, el: ['thuy', .14], stun: .4 }, '#a0e8ff', 'Ghép 10 Mảnh Ngọc Tuyết ở Thợ rèn Sở Cổ.'],
+    ['g_chutuoc', 'Chu Tước Vũ Phiến', 'Tiên phẩm', 'Quạt', 'Quạt kết bằng lông đuôi Chu Tước, quạt một cái lửa lan.', [6, 0], 70000, 'quat', 7, 40, { mul: 6, spd: 1.15, el: ['hoa', .18], pen: .18, slow: 1.5, boss: .25, mp: .003 }, '#ffa040', 'Chu Tước Mộ Chủ trong Chu Tước Mộ (12%).'],
+    ['g_loithuong', 'Lôi Tiên Trượng', 'Tiên phẩm', 'Trường trượng', 'Trượng ghép từ mười mảnh tinh thạch sấm.', [6, 0], 60000, 'thuong', 34, 92, { mul: 6.2, el: ['kim', .16], pen: .12, stun: .5, boss: .2, beast: .15 }, '#c8a0ff', 'Ghép 10 Mảnh Lôi Tinh ở Thợ rèn Chu Tước.'],
   ];
   ONLY3.forEach(([k, , , , , at, price, kind, grip, h, g, col], j) => { W[k] = { i: 15 + j, at, price, kind, grip, h, g, col, only: 1 }; });
-  window.GEAR_OPEN = 5; // the last realm whose gear is in the game; the rest waits, ready, for its chapter: raise this when chapter III opens (Ahn 31/12)
+  window.GEAR_OPEN = 6; // the last realm whose gear is in the game; the rest waits, ready, for its chapter: raise this when chapter V opens (Ahn 31/12)
   window.gearSoon = k => !!W[k] && W[k].at[0] > GEAR_OPEN;
   window.GEAR14 = WEPS7.map((w, i) => ({ wep: w[0], out: SLOT[i], at: ROBES_N[i][2] })); // step by step: the weapon, the robe's place in OUTFITS, the realm of both
   console.assert(WEPS7.every((w, i) => w[5].join() === ROBES_N[i][2].join()) && ROBES_N.every(r => !r[7].atk && !r[7].leech && !r[7].boss), 'gear steps');

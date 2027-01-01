@@ -174,6 +174,7 @@ const C3 = { api: null,
     const q = A.Q(); if (q && A.qActive() && C3_BITS[q.goal.ev]) { const n = c3Count(S[C3_BITS[q.goal.ev]] | 0); if (n !== S.qc) { S.qc = n; A.updQuest(); A.save(); } }
     C3.frame(dt);
     const D = M.dg; if (!D) return c3Hud(null);
+    if (D.run) { c3Hud(null); return D.run(dt); } // a later chapter's instance (ch4.js)
     if ((D.t += dt) > 1800) { A.toast('Hết 30 phút, trận pháp đẩy bạn ra ngoài.'); return A.leave(); }
     for (const w of M.mon) if (w.dead > 0 && w.dead < 1e8) w.dead = 1e9; // nothing comes back during a run
     for (const w of M.mon) if (!w.dead && w.boss && !w.aggro && Math.hypot(w.x - hero.x, w.y - hero.y) < 130) w.provoked = 1;

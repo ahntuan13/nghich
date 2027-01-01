@@ -14,12 +14,15 @@
     nh_thuy_v: 127, scorpion: 64, snake: 69, songduc: 95, spider: 62, sq_giao: 110, sq_t: 117, sq_v: 158,
     tamdien: 77, tamkhuyen: 94, thigiao: 176, thuonggiao: 176, toad_v: 89, tuonglieu: 117, tv_hung: 87, tv_t: 118,
     tv_v: 160, um_boss: 152, uminh: 119, vm_hoa_v: 146, vm_kim_v: 151, vm_moc_v: 122, vm_tho_v: 131, vm_thuy_v: 106 };
+  // chapter IV's beasts that are an old beast under a new code (ch4.js): the same painting, joints and movement
+  window.TRANH_SAME = { ck_nguu: 'bull', mo_buc: 'bat', ld_lang: 'frost' };
+  for (const k in TRANH_SAME) TALL[k] = TALL[TRANH_SAME[k]];
   const CODES = Object.keys(TALL);
   const art = {}, made = {};
   let wired = false;
   // a beast with no drawing of its own in xbeasts.js (the sect chiefs) is only handed to the sprite path once its painting is in
   const take = k => { const b = BEAST[k]; if (!b) return; if (!XB[k]) XB[k] = [b.w, b.h, 3, b.name, b.sh, b.fly]; if (!XB_FULL[k]) XB_FULL[k] = [b.w * 1.5, b.h * 1.5, 3, 1]; if (!XB_FULL[k][3]) XB_FULL[k][3] = 1; };
-  for (const k of CODES) { const im = new Image(); im.onload = () => { art[k] = im; if (wired) take(k); }; im.src = (window.TRANH_IMG && TRANH_IMG[k]) || 'img/quai/' + k + '.webp'; }
+  for (const k of CODES) { const im = new Image(); im.onload = () => { art[k] = im; if (wired) take(k); }; const of = TRANH_SAME[k] || k; im.src = (window.TRANH_IMG && TRANH_IMG[of]) || 'img/quai/' + of + '.webp'; }
   // a canvas w by h with the painting in it, as large as fits, standing on the middle of the bottom edge
   const draw = (im, w, h) => { const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); const q = c.getContext('2d'), s = Math.min(c.width / im.width, c.height / im.height);
     q.imageSmoothingQuality = 'high'; q.drawImage(im, (c.width - im.width * s) / 2, c.height - im.height * s, im.width * s, im.height * s); return c; };

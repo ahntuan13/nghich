@@ -191,6 +191,22 @@
     hb_lang: ['quad', { h: 'wolf', t: 'bush', c: '#7a9ab8', m: '#4a6a8a', e: '#8af0ff', l: '#e8f4fa', leg: 1.1, hs: 1.1 }],
     hb_khoi: ['golem', { c: '#9ab8cc', glow: '#6ae8ff', core: 1 }],
     hb_boss: ['phuong', { c: '#8ac0e4', b: '#eaf6ff' }],
+    // chương IV (src/ch4.js): Chu Tước và Lôi Tiên Điện
+    ck_lang: ['quad', { h: 'wolf', t: 'bush', c: '#c8482a', m: '#ffb040', e: '#ffe040', l: '#ffd890', leg: 1.05 }],
+    ck_xa: ['serpent', { c: '#b8301c', l: '#ffb060', mane: '#ff8a30', e: '#ffe040' }, .8],
+    ck_v: ['quad', { h: 'bear', t: 'bush', c: '#e07820', w: 1.4, hump: 6, th: 1.15, hs: 1.2, l: '#ffe0a0', e: '#ff3a1a', leg: 1 }],
+    ck_t: ['lao', { c: '#a82a14', t: '#ffc24a', a: '#ff8a2a', w: 'flag', seat: 'cloud', sc: '#f0a050' }],
+    cs_giao: ['serpent', { dragon: 1, c: '#a8281a', l: '#ffc060', mane: '#ff7a20', e: '#ffe040' }, .82],
+    cs_giap: ['golem', { c: '#5a3a34', glow: '#ff7a20', core: 1 }],
+    cs_hon: ['oan', { c: '#b8482a', a: '#ffb040', skull: 1, t: '#5a1a0a' }],
+    cs_v: ['phuong', { c: '#d8381c', b: '#ffc858' }],
+    cs_t: ['lao', { c: '#3a100c', t: '#ff6a2a', a: '#ff3a1a', w: 'dinh', h: '#241008', horn: 1, seat: 'skull', skin: '#a86a54' }],
+    mo_tuong: ['giap', { c: '#4a2a20', w: 'kich', a: '#ff8a2a', spk: 1 }],
+    mo_linh: ['lao', { c: '#6a1a10', t: '#f0c060', a: '#ffa040', w: 'bead', seat: 'lotus', sc: '#f0b070', h: '#1a1008' }],
+    mo_chu: ['giap', { c: '#5a1408', w: 'dao', a: '#ffb030', m: '#ffd860', spk: 1, horn: 1, cape: '#c83010' }, .9],
+    ld_ve: ['giap', { c: '#2a2450', w: 'kich', a: '#b48aff', spk: 1, horn: 1 }],
+    ld_lan: ['quad', { h: 'wolf', t: 'bush', c: '#5a48a8', m: '#d8c8ff', e: '#fff080', l: '#e8e0ff', w: 1.35, hs: 1.25, th: 1.15, leg: 1.1 }],
+    ld_chu: ['lao', { c: '#2a1c60', t: '#e8d870', a: '#c8a0ff', w: 'sword', n: 7, seat: 'cloud', sc: '#a890f0' }],
   };
   // two new ones, with no older picture
   for (const [k, n, he] of [['laohuyet', 'Huyết Bào Lão Tổ', 'hoa'], ['laokiem', 'Vô Danh Kiếm Tẩu', 'kim']]) { NH_KIND[k] = he; XB_HD[k] = 2; XB[k] = [66, 90, 3, n, 24]; BEAST[k] = { w: 66, h: 90, sh: 24, label: 94, name: n, fly: 0, eyes: [] }; XB_IMG[k] = new Image(); }
@@ -199,8 +215,8 @@
     { ngocong: [2.05, .3], quy: [2.1, .36], nhen: [2.1, .2], bocap: [1.75, .3], trung: [1.7, .44], ngac: [3.3, .3], bang: [1.5, .34], mavat: [1.45, .3], oan: [1.2, .5], giap: [1.1, .4], khoi: [1.4, .5], lao: [1.15, .2], muc: [1.45, .2], dang: [1.5, .2], mang: [1.7, .3], phuong: [1.5, .3] });
 }
 // the group a creature belongs to, as Ahn sorted them: shown in the encyclopedia
-const YAO_GROUPS = [['Lão quái', /^(lt_t$|hc_t$|lao|sq_t$|tv_t$|um_phan)/], ['Khôi lỗi', /^(hb_khoi|um_amve|nh_moc$|nh_tho|khoiloi|jiangshi|thima|thachnhan|hc_|kiemlinh|kimkiem)/], ['Oán linh', /^(sq_hon|tv_hon|um_quy|um_boss|lamthi|tuthan|oanhon|thuyquy|nh_kim|ct_t$|ct_thi|tamdien|thigiao|hohoa|luchoa|xichhoa)/], ['Ma vật', /^(hoama|hoatinh|hoanguyen|hacquy|ct_mat|ct_tram|daxoa)/],
-  ['Hung thú viễn cổ', /^(sq_giao|sq_v$|tv_v$|hb_boss|vm_thuy|loidieu|nh_hoa|hoathu|lt_|ct_v|hinhthien|baohao|tuonglieu|thuonggiao|tamkhuyen|hacacau|songduc)/]], yaoGroup = k => /^(c2_|duel)/.test(k) ? 'Tu sĩ' : (YAO_GROUPS.find(r => r[1].test(k)) || ['Yêu thú'])[0];
+const YAO_GROUPS = [['Lão quái', /^(lt_t$|hc_t$|lao|sq_t$|tv_t$|um_phan|ck_t$|cs_t$|mo_linh|mo_chu|ld_chu)/], ['Khôi lỗi', /^(cs_giap|mo_tuong|ld_ve|hb_khoi|um_amve|nh_moc$|nh_tho|khoiloi|jiangshi|thima|thachnhan|hc_|kiemlinh|kimkiem)/], ['Oán linh', /^(sq_hon|tv_hon|um_quy|um_boss|lamthi|tuthan|oanhon|thuyquy|nh_kim|ct_t$|ct_thi|tamdien|thigiao|hohoa|luchoa|xichhoa)/], ['Ma vật', /^(hoama|hoatinh|hoanguyen|hacquy|ct_mat|ct_tram|daxoa)/],
+  ['Hung thú viễn cổ', /^(cs_giao|cs_v$|ld_lan|sq_giao|sq_v$|tv_v$|hb_boss|vm_thuy|loidieu|nh_hoa|hoathu|lt_|ct_v|hinhthien|baohao|tuonglieu|thuonggiao|tamkhuyen|hacacau|songduc)/]], yaoGroup = k => /^(c2_|duel)/.test(k) ? 'Tu sĩ' : (YAO_GROUPS.find(r => r[1].test(k)) || ['Yêu thú'])[0];
 console.assert(yaoGroup('nh_moc_v') === 'Yêu thú' && yaoGroup('nh_moc') === 'Khôi lỗi' && yaoGroup('lt_t') === 'Lão quái' && yaoGroup('hc_thach') === 'Khôi lỗi' && yaoGroup('lt_v') === 'Hung thú viễn cổ' && yaoGroup('ct_tram') === 'Ma vật', 'groups');
 // Người Bí Ẩn Đội Nón Đen (chương III): áo đen viền đỏ sẫm, không đội nón (Ahn 1/1/2027); mặt 'nonden' ở face.js, figure.js
 LOOK.nonden = { g: 'nam', hair: 'black', long: 1, robe: R5('#060608', '#0c0c10', '#141418', '#1e1e24', '#2a2a32'), inner: R5('#3a1414', '#5a1e1e', '#7a2a2a'), trim: R5('#1a0808', '#2e0e0e', '#4a1616', '#6a2020'), sash: R5('#1a0808', '#2e0e0e', '#4a1616'), lower: R5('#060608', '#0c0c10', '#141418', '#1e1e24'), collar: '#6a2020', tassel: '#8a2a2a' };

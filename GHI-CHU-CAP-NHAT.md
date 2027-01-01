@@ -1,5 +1,21 @@
 # Ghi chú cập nhật NGHỊCH
 
+## Chương IV: Chu Tước, 2/1/2027 (chưa đẩy lên)
+- File mới: `src/ch4.js`, nạp ngay sau `ch3night.js`. Bốn map (`chutuocquoc`, `chutuocson`, `chutuocmo`, `loidien`), ba võ đài tông (`vd_c4_*`), hai phụ bản, thợ rèn ghép mảnh, tám nhiệm vụ nối cuối `QUESTS` (`c4_ct` tới `c4_vm`).
+- `GEAR_OPEN = 6`: mở đồ Anh Biến. Đồ mới: áo `OUTFITS[31]`, `[32]`; vũ khí `g_chutuoc`, `g_loithuong`.
+- Sửa chỗ dùng chung: `index.html` (đấu võ đài của tông), `ch3.js` (phụ bản chương sau tự chạy `D.run`), `tranh.js`, `tranhdong.js`, `tranhxuong.js` (`TRANH_SAME`: ba quái mới mặc tranh bull, bat, frost), `yao.js` (15 quái vẽ nét mực), `worldmap.js`, `wskill.js`, `gear.js`, `items2.js`.
+- Đã thử trên máy bằng script: tám nhiệm vụ, sáu trận tông, độ kiếp lên Anh Biến, Viên Mãn, hai phụ bản, ghép đồ, save cũ từ bản đang chạy. Chưa thử: chơi tay cho biết khó hay dễ, điện thoại, nhiều người chơi, giờ máy chủ Google.
+- Bộ nhớ hình, vòng thôn, thành, Hằng Hà: cao nhất khoảng 190 MB (bản đang chạy đo cùng cách: 198 MB). Bốn map chương IV đo từ lúc mới mở trang: 133 tới 161 MB.
+
+**Chưa có kịch bản chương IV. Mọi tên và số dưới đây Claude tự chọn, Ahn chưa xác nhận:**
+- Ba tông: Xích Diễm Tông (hệ hỏa), Thiên Kiếm Tông (kim), Bách Linh Cốc (mộc). Dùng lại ba võ đài cũ, nhuộm màu người. Phó cấp 26, Tông chủ cấp 28. Thắng lần đầu mỗi người được 2 Vật phẩm tiên môn; đấu lại được 1, mỗi ngày chỉ một lần tính chung cả ba tông.
+- Chu Tước Quốc cấp 27, 28 (từ Hóa Thần Viên Mãn), Núi Chu Tước cấp 29, 30 (từ Anh Biến Trung Kỳ). Hệ số linh thạch trung phẩm 10 và 12: săn đầy tu vi được khoảng 40% số cần, cộng thưởng nhiệm vụ gần một nửa. Giá đột phá giữ nguyên.
+- Chu Tước Mộ (cấp 28, Anh Biến Sơ Kỳ): lửa phun ở hành lang; thanh Hỏa Độc, đứng ở Tịnh Thủy Đàn để giải; cửa thứ hai mở khi ba đèn sáng cùng lúc; Mộ Chủ 2,8 triệu máu, gọi dơi ở 55%, Niết Bàn ở 20% (dập hai ngọn lửa trong 18 giây, không thì hồi lên 55%).
+- Lôi Tiên Điện (cấp 30, Anh Biến Hậu Kỳ): thanh Lôi Tích, đứng cạnh Trụ tiếp địa để xả; Điện Chủ 4,5 triệu máu, dựng Lôi thuẫn ở 66% và 33%, phá bằng cách dụ sét của hắn đánh trúng chính hắn. Lần nào hạ cũng được Lôi Tiên Ấn nếu chưa có.
+- Mỗi phụ bản mỗi ngày hạ trùm một lần, quá 30 phút bị đẩy ra. Chưa có tổ đội, chưa có nhạc riêng.
+- Đồ: Niết Bàn Hỏa Y (10 Lông Chu Tước), Lôi Tiên Chiến Giáp (Điện Chủ, 12%, đỏ), Chu Tước Vũ Phiến (Mộ Chủ, 12%), Lôi Tiên Trượng (10 Mảnh Lôi Tinh).
+- Ba món đang ẩn nay mở: Hư Không Phá Giới Đao và Hư Không Đạo Bào rơi từ boss ngoài bãi (đao còn bán ở Binh Khí Các như vũ khí theo bậc khác); Kim Bạch Chiến Bào tự mở khi lên Anh Biến và đã vào phái.
+
 ## Chương III phần cuối, 1/1/2027
 - File mới: `src/ch3end.js` (đồ mới, thợ rèn ghép mảnh, tâm ma, ba nhiệm vụ ẩn) và `src/ch3night.js` (giờ thật, chuỗi đêm, phân thân, nhiệm vụ ngày và tuần, vé). Nạp ngay sau `ch3.js`, trước `items2.js`.
 - Nhiệm vụ mới nối cuối `QUESTS`: `c3_an1`, `c3_an2`, `c3_an3`, `c3_vm`. Bản lưu cũ không đổi vị trí nhiệm vụ.

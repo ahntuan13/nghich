@@ -12,6 +12,7 @@
     ['ran', 'snake uminh tv_v thigiao thuonggiao sq_v sq_giao tuonglieu vm_hoa_v'],
     ['nhieuchan', 'spider lt_v scorpion'],
     ['lo', 'ct_mat khoiloi laohuyet lt_t tv_t sq_t kiemlinh_v']]) for (const k of list.split(' ')) KIND[k] = kind;
+  for (const [k, of] of Object.entries(window.TRANH_SAME || {})) KIND[k] = KIND[of];
 
   const STILL = { ran: 1, lo: 1 };
   const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
