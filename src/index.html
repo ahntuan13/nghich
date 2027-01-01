@@ -2762,7 +2762,7 @@ function addCong(n) { S.bac = (S.bac || 0) + n; floats.push({ x: hero.x, y: hero
 const qEvent = k => { const q = Q(); if (q && qActive() && q.goal.ev === k) { S.qc++; updQuest(); } };
 function sectWorld(sn) {
   if (SECTW[sn]) return SECTW[sn];
-  const gr = buildSect(sn), { P, T } = placeSect(sn, gr);
+  const gr = buildSect(sn), { P, T } = placeSect(sn, gr); T.terr = gr.terr; T.stairs = gr.stairs;
   const bins = new Map(); for (const p of P) { const k = (p[1] >> 8) + ',' + (p[2] >> 8); (bins.get(k) || bins.set(k, []).get(k)).push(p); }
   for (const id in FIELD) if (FIELD[id].from === 'hangnhac' && FIELD[id].door && !FIELD[id].cavern) { const [x, y] = FIELD[id].door; clearUnder({ ...gr, w: HNW }, bins, x, y - 10, 60, 46); const k = (x >> 8) + ',' + ((y + 6) >> 8); (bins.get(k) || bins.set(k, []).get(k)).push([gateArt(), x, y + 6]); }
   { const pg = BLD.pagoda(sn, 'hangnhac'), x = 226, y = 1420; /* on its own crag west of the academies, across a bridge (Ahn: tháp để riêng 1 khu, bắc qua cây cầu) */ clearUnder({ ...gr, w: HNW }, bins, x, y - 20, 70, 60); const k = (x >> 8) + ',' + (y >> 8); (bins.get(k) || bins.set(k, []).get(k)).push([pg, x, y]); // the seven-storey sword pagoda
@@ -3052,7 +3052,7 @@ function miniPaint(W) {
   const f = document.createElement('canvas'); f.width = c.width; f.height = c.height; const z = f.getContext('2d'); z.imageSmoothingQuality = 'high'; z.drawImage(c, 0, 0);
   const L = (W.iso ? W.list() : W.bins ? [...W.bins.values()].flat() : W.P || []).slice().sort((a, b) => a[2] - b[2]), all = document.createElement('canvas'); all.width = c.width; all.height = c.height; const aq = all.getContext('2d'); aq.imageSmoothingQuality = 'high';
   for (const [p, x, y] of L) aq.drawImage(p, (x - p.width / 2) * k, (y - p.height) * k, p.width * k, p.height * k); q.drawImage(all, 0, 0); q.filter = 'none'; // blurred together, once: a blur for each of hundreds of trees froze the game 2 to 4 s on every arrival (1/1/2027)
-  let i = 0; const was = W, step = () => { const t = performance.now(); while (i < L.length && performance.now() - t < 3) { const [p, x, y] = L[i++], { cv: m, p: e } = HD.of(p); z.drawImage(m, (x - p.width / 2 - e) * k, (y - p.height - e) * k, (p.width + 2 * e) * k, (p.height + 2 * e) * k); } if (i < L.length) setTimeout(step, 60); else was.miniInk = f; }; setTimeout(step, 1500);
+  let i = 0; const was = W, step = () => { const t = performance.now(); while (i < L.length && performance.now() - t < 3) { const [p, x, y] = L[i++], { cv: m, p: e } = HD.of(p); z.drawImage(m, (x - p.width / 2 - e) * k, (y - p.height - e) * k, (p.width + 2 * e) * k, (p.height + 2 * e) * k); if (p.isoProp) HD.drop(p); } if (i < L.length) setTimeout(step, 60); else was.miniInk = f; }; setTimeout(step, 1500);
   return W.miniInk = c; }
 function amPaint(k = Math.min(1631 / W.w, 843 / W.h)) {
   const cv = document.createElement('canvas'); cv.width = Math.round(W.w * k); cv.height = Math.round(W.h * k);
@@ -3367,7 +3367,7 @@ function renderView() {
     const L = W.bins.get(i + ',' + j); if (!L) continue;
     for (const p of L) { const [s, x, y] = p; if (x + s.width / 2 < cx || x - s.width / 2 > cx + VW || y < cy || y - s.height > cy + VH) continue; const fade = s.tree && behind(x, y, s); D.push([s.height < 34 && !s.tree ? y - 1e6 : W.iso && s.width > 40 ? ISO.key(W, p) : y, s.wave ? () => waveDraw(s, Math.round(x - s.width / 2 - cx), Math.round(y - s.height - cy), x) : () => { if (fade) g.globalAlpha = .42; const X = Math.round(x - s.width / 2 - cx), Y = Math.round(y - s.height - cy); g.drawImage(s, X, Y); g.globalAlpha = 1; }]); }
   }
-  if (W.iso) { ISO.props(D, W, g, cx, cy, VW, VH); if (vil()) ISO.rails(D, W, g, cx, cy, VW, VH, V2_BRIDGES); }
+  if (W.iso) { ISO.props(D, W, g, cx, cy, VW, VH); if (vil()) ISO.rails(D, W, g, cx, cy, VW, VH, V2_BRIDGES); else if (W.of.T && W.of.T.bridgesAt) ISO.rails(D, W, g, cx, cy, VW, VH, W.of.T.bridgesAt); if (W.of.T && W.of.T.terr) { ISO.terr(D, W, g, cx, cy, VW, VH, W.of.T.terr); ISO.rails(D, W, g, cx, cy, VW, VH, W.of.T.stairs); } }
   const shadow = (x, y, w) => { for (const [k, a] of [[1.5, .16], [1, .26]]) { g.fillStyle = `rgba(8,12,24,${a})`; g.beginPath(); g.ellipse(Math.round(x - cx) + 2, Math.round(y - cy), w * k, w * k * .34, 0, 0, 7); g.fill(); } }; // dark at the feet, fading out
   const draw = (c, x, y, f) => g.drawImage(f < 0 ? flipped(c) : c, Math.round(x - c.width / 2 - cx), Math.round(y - c.height - cy));
   TALL.pz = W.T.portal ? [W.T.portal[0] - cx, W.T.portal[1] - cy] : null;

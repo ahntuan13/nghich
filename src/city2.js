@@ -88,7 +88,7 @@ function city2Build(season) {
   // the side gates in the west and east walls, closed with studded doors
   for (const sx of [x0 - top, x1]) { g.fillStyle = rgb([70, 40, 24]); g.fillRect(sx + 6, 830, top - 12, 60); g.fillStyle = rgb([200, 160, 70]); for (let k = 0; k < 4; k++) g.fillRect(sx + 10 + (k % 2) * 10, 842 + (k >> 1) * 26, 3, 3); }
   // stone bridges: over the moat to the gate (and to the two side arches, for the look), over the canals
-  const bridges = [], bridge = (cx, cy, len, w, vert) => { bridges.push([cx, cy, vert ? 'v' : 'h', vert ? len : len + 4]); const c = spr(vert ? w + 12 : len, vert ? len : w + 12, q => { const along = vert ? len : len, P = (a, b, aw, bw, col) => { q.fillStyle = col; vert ? q.fillRect(b, a, bw, aw) : q.fillRect(a, b, aw, bw); };
+  const bridges = [], bridge = (cx, cy, len, w, vert) => { bridges.push([cx, cy, vert ? 'v' : 'h', vert ? len : len + 4, w / 2 + 4]); const c = spr(vert ? w + 12 : len, vert ? len : w + 12, q => { const along = vert ? len : len, P = (a, b, aw, bw, col) => { q.fillStyle = col; vert ? q.fillRect(b, a, bw, aw) : q.fillRect(a, b, aw, bw); };
       P(0, 0, along, w + 12, rgb([92, 88, 80])); for (let a = 0; a < along; a += 6) P(a, 6, 5, w, rgb(mixv([150, 146, 136], [186, 182, 170], Math.sin(a / along * Math.PI) * .7)));
       for (const b of [0, w + 6]) { P(0, b, along, 6, rgb([200, 196, 184])); for (let a = 4; a < along - 4; a += 12) P(a, b, 4, 6, rgb([120, 116, 108])); } });
     g.drawImage(c, Math.round(cx - c.width / 2), Math.round(cy - c.height / 2)); clear(cx - (vert ? w / 2 : len / 2), cy - (vert ? len / 2 : w / 2), vert ? w : len, vert ? len : w);

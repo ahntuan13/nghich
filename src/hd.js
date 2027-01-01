@@ -10,6 +10,7 @@ const HD = (() => {
   H.of = c => { if (c.hd) return c.hd; let m = up.get(c); if (m) return m; const w = c.naturalWidth || c.width, h = c.naturalHeight || c.height;
     if (c.hdp) { const p = c.hdp.p == null ? 6 : c.hdp.p; try { m = { cv: painted(c, w, h, p, c.hdp.k || K), p }; } catch (e) { console.error(e); } }
     if (!m) m = { cv: MUC.pic(c, K), p: 0 }; up.set(c, m); return m; };
+  H.drop = c => { const m = up.get(c); if (m && m.cv !== c) m.cv.width = 0; up.delete(c); }; // a big picture drawn once (the slanting view's houses, cut into strips)
   // c.hdp painted k times as large with a margin of p. f: a painter of paint.js or figure.js; vec: the drawing of a small vector picture (vecSprite),
   // done again at this size with a line of ink round it; of: a resized or tinted copy of another
   // the ink finish (etch.js) goes on last, once for each picture
@@ -56,7 +57,7 @@ const HD = (() => {
     if (W.of && !W.hdOps && (W.of.hdOps || W.sect === 'hangnhac' && W.Z)) W.hdOps = ISO.ops(W, W.of.hdOps || (W.of.hdOps = sectGround(W.of))); // the slanting view (iso.js)
     if (W.sect === 'hangnhac' && W.Z && !W.hdOps) W.hdOps = sectGround(W);
     if (W.hdOps) { const c = mkc(TS * K, TS * K), q = c.getContext('2d'); q.setTransform(K, 0, 0, K, -X * K, -Y * K); q.lineJoin = 'round'; for (const [x0, y0, x1, y1, f, s] of W.hdOps) if (x1 > X && x0 < X + TS && y1 > Y && y0 < Y + TS) { q.save(); BR.on(q, s); f(q); q.restore(); } return c; }
-    const m = 8, s = mkc(TS + 2 * m, TS + 2 * m); s.getContext('2d').drawImage(W.cv, m - X, m - Y); const b = MUC.land(s, K); let c = mkc(TS * K, TS * K); c.getContext('2d').drawImage(b, -m * K, -m * K); if (W.rock) c = EARTH.ground(W, c, s, X, Y); else if (!W.cave) soften(W, c, s, X, Y, m); if (W.rock || W.cliffs || W.paint || W.T.pads) EARTH.faces(W, c, X, Y); return c; }
+    const m = 8, s = mkc(TS + 2 * m, TS + 2 * m); if (W.ground) W.ground(s.getContext('2d'), X - m, Y - m, TS + 2 * m, TS + 2 * m); else s.getContext('2d').drawImage(W.cv, m - X, m - Y); const b = MUC.land(s, K); let c = mkc(TS * K, TS * K); c.getContext('2d').drawImage(b, -m * K, -m * K); if (W.rock) c = EARTH.ground(W, c, s, X, Y); else if (!W.cave) soften(W, c, s, X, Y, m); if (W.rock || W.cliffs || W.paint || W.T.pads) EARTH.faces(W, c, X, Y); return c; }
 
   // grass and water of the other maps: the speckle of the small picture goes under a wash, a line of ink runs where they end, tufts of grass are drawn on
   const LAYER = [[(r, g, b) => g > r * .86 && g > b * 1.22 && g > 40, 'rgba(203,216,172,.5)'], [null, 'rgba(158,202,208,.5)']];
