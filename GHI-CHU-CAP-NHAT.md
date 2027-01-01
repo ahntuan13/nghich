@@ -249,4 +249,25 @@ Theo 7 ảnh mẫu và các gói itch.io Ahn gửi. Chỉ học nét: các gói 
 - Ahn: chỗ lầu cổng ở Thành là tường thành có lối tuần cho lính trên đỉnh, không phải nhà dưới đất. Góc cũ chỉ vẽ tường lên nền (mặt trên và mặt tường).
 - `city2.js` ghi `T.rampart` (khung tường, cổng, vòm, cửa hông). `iso.js` `rampart()` dựng tường thành từng khúc ≤100 px (cao `WALL_H` = 44), có gờ và răng cưa, vòm cổng, cửa hông; lầu cổng và lầu góc có chân nằm trên tường được nhấc lên (`m.up`, `m.key`).
 - Lính tuần đi trên đỉnh tường: NPC có `z` (cao bao nhiêu) và `zk` (xếp trước chân tường bao nhiêu) trong `C2_NPC`; chỉ nhấc khi đang ở góc chéo.
+- Sửa lần 2 (Ahn: nhìn không đúng hướng, lắp sai): chỉ dải mặt trên (dày `top` = 34) mới dựng đứng, bốn phía dày như nhau, cao 52. Dải "mặt tường" vẽ phẳng bên cạnh (góc cũ dùng để giả chiều cao) được vẽ lại thành đất: chân đá ngoài tường nam, nền bên trong tường bắc (`flatWall`). Lầu trên tường đông và tây lật lại để chạy dọc theo tường.
+- Sửa lần 3 (Ahn gửi ảnh mẫu tường dài có tháp canh): nhà phái đặt trên tường (`pav` trong city2.js) không vẽ nữa, chỗ của chúng thành tháp canh vuông 52 px (cao hơn tường 12, răng cưa bốn phía, chòi mái nhỏ) hoặc bệ cổng 128 x 64 px có lầu cổng hai tầng (`gatehouse`). `piece()` nhận `H` (cao), `ct` (chừa chỗ trên đầu), `crown` (vẽ đỉnh).
+- Cầu qua hào và cầu kênh: `T.bridgesAt` mang thêm nửa bề rộng; `ISO.rails` dựng lan can đá khi rộng hơn 20. Sạp hàng (`stall`) vẽ đứng thẳng, không xiên theo trục nữa.
+- Bỏ làm mờ nhà khi nhân vật đứng sau. Bỏ ruộng bậc thang (`V2_RICE = []`, cảnh mở đầu cũng bỏ).
+
+### Hằng Hà trong góc chéo: vách tầng sân đứng lên (1/1/2027)
+- Góc thẳng vẽ vách đá dưới mỗi tầng sân thành một dải trên nền; xoay chéo thì dải đó thành vệt xiên bẹp. `buildSect` nay trả `terr` (mép trước [x0, x1, y, cao], mép phải [y0, y1, x, cao, 1]) và `stairs`. Ở góc chéo `ISO.terr` dựng vách đá đứng thẳng dưới mép (vẽ đường, không giữ hình), bậc đá có lan can qua `ISO.rails`. Dải cũ bỏ đi trong bản nền chéo (`flatTerr`, chỉ dùng cho đồ họa nhẹ; HD dùng `sectGround`).
+
+### Bớt bộ nhớ hình của góc chéo (1/1/2027)
+- Máy thử đi thôn, thành, Hằng Hà: canvas giữ 522 MB trên main, còn 395 MB. Script: `/tmp/mem.js` (đếm mọi canvas còn sống sau `gc()`).
+- Không giữ cả bức nền chéo (12 đến 44 MB một map) nữa: `V.ground(q, x, y, w, h)` vẽ đúng mảnh của từng ô nền; ai còn đọc `V.cv` (đồ họa nhẹ, bản đồ lớn, bản đồ nhỏ) thì được làm tạm, ở HD 4 giây sau bỏ.
+- Nhà cắt thành dải xong thì bỏ hình gốc phóng to (`HD.drop`); dải cửa sổ sáng đêm chỉ giữ khung có ô cửa (`litStrip`).
 - 1/1 tối Ahn báo card vẫn lỗi sau PR 46, 48. Chưa có dữ liệu mới, nên báo lỗi gửi lên `loi` nay kèm thêm trong `m`: tổng điểm ảnh canvas đang giữ (MB, số canvas, canvas lớn nhất), số phút từ lúc mở trang, bảng đang mở, Đồ họa nhẹ hay không, cỡ màn hình, heap. Ghép vào `m` vì luật RTDB từ chối trường mới, nên không cần dán luật. Đo trên máy thử, đi một vòng các map: trước góc chéo 236–321 MB canvas, sau góc chéo 392–564 MB.
+
+### Trần bộ nhớ hình, bước 1 (1/1/2027)
+- Ahn duyệt bản đánh giá đồ họa (Claude Doc "Đánh giá đồ họa NGHỊCH"), chọn làm bước 1.
+- `hd.js`: hình vẽ lại (`H.of`) ghi lần vẽ cuối (`m.n`). Đổi map thì bỏ hình không vẽ trong 2 giây qua (`H.forget`); trong một map, cứ 300 khung bỏ hình không thấy 15 giây. Ô nền giữ tối đa 40 (trước 72). `MUC.forget` bỏ hình cọ mực tương ứng.
+- Card Intel (đọc tên card lúc tải trang): hình và khung cảnh vẽ gấp 1,5 thay vì 2 (`HD.K`). Thử: `?net=1.5` hoặc `?net=2`.
+- `iso.js` `I.leave`: map đã rời trả lại dải nhà, quay lại thì cắt lại.
+- Bãi giữ 3 thay vì 6. Đổi mùa thì bỏ thôn và phái của mùa cũ.
+- Bỏ bản thử Pixi (`?pixi=1`). Kết nối WebGL đọc tên card đã được đóng từ trước.
+- Số đo (máy thử, /tmp/mem.js: thôn, thành, Hằng Hà ba chỗ, rồi về thôn, thành): main 522 MB lúc cao nhất. Bản này: card thường 329 MB, card Intel 244 MB.

@@ -22,6 +22,7 @@ Ghi "Claude chọn" nghĩa là Claude đã chọn và Ahn chưa xác nhận. Đi
 - Bí tịch là cuộn sách tre. Bùa chỉ 1 lá.
 - Quái phải có mắt đỏ, chia nhóm Yêu thú/Linh thú, Hung thú/Dị thú, Ma vật/Khôi lỗi/Oán linh, Lão quái (`src/yao.js`). Nam ra nam, nữ ra nữ.
 - Góc nhìn chéo khoảng 45° kiểu Võ Lâm cho toàn bộ game, camera cố định quanh nhân vật (`src/iso.js`, PR 45, có thể chưa gộp). `?goc=thang` để xem góc cũ.
+- Ahn 1/1/2027: nhà, tường không làm mờ khi nhân vật đứng sau, nhân vật tự đi vòng. Bỏ ruộng bậc thang. Trên tường thành là tháp canh vừa bề dày tường (không phải nhà), cổng thành có bệ riêng với lầu cổng.
 - Các phái có nhà nhiều tầng. Huyệt Phù: tường trắng, mái ngói tím, cây xanh, núi xanh ngọc. Âm Phiến giữ nguyên.
 
 ## Cảnh giới, tu vi, linh thạch
@@ -72,3 +73,4 @@ Theo kịch bản `Kich_Ban_Game_Chuong_3_v2` của Ahn, Ahn chốt ngày 1/1/20
 ## Nhạc
 
 - 6 bài miễn phí: Kevin MacLeod (CC BY 4.0) và BiteMe Games (CC0). Cách thay bài ở mục "Nhạc nền" trong ghi chú.
+- Trần bộ nhớ hình (Ahn duyệt 1/1/2027, sau khi card Intel lỗi nhiều): khoảng 200 MB canvas. PR nào đụng tới hình phải đo bộ nhớ trên cùng một vòng đi (thôn, thành, Hằng Hà) và không vượt trần. Không thêm thư viện vẽ mới (Pixi, WebGL mỗi khung hình), không thêm lớp làm mờ.

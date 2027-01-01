@@ -34,9 +34,9 @@ const C2_NPC = [
   { who: 't1', x: 1600, y: 872, n: 'Phu xe', path: [[1600, 872], [1390, 872]], line: 'Xe lên phủ thành chủ, năm đồng một chuyến.' },
   { who: 't5', x: 436, y: 1150, n: 'Người khách lạ', path: [[436, 1150], [436, 420]], line: 'Ta từ Sở Quốc tới, nghe nói Triệu Quốc có ba tông thu đồ.' },
   // soldiers walking the top of the wall (Ahn 1/1/2027: tường thành có lối tuần cho lính); z, zk: how high they walk and how far in front of the wall's foot they count, in the slanting view
-  { who: 'linhgac', x: 300, y: 1227, n: 'Lính tuần thành', quiet: 1, z: 44, zk: 42, path: [[300, 1227], [880, 1227]], line: 'Trên thành gió lớn lắm.' },
-  { who: 'linhgac', x: 1700, y: 1227, n: 'Lính tuần thành', quiet: 1, z: 44, zk: 42, path: [[1700, 1227], [1120, 1227]], line: 'Canh hết đêm nay là được về.' },
-  { who: 'linhgac', x: 500, y: 169, n: 'Lính tuần thành', quiet: 1, z: 44, zk: 42, path: [[500, 169], [1500, 169]], line: 'Phía bắc yên ổn.' },
+  { who: 'linhgac', x: 300, y: 1227, n: 'Lính tuần thành', quiet: 1, z: 52, zk: 10, path: [[300, 1227], [880, 1227]], line: 'Trên thành gió lớn lắm.' },
+  { who: 'linhgac', x: 1700, y: 1227, n: 'Lính tuần thành', quiet: 1, z: 52, zk: 10, path: [[1700, 1227], [1120, 1227]], line: 'Canh hết đêm nay là được về.' },
+  { who: 'linhgac', x: 500, y: 169, n: 'Lính tuần thành', quiet: 1, z: 52, zk: 10, path: [[500, 169], [1500, 169]], line: 'Phía bắc yên ổn.' },
 ];
 
 function city2Build(season) {
@@ -88,7 +88,7 @@ function city2Build(season) {
   // the side gates in the west and east walls, closed with studded doors
   for (const sx of [x0 - top, x1]) { g.fillStyle = rgb([70, 40, 24]); g.fillRect(sx + 6, 830, top - 12, 60); g.fillStyle = rgb([200, 160, 70]); for (let k = 0; k < 4; k++) g.fillRect(sx + 10 + (k % 2) * 10, 842 + (k >> 1) * 26, 3, 3); }
   // stone bridges: over the moat to the gate (and to the two side arches, for the look), over the canals
-  const bridges = [], bridge = (cx, cy, len, w, vert) => { bridges.push([cx, cy, vert ? 'v' : 'h', vert ? len : len + 4]); const c = spr(vert ? w + 12 : len, vert ? len : w + 12, q => { const along = vert ? len : len, P = (a, b, aw, bw, col) => { q.fillStyle = col; vert ? q.fillRect(b, a, bw, aw) : q.fillRect(a, b, aw, bw); };
+  const bridges = [], bridge = (cx, cy, len, w, vert) => { bridges.push([cx, cy, vert ? 'v' : 'h', vert ? len : len + 4, w / 2 + 4]); const c = spr(vert ? w + 12 : len, vert ? len : w + 12, q => { const along = vert ? len : len, P = (a, b, aw, bw, col) => { q.fillStyle = col; vert ? q.fillRect(b, a, bw, aw) : q.fillRect(a, b, aw, bw); };
       P(0, 0, along, w + 12, rgb([92, 88, 80])); for (let a = 0; a < along; a += 6) P(a, 6, 5, w, rgb(mixv([150, 146, 136], [186, 182, 170], Math.sin(a / along * Math.PI) * .7)));
       for (const b of [0, w + 6]) { P(0, b, along, 6, rgb([200, 196, 184])); for (let a = 4; a < along - 4; a += 12) P(a, b, 4, 6, rgb([120, 116, 108])); } });
     g.drawImage(c, Math.round(cx - c.width / 2), Math.round(cy - c.height / 2)); clear(cx - (vert ? w / 2 : len / 2), cy - (vert ? len / 2 : w / 2), vert ? w : len, vert ? len : w);
@@ -112,7 +112,7 @@ function city2Build(season) {
 
   // ---- what stands on the ground ----
   const P = [], solid = [], T = { lamps: [], windows: [], names: [], glows: [], smoke: [], seclude: null };
-  T.rampart = { x0: C2.x0 - C2.top, x1: C2.x1 + C2.top, xi: [C2.x0, C2.x1], yN: [C2.y0 - C2.top - C2.face, C2.y0], yS: [C2.y1, C2.y1 + C2.top + C2.face], gate: [C2_GATE[0] - 26, C2_GATE[0] + 26], arches: [[C2_GATE[0], 60, 56], [C2_GATE[0] - 92, 34, 40], [C2_GATE[0] + 92, 34, 40]], doors: [830, 890], face: C2.face }; // the wall as it stands, for the slanting view (iso.js)
+  T.rampart = { x0: C2.x0 - C2.top, x1: C2.x1 + C2.top, xi: [C2.x0, C2.x1], yN: [C2.y0 - C2.top - C2.face, C2.y0], yS: [C2.y1, C2.y1 + C2.top + C2.face], gate: [C2_GATE[0] - 26, C2_GATE[0] + 26], arches: [[C2_GATE[0], 60, 56], [C2_GATE[0] - 92, 34, 40], [C2_GATE[0] + 92, 34, 40]], doors: [830, 890], face: C2.face, top: C2.top }; // the wall as it stands, for the slanting view (iso.js)
   const at = (img, x, y, fw, fh = 6) => { P.push([img, x, y]); if (fw) solid.push([x - fw / 2, y - fh, fw, fh]); return img; };
   const win = (img, x, y) => { for (const [a, b] of img.win || []) T.windows.push([x + a, y + b]); };
   const TH = [0, 1, 2, 3].map(k => BLD.townHouse(season, k)), TW = TH.map(t => t.width - 8);
