@@ -1045,6 +1045,7 @@ function makeArena(id) {
 let duelKind = 'pho';
 // a duel opponent is a person: drawn tall like everyone else (the beast's small figure is only the fallback while the sheet loads)
 function duelFig(w) {
+  if (w.look && XB_FULL[w.look]) return null; // a sect chief with a painting (tranh.js) is drawn as a beast is
   if (!w.duel && !w.look) return null; const L = LOOK[w.look || DUEL[w.duel.sk][w.duel.kind][0]]; if (!L) return null;
   const since = w.look ? w.sk ? .3 : -1 : (w.duel.kind === 'cm' ? 3.2 : 4.2) - w.duel.t; // how long ago the sect's move went out
   if (!(w.duel && w.duel.wait) && since >= 0 && since < .9) return tallSprite(L, 'cast', Math.min(3, (since / .15) | 0), 'side');
