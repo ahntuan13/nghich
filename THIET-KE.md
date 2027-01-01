@@ -78,3 +78,4 @@ Theo kịch bản `Kich_Ban_Game_Chuong_3_v2` của Ahn, Ahn chốt ngày 1/1/20
 ## Góc nhìn (Ahn chốt 1/1/2027, tối)
 - Quay về góc nhìn thẳng cũ, không nghiêng 45° nữa. Chỉ nâng camera cao lên như Võ Lâm: nhìn rộng hơn, người nhỏ hơn (zoom 1.02 mọi map, trừ võ đài 1.06).
 - Góc nghiêng vẫn còn trong code, chỉ bật khi mở với `?goc=xien` (để thử, không phải bản chính).
+- Mọi máy vẽ cọ mịn 1,5 lần (trước card thường 2, Intel 1,5), để bộ nhớ card gần trần 200 MB (Ahn chốt 1/1/2027). `?net=2` để xem bản 2 lần. Không có chỗ nào hiện hình pixel; pixel chỉ là khung để cọ tô lên, không viết lại để bỏ khung (việc rất lớn, lợi ít).
