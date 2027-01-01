@@ -262,3 +262,12 @@ Theo 7 ảnh mẫu và các gói itch.io Ahn gửi. Chỉ học nét: các gói 
 - Không giữ cả bức nền chéo (12 đến 44 MB một map) nữa: `V.ground(q, x, y, w, h)` vẽ đúng mảnh của từng ô nền; ai còn đọc `V.cv` (đồ họa nhẹ, bản đồ lớn, bản đồ nhỏ) thì được làm tạm, ở HD 4 giây sau bỏ.
 - Nhà cắt thành dải xong thì bỏ hình gốc phóng to (`HD.drop`); dải cửa sổ sáng đêm chỉ giữ khung có ô cửa (`litStrip`).
 - 1/1 tối Ahn báo card vẫn lỗi sau PR 46, 48. Chưa có dữ liệu mới, nên báo lỗi gửi lên `loi` nay kèm thêm trong `m`: tổng điểm ảnh canvas đang giữ (MB, số canvas, canvas lớn nhất), số phút từ lúc mở trang, bảng đang mở, Đồ họa nhẹ hay không, cỡ màn hình, heap. Ghép vào `m` vì luật RTDB từ chối trường mới, nên không cần dán luật. Đo trên máy thử, đi một vòng các map: trước góc chéo 236–321 MB canvas, sau góc chéo 392–564 MB.
+
+### Trần bộ nhớ hình, bước 1 (1/1/2027)
+- Ahn duyệt bản đánh giá đồ họa (Claude Doc "Đánh giá đồ họa NGHỊCH"), chọn làm bước 1.
+- `hd.js`: hình vẽ lại (`H.of`) ghi lần vẽ cuối (`m.n`). Đổi map thì bỏ hình không vẽ trong 2 giây qua (`H.forget`); trong một map, cứ 300 khung bỏ hình không thấy 15 giây. Ô nền giữ tối đa 40 (trước 72). `MUC.forget` bỏ hình cọ mực tương ứng.
+- Card Intel (đọc tên card lúc tải trang): hình và khung cảnh vẽ gấp 1,5 thay vì 2 (`HD.K`). Thử: `?net=1.5` hoặc `?net=2`.
+- `iso.js` `I.leave`: map đã rời trả lại dải nhà, quay lại thì cắt lại.
+- Bãi giữ 3 thay vì 6. Đổi mùa thì bỏ thôn và phái của mùa cũ.
+- Bỏ bản thử Pixi (`?pixi=1`). Kết nối WebGL đọc tên card đã được đóng từ trước.
+- Số đo (máy thử, /tmp/mem.js: thôn, thành, Hằng Hà ba chỗ, rồi về thôn, thành): main 522 MB lúc cao nhất. Bản này: card thường 329 MB, card Intel 244 MB.

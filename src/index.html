@@ -1111,7 +1111,7 @@ const fieldOpen = F => !F.req || S.r > F.req[0] || (S.r === F.req[0] && S.s >= F
 // its beasts and herbs are kept aside, so a boss does not come back to life by walking away
 const FIELD_KEPT = {};
 function fieldW(id) { let w = FIELDW[id]; delete FIELDW[id]; if (!w) { w = FIELD[id].arena ? makeArena(id) : makeField(id); const o = FIELD_KEPT[id]; if (o) { w.mon = o.mon; w.T.herbs = o.herbs; } } FIELDW[id] = w; // the newest goes last
-  for (const k of Object.keys(FIELDW).slice(0, -6)) { const o = FIELDW[k]; FIELD_KEPT[k] = { mon: o.mon, herbs: o.T.herbs }; delete FIELDW[k]; if (amBase && amBase.W === o) amBase = null; } return w; }
+  for (const k of Object.keys(FIELDW).slice(0, -3)) /* 3, not 6: each kept field holds its ground picture (1/1/2027, card resets) */ { const o = FIELDW[k]; FIELD_KEPT[k] = { mon: o.mon, herbs: o.T.herbs }; delete FIELDW[k]; if (amBase && amBase.W === o) amBase = null; } return w; }
 function enterField(id) { const F = FIELD[id]; if (!fieldOpen(F)) return toast(`Đường lên ${F.n} dốc hiểm, phải tới ${rname(...F.req)} mới đi nổi.`); if (F.co && !Cloud.user) return toast('Bãi săn chung cần đăng nhập Google.'); const w1 = fieldW(id); fieldId = id; W = w1; const EX = fExit(F); if (F.arena) W.mon = [duelMon(F.arena, duelKind)]; if ((F.lv || F.arena) && (!fight || fight.f !== id)) fight = { f: id, n: F.n, t0: performance.now(), dmg: {}, took: 0, kills: 0, tv: 0, st: 0, drops: {} };
   hero.fly = 0; hero.alt = 0; hero.x = EX[0]; hero.y = EX[1] - 40; hero.view = 'back'; hero.tx = hero.path = null; demo = false; showBanner(F.n); if (F.arena) arenaArrive(); if (F.lv) setTimeout(() => toast(heroLv() < F.lv ? `Quái ở đây cấp ${F.lv}, quá sức bạn (bạn cấp ${heroLv()}). Cẩn thận, mang theo thuốc.` : `Quái ở đây cấp ${F.lv}.`), 900); }
 // ---------- colour bosses: every three hours one shows for an hour on the ground that fits the hero's level ----------
@@ -3126,7 +3126,7 @@ hourEl.oninput = () => { hour = +hourEl.value; realHour = false; realBtn.setAttr
 realBtn.onclick = () => { realHour = true; season = SEASONS[weekNo() % 4]; setSeason(season); realBtn.setAttribute('aria-pressed', true); };
 { const fr = document.getElementById('frame'); new ResizeObserver(() => fr.style.setProperty('--z', Math.max(.45, Math.min(1, fr.clientHeight / 640)).toFixed(3))).observe(fr); }
 const worlds = {};
-function setSeason(k) { season = k; for (const j in sBtn) sBtn[j].setAttribute('aria-pressed', j === k); surf = worlds[k] || (worlds[k] = make(k)); if (inSect && !fieldId) W = sectWorld(k); else if (!inCave && !fieldId) W = surf; }
+function setSeason(k) { season = k; for (const j in sBtn) sBtn[j].setAttribute('aria-pressed', j === k); surf = worlds[k] || (worlds[k] = make(k)); for (const j in worlds) if (j !== k && worlds[j] !== W) delete worlds[j]; for (const j in SECTW) if (j !== k && SECTW[j] !== W) delete SECTW[j]; /* one season's places kept, not four */ if (inSect && !fieldId) W = sectWorld(k); else if (!inCave && !fieldId) W = surf; }
 function sky(h) {
   const k = [[0, [.5, .6, .92], .7], [4.5, [.53, .62, .92], .7], [6, [.97, .82, .74], .35], [7.5, [1, .97, .92], 0], [16.5, [1, .98, .95], 0], [18, [1, .82, .66], .3], [19.5, [.66, .66, .86], .6], [24, [.5, .6, .92], .7]];
   for (let i = 0; i < k.length - 1; i++) if (h >= k[i][0] && h <= k[i + 1][0]) { const u = (h - k[i][0]) / (k[i + 1][0] - k[i][0]); return [k[i][1].map((v, j) => v + (k[i + 1][1][j] - v) * u), k[i][2] + (k[i + 1][2] - k[i][2]) * u]; }
@@ -3289,39 +3289,7 @@ function step(dt) {
   for (const n of nums) n.t += dt; nums = nums.filter(n => n.t < 1.2);
 }
 
-// ---------- the Pixi trial (Ahn 27/12: thử Pixi cho thôn): ?pixi=1 draws the village with PixiJS on the graphics card ----------
-// Ground, props, people and beasts only, for comparing the frame rate with the canvas build (?fps=1); no water ripples, effects or lamps yet.
-const PX_URL = 'https://cdn.jsdelivr.net/npm/pixi.js@8.24.0/dist/pixi.min.js';
-let PX = null; const PX_WANT = /[?&]pixi=1\b/.test(location.search);
-const pxOn = () => !!(PX && PX.ready && W === surf && !fieldId && !inCave && !inSect);
-if (PX_WANT) { const sc = document.createElement('script'); sc.src = PX_URL; sc.onload = () => pixiInit().catch(e => { console.error(e); toast('Không mở được bản thử Pixi.'); }); sc.onerror = () => toast('Không tải được PixiJS (mạng?).'); document.head.append(sc); }
-async function pixiInit() {
-  const app = new PIXI.Application(); await app.init({ width: pplCv.width, height: pplCv.height, backgroundAlpha: 0, antialias: false, autoStart: false, preference: 'webgl' });
-  PIXI.TextureSource.defaultOptions.scaleMode = 'nearest';
-  const cvP = app.canvas; cvP.id = 'pixiCv'; cvP.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated;display:none'; pplCv.parentNode.insertBefore(cvP, pplCv);
-  const world = new PIXI.Container(); world.sortableChildren = true; app.stage.addChild(world); const cm = new PIXI.ColorMatrixFilter(); world.filters = [cm];
-  PX = { app, world, cm, cvP, W: null, tex: new WeakMap(), live: new Map(), ready: true }; toast('Bản thử Pixi đã bật: thôn vẽ bằng card đồ họa.');
-}
-const pxTex = c => { let t = PX.tex.get(c); if (!t) { t = PIXI.Texture.from(c); PX.tex.set(c, t); } return t; };
-function pixiFrame(cx, cy, tint) {
-  const { app, world, cm } = PX, k = pplCv.width / VW;
-  if (PX.W !== W) { PX.W = W; world.removeChildren(); PX.live.clear(); const gs = new PIXI.Sprite(pxTex(W.cv)); gs.zIndex = -1e9; world.addChild(gs);
-    for (const L of W.bins.values()) for (const [c, x, y] of L) { const sp = new PIXI.Sprite(pxTex(c)); sp.anchor.set(.5, 1); sp.position.set(Math.round(x), Math.round(y)); sp.zIndex = y; world.addChild(sp); } } // the props never move: made once
-  const seen = new Set(), put = (key, c, x, y, f, sc = 1, ax = .5, ay = 1) => { if (!c) return; let sp = PX.live.get(key); if (!sp) { sp = new PIXI.Sprite(); world.addChild(sp); PX.live.set(key, sp); } seen.add(key);
-    sp.texture = pxTex(c); sp.anchor.set(ax, ay); sp.position.set(Math.round(x), Math.round(y)); sp.scale.set((f < 0 ? -1 : 1) * sc, sc); sp.zIndex = y; };
-  const tallC = (who, pose, fr, v) => LOOK[who] && tallSprite(LOOK[who], pose, fr, v), foot = c => [(c.foot || TALL_FOOT)[0] / c.width, (c.foot || TALL_FOOT)[1] / c.height];
-  for (const n of [...W.npc, ...(W.amb || []).filter(o => o.who && !o.prop)]) { if (!inViewPx(n.x, n.y, cx, cy)) continue; const c = n.mv ? tallC(folk(n), 'walk', ((T * 14) | 0) % 12, n.view || 'side') : tallC(folk(n), 'stand', ((T * 3 + n.x) | 0) % 4, 'front'); if (c) { const [ax, ay] = foot(c); put(n, c, n.x, n.y + 2, n.mv ? n.f : n.x > hero.x ? -1 : 1, 1 / TALL_K, ax, ay); } }
-  { const pose = hero.fly ? 'stand' : hero.pose, fr = pose === 'walk' ? ((T * 19) | 0) % 12 : pose === 'strike' || pose === 'cast' ? actFr(pose, hero.pt || 0) : ((T * 3) | 0) % 4, v = hero.view, c = tallC(hero.look, pose, fr, v);
-    if (c) { const [ax, ay] = foot(c); put(hero, c, hero.x, hero.y - hero.alt + 2, hero.f, 1 / TALL_K, ax, ay); } }
-  for (const w of W.mon) if (!w.dead && !w.pvp && inViewPx(w.x, w.y, cx, cy)) { const xb = XB[w.k], mv = w.run && w.ice <= 0, f = mv ? ((w.t * 9) | 0) % (xb ? 3 : 4) : 4 + (((w.t * (xb ? 4 : 1.5)) | 0) % (xb ? 3 : 2)), sc = w.boss ? w.boss.sc : 1; const tl = duelFig(w); if (tl) { const [ax, ay] = foot(tl); put(w, tl, w.x + (w.kx || 0), w.y + 2 - (w.jz || 0), w.f, 1 / TALL_K, ax, ay); continue; } if (XB_FULL[w.k]) { const c = xfull(w.k, xframe(w, mv), sc, isKing(w)), [ax, ay] = foot(c); put(w, c, w.x + (w.kx || 0), w.y + 2 - (w.jz || 0), w.f, 1 / TALL_K, ax, ay); continue; } put(w, sc > 1 && !XB_HD[w.k] ? smoothBig(W_(w.k, f), sc) : W_(w.k, f), w.x + (w.kx || 0), w.y + 2 - (w.jz || 0), w.f); } /* same frames as the canvas build */
-  for (const [key, sp] of PX.live) if (!seen.has(key)) { world.removeChild(sp); sp.destroy(); PX.live.delete(key); }
-  world.scale.set(k); world.position.set(-cx * k, -cy * k);
-  cm.matrix = [tint[0], 0, 0, 0, 0, 0, tint[1], 0, 0, 0, 0, 0, tint[2], 0, 0, 0, 0, 0, 1, 0];
-  app.renderer.render(app.stage);
-}
-if (PX_WANT || /[?&]fps=1\b/.test(location.search)) { const el = document.createElement('div'); el.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:99;font:12px monospace;color:#fff;background:#0009;padding:2px 6px;pointer-events:none'; document.body.append(el); let n = 0, t0 = performance.now(); const tick = () => { n++; const t = performance.now(); if (t - t0 >= 1000) { el.textContent = (PX && PX.on ? 'Pixi ' : 'Canvas ') + Math.round(n * 1000 / (t - t0)) + ' fps'; n = 0; t0 = t; } requestAnimationFrame(tick); }; requestAnimationFrame(tick); } // a frame counter for comparing the two builds
-const inViewPx = (x, y, cx, cy) => x > cx - 80 && x < cx + VW + 80 && y > cy - 40 && y < cy + VH + 160;
-function pixiShow(on) { if (!PX) return; if (PX.on === on) return; PX.on = on; PX.cvP.style.display = on ? '' : 'none'; if (on) { g.fillStyle = '#000'; g.fillRect(0, 0, VW, VH); pplCv.getContext('2d').clearRect(0, 0, pplCv.width, pplCv.height); } }
+if (/[?&]fps=1\b/.test(location.search)) { const el = document.createElement('div'); el.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:99;font:12px monospace;color:#fff;background:#0009;padding:2px 6px;pointer-events:none'; document.body.append(el); let n = 0, t0 = performance.now(); const tick = () => { n++; const t = performance.now(); if (t - t0 >= 1000) { el.textContent = (PX && PX.on ? 'Pixi ' : 'Canvas ') + Math.round(n * 1000 / (t - t0)) + ' fps'; n = 0; t0 = t; } requestAnimationFrame(tick); }; requestAnimationFrame(tick); } // a frame counter for comparing the two builds
 // its own function, so the browser compiles it at once: inside the long render() it sometimes ran uncompiled and took half of every frame
 function streamRipple(d8, cx, cy) { const R = W.T.wrows, Y0 = Math.max(0, cy), Y1 = Math.min(W.h, cy + VH), win = season === 'winter', d32 = new Uint32Array(d8.buffer); // the village stream: ripples moving down it, lighter by the banks, a glitter on the crests
     for (let e = 0; e < 256; e++) { const q = e / 255, flow = 1 - q * q * .65; WFL[e] = T * 22 * flow; WFL[256 + e] = T * 8 * flow; WFL[512 + e] = T * 13 * flow; } // the flow for each depth, worked out once a frame instead of once a pixel (Ahn: lag)
@@ -3340,20 +3308,20 @@ function labelCv(t, c, font) { const k = font + c + t; let m = LABELS.get(k); if
 // the slanting view (iso.js): a frame is drawn with the map and everybody on it moved there, then all goes back to its place on the plan
 let ahead = null, later = [];
 function render() {
-  if (!ISO.of(W) || pxOn()) return renderView(); const W0 = W, O = [...Cloud.others.values()], eased = O.map(o => [o.x, o.y]);
+  if (!ISO.of(W)) return renderView(); const W0 = W, O = [...Cloud.others.values()], eased = O.map(o => [o.x, o.y]);
   ahead = { act: nearAct(), to: qTarget() }; if (ahead.act) { const a = ahead.act, [x, y] = ISO.lift(W, a.x, a.y, 60); ahead.act = { ...a, x, y }; } if (ahead.to) ahead.to = ISO.to(W, ahead.to[0], ahead.to[1]);
   for (const o of O) { const d = o.d, far = Math.hypot(d.x - o.x, d.y - o.y); if (d !== o.seen0) { o.seen0 = d; o.sp0 = Math.max(30, far / .38); } const e = far > .5 ? Math.min(1, o.sp0 * (T - (o.t ?? T)) / far) : 1; o.x += (d.x - o.x) * e; o.y += (d.y - o.y) * e; o.far = far; }
   try { ISO.frame(W, { hero, trail: hero.trail, feet: [[hero], W.npc, W.mon, W.amb, W === surf ? HERBS : W.T.herbs, ...(W === surf ? [FIELDS, BIRDS] : []), W.T.vats, W.T.trees, O], lift: [...SHEETS, ...floats, ...nums], live, spit: ESHOTS, shots }, V => { W = V; renderView(); }); } finally { W = W0; }
   for (const f of later.splice(0)) f();
 }
 function renderView() {
-  TQ.length = 0; pixiShow(pxOn());
+  TQ.length = 0;
   setView(W.arena ? 1.06 : W.iso ? 1.02 : W.village ? .84 : .76); // the slanting view sits farther back: people about an eighth of the screen, as in Võ Lâm (Ahn 1/1/2027) // close to the hero, as in Ahn's clips (1/1/2027)
-  const hd = MUC.on, HK = Math.min(sndSet.lite ? 1.5 : 2, Math.max(1, Math.min(2240, cv.clientWidth * (devicePixelRatio || 1)) / VW)); // never past 2240 across: a 4K screen would fill four times as much each frame // how much finer than the scene it is drawn (hd.js)
+  const hd = MUC.on, HK = Math.min(sndSet.lite ? 1.5 : HD.K, Math.max(1, Math.min(2240, cv.clientWidth * (devicePixelRatio || 1)) / VW)); // never past 2240 across: a 4K screen would fill four times as much each frame // how much finer than the scene it is drawn (hd.js)
   g = hd ? HD.begin(VW, VH, HK) : sceneG; { const w = Math.round(VW * (hd ? HK : 1)), h = Math.round(VH * (hd ? HK : 1)); if (fxCv.width !== w) { fxCv.width = w; fxCv.height = h; } fxg.setTransform(w / VW, 0, 0, h / VH, 0, 0); fxg.clearRect(0, 0, VW, VH); }
   let [tint, night] = W.pvp ? [[1, 1, 1], 0] : sky(hour); /* the duelling stone hangs in a night of its own, already painted */ const sh = shake > 0 ? 3 : 0, cx = Math.round(cam.x + (Math.random() - .5) * sh * 2), cy = Math.round(cam.y + (Math.random() - .5) * sh * 2);
   const inView = (x, y) => x > cx - 60 && x < cx + VW + 60 && y > cy - 20 && y < cy + VH + 70;
-  scene: { if (pxOn()) { pixiFrame(cx, cy, tint); break scene; } // the Pixi trial draws the village itself (?pixi=1)
+  scene: {
   if (hd) HD.ground(W, cx, cy, VW, VH), HD.water(W, cx, cy, VW, VH, T); else g.drawImage(W.cv, -cx, -cy);
   if (W.T.leaves && season !== 'winter') { const LC = { spring: ['#f8b8cc', '#ffd8e4', '#6ab04a'], summer: ['#5aa040', '#7ac058', '#e8a0b8'], autumn: ['#e07a28', '#c8501e', '#f0b040'] }[season] || ['#8a6a3a', '#a8804a', '#6a5030'];
     for (const l of W.T.leaves) { const { L, cum, w } = W.iso ? W.line(l.st || W.of.T.stream) : l.st || W.T.stream; let i = 1; while (i < cum.length - 1 && cum[i] < l.s) i++; const u = (l.s - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1), ax = L[i - 1][0] + (L[i][0] - L[i - 1][0]) * u, ay = L[i - 1][1] + (L[i][1] - L[i - 1][1]) * u, dl = Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]) || 1, nx = -(L[i][1] - L[i - 1][1]) / dl, ny = (L[i][0] - L[i - 1][0]) / dl;

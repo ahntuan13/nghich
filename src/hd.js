@@ -3,14 +3,19 @@
 // once with clean edges. The ground comes in tiles, painted when first seen. Coordinates stay those of the scene, so the game does not notice.
 'use strict';
 const HD = (() => {
-  const K = 2, H = { K, cv: null, g: null, n: 0 };
+  // pictures drawn twice as fine take four times the memory. Every card reset in the error log was an Intel card (1/1/2027), so on one
+  // they are drawn 1.5 times as fine (?net=2 forces 2, ?net=1.5 forces 1.5)
+  const WEAK = (() => { const q = /[?&]net=([\d.]+)/.exec(location.search); if (q) return +q[1] < 2; try { const x = document.createElement('canvas').getContext('webgl'); if (!x) return true; const e = x.getExtension('WEBGL_debug_renderer_info'), v = String(x.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : x.RENDERER)), l = x.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); return /intel/i.test(v); } catch (er) { return false; } })();
+  const K = WEAK ? 1.5 : 2, H = { K, cv: null, g: null, n: 0 };
   const mkc = (w, h) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; };
-  const up = new WeakMap();
+  const up = new WeakMap(), kept = new Set(); // kept: what up holds, so pictures of a place left behind can be let go
   // the fine picture of c: { cv, p }: p is the margin the painting takes beyond the small one, in scene pixels
   H.of = c => { if (c.hd) return c.hd; let m = up.get(c); if (m) return m; const w = c.naturalWidth || c.width, h = c.naturalHeight || c.height;
     if (c.hdp) { const p = c.hdp.p == null ? 6 : c.hdp.p; try { m = { cv: painted(c, w, h, p, c.hdp.k || K), p }; } catch (e) { console.error(e); } }
-    if (!m) m = { cv: MUC.pic(c, K), p: 0 }; up.set(c, m); return m; };
-  H.drop = c => { const m = up.get(c); if (m && m.cv !== c) m.cv.width = 0; up.delete(c); }; // a big picture drawn once (the slanting view's houses, cut into strips)
+    if (!m) m = { cv: MUC.pic(c, K), p: 0 }; up.set(c, m); kept.add(c); return m; };
+  // a new place: fine pictures not drawn in the last ~2 s (the place left, its monsters and trees) are let go; they are painted again if it comes back
+  H.forget = (age = 120) => { for (const c of kept) { const m = up.get(c); if (m && m.n > H.n - age) continue; kept.delete(c); if (!m) continue; up.delete(c); if (m.cv !== c && !c.hd) { if (c.hdp) m.cv.width = 0; else MUC.forget(c); } } };
+  H.drop = c => { const m = up.get(c); if (m && m.cv !== c) m.cv.width = 0; up.delete(c); kept.delete(c); }; // a big picture drawn once (the slanting view's houses, cut into strips)
   // c.hdp painted k times as large with a margin of p. f: a painter of paint.js or figure.js; vec: the drawing of a small vector picture (vecSprite),
   // done again at this size with a line of ink round it; of: a resized or tinted copy of another
   // the ink finish (etch.js) goes on last, once for each picture
@@ -27,7 +32,7 @@ const HD = (() => {
   const pic0 = MUC.pic, big = new WeakMap(); MUC.pic = (c, k = 2) => { if (!MUC.on || !c || !c.hdp) return pic0(c, k); let m = big.get(c); if (!m || m.k !== k) big.set(c, m = { k, cv: painted(c, c.width, c.height, 0, k) }); return m.cv; };
   const still = c => c.width && !c.live && c !== H.cv && (c.nodeName !== 'IMG' || c.complete && c.naturalWidth) && (c.naturalWidth || c.width) * (c.naturalHeight || c.height) < 4e5;
   H.init = fx => { BRUTE.wire(); H.cv = document.createElement('canvas'); H.cv.id = 'inkCv'; fx.canvas.id = 'fxCv'; document.getElementById('over').before(H.cv, fx.canvas); const dr = CanvasRenderingContext2D.prototype.drawImage; H.g = H.cv.getContext('2d'); H.raw = (...a) => dr.apply(H.g, a);
-    for (const g of [H.g, fx]) g.drawImage = (c, ...a) => { if (!still(c)) return dr.call(g, c, ...a); const m = H.of(c), p = m.p, w = c.naturalWidth || c.width, h = c.naturalHeight || c.height, k = m.cv.width / (w + 2 * p);
+    for (const g of [H.g, fx]) g.drawImage = (c, ...a) => { if (!still(c)) return dr.call(g, c, ...a); const m = H.of(c); m.n = H.n; const p = m.p, w = c.naturalWidth || c.width, h = c.naturalHeight || c.height, k = m.cv.width / (w + 2 * p);
       if (a.length < 3) dr.call(g, m.cv, a[0] - p, a[1] - p, w + 2 * p, h + 2 * p);
       else if (a.length < 5) { const u = a[2] / w, v = a[3] / h; dr.call(g, m.cv, a[0] - p * u, a[1] - p * v, (w + 2 * p) * u, (h + 2 * p) * v); }
       else dr.call(g, m.cv, (a[0] + p) * k, (a[1] + p) * k, a[2] * k, a[3] * k, a[4], a[5], a[6], a[7]); }; };
@@ -38,11 +43,11 @@ const HD = (() => {
 
   // ---------- the ground ----------
   const TS = 256;
-  H.ground = (W, cx, cy, VW, VH) => { if (H.W !== W) { if (H.W && H.W.hdT) { for (const t of H.W.hdT.values()) t.cv.width = 0; H.W.hdT.clear(); } H.W = W; } /* only the land they stand on is kept: Edge closes a page that holds too much */ const T = W.hdT || (W.hdT = new Map()), i0 = Math.max(0, cx / TS | 0), i1 = Math.min((W.w - 1) / TS | 0, (cx + VW) / TS | 0), j0 = Math.max(0, cy / TS | 0), j1 = Math.min((W.h - 1) / TS | 0, (cy + VH) / TS | 0); let made = 0; H.n++;
+  H.ground = (W, cx, cy, VW, VH) => { if (H.W !== W) { if (H.W && H.W.hdT) { for (const t of H.W.hdT.values()) t.cv.width = 0; H.W.hdT.clear(); } if (H.W) { H.forget(); ISO.leave(H.W); } H.W = W; } /* only the land they stand on is kept: Edge closes a page that holds too much */ const T = W.hdT || (W.hdT = new Map()), i0 = Math.max(0, cx / TS | 0), i1 = Math.min((W.w - 1) / TS | 0, (cx + VW) / TS | 0), j0 = Math.max(0, cy / TS | 0), j1 = Math.min((W.h - 1) / TS | 0, (cy + VH) / TS | 0); let made = 0; H.n++;
     if (W.w < cx + VW || W.h < cy + VH || cx < 0 || cy < 0) { H.g.fillStyle = W.hdOps ? BR.MIST : '#000'; H.g.fillRect(0, 0, VW, VH); }
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = i + ',' + j; let t = T.get(k); if (!t) { T.set(k, t = { cv: tile(W, i, j) }); made++; } t.n = H.n; H.raw(t.cv, i * TS - cx, j * TS - cy, TS, TS); }
     if (!made && H.n % 4 === 0) for (let j = j0 - 1; j <= j1 + 1 && !made; j++) for (let i = i0 - 1; i <= i1 + 1; i++) { const k = i + ',' + j; if (i < 0 || j < 0 || i * TS >= W.w || j * TS >= W.h || T.has(k)) continue; T.set(k, { cv: tile(W, i, j), n: H.n }); made = 1; break; } // ahead of the walker, one every fourth frame
-    if (T.size > 72) { let o = null, n = 1e9; for (const [k, t] of T) if (t.n < n) { n = t.n; o = k; } T.get(o).cv.width = 0; T.delete(o); } };
+    if (H.n % 300 === 0) H.forget(900); /* in one place too: pictures not seen for ~15 s */ if (T.size > 40) { let o = null, n = 1e9; for (const [k, t] of T) if (t.n < n) { n = t.n; o = k; } T.get(o).cv.width = 0; T.delete(o); } };
   H.tileOf = (W, i, j) => { const t = W.hdT && W.hdT.get(i + ',' + j); return t ? t.cv : tile(W, i, j); };
   // dry earth and old paper under everything (Ahn 1/1/2027, clip mẫu): the land's own colours calm down so people, beasts and blows stand out on it; caves keep theirs
   let PAPER = null;

@@ -177,6 +177,8 @@ const ISO = (() => {
     V.list = () => [...[...V.bins.values()].flat(), ...V.props.map(m => [m.c, m.X - m.ax + m.c.width / 2, m.Y - m.ay + m.c.height])]; return V; }
   // a map painted straight onto its tiles (hd.js hdOps): each painter laid down on the slant
   I.ops = (V, O) => O.map(([x0, y0, x1, y1, f, s]) => { const H = V.of.h, L = [P(x0, y0, H), P(x1, y0, H), P(x1, y1, H), P(x0, y1, H)]; return [Math.min(...L.map(q => q[0])), Math.min(...L.map(q => q[1])), Math.max(...L.map(q => q[0])), Math.max(...L.map(q => q[1])), q => { q.transform(1, .5, -1, .5, H, 0); f(q); }, s]; });
+  // a place left behind gives back its houses' strips; they are cut again if it comes back
+  I.leave = W => { const V = W && W.iso ? W : views.get(W); if (!V) return; for (const m of V.props) if (m.cols) { for (const C of m.cols) if (C) { C[2].width = 0; if (C[4]) C[4].width = 0; } m.cols = null; } };
   I.view = view; I.kindOf = kindOf; I.prop = prop;
   // the slanting buildings of a frame, cut into upright strips so that somebody at a corner is in front of one wall and behind the other
   // the rows each upright strip of a picture really has paint in, from its fine picture: drawing the empty rest cost a screenful every frame
