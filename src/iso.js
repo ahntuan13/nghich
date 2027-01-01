@@ -77,6 +77,36 @@ const ISO = (() => {
     else if (r && FLAT.has(r[0])) { m = mk(w / 2 + 4, w / 2 + h + 4, h / 2 + w / 4 + 10, w / 4 + 6, g => { g.transform(1, .5, -1, .5, 0, 0); c.hdp.f(w * 2, h * 2, g); }, () => -1e6); m.flat = 1; }
     made.set(c, m); return m; }
 
+  // ---------- a town wall standing up: flat it was only painted, a top and a face. Built in short pieces so each goes in the depth order;
+  // what stood on it (the gate tower, the corner towers) is lifted onto its top, and soldiers walk there (city2.js) ----------
+  const WALL_H = 44;
+  function rampart(V, R, p) { const Hf = WALL_H * 2, parts = [], { x0, x1, yN, yS, gate, arches, doors, face } = R, [xi0, xi1] = R.xi;
+    const piece = (xa, xb, ya, yb, o = {}) => { const a = (xb - xa) * 2, d = (yb - ya) * 2, A = a / 2, m = 6, l = a / 4 + m, rt = a / 4 + d / 2 + m, t = (a / 2 + d) / 4 + WALL_H + 12, b = a / 8 + m, k = mkc(l + rt, t + b), along = a >= d;
+      k.hdp = { s: 7 + xa * 13 + ya * 7, p: 0, f: () => { B.g.translate(l - rt, -b * 2); paint(); } };
+      const box = (u0, u1, v0, v1, h0, h1, c) => { poly([R3(u0, v0, h1), R3(u1, v0, h1), R3(u1, v1, h1), R3(u0, v1, h1)], c[0], 1.1); poly([R3(u0, v0, h0), R3(u1, v0, h0), R3(u1, v0, h1), R3(u0, v0, h1)], c[1], 1.1); poly([R3(u1, v0, h0), R3(u1, v1, h0), R3(u1, v1, h1), R3(u1, v0, h1)], c[2], 1.1); };
+      const M = ['#b4ae9e', '#8e8776', '#6e685a'];
+      const paint = () => { box(-A, A, 0, d, 0, Hf, ['#a8a292', '#8c8472', '#6c6556']);
+        for (let h = 14; h < Hf - 4; h += 14) { B.ink([R3(-A, 0, h), R3(A, 0, h)], .8, '#3e382e', .35, 1); B.ink([R3(A, 0, h), R3(A, d, h)], .8, '#2e2a22', .35, 1); } // brick courses
+        for (let h = 0, r = 0; h < Hf - 14; h += 14, r++) { for (let u = -A + (r % 2) * 14; u < A; u += 28) B.ink([R3(u, 0, h), R3(u, 0, h + 14)], .7, '#3e382e', .25, 1); for (let v = (r % 2) * 14; v < d; v += 28) B.ink([R3(A, v, h), R3(A, v, h + 14)], .7, '#2e2a22', .25, 1); }
+        B.ink([R3(-A, 0, Hf), R3(A, 0, Hf), R3(A, d, Hf)], 2.2, '#d2ccbc', .7, 1); // the lit lip of the walkway
+        for (const [cx, w, h] of o.arches || []) { const u = (cx - (xa + xb) / 2) * 2, W2 = w, top = h / face * Hf, r = W2 / 2, L = [R3(u - r, 0, 0)]; for (let i = 0; i <= 12; i++) { const t = Math.PI - i / 12 * Math.PI; L.push(R3(u + Math.cos(t) * r, 0, top - r + Math.sin(t) * r)); } L.push(R3(u + r, 0, 0)); poly(L, '#1c1816', 1.4); B.ink(L.slice(1, -1), 2.4, '#c8c2b2', .8, 1); }
+        if (o.door) { const [v0, v1] = o.door; poly([R3(A, v0, 0), R3(A, v1, 0), R3(A, v1, Hf * .7), R3(A, v0, Hf * .7)], '#46281a', 1.4); for (let i = 0; i < 4; i++) { const [x, y] = R3(A, v0 + (v1 - v0) * (.3 + (i % 2) * .4), Hf * (.25 + (i >> 1) * .25)); B.g.fillStyle = '#c8a050'; B.g.fillRect(x - 1.5, y - 1.5, 3, 3); } }
+        const mer = (u, v) => box(u, u + (along ? 16 : 10), v, v + (along ? 10 : 16), Hf + 6, Hf + 18, M); // a low parapet along both long edges with merlons on it, the far one first
+        if (along) { for (const v of [d - 10, 0]) { box(-A, A, v, v + 10, Hf, Hf + 6, M); for (let u = -A + 4; u < A - 12; u += 28) mer(u, v); } }
+        else { for (const u of [-A, A - 10]) { box(u, u + 10, 0, d, Hf, Hf + 6, M); for (let v = d - 20; v >= 4; v -= 28) mer(u, v); } } };
+      const [X, Y] = p((xa + xb) / 2, yb), edge = x => x < -a / 4 ? -a / 8 : x < a / 4 ? x / 2 : Math.max(a / 8 - d / 4, a / 8 - (x - a / 4) / 2);
+      const q = { c: k, ax: l, ay: t, edge, X, Y, wall: 1 }; V.props.push(q); parts.push(q); };
+    const run = (from, to, f, cuts = []) => { const S = [from, ...cuts.filter(c => c > from && c < to), to]; for (let i = 0; i < S.length - 1; i++) { const n = Math.ceil((S[i + 1] - S[i]) / 100); for (let j = 0; j < n; j++) f(S[i] + (S[i + 1] - S[i]) * j / n, S[i] + (S[i + 1] - S[i]) * (j + 1) / n); } };
+    const inArch = (a0, a1) => arches.filter(([c]) => c >= a0 && c < a1);
+    run(x0, x1, (a0, a1) => piece(a0, a1, yN[0], yN[1]));
+    run(x0, x1, (a0, a1) => piece(a0, a1, yS[0], yS[1], { arches: inArch(a0, a1) }), [gate[0], gate[1], ...arches.map(([c, w]) => c - w / 2 - 20), ...arches.map(([c, w]) => c + w / 2 + 20)]);
+    for (const [xa, xb] of [[x0, xi0], [xi1, x1]]) run(yN[1], yS[0], (a0, a1) => piece(xa, xb, a0, a1, a0 <= doors[0] && a1 >= doors[1] ? { door: [(a1 - doors[1]) * 2, (a1 - doors[0]) * 2] } : {}), [doors[0] - 10, doors[1] + 10]);
+    // what stood on the wall goes up onto it, drawn after the pieces under it
+    const on = (x, y) => x >= x0 - 2 && x <= x1 + 2 && (y >= yN[0] - 2 && y <= yN[1] + 2 || y >= yS[0] - 2 && y <= yS[1] + 2 || (x <= xi0 + 2 || x >= xi1 - 2) && y >= yN[0] && y <= yS[1]);
+    for (const m of V.props) { if (m.wall || m.px == null || !on(m.px, m.py)) continue; m.up = WALL_H; const L = m.X - m.ax, Rr = L + m.c.width; let key = -1e9;
+      for (const w of parts) { const wl = w.X - w.ax, wr = wl + w.c.width; if (wr < L || wl > Rr) continue; for (let x = Math.max(L, wl); x <= Math.min(Rr, wr); x += 10) key = Math.max(key, w.Y + w.edge(x - w.X)); }
+      if (key > -1e9) m.key = key + 1; } }
+
   // ---------- the map as it lies in the view ----------
   function view(W) { let V = views.get(W); if (V) return V; const H = W.h, w = W.w + H, h = w / 2, T0 = W.T, p = (x, y) => P(x, y, H);
     V = Object.create(W); Object.assign(V, { of: W, iso: 1, w, h, hdT: null, hdOps: null, bins: new Map(), props: [], miniInk: null }); views.set(W, V);
@@ -94,7 +124,8 @@ const ISO = (() => {
     if (W.paint) V.paint = W.paint.map(([x0, y0, x1, y1, f]) => { const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, [X, Y] = p(cx, cy), a = (x1 - x0) / 2, b = (y1 - y0) / 2; return a < 12 && b < 12 ? [X - a, Y - b, X + a, Y + b, q => { q.translate(X - cx, Y - cy); f(q); }] : [X - a - b, Y - (a + b) / 2, X + a + b, Y + (a + b) / 2, q => { q.transform(1, .5, -1, .5, H, 0); f(q); }]; });
     // everything standing: buildings and fences get their slanting picture, the rest only moves
     V.woods = new Map(); const put = (c, X, Y) => { const k = (X >> 8) + ',' + (Y >> 8); (V.bins.get(k) || V.bins.set(k, []).get(k)).push([c, X, Y]); }, all = [...W.bins.values()].flat(), trees = [];
-    for (const [c, x, y] of all) { const [X, Y] = p(x, y), m = prop(c); if (m) { V.props.push({ ...m, X, Y }); } else { put(c, X, Y); if (c.tree) trees.push(c); } }
+    for (const [c, x, y] of all) { const [X, Y] = p(x, y), m = prop(c); if (m) { V.props.push({ ...m, X, Y, px: x, py: y }); } else { put(c, X, Y); if (c.tree) trees.push(c); } }
+    if (T0.rampart) rampart(V, T0.rampart, p);
     // woods past the edge of the plan, so the view never ends in nothing
     if (trees.length) for (let j = -40; j < h + 120; j += 30) for (let i = -40; i < w + 40; i += 44) { const X = i + (hash(i, j) - .5) * 34, Y = j + (hash(j, i) - .5) * 22, [a, b] = Q(X, Y, H); const out = Math.max(-a, -b, a - W.w, b - H); if (out > 14) { const c = trees[hash(i + 7, j) * trees.length | 0], x = X | 0, y = Y | 0; for (let u = (x - c.width / 2 - 16) >> 8; u <= (x + c.width / 2 + 16) >> 8; u++) for (let v = (y - c.height - 16) >> 8; v <= (y + 16) >> 8; v++) { const k = u + ',' + v; (V.woods.get(k) || V.woods.set(k, []).get(k)).push([c, x, y]); } } }
     // named spots. A spot up in the air over something's foot (a lamp, a window, a sign) keeps its height over that foot
@@ -138,10 +169,10 @@ const ISO = (() => {
         g.lineCap = 'round'; g.strokeStyle = '#2a1a0c'; g.lineWidth = 4.4; g.beginPath(); g.moveTo(u1, v1 - h); g.lineTo(u2, v2 - h); g.moveTo(u1, v1 - h * .45); g.lineTo(u2, v2 - h * .45); g.stroke();
         g.strokeStyle = '#8a5e34'; g.lineWidth = 2.4; g.stroke(); g.strokeStyle = '#c8925a'; g.lineWidth = 1; g.beginPath(); g.moveTo(u1, v1 - h - .8); g.lineTo(u2, v2 - h - .8); g.stroke();
         for (const [u, v, e] of k === n - 1 ? [[u1, v1, !k], [u2, v2, 1]] : [[u1, v1, !k]]) { const t = e ? h + 5 : h + 1, w = e ? 6 : 4; g.fillStyle = '#2a1a0c'; g.fillRect(u - w / 2 - 1, v - t - 1, w + 2, t + 2); g.fillStyle = '#6a4424'; g.fillRect(u - w / 2, v - t, w, t); g.fillStyle = '#a8743e'; g.fillRect(u - w / 2, v - t, w / 2.5, t); } }]); } } } };
-  I.props = (D, V, g, cx, cy, VW, VH) => { const s = 20; for (const m of V.props) { const x0 = m.X - m.ax, y0 = m.Y - m.ay, w = m.c.width, h = m.c.height; if (x0 > cx + VW || x0 + w < cx || y0 > cy + VH || y0 + h < cy) continue; if (m.flat) { D.push([m.Y - 1e6, () => g.drawImage(m.c, x0 - cx, y0 - cy)]); continue; }
+  I.props = (D, V, g, cx, cy, VW, VH) => { const s = 20; for (const m of V.props) { const x0 = m.X - m.ax, y0 = m.Y - m.ay - (m.up || 0), w = m.c.width, h = m.c.height; if (x0 > cx + VW || x0 + w < cx || y0 > cy + VH || y0 + h < cy) continue; if (m.flat) { D.push([m.Y - 1e6, () => g.drawImage(m.c, x0 - cx, y0 - cy)]); continue; }
     const hid = I.hero && I.hero.y < m.Y + m.edge(I.hero.x - m.X) && I.hero.y > y0 + h * .3 && Math.abs(I.hero.x - m.X - (w / 2 - m.ax)) < w / 2 - 6; // the hero behind it: see through it, as the trees do
     const C = m.cols || (m.cols = cols(m.c, s, m.house));
-    for (let i = 0, j = 0; i < w; i += s, j++) { if (x0 + i > cx + VW || x0 + i + s < cx || !C[j]) continue; const [t, u, q, kw, L] = C[j], n = L && I.night > .05 ? I.night : 0; D.push([m.Y + m.edge(i + s / 2 - m.ax), () => { const a = hid ? .45 : 1; g.globalAlpha = a; g.drawImage(q, x0 + i - cx, y0 + t - cy, kw, u - t); if (n) { g.globalAlpha = a * Math.min(1, n * 1.6); g.drawImage(L, x0 + i - cx, y0 + t - cy, kw, u - t); } g.globalAlpha = 1; }]); } } };
+    for (let i = 0, j = 0; i < w; i += s, j++) { if (x0 + i > cx + VW || x0 + i + s < cx || !C[j]) continue; const [t, u, q, kw, L] = C[j], n = L && I.night > .05 ? I.night : 0; D.push([m.key != null ? m.key : m.Y + m.edge(i + s / 2 - m.ax), () => { const a = hid ? .45 : 1; g.globalAlpha = a; g.drawImage(q, x0 + i - cx, y0 + t - cy, kw, u - t); if (n) { g.globalAlpha = a * Math.min(1, n * 1.6); g.drawImage(L, x0 + i - cx, y0 + t - cy, kw, u - t); } g.globalAlpha = 1; }]); } } };
 
   // ---------- one frame ----------
   // where something made at (x, y) belongs: over the feet of whoever stands right under it, or on the ground

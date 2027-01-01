@@ -244,3 +244,8 @@ Theo 7 ảnh mẫu và các gói itch.io Ahn gửi. Chỉ học nét: các gói 
 ## Hoán Phát Lộ (đổi tóc), 1/1/2027
 - Ahn muốn vật phẩm đổi kiểu tóc, màu tóc, bán ở Thương nhân Thành Triệu Quốc, 100 bạc. Mã `hoanphat` (`src/rules.js`), bán trong `openTrade` khi NPC có `toc: 1` (chỉ Thương nhân Thành Triệu, `src/city2.js`). Ai cũng mua được, kể cả Phàm Nhân; bán đồ săn vẫn cần Trúc Cơ Viên Mãn.
 - Bấm bình trong túi mở `openHair`: chọn kiểu tóc và màu có sẵn lúc tạo nhân vật (`HSTY`, `HCOL`), xem trước, bấm "Đổi tóc" mới mất 1 bình. Giới tính giữ nguyên. Người khác thấy tóc mới qua `S.look` như cũ.
+
+### Tường thành đứng lên trong góc chéo (1/1/2027)
+- Ahn: chỗ lầu cổng ở Thành là tường thành có lối tuần cho lính trên đỉnh, không phải nhà dưới đất. Góc cũ chỉ vẽ tường lên nền (mặt trên và mặt tường).
+- `city2.js` ghi `T.rampart` (khung tường, cổng, vòm, cửa hông). `iso.js` `rampart()` dựng tường thành từng khúc ≤100 px (cao `WALL_H` = 44), có gờ và răng cưa, vòm cổng, cửa hông; lầu cổng và lầu góc có chân nằm trên tường được nhấc lên (`m.up`, `m.key`).
+- Lính tuần đi trên đỉnh tường: NPC có `z` (cao bao nhiêu) và `zk` (xếp trước chân tường bao nhiêu) trong `C2_NPC`; chỉ nhấc khi đang ở góc chéo.
