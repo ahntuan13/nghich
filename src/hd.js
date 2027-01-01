@@ -12,7 +12,9 @@ const HD = (() => {
     if (!m) m = { cv: MUC.pic(c, K), p: 0 }; up.set(c, m); return m; };
   // c.hdp painted k times as large with a margin of p. f: a painter of paint.js or figure.js; vec: the drawing of a small vector picture (vecSprite),
   // done again at this size with a line of ink round it; of: a resized or tinted copy of another
-  function painted(c, w, h, p, k) { const o = c.hdp, cv = mkc((w + 2 * p) * k, (h + 2 * p) * k), q = cv.getContext('2d'); if (o.flip) { q.translate(cv.width, 0); q.scale(-1, 1); }
+  // the ink finish (etch.js) goes on last, once for each picture
+  function painted(c, w, h, p, k) { const o = c.hdp; if (o.of) return bare(c, w, h, p, k); return ETCH.finish(bare(c, w, h, p, k), k, o.etch || (/* s: 5 is a figure of figure.js */ o.vec ? { mute: .1, grain: .35 } : o.s === 5 ? { line: .95, shade: .55, mute: .08 } : {})); }
+  function bare(c, w, h, p, k) { const o = c.hdp, cv = mkc((w + 2 * p) * k, (h + 2 * p) * k), q = cv.getContext('2d'); if (o.flip) { q.translate(cv.width, 0); q.scale(-1, 1); }
     if (o.of) q.drawImage(painted(o.of, o.of.width, o.of.height, 0, k), p * k, p * k, w * k, h * k);
     else if (o.vec) { const t = mkc(cv.width, cv.height), x = t.getContext('2d'); x.scale(k, k); x.translate(p, p); x.lineJoin = x.lineCap = 'round'; o.vec(x); x.setTransform(1, 0, 0, 1, 0, 0);
       const b = mkc(cv.width, cv.height), y = b.getContext('2d'), r = (o.ink || .42) * k; for (let i = 0; i < 12; i++) y.drawImage(t, Math.cos(i * .5236) * r, Math.sin(i * .5236) * r); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#1e2026'; y.fillRect(0, 0, b.width, b.height);
@@ -41,7 +43,16 @@ const HD = (() => {
     if (!made && H.n % 4 === 0) for (let j = j0 - 1; j <= j1 + 1 && !made; j++) for (let i = i0 - 1; i <= i1 + 1; i++) { const k = i + ',' + j; if (i < 0 || j < 0 || i * TS >= W.w || j * TS >= W.h || T.has(k)) continue; T.set(k, { cv: tile(W, i, j), n: H.n }); made = 1; break; } // ahead of the walker, one every fourth frame
     if (T.size > 72) { let o = null, n = 1e9; for (const [k, t] of T) if (t.n < n) { n = t.n; o = k; } T.get(o).cv.width = 0; T.delete(o); } };
   H.tileOf = (W, i, j) => { const t = W.hdT && W.hdT.get(i + ',' + j); return t ? t.cv : tile(W, i, j); };
-  function tile(W, i, j) { const X = i * TS, Y = j * TS;
+  // dry earth and old paper under everything (Ahn 1/1/2027, clip mẫu): the land's own colours calm down so people, beasts and blows stand out on it; caves keep theirs
+  let PAPER = null;
+  function paper() { const n = 512, c = mkc(n, n), q = c.getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, n, n); let z = 5; const R = () => { z = z * 1664525 + 1013904223 >>> 0; return (z >>> 8) / 16777216; }, wrap = (x, y, r, f) => { for (const a of [-n, 0, n]) for (const b of [-n, 0, n]) if (x + a > -r && x + a < n + r && y + b > -r && y + b < n + r) { q.save(); q.translate(x + a, y + b); f(); q.restore(); } };
+    for (let i = 0; i < 46; i++) { const r = 30 + R() * 90, k = R(), g = q.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, k < .6 ? 'rgba(96,84,66,.13)' : 'rgba(255,250,232,.3)'); g.addColorStop(1, 'rgba(120,108,88,0)'); wrap(R() * n, R() * n, r, () => { q.fillStyle = g; q.fillRect(-r, -r, 2 * r, 2 * r); }); }
+    for (let i = 0; i < 1500; i++) { const a = R() * .5 - .25, l = 2 + R() * 16, w = .5 + R(); q.strokeStyle = `rgba(52,44,36,${.05 + R() * .13})`; wrap(R() * n, R() * n, 20, () => { q.lineWidth = w; q.beginPath(); q.moveTo(0, 0); q.quadraticCurveTo(l / 2, a * 9, l, Math.sin(a) * l); q.stroke(); }); }
+    for (let i = 0; i < 9; i++) { const P = [[0, 0]]; let a = R() * 6.3; for (let k = 0; k < 7; k++) { a += R() * 1.4 - .7; P.push([P[k][0] + Math.cos(a) * 11, P[k][1] + Math.sin(a) * 7]); } q.strokeStyle = 'rgba(40,34,28,.3)'; wrap(R() * n, R() * n, 90, () => { P.forEach((p, k) => { if (!k) return; q.lineWidth = 1.7 * (1 - k / 8); q.beginPath(); q.moveTo(...P[k - 1]); q.lineTo(...p); q.stroke(); }); }); }
+    return c; }
+  function tile(W, i, j) { const c = tile0(W, i, j), q = c.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = W.cave ? .25 : W.arena ? .12 : .5; q.globalCompositeOperation = 'color'; q.fillStyle = W.cave ? '#6a6460' : '#a8987a'; q.fillRect(0, 0, c.width, c.height);
+    if (!W.cave) { q.globalAlpha = .3; q.globalCompositeOperation = 'soft-light'; q.fillStyle = '#e8dcc0'; q.fillRect(0, 0, c.width, c.height); } q.globalAlpha = .9; q.globalCompositeOperation = 'multiply'; q.drawImage(PAPER || (PAPER = paper()), 0, 0, c.width, c.height); q.globalAlpha = 1; q.globalCompositeOperation = 'source-over'; return c; }
+  function tile0(W, i, j) { const X = i * TS, Y = j * TS;
     if (W.sect === 'hangnhac' && W.Z && !W.hdOps) W.hdOps = sectGround(W);
     if (W.hdOps) { const c = mkc(TS * K, TS * K), q = c.getContext('2d'); q.setTransform(K, 0, 0, K, -X * K, -Y * K); q.lineJoin = 'round'; for (const [x0, y0, x1, y1, f, s] of W.hdOps) if (x1 > X && x0 < X + TS && y1 > Y && y0 < Y + TS) { q.save(); BR.on(q, s); f(q); q.restore(); } return c; }
     const m = 8, s = mkc(TS + 2 * m, TS + 2 * m); s.getContext('2d').drawImage(W.cv, m - X, m - Y); const b = MUC.land(s, K); let c = mkc(TS * K, TS * K); c.getContext('2d').drawImage(b, -m * K, -m * K); if (W.rock) c = EARTH.ground(W, c, s, X, Y); else if (!W.cave) soften(W, c, s, X, Y, m); if (W.rock || W.cliffs || W.paint || W.T.pads) EARTH.faces(W, c, X, Y); return c; }

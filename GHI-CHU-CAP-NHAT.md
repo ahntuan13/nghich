@@ -135,6 +135,14 @@ File thiếu hình Huyết Kích, Linh Tiên, Phá Giới Đao (đang vẽ tạm
 - Màn đen (31/12): PR 21 giữ nền đất, nhà, cây sẵn ở cỡ màn hình và vẽ ô đất từng dải qua WebGL; trên máy Ahn (Edge) card đồ họa bị lỗi liên tục, mọi hình thành đen. Đã trả `hd.js`, `ink.js` về như trước PR 21. Đừng giữ thêm nhiều canvas lớn hay đổi cỡ canvas WebGL mỗi khung hình; thử trên Chromium có GPU (swiftshader) và kill tiến trình gpu.
 - Hình vũ khí (`src/items2.js`): `reach()` đo hình vẽ, `fit()` thu cho vừa khung, nên vũ khí mới không cần tự canh cỡ, không bị cắt góc. Bùa chỉ có một lá.
 
+## Nét mực khắc, góc nhìn gần, bảng giấy, 1/1/2027 (theo ảnh và 3 clip của Ahn)
+- `src/etch.js` (`ETCH`): mọi hình đi qua `painted()` của `hd.js` được phủ thêm nét cọ khô, viền mực đậm, lông thú. Hình giữ sẵn nên không tốn mỗi khung hình. `WEP_ART` trong file này vẽ lại 22 vũ khí; vũ khí mới thêm một dòng `[độ dài, hàm vẽ]`. Đổi độ đậm của một hình: thuộc tính `etch` trong `hdp`.
+- Ảnh mẫu có dấu của tác giả 没用的阿生: chỉ học nét, không chép hình.
+- `src/strokes.js`: ánh sáng không có viền đen (`INK` chỉ còn là bóng mờ). Dùng `ball()` đóng dấu thay vì tạo gradient mới cho từng cụm khói. Vòng trận là `circle()`, tia nổ là `burst()`.
+- Góc nhìn: `setView(...)` trong `src/index.html`, số nhỏ hơn là gần hơn. Võ đài nay cũng đi theo nhân vật.
+- Nền đất: `tile()` trong `hd.js` phủ màu giấy; hang và võ đài phủ ít hơn.
+- Giao diện: cả lớp áo nằm trong `<style id="skin">` ở `src/index.html`. Màn hình thấp hơn 640 thì mọi thứ trên mặt thu nhỏ cùng nhau qua biến `--z`.
+
 ## Nhạc nền, 31/12
 - Sáu bài mp3 trong `src/audio/`: `menu` (màn hình chính), `walk` (các bản đồ còn lại), `battle` (đánh nhau), `epic` (đột phá, thiên kiếp), `cave` (hang), `surf` (vùng thôn, bản đồ đầu tiên). `mood()` trong `src/index.html` chọn bài.
 - Thay bài: chép đè file cùng tên, sửa độ dài vòng lặp (giây) trong `LEN` ở `src/audio.js`, ghi nguồn vào `src/license.txt` và `LICENSE.txt`. Repo công khai nên chỉ dùng nhạc CC0 hoặc CC BY.

@@ -211,6 +211,7 @@
     g_dao: [84, dao({ h: 84, w: 4.4, bend: 8, s: 7.6, M: GOLD, g: '#1a1238', gem: '#70f0ff', c: ['#121a4c', '#3450c0', '#a8f4ff'], more: (g, y, B) => { line(g, [[B(.1) + .6, y * .1], [B(.25) - .8, y * .25], [B(.32) + 1.2, y * .32], [B(.5) - .6, y * .5], [1.4, y * .58], [-.4, y * .8]], '#8af4ff', 1); for (const [t, d] of [[.2, -.4], [.42, 1.6], [.66, -.8], [.84, 1.4]]) star(g, B(t) + d, y * t, 1.5, '#fff6c0'); } })],
     g_nhac: [80, g => { pole(g, 22, 79, '#5a3a1c', BRONZE, 3.8); poly(g, [[-17, 7], [-13, 2], [13, 2], [17, 7], [17, 21], [13, 26], [-13, 26], [-17, 21]], lin(g, -16, 2, 14, 26, '#ffe4a0', '#c89438', '#8a5e20', '#4a3010')); for (const d of [-1, 1]) { line(g, [[d * 11, 3], [d * 11, 25]], '#4a3010', 1.4); line(g, [[d * 9.8, 3], [d * 9.8, 25]], '#ffe8b0', .8); } line(g, [[-13, 3], [13, 3]], '#fff4d0', 1.4); poly(g, [[-8, 22], [-3, 11], [-.5, 15], [3, 7], [8, 22]], '#5a3a14'); line(g, [[-8, 22], [-3, 11], [-.5, 15], [3, 7], [8, 22]], '#ffc060', 1.2); oval(g, 0, 28, 4, 2.4, GOLD[1]); swordKnot(g, 72, '#e0a040'); }],
   };
+  window.WEP_ART = WEP; // etch.js draws some of them again
   const C_ = {}, mem = (k, f) => C_[k] || (C_[k] = f()), elem = () => (window.heMain && window.heMain()) || '';
   const oldHeld = window.heldWeapon, oldWep = weapon, oldSmall = window.weaponSmall, oldItem = itemIcon, oldRobe = window.gearRobeIcon, col = k => oldHeld(k).col;
   const ink = c => { if (c.hdp) c.hdp.ink = .26; return c; }; // a finer line of ink round weapons

@@ -76,7 +76,9 @@ const FIG = (() => {
     else if (p === 'cast') Object.assign(P, [{ nf: [-9, 0], ff: [10, -2], nh: [18, -104], fh: [20, -110], lean: 0, by: 1, wind: 4 }, { nf: [-14, 0], ff: [14, -2], nh: [33, -124], fh: [40, -134], lean: -.05, by: 2, wind: 10 }, { nf: [-22, 0], ff: [22, -2], nh: [44, -118], fh: [50, -124], lean: .14, by: 8, wind: 20 }, { nf: [-22, 0], ff: [22, -2], nh: [40, -114], fh: [47, -121], lean: .12, by: 8, wind: 15 }][f]);
     else { P.by = [0, .7, 1.2, .6][f % 4]; P.nh[1] += P.by; }
     return P; }
-  function draw(L, body, p, f, view, q) { g = q; const v = view === 'back' ? 'b' : view === 'front' ? 'f' : 's', S = v === 's', K = v === 'b', sit = p === 'sit', M = L.gear || {}, R = tallRamps(L), J = pose(sit ? 'stand' : p, sit ? f * 2 : f), { ph, wind } = J, long = body === 0, girl = L.g === 'nu' || body === 1;
+  const HEAD = .8, HEAD_DROP = 4.5, SLIM = .93, TALL = 1.09; // a grown man's head, about a seventh of him (Ahn 1/1/2027, sau clip mẫu)
+  function draw(L, body, p, f, view, q) { g = q; g.save(); g.scale(SLIM, TALL); drawn(L, body, p, f, view); g.restore(); }
+  function drawn(L, body, p, f, view) { const v = view === 'back' ? 'b' : view === 'front' ? 'f' : 's', S = v === 's', K = v === 'b', sit = p === 'sit', M = L.gear || {}, R = tallRamps(L), J = pose(sit ? 'stand' : p, sit ? f * 2 : f), { ph, wind } = J, long = body === 0, girl = L.g === 'nu' || body === 1;
     const robe = R[3], trim = Array.isArray(R[4]) ? R[4].slice(1) : R[4], inner = R[5], sash = R[6], low = R[7], hx = v => hexv(v), rp = (...a) => a.map(hx), sk = SKIN[(HD_[tallHeadOf(L)] || {}).s || 0], hem = M.hem ? rp(M.hem, M.hem) : trim, hemC = M.hem || rgb(C(trim, .7)), W = S ? 1 : 1.12;
     const Y = J.by + (sit ? 47 : 0), up = fn => { g.save(); g.translate(0, -88 + Y); g.rotate(S ? J.lean : 0); g.translate(0, 88); fn(); g.restore(); };
     // hands and sleeves; u: which side it hangs on in the front and back views
@@ -107,7 +109,7 @@ const FIG = (() => {
       if (M.bolts) for (const [x, y, u] of [[-38, -124, -1], [36, -112, 1], [-36, -58, -1], [36, -46, 1]]) { const P = [[x, y], [x + u * 6, y + 9], [x + u, y + 13], [x + u * 8, y + 27]]; for (const [w, c] of [[5, M.bolts[0]], [2.2, '#fff']]) { g.strokeStyle = c; g.lineWidth = w; g.lineJoin = 'miter'; g.globalAlpha = w > 3 ? .75 : 1; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.stroke(); } g.globalAlpha = 1; } };
     const cape = () => { if (!M.cape) return; const c = rp(...M.cape.slice(0, 2)), w = S ? wind : 0, s = sin(ph) * 3; cloth(S ? [[-14, top - 2], [6, top - 2], [2, -60 + Y], [-4 - w * .6, -20], [-20 - w * 1.4 + s, -10], [-34 - w * 1.5 + s, -14], [-26 - w * .6, -60 + Y]] : [[-20, top], [0, top - 4], [20, top], [27, -60 + Y], [31 + s, -12], [0 + s, -7], [-31 + s, -12], [-27, -60 + Y]], c, { low: .5, folds: S ? [[[-10, top + 12], [-14 - w * .4, -60], [-20 - w + s, -16]], [[-3, top + 12], [-7 - w * .4, -56], [-10 - w + s, -14]]] : [-14, -5, 5, 14].map(u => [[u * .7, top + 14], [u * 1.1, -60], [u * 1.6 + s, -12]]), lw: 2.1 }); ink(S ? [[-4 - w * .6, -21], [-20 - w * 1.4 + s, -11], [-34 - w * 1.5 + s, -15]] : [[31 + s, -13], [s, -8], [-31 + s, -13]], 4, M.cape[2], .95); };
     const ribbon = () => { if (!M.ribbon) return; const c = rp(...M.ribbon); if (S) { silk(-14, top + 2, 88, 8, c, wind * 1.6 + 8, ph); silk(-8, top + 6, 74, 7, c, wind * 1.3 + 15, ph + 1.4); } else for (const u of [-1, 1]) silk(u * 21, top + 4, 84, 8, c, -u * 8, ph + u); };
-    behind(); if (!K) { up(cape); up(ribbon); if (S || v === 'f') up(() => mane(L, v, ph, wind, S ? 3 : 0, -147)); }
+    behind(); if (!K) { up(cape); up(ribbon); if (S || v === 'f') up(() => mane(L, v, ph, wind, S ? 3 : 0, -143)); }
     // ----- arms: [shoulder, hand] of the near and far arm
     const side = u => { if (S) return u < 0 ? [[-13, -111], J.nh] : [[11, -112], J.fh]; const a = p === 'walk' ? cos(ph) * u : 0; return [[u * 18, -111], [u * (27 - Math.abs(a) * 4), -71 - Math.max(0, a) * 11]]; }; if (sit) { J.nh = [9, -84]; J.fh = [17, -86]; }
     const farArm = () => up(() => { if (S) arm(...side(1), 1); });
@@ -152,7 +154,7 @@ const FIG = (() => {
       g.restore(); };
     if (S || !K) up(tool);
     // ----- near arm (both of them from the front and the back)
-    up(() => { for (const u of S ? [-1] : [-1, 1]) arm(...side(u)); shoulders(); if (K) mane(L, v, ph, wind, 0, -147); g.save(); g.translate(S ? 4 : 0, -147); g.rotate(S ? -J.lean * .7 : 0); head(L, v, ph, wind); g.restore(); });
+    up(() => { for (const u of S ? [-1] : [-1, 1]) arm(...side(u)); shoulders(); if (K) mane(L, v, ph, wind, 0, -143); g.save(); g.translate(S ? 3.4 : 0, -147 + HEAD_DROP); g.scale(HEAD / SLIM, HEAD / TALL); g.rotate(S ? -J.lean * .7 : 0); head(L, v, ph, wind); g.restore(); });
     function star(c, A) { for (const [x, y] of A) { g.strokeStyle = c; g.lineWidth = 1.5; g.globalAlpha = .95; g.beginPath(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 4, r = i % 2 ? 2.8 : 4.8; g.moveTo(x - cos(a) * r, y - sin(a) * r); g.lineTo(x + cos(a) * r, y + sin(a) * r); } g.stroke(); g.globalAlpha = 1; } }
     function shoulders() { const n = M.big ? 4 : 3, E = S ? [[-14, -1, 1]] : [[-20, -1, 1], [20, 1, 1]];
       if (M.plate) { const c = rp(...M.plate); for (const [x, u, z] of E) { for (let k = n - 1; k >= 0; k--) { const y = top - 1 + k * 6.4, w = (M.big ? 15 : 13) - k * .6, o = u * k * 1.7; cloth([[x + o - w * .7, y], [x + o, y - 5], [x + o + w * .7, y], [x + o + w * .8, y + 6], [x + o, y + 9], [x + o - w * .8, y + 6]], c, { lw: 1.7, low: .35 }); ink([[x + o - w * .7, y + 5.4], [x + o, y + 8], [x + o + w * .7, y + 5.4]], 1.8, rgb(C(c, 1)), .9); }
