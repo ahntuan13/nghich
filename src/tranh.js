@@ -3,17 +3,17 @@
 // take its code out of the list; for all of them, take this script out of index.html. Only with ink.js on, like brute.js.
 'use strict';
 {
-  // code: how tall the painting stands, in the sprite pixels of xbeasts.js. The first sixteen were set by eye; the rest are
-  // sized to cover about as much ground as the drawing they replace (times the same factor), small man-shaped foes larger
+  // code: how tall the painting stands, in the sprite pixels of xbeasts.js (a person is about 75). Sized against the drawing each
+  // one replaces, then all brought down to 55%: at full size a wolf stood half again as tall as the player (1/1/2027)
   const TALL = {
-    baho: 141, baohao: 161, bat: 96, bear: 169, blood: 136, boar: 117, bull: 204, c2_hoa: 140,
-    c2_ta: 140, ct_mat: 148, ct_t: 171, ct_v: 244, daxoa: 144, frost: 136, grey: 136, hacacau: 148,
-    hb_boss: 288, hb_khoi: 226, hb_lang: 250, hb_soi: 146, hc_t: 214, hc_v: 224, hinhthien: 122, ho: 144,
-    hoathu: 311, hovuong: 140, hoyeu: 136, khoiloi: 140, kiemlinh_v: 271, laohuyet: 155, laokiem: 155, loidieu: 115,
-    lt_t: 185, lt_v: 204, nganmao: 140, nh_hoa_v: 242, nh_kim_v: 176, nh_moc_v: 179, nh_tho: 111, nh_tho_v: 223,
-    nh_thuy_v: 230, scorpion: 117, snake: 126, songduc: 172, spider: 112, sq_giao: 200, sq_t: 212, sq_v: 288,
-    tamdien: 140, tamkhuyen: 171, thigiao: 320, thuonggiao: 320, toad_v: 162, tuonglieu: 212, tv_hung: 159, tv_t: 214,
-    tv_v: 291, um_boss: 276, uminh: 217, vm_hoa_v: 265, vm_kim_v: 274, vm_moc_v: 222, vm_tho_v: 238, vm_thuy_v: 192 };
+    baho: 78, baohao: 89, bat: 60, bear: 93, blood: 75, boar: 64, bull: 112, c2_hoa: 86,
+    c2_ta: 86, ct_mat: 81, ct_t: 94, ct_v: 134, daxoa: 79, frost: 75, grey: 75, hacacau: 81,
+    hb_boss: 158, hb_khoi: 124, hb_lang: 138, hb_soi: 80, hc_t: 118, hc_v: 123, hinhthien: 67, ho: 79,
+    hoathu: 171, hovuong: 77, hoyeu: 75, khoiloi: 77, kiemlinh_v: 149, laohuyet: 85, laokiem: 85, loidieu: 63,
+    lt_t: 102, lt_v: 112, nganmao: 77, nh_hoa_v: 133, nh_kim_v: 97, nh_moc_v: 98, nh_tho: 61, nh_tho_v: 123,
+    nh_thuy_v: 127, scorpion: 64, snake: 69, songduc: 95, spider: 62, sq_giao: 110, sq_t: 117, sq_v: 158,
+    tamdien: 77, tamkhuyen: 94, thigiao: 176, thuonggiao: 176, toad_v: 89, tuonglieu: 117, tv_hung: 87, tv_t: 118,
+    tv_v: 160, um_boss: 152, uminh: 119, vm_hoa_v: 146, vm_kim_v: 151, vm_moc_v: 122, vm_tho_v: 131, vm_thuy_v: 106 };
   const CODES = Object.keys(TALL);
   const art = {}, made = {};
   let wired = false;

@@ -498,7 +498,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 <script src="brute.js"></script><script src="yao.js"></script><script src="things.js"></script><script src="earth.js"></script>
 <script src="etch.js"></script>
 <script src="arms.js"></script>
-<script src="hd.js"></script><script src="iso.js"></script><script src="tranh.js"></script>
+<script src="hd.js"></script><script src="iso.js"></script><script src="tranh.js"></script><script src="tranhdong.js"></script>
 <script src="icons.js"></script><script src="face.js"></script><script src="film.js"></script>
 <script type="module">
 import * as X from './pxfx.js';
@@ -3396,8 +3396,10 @@ function renderView() {
     const px = w.x - cx, py = w.y - cy, ph = w.t * (mv ? 9 : 2.4) + (w.hx || 0), bob = xb && mv && !fly ? -Math.abs(Math.sin(ph)) * 2.5 : 0;
     const wind = w.sk && w.sk.ph === 'wind' ? 1 : 0, hitting = !wind && (w.sk || w.cd > 1.02) ? 1 : 0; // it crouches back before a leap and stretches out into it, whatever its frames
     const tone = s => w.hit > 0 ? tinted(s, '#ffffff', 1) : w.ice > 0 ? tinted(s, '#8ad8ff') : w.burn > 0 ? tinted(s, '#ff6a2a') : s;
-    if (full) { const own = full[2] > 6, still = w.ice > 0 ? 0 : 1, k = own ? .4 : 1, c = tone(s); c.foot = s.foot;
-      tallQ(g, c, Math.round(px + w.kx), Math.round(py + 2 - fly - (w.jz || 0) + bob * still), w.f, VW, VH, null, { rot: mv ? (.04 + Math.sin(ph) * .025) * still : (wind * -.13 + hitting * .1) * k, kx: 1 - wind * .08 * k + hitting * .09 * k + (mv || wind || hitting ? 0 : -Math.sin(ph) * .012 * still), ky: 1 - wind * .1 * k - hitting * .04 * k + (mv ? Math.sin(ph * 2) * .025 : wind || hitting ? 0 : Math.sin(ph) * .03) * still, al: 1 });
+    if (full) { const own = full[2] > 6 || !!s.art, still = w.ice > 0 ? 0 : 1, k = own ? .4 : 1, c = tone(s); c.foot = s.foot;
+      // a painting moves by its parts (tranhdong.js)
+      const rig = s.art && still ? TRANH_DONG(w, mv, w.aggro && Math.hypot(hero.x - w.x, hero.y - w.y) < 24, w.he && NH[w.he] ? NH[w.he][1] : '', s0.art) : null;
+      tallQ(g, c, Math.round(px + w.kx), Math.round(py + 2 - fly - (w.jz || 0) + bob * still), w.f, VW, VH, null, { rot: mv ? (.04 + Math.sin(ph) * .025) * still : (wind * -.13 + hitting * .1) * k, kx: 1 - wind * .08 * k + hitting * .09 * k + (mv || wind || hitting ? 0 : -Math.sin(ph) * .012 * still), ky: 1 - wind * .1 * k - hitting * .04 * k + (mv ? Math.sin(ph * 2) * .025 : wind || hitting ? 0 : Math.sin(ph) * .03) * still, al: 1, rig });
       if (still) BRUTE.gaze(MUC.on ? fxg : g, s, px + w.kx, py + 2 - fly - (w.jz || 0) + bob, w.f, w.t + (w.hx || 0), hitting);
       if (w.he && NH[w.he]) PL.qi(MUC.on ? fxg : g, px, py - fly, NH[w.he][1], T + (w.hx || 0), w.boss ? 14 : 5, w.boss ? 60 * sc : 34, .8); return; }
     if (xb) { g.save(); g.translate(px, py); g.rotate((w.f || 1) * (mv ? .05 + Math.sin(ph) * .03 : wind * -.13 + hitting * .1)); g.scale(mv ? 1 : 1 - Math.sin(ph) * .015 - wind * .08 + hitting * .09, mv ? 1 + Math.sin(ph * 2) * .03 : 1 + Math.sin(ph) * .035); g.translate(-px, -py); }
