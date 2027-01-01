@@ -2441,6 +2441,7 @@ function hud() {
   $('rl').textContent = rname(S.r, S.s) + (S.sect ? ' · ' + SECTS[S.sect].n : '') + (member() ? ' · ' + rankOf()[1] : ''); $('stoneT').innerHTML = moneyHTML(); $('bacT').innerHTML = bacHTML(S.bac); $('nm').textContent = S.name;
   $('congT').textContent = '';
   $('medB').setAttribute('aria-pressed', !!hero.med);
+  { const mb = $('miniBox'), t = Math.max(222, mb.offsetTop + mb.offsetHeight + 14) + 'px', ac = $('acts'); if (ac.style.top !== t) ac.style.top = t; } // the buttons go under the words by the small map, however many lines they take (Ahn: bị che)
 }
 function playFx(p, cx, cy, night) {
   if (hero.med) {
@@ -3331,12 +3332,12 @@ function render() {
   if (!ISO.of(W) || pxOn()) return renderView(); const W0 = W, O = [...Cloud.others.values()], eased = O.map(o => [o.x, o.y]);
   ahead = { act: nearAct(), to: qTarget() }; if (ahead.act) { const a = ahead.act, [x, y] = ISO.lift(W, a.x, a.y, 60); ahead.act = { ...a, x, y }; } if (ahead.to) ahead.to = ISO.to(W, ahead.to[0], ahead.to[1]);
   for (const o of O) { const d = o.d, far = Math.hypot(d.x - o.x, d.y - o.y); if (d !== o.seen0) { o.seen0 = d; o.sp0 = Math.max(30, far / .38); } const e = far > .5 ? Math.min(1, o.sp0 * (T - (o.t ?? T)) / far) : 1; o.x += (d.x - o.x) * e; o.y += (d.y - o.y) * e; o.far = far; }
-  try { ISO.frame(W, { hero, trail: hero.trail, feet: [[hero], W.npc, W.mon, W.amb, W === surf ? HERBS : W.T.herbs, ...(W === surf ? [FIELDS, BIRDS] : []), O], lift: [...SHEETS, ...floats, ...nums], live, spit: ESHOTS, shots }, V => { W = V; renderView(); }); } finally { W = W0; }
+  try { ISO.frame(W, { hero, trail: hero.trail, feet: [[hero], W.npc, W.mon, W.amb, W === surf ? HERBS : W.T.herbs, ...(W === surf ? [FIELDS, BIRDS] : []), W.T.vats, W.T.trees, O], lift: [...SHEETS, ...floats, ...nums], live, spit: ESHOTS, shots }, V => { W = V; renderView(); }); } finally { W = W0; }
   for (const f of later.splice(0)) f();
 }
 function renderView() {
   TQ.length = 0; pixiShow(pxOn());
-  setView(W.arena ? 1.06 : W.village ? .84 : .76); // close to the hero, as in Ahn's clips (1/1/2027)
+  setView(W.arena ? 1.06 : W.iso ? 1.02 : W.village ? .84 : .76); // the slanting view sits farther back: people about an eighth of the screen, as in Võ Lâm (Ahn 1/1/2027) // close to the hero, as in Ahn's clips (1/1/2027)
   const hd = MUC.on, HK = Math.min(sndSet.lite ? 1.5 : 2, Math.max(1, Math.min(2240, cv.clientWidth * (devicePixelRatio || 1)) / VW)); // never past 2240 across: a 4K screen would fill four times as much each frame // how much finer than the scene it is drawn (hd.js)
   g = hd ? HD.begin(VW, VH, HK) : sceneG; { const w = Math.round(VW * (hd ? HK : 1)), h = Math.round(VH * (hd ? HK : 1)); if (fxCv.width !== w) { fxCv.width = w; fxCv.height = h; } fxg.setTransform(w / VW, 0, 0, h / VH, 0, 0); fxg.clearRect(0, 0, VW, VH); }
   let [tint, night] = W.pvp ? [[1, 1, 1], 0] : sky(hour); /* the duelling stone hangs in a night of its own, already painted */ const sh = shake > 0 ? 3 : 0, cx = Math.round(cam.x + (Math.random() - .5) * sh * 2), cy = Math.round(cam.y + (Math.random() - .5) * sh * 2);
@@ -3348,7 +3349,7 @@ function renderView() {
       const sw = Math.sin(T * 1.7 + l.ph) * .15, x = Math.round(ax + nx * w * (l.off + sw) - cx), y = Math.round(ay + ny * w * (l.off + sw) - cy); if (x < -4 || y < -4 || x > VW + 4 || y > VH + 4) continue;
       if ((W.T.bridgesAt || V2_BRIDGES).some(([bx, by, o, len]) => Math.abs(x + cx - bx) < (o === 'v' ? 24 : len / 2) && Math.abs(y + cy - by) < (o === 'v' ? len / 2 : 24))) continue;
       const turn = Math.sin(T * 2 + l.ph) > 0; g.fillStyle = LC[l.kind]; g.fillRect(x, y, turn ? 3 : 2, turn ? 2 : 3); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(x, y, 1, 1); } } // leaves and petals drifting down the stream
-  if (W.field && FIELD[W.field] && FIELD[W.field].city) drawBoats(g, cx, cy, VW, VH); // sampans on the moat
+  if (W.field && FIELD[W.field] && FIELD[W.field].city && !W.iso) /* shortcut: no boats on the slanting moat yet, their path is a line on the plan */ drawBoats(g, cx, cy, VW, VH); // sampans on the moat
   if (vil() && W.T.letter && S) { const q = Q(); if (q && q.id === 'bia' && S.qtake && !S.items.thutv) { const x = Math.round(W.T.letter[0] - cx), y = Math.round(W.T.letter[1] - cy), gl = .5 + .5 * Math.sin(T * 4); // the letter in the grass by the pool, catching the light
     g.fillStyle = `rgba(255,240,180,${.25 + gl * .3})`; g.beginPath(); g.ellipse(x, y, 12, 5, 0, 0, 7); g.fill(); g.fillStyle = '#efe2c0'; g.fillRect(x - 6, y - 5, 12, 8); g.fillStyle = '#c8b48a'; g.fillRect(x - 6, y - 5, 12, 1); g.fillRect(x - 6, y + 2, 12, 1);
     g.fillStyle = '#b81e14'; g.fillRect(x - 1, y - 5, 2, 8); g.fillRect(x - 6, y - 2, 12, 1); g.fillStyle = `rgba(255,255,255,${gl})`; g.fillRect(x + 3, y - 4, 1, 1); } }
@@ -3359,7 +3360,7 @@ function renderView() {
   const behind = (x, y, s) => PPL.some(o => o.y < y - 2 && o.y > y - s.height + 14 && Math.abs(o.x - x) < s.width * .42); /* a tree goes see-through over anyone behind it (Ahn: cây không che người) */
   for (let j = (cy >> 8) - 1; j <= ((cy + VH) >> 8) + 1; j++) for (let i = (cx >> 8) - 1; i <= ((cx + VW) >> 8) + 1; i++) {
     const L = W.bins.get(i + ',' + j); if (!L) continue;
-    for (const [s, x, y] of L) { if (x + s.width / 2 < cx || x - s.width / 2 > cx + VW || y < cy || y - s.height > cy + VH) continue; const fade = s.tree && behind(x, y, s); D.push([s.height < 34 && !s.tree ? y - 1e6 : y, s.wave ? () => waveDraw(s, Math.round(x - s.width / 2 - cx), Math.round(y - s.height - cy), x) : () => { if (fade) g.globalAlpha = .42; const X = Math.round(x - s.width / 2 - cx), Y = Math.round(y - s.height - cy); g.drawImage(s, X, Y); g.globalAlpha = 1; }]); }
+    for (const p of L) { const [s, x, y] = p; if (x + s.width / 2 < cx || x - s.width / 2 > cx + VW || y < cy || y - s.height > cy + VH) continue; const fade = s.tree && behind(x, y, s); D.push([s.height < 34 && !s.tree ? y - 1e6 : W.iso && s.width > 40 ? ISO.key(W, p) : y, s.wave ? () => waveDraw(s, Math.round(x - s.width / 2 - cx), Math.round(y - s.height - cy), x) : () => { if (fade) g.globalAlpha = .42; const X = Math.round(x - s.width / 2 - cx), Y = Math.round(y - s.height - cy); g.drawImage(s, X, Y); g.globalAlpha = 1; }]); }
   }
   if (W.iso) ISO.props(D, W, g, cx, cy, VW, VH);
   const shadow = (x, y, w) => { for (const [k, a] of [[1.5, .16], [1, .26]]) { g.fillStyle = `rgba(8,12,24,${a})`; g.beginPath(); g.ellipse(Math.round(x - cx) + 2, Math.round(y - cy), w * k, w * k * .34, 0, 0, 7); g.fill(); } }; // dark at the feet, fading out
@@ -3422,7 +3423,7 @@ function renderView() {
   for (const [uid, o] of Cloud.others) { // other players online on this map, eased toward where they last said they were
     const d = o.d, w = 'pl_' + uid; if (d !== o.seen) { o.seen = d; const lk = JSON.stringify([d.l, d.sk, d.rk]); if (lk !== o.lk) { o.lk = lk; try { LOOK[w] = lookOf(d.l, d.sk, d.rk); o.bad = 0; } catch (e) { o.bad = 1; } for (const k in pc) if (k.startsWith(w)) delete pc[k]; }
       o.he = NH_K.includes(d.he) ? d.he : null; o.wep = CX_WEP.some(r => r[0] === d.w) ? d.w : null; o.sp = Math.max(30, Math.hypot(d.x - o.x, d.y - o.y) / .38); } // a little slower than the 0.33 s between two messages, so they walk without stopping
-    const dx = W.iso ? 0 : d.x - o.x, dy = W.iso ? 0 : d.y - o.y /* iso: already eased, on the plan */, far = W.iso ? o.far : Math.hypot(dx, dy), e = far > .5 ? Math.min(1, o.sp * (T - (o.t ?? T)) / far) : 1; o.t = T; o.mv = far > 1 || d.p === 'walk'; o.x += dx * e; o.y += dy * e;
+    const dx = W.iso ? 1.02 : d.x - o.x, dy = W.iso ? 0 : d.y - o.y /* iso: already eased, on the plan */, far = W.iso ? o.far : Math.hypot(dx, dy), e = far > .5 ? Math.min(1, o.sp * (T - (o.t ?? T)) / far) : 1; o.t = T; o.mv = far > 1 || d.p === 'walk'; o.x += dx * e; o.y += dy * e;
     if (d.a !== o.a) { if (o.a !== undefined && inView(o.x, o.y)) W.iso ? later.push(() => seenStrike(o, d.at)) : seenStrike(o, d.at); o.a = d.a; }
     { const n = Array.isArray(d.c) ? d.c[0] : 0; if (n !== o.c) { if (o.c !== undefined && n) W.iso ? later.push(() => seenCast(o, d.c)) : seenCast(o, d.c); o.c = n; } }
     if (d.m && typeof d.m.t === 'string' && d.m.i !== o.mi) { const first = o.mi === undefined; o.mi = d.m.i; if (!first || Date.now() - (+d.m.mt || 0) < 15000) { const t = d.m.t.slice(0, 80); o.bub = { t, T: T + 6 }; say(String(d.n || 'Đạo hữu').slice(0, 16), t); } }

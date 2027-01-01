@@ -223,3 +223,10 @@ Theo 7 ảnh mẫu và các gói itch.io Ahn gửi. Chỉ học nét: các gói 
 - Nhà (`hut`, `hall`, `tower`, `pavilion`) được vẽ lại hai mặt tường và mái chéo (`KIND` trong iso.js); hàng rào, quầy hàng nghiêng theo hướng của chúng; ruộng, vườn nằm trên đất. Nhà cắt thành dải đứng 20 px để người đứng ở góc nhà che đúng. Nhà che nhân vật thì mờ đi.
 - Đang chéo: thôn và các bãi quái thường. Còn thẳng như cũ: các phái, thành, hang, võ đài, đất đá chương II (`ISO.of`). Thêm `?goc=thang` vào link để xem góc cũ.
 - Chưa làm: cửa sổ sáng ban đêm còn là ô vuông, cầu trong thôn nằm phẳng, bản đồ khu vực (M) vẽ theo góc chéo.
+
+### Cập nhật: góc chéo cho cả game (1/1/2027, lần 2)
+- Mọi map đều chéo (thôn, bãi quái, phái, thành, hang, võ đài, chương II), chỉ trừ đá tỷ thí pvp. `ISO.of(W)` quyết định.
+- Camera xa hơn (zoom 1.02 ở map chéo) cho người nhỏ như Võ Lâm. Không xoay, không phóng to.
+- Lò rèn vẽ lại thành lán chéo (`KIND.smithy` trong iso.js). Nút Thiền/Tự động/Menu (`#acts`) tự xuống dưới bản đồ nhỏ trong `hud()`.
+- Cây rộng chồng lên nhà: `ISO.key` xếp cả cây trước hoặc sau cả nhà theo chỗ gốc cây đứng, để các dải 20 px của nhà không cắt đôi tán cây.
+- Chưa làm: thuyền trên hào thành, đèn cửa sổ ban đêm còn ô vuông, cầu trong thôn còn phẳng, võ đài giờ lớn hơn một màn hình.

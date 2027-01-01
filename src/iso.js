@@ -7,8 +7,7 @@ const ISO = (() => {
   const I = { on: !/[?&]goc=thang\b/.test(location.search), cur: null }, views = new WeakMap(), B = BR, mkc = (w, h) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; };
   const P = (x, y, H) => [x - y + H, (x + y) / 2], Q = (X, Y, H) => [Y + (X - H) / 2, Y - (X - H) / 2];
   // is this place seen on the slant? The sects, the town, the arenas and the caves keep the old view until their halls are drawn for it
-  I.of = W => !!(I.on && MUC.on && W && !W.iso && !W.cave && !W.arena && !W.pvp && !W.sect && !W.hdOps && !W.rock && !(W.field && (FIELD_OF(W.field).city || FIELD_OF(W.field).sect)));
-  const FIELD_OF = id => I.field && I.field[id] || {};
+  I.of = W => !!(I.on && MUC.on && W && !W.iso && !W.pvp); // everywhere but the duelling stone, a picture painted whole for its own view
   I.to = (W, x, y) => I.of(W) ? P(x, y, W.h) : [x, y];
   I.back = (W, X, Y) => I.of(W) ? Q(X, Y, W.h) : [X, Y];
   I.turn = (W, a) => { const [x, y] = I.dir(W, Math.cos(a), Math.sin(a)); return Math.atan2(y, x); };
@@ -22,7 +21,7 @@ const ISO = (() => {
   const shadeSide = (d, y0, y1) => { B.g.fillStyle = 'rgba(38,30,40,.26)'; B.g.fillRect(-d / 2, y1, d, y0 - y1); };
   const poly = (L, f, lw = 1.6) => { B.wash(L, f); B.ink([...L, L[0]], lw, B.INK, .9, 1); };
   // a roof over the plan a x d (its middle at v = m), its eaves at h0, drawing in to at x dt at h1, with lifted corners
-  function roof(m, a, d, at, dt, h0, h1, col = ['#4f6f78', '#2f4850', '#33434a'], thatch) {
+  function roof(m, a, d, at, dt, h0, h1, col, thatch) { col = col || (thatch ? ['#d8b46a', '#a98238', '#a98238'] : ['#4f6f78', '#2f4850', '#33434a']);
     const A = a / 2, D = d / 2, At = at / 2, Dt = dt / 2, lift = thatch ? 2 : Math.min(16, a * .045), up = (t, s) => h0 + (h1 - h0) * Math.pow(s, thatch ? 1.1 : 1.35) + lift * Math.pow(Math.abs(t), 6) * (1 - s) * (1 - s), G = B.g;
     const F = (t, s) => R3(t * lerp(A, At, s), m - lerp(D, Dt, s), up(t, s)), S = (t, s) => R3(lerp(A, At, s), m + t * lerp(D, Dt, s), up(t, s)), Z = (t, s) => R3(-lerp(A, At, s), m + t * lerp(D, Dt, s), up(t, s)), K = (t, s) => R3(t * lerp(A, At, s), m + lerp(D, Dt, s), up(t, s));
     const run = (f, n = 14) => Array.from({ length: n + 1 }, (_, i) => f(i / n)), face = X => [...run(k => X(k * 2 - 1, 0)), ...run(k => X(1, k)), ...run(k => X(1 - 2 * k, 1), 4), ...run(k => X(-1, 1 - k))], yr = L => [Math.min(...L.map(p => p[1])), Math.max(...L.map(p => p[1]))];
@@ -49,13 +48,25 @@ const ISO = (() => {
       else for (let k = 0; k < n; k++) { const i = k * W * .05, bh = h * (n > 2 ? (k ? .13 : .2) : k ? .15 : .27), last = k === n - 1, A = a - 2 * i, D = d - 2 * i; y = storey(a, d, i, y, bh, k ? o : oo); const up = last ? Math.max(h * .28, D * .42) : h * .1; roof(d / 2, A * 1.28, D * 1.42, last ? A * .62 : A - W * .08, last ? 0 : D - W * .08, y - 5, y + up, o.roof); if (!last) y += up - 3; } } },
     tower: { size: (W, H) => [W * .56, W * .56, H], f(W, H, n, o = {}) { const [a, d] = this.size(W, H), b = H * .05, unit = (H * .92 - b) / n; plinth(a, d, b); let y = b; for (let k = 0; k < n; k++) { const i = k * W * .022, last = k === n - 1, A = a - 2 * i, D = d - 2 * i, bh = unit * .58; y = storey(a, d, i, y, bh, { ...o, bays: 3, door: k ? null : '#7a3b2e' }); const up = unit * (last ? .8 : .36); roof(d / 2, A * 1.36, D * 1.36, last ? 2 : A - W * .04, last ? 2 : D - W * .04, y - 4, y + up, o.roof); y += up - 2; } const [x, t] = R3(0, d / 2, y); B.ink([[x, t + 4], [x, t - H * .06]], 3, '#8a6a34'); B.g.fillStyle = '#d9b25a'; B.g.beginPath(); B.g.arc(x, t - H * .03, 3.4, 0, 7); B.g.fill(); } },
     pavilion: { size: (W, H) => [W * .6, W * .6, H], f(W, H, o = {}) { const [a, d] = this.size(W, H), b = H * .09, bh = H * .42, post = (u, v) => { const [x, y] = R3(u, v, b); B.box(x - 3, y - bh, 6, bh, '#9a4a38', 1.2); }; plinth(a, d, b); const A = a / 2 - 6; post(-A, d - 6); post(-A, 6); post(A, d - 6); post(A, 6); roof(d / 2, a * 1.35, d * 1.35, 3, 3, b + bh - 4, b + bh + Math.max(H * .36, d * .4), o.roof); } },
+    // the smith's open shed: a back wall and a left one of dark boards, the forge glowing in the corner, the anvil out front, a thatch roof on four posts
+    smithy: { size: (W, H) => [W * .78, W * .5, H * .82], f(W, H) { const [a, d, h] = this.size(W, H), A = a / 2, bh = h * .5, wall = (P, c) => { poly(P, c); };
+      poly([R3(-A - 4, -4), R3(A + 4, -4), R3(A + 4, d + 4), R3(-A - 4, d + 4)], '#8d7a62', 1);
+      wall([R3(-A, d), R3(A, d), R3(A, d, bh), R3(-A, d, bh)], '#3a2a22'); for (let k = 1; k < 6; k++) B.ink([R3(-A, d, bh * k / 6), R3(A, d, bh * k / 6)], 1, '#1e1410', .7);
+      wall([R3(-A, 0), R3(-A, d), R3(-A, d, bh), R3(-A, 0, bh)], '#4a362a'); for (let k = 1; k < 6; k++) B.ink([R3(-A, 0, bh * k / 6), R3(-A, d, bh * k / 6)], 1, '#1e1410', .7);
+      const fx = -A + a * .2, fv = d * .62, fw = a * .17, fh = bh * .62, top = [R3(fx - fw, fv - fw * .6, fh), R3(fx + fw, fv - fw * .6, fh), R3(fx + fw, fv + fw * .6, fh), R3(fx - fw, fv + fw * .6, fh)];
+      poly([R3(fx - fw, fv - fw * .6), R3(fx + fw, fv - fw * .6), R3(fx + fw, fv - fw * .6, fh), R3(fx - fw, fv - fw * .6, fh)], '#8a8a80'); poly([R3(fx + fw, fv - fw * .6), R3(fx + fw, fv + fw * .6), R3(fx + fw, fv + fw * .6, fh), R3(fx + fw, fv - fw * .6, fh)], '#6a6a62'); poly(top, '#9a9a90');
+      { const [x, y] = R3(fx, fv - fw * .6, fh * .45); B.g.fillStyle = '#ff7a2a'; B.g.beginPath(); B.g.ellipse(x - fw * .2, y, fw * .55, fh * .22, 0, 0, 7); B.g.fill(); B.g.fillStyle = '#ffd070'; B.g.beginPath(); B.g.ellipse(x - fw * .2, y + 2, fw * .3, fh * .12, 0, 0, 7); B.g.fill(); }
+      { const [x, y] = R3(a * .12, d * .3, 0); B.box(x - 12, y - 16, 24, 7, '#2e2e32', 1.2); B.box(x - 6, y - 9, 12, 9, '#3a3a3e', 1.2); }
+      for (let k = 0; k < 3; k++) { const [x, y] = R3(A * .3 + k * 9, d, bh * .8); B.ink([[x, y], [x, y + bh * .4]], 3, k % 2 ? '#c8d0d4' : '#9aa4aa'); }
+      for (const [u, v] of [[-A, 0], [A, 0], [A, d]]) { const [x, y] = R3(u, v); B.box(x - 3, y - bh - 4, 6, bh + 4, '#6a4a2a', 1.2); }
+      roof(d / 2, a * 1.25, d * 1.45, a * .6, 0, bh - 4, bh + h * .45, null, 1); } },
   };
   // which painter a small picture would call, found by letting it call them without drawing
   const found = new WeakMap();
-  function kindOf(c) { if (found.has(c)) return found.get(c); let r = null; const o = c.hdp; if (o && o.f && !o.tree) { const was = {}; for (const k in KIND) { was[k] = B[k]; B[k] = (...a) => { if (!r) r = [k, a]; }; } const t = mkc(8, 8); try { B.on(t.getContext('2d'), 1); if (!o.kind) o.f(c.width * 2, c.height * 2, t.getContext('2d')); } catch (e) { /* not a building */ } for (const k in KIND) B[k] = was[k]; if (!r && o.kind) r = [o.kind, []]; } found.set(c, r); return r; }
+  function kindOf(c) { if (found.has(c)) return found.get(c); let r = null; const o = c.hdp; if (o && o.f && !o.tree) { const was = {}; for (const k of [...Object.keys(KIND), 'gate']) { was[k] = B[k]; B[k] = (...a) => { if (!r) r = [k, a]; }; } const t = mkc(8, 8); try { B.on(t.getContext('2d'), 1); if (!o.kind) o.f(c.width * 2, c.height * 2, t.getContext('2d')); } catch (e) { /* not a building */ } for (const k in was) B[k] = was[k]; if (!r && o.kind) r = [o.kind, []]; } found.set(c, r); return r; }
 
   // things that are a length of something: what lies along the front runs down to the right, what runs back runs up to the right; the flat ones lie on the ground
-  const ALONG = new Set(['paling', 'bamboofence', 'stonerow', 'rail', 'citywall', 'stall', 'smithy', 'vgate', 'gate', 'fieldgate', 'byre', 'board', 'bench', 'logs', 'strawgate', 'rack', 'coop']), BACK = new Set(['fencev']), FLAT = new Set(['plot', 'mud']);
+  const ALONG = new Set(['paling', 'bamboofence', 'stonerow', 'rail', 'citywall', 'stall', 'smithy', 'vgate', 'gate', 'fieldgate', 'byre', 'board', 'bench', 'logs', 'strawgate', 'rack', 'coop', 'line', 'cart']), BACK = new Set(['fencev']), FLAT = new Set(['plot', 'mud', 'pond', 'herbbed', 'petals']);
   const made = new Map();
   // the slanting picture of a small one: { c: canvas for hd.js, ax, ay: where its foot is in it, edge(x): how far below the foot its near side touches the ground at x, a, d }
   function prop(c) { let m = made.get(c); if (m !== undefined) return m; m = null; const r = kindOf(c), w = c.width, h = c.height;
@@ -75,8 +86,10 @@ const ISO = (() => {
     g.drawImage(src, 0, 0); V.cv = cv;
     const bw = w >> 2, bh = h >> 2, WB = W.w >> 2, blk = new Uint8Array(bw * bh); for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { const [a, b] = Q(x * 4 + 2, y * 4 + 2, H); blk[y * bw + x] = a < 0 || b < 0 || a >= W.w || b >= H ? 1 : W.block[(b >> 2) * WB + (a >> 2)]; } V.block = blk; V.w = bw * 4; V.h = bh * 4;
     // the covers that say where the cliffs are, turned the same way (past the edge they go on as they ended)
-    const cover = G => { const o = mkc(bw, bh), q = o.getContext('2d'), im = q.createImageData(bw, bh), N = new Float32Array(bw * bh); for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { const [a, b] = Q(x * 4 + 2, y * 4 + 2, H), i = Math.max(0, Math.min(G.W - 1, a >> 2)), j = Math.max(0, Math.min(G.H - 1, b >> 2)), v = G.V[j * G.W + i]; N[y * bw + x] = v; im.data[(y * bw + x) * 4 + 3] = v * 255; } q.putImageData(im, 0, 0); return { V: N, W: bw, H: bh, c: o }; };
-    if (W.cliffs) V.cliffs = W.cliffs.filter(c => c && c.G).map(c => ({ ...c, G: cover(c.G), off: null }));
+    const cover = G => { if (!G) return G; const o = mkc(bw, bh), q = o.getContext('2d'), im = q.createImageData(bw, bh), N = new Float32Array(bw * bh); for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { const [a, b] = Q(x * 4 + 2, y * 4 + 2, H), i = Math.max(0, Math.min(G.W - 1, a >> 2)), j = Math.max(0, Math.min(G.H - 1, b >> 2)), v = G.V[j * G.W + i]; N[y * bw + x] = v; im.data[(y * bw + x) * 4 + 3] = v * 255; } q.putImageData(im, 0, 0); return { V: N, W: bw, H: bh, c: o }; };
+    const off = f => f && ((X, Y) => f(...Q(X, Y, H))), ring = ([x, y, rx, ry]) => [...p(x, y), (rx + ry) * .72, (rx + ry) * .36];
+    if (W.cliffs) V.cliffs = W.cliffs.filter(c => c && c.G).map(c => ({ ...c, G: cover(c.G), off: off(c.off) }));
+    if (W.rock) V.rock = { ...W.rock, G: cover(W.rock.G), L: cover(W.rock.L), R: cover(W.rock.R), off: off(W.rock.off), keep: W.rock.keep && W.rock.keep.map(ring) };
     // painted on the ground: round stones only move, whatever lies flat is laid on the slant
     if (W.paint) V.paint = W.paint.map(([x0, y0, x1, y1, f]) => { const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, [X, Y] = p(cx, cy), a = (x1 - x0) / 2, b = (y1 - y0) / 2; return a < 12 && b < 12 ? [X - a, Y - b, X + a, Y + b, q => { q.translate(X - cx, Y - cy); f(q); }] : [X - a - b, Y - (a + b) / 2, X + a + b, Y + (a + b) / 2, q => { q.transform(1, .5, -1, .5, H, 0); f(q); }]; });
     // everything standing: buildings and fences get their slanting picture, the rest only moves
@@ -86,17 +99,33 @@ const ISO = (() => {
     if (trees.length) for (let j = -40; j < h + 120; j += 30) for (let i = -40; i < w + 40; i += 44) { const X = i + (hash(i, j) - .5) * 34, Y = j + (hash(j, i) - .5) * 22, [a, b] = Q(X, Y, H); const out = Math.max(-a, -b, a - W.w, b - H); if (out > 14) put(trees[hash(i + 7, j) * trees.length | 0], X | 0, Y | 0); }
     // named spots. A spot up in the air over something's foot (a lamp, a window, a sign) keeps its height over that foot
     const foot = (x, y) => { let b = null, n = 1e9; for (const [c, px, py] of all) { const d = Math.abs(px - x); if (d < c.width / 2 + 2 && y <= py && y > py - c.height - 6 && d + (py - y) * .3 < n) { n = d + (py - y) * .3; b = py; } } return b == null ? y : b; }, up = q => { const fy = foot(q[0], q[1]), [X, Y] = p(q[0], fy); return [X, Y + q[1] - fy, ...q.slice(2)]; }, flat = q => [...p(q[0], q[1]), ...q.slice(2)];
-    const T = V.T = Object.create(T0); for (const k of ['lamps', 'windows', 'signs', 'glows', 'smoke']) if (T0[k]) T[k] = T0[k].map(up); for (const k of ['glint', 'names', 'sakura', 'landings']) if (Array.isArray(T0[k])) T[k] = T0[k].map(flat); for (const k of ['portal', 'letter', 'exit', 'fire', 'stele']) if (Array.isArray(T0[k])) T[k] = flat(T0[k]);
+    const T = V.T = Object.create(T0); for (const k of ['lamps', 'windows', 'signs', 'glows', 'smoke']) if (T0[k]) T[k] = T0[k].map(up); for (const k of ['glint', 'names', 'sakura', 'landings']) if (Array.isArray(T0[k])) T[k] = T0[k].map(flat); if (T0.hauson) { const [a, b, c, d] = T0.hauson, L = [p(a, b), p(c, b), p(c, d), p(a, d)]; T.hauson = [Math.min(...L.map(q => q[0])), Math.min(...L.map(q => q[1])), Math.max(...L.map(q => q[0])), Math.max(...L.map(q => q[1]))]; }
+    if (T0.spots) { T.spots = {}; for (const k in T0.spots) T.spots[k] = flat(T0.spots[k]); }
+    for (const k of ['med', 'altar']) if (Array.isArray(T0[k])) T[k] = Array.isArray(T0[k][0]) ? T0[k].map(flat) : flat(T0[k]);
+    for (const k of ['portal', 'letter', 'exit', 'fire', 'stele', 'incense', 'danlo', 'cave', 'fallAt']) if (Array.isArray(T0[k])) T[k] = flat(T0[k]);
     if (T0.pads) T.pads = T0.pads.map(([c, x, y]) => { const [X, Y] = p(x + c.width / 2, y + c.height / 2); return [c, X - c.width / 2, Y - c.height / 2]; });
     const line = F => ({ ...F, L: F.L.map(q => p(q[0], q[1])), len: undefined, at: undefined }); if (T0.flow) T.flow = T0.flow.map(line); if (T0.stream) T.stream = { ...T0.stream, L: T0.stream.L.map(q => p(q[0], q[1])) };
     if (T0.fall) T.fall = [].concat(T0.fall).map(F => { const [x, y] = p(F.options.x, F.options.y); return { ...F, options: { ...F.options, x, y } }; }); T.wrows = null; if (T0.bridgesAt || !W.field) T.bridgesAt = (T0.bridgesAt || V2_BRIDGES).map(flat);
     V.cliffs = V.cliffs || null; const bent = new Map(); V.line = F => bent.get(F) || bent.set(F, { ...F, L: F.L.map(q => p(q[0], q[1])) }).get(F);
     V.list = () => [...[...V.bins.values()].flat(), ...V.props.map(m => [m.c, m.X - m.ax + m.c.width / 2, m.Y - m.ay + m.c.height])]; return V; }
-  I.view = view;
+  // a map painted straight onto its tiles (hd.js hdOps): each painter laid down on the slant
+  I.ops = (V, O) => O.map(([x0, y0, x1, y1, f, s]) => { const H = V.of.h, L = [P(x0, y0, H), P(x1, y0, H), P(x1, y1, H), P(x0, y1, H)]; return [Math.min(...L.map(q => q[0])), Math.min(...L.map(q => q[1])), Math.max(...L.map(q => q[0])), Math.max(...L.map(q => q[1])), q => { q.transform(1, .5, -1, .5, H, 0); f(q); }, s]; });
+  I.view = view; I.kindOf = kindOf; I.prop = prop;
   // the slanting buildings of a frame, cut into upright strips so that somebody at a corner is in front of one wall and behind the other
+  // the rows each upright strip of a picture really has paint in, from its fine picture: drawing the empty rest cost a screenful every frame
+  const cols = (c, s) => { const { cv: f, p } = HD.of(c), k = f.width / (c.width + 2 * p), d = f.getContext('2d').getImageData(0, 0, f.width, f.height).data, fw = f.width, out = [];
+    for (let i = 0; i < c.width; i += s) { const a = Math.max(0, (i + p) * k | 0), b = Math.min(fw, Math.ceil((i + s + p) * k)); let t = -1, u = -1; for (let y = 0; y < f.height && t < 0; y++) for (let x = a; x < b; x++) if (d[(y * fw + x) * 4 + 3] > 6) { t = y; break; } for (let y = f.height - 1; y >= 0 && u < 0; y--) for (let x = a; x < b; x++) if (d[(y * fw + x) * 4 + 3] > 6) { u = y; break; } if (t < 0) { out.push(null); continue; } const T = Math.max(0, Math.floor(t / k - p - 1)), U = Math.min(c.height, Math.ceil(u / k - p + 1)), w = Math.min(s + .6, c.width - i), q = mkc(w * k, (U - T) * k); q.live = 1; q.getContext('2d').drawImage(f, (i + p) * k, (T + p) * k, q.width, q.height, 0, 0, q.width, q.height); out.push([T, U, q, w]); } return out; }; // each strip its own small picture: cutting it out of the big one every frame was slow
+  // a wide sprite (a tree) goes wholly before or wholly after a house it overlaps, by where its foot stands, so the strips never cut it in two
+  const KEYS = new WeakMap();
+  I.key = (V, p) => { let k = KEYS.get(p); if (k !== undefined) return k; const [c, x, y] = p, hw = c.width / 2; k = y;
+    for (const m of V.props) { if (m.flat) continue; const x0 = m.X - m.ax, y0 = m.Y - m.ay, w = m.c.width; if (x + hw <= x0 || x - hw >= x0 + w || y - c.height >= y0 + m.c.height || y <= y0) continue;
+      const ks = []; for (let i = 0; i < w; i += 20) if (x0 + i + 20 > x - hw && x0 + i < x + hw) ks.push(m.Y + m.edge(i + 10 - m.ax)); if (!ks.length) continue;
+      const e = m.Y + m.edge(Math.max(x0, Math.min(x0 + w, x)) - m.X); k = y >= e ? Math.max(k, ...ks) + .5 : Math.min(k, ...ks) - .5; }
+    KEYS.set(p, k); return k; };
   I.props = (D, V, g, cx, cy, VW, VH) => { const s = 20; for (const m of V.props) { const x0 = m.X - m.ax, y0 = m.Y - m.ay, w = m.c.width, h = m.c.height; if (x0 > cx + VW || x0 + w < cx || y0 > cy + VH || y0 + h < cy) continue; if (m.flat) { D.push([m.Y - 1e6, () => g.drawImage(m.c, x0 - cx, y0 - cy)]); continue; }
     const hid = I.hero && I.hero.y < m.Y + m.edge(I.hero.x - m.X) && I.hero.y > y0 + h * .3 && Math.abs(I.hero.x - m.X - (w / 2 - m.ax)) < w / 2 - 6; // the hero behind it: see through it, as the trees do
-    for (let i = 0; i < w; i += s) { if (x0 + i > cx + VW || x0 + i + s < cx) continue; const k = Math.min(s, w - i), e = k < s ? 0 : .6; D.push([m.Y + m.edge(i + k / 2 - m.ax), () => { if (hid) g.globalAlpha = .45; g.drawImage(m.c, i, 0, k + Math.min(e, w - i - k), h, x0 + i - cx, y0 - cy, k + Math.min(e, w - i - k), h); g.globalAlpha = 1; }]); } } };
+    const C = m.cols || (m.cols = cols(m.c, s));
+    for (let i = 0, j = 0; i < w; i += s, j++) { if (x0 + i > cx + VW || x0 + i + s < cx || !C[j]) continue; const [t, u, q, kw] = C[j]; D.push([m.Y + m.edge(i + s / 2 - m.ax), () => { if (hid) g.globalAlpha = .45; g.drawImage(q, x0 + i - cx, y0 + t - cy, kw, u - t); g.globalAlpha = 1; }]); } } };
 
   // ---------- one frame ----------
   // where something made at (x, y) belongs: over the feet of whoever stands right under it, or on the ground
