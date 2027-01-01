@@ -17,4 +17,5 @@ open(repo + '/index.html', 'w', encoding='utf-8', newline='').write(s.replace(t,
 open(repo + '/version.txt', 'w', encoding='utf-8', newline='').write(open(out + '/version.txt', encoding='utf-8').read())
 PY
 mkdir -p "$R/audio" && cp "$R"/src/audio/*.mp3 "$R/audio/"
+mkdir -p "$R/img/quai" && cp "$R"/src/img/quai/*.webp "$R/img/quai/"
 cat version.txt; echo
