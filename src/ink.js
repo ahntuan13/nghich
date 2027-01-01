@@ -86,7 +86,7 @@ const MUC = (() => {
     // one picture as a brush drawing k times its size. pic: a figure or a thing cut out, kept; a picture already drawn is given back as it is.
     // land: a full picture of a place, painted like the land; the caller keeps it
     pic(c, k = 2) { if (!I.on || !c || !c.width || c.inked) return c; let m = pics.get(c); if (!m && (m = brush(c, k, 0)) !== c) pics.set(c, m); return m; },
-    land(c, k = 1) { return brush(c, k, 1); } };
+    land(c, k = 1) { return brush(c, k, 1); }, forget(c) { pics.delete(c); } };
   function brush(c, k, land) {
     const w = c.naturalWidth || c.width, h = c.naturalHeight || c.height, W = Math.round(w * k), H = Math.round(h * k);
     try { if (small === null || small && small.gl.isContextLost()) small = make(document.createElement('canvas')) || 0;

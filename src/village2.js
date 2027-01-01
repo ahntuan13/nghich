@@ -32,8 +32,7 @@ const V2_ROADS = [
 const V2_BRIDGES = [[926, 236, 'h', 112], [763, 456, 'h', 112], [300, 744, 'v', 104]]; // centre, which way the deck runs, its length
 const V2_LANDINGS = [[926, 288], [706, 510], [214, 716]];
 const V2_SQUARE = [960, 474, 78, 54];
-const V2_RICE = [[338, 120, 50, 24, -.3], [448, 108, 56, 26, -.22], [1404, 120, 98, 19, .03, 1], [1414, 168, 102, 19, .03, 1], [1424, 216, 102, 19, .03, 1], [1434, 264, 96, 19, .03, 1], // terraces down the slope, one paddy a step (Ahn, 26/12)
-  [1180, 760, 64, 40, .1], [1430, 756, 104, 58, .05]];
+const V2_RICE = []; // no rice terraces (Ahn 1/1/2027: bỏ ruộng bậc thang)
 const V2_HOUSES = [[1040, 372, 3, 'Nhà Trưởng thôn', 1.3], [506, 300, 1, 'Nhà thợ mộc'], [250, 480, 0, ''], [1210, 352, 0, ''], [470, 520, 2, ''], [1215, 655, 1, '']];
 const V2_MARKET = [[1085, 492, 'vai'], [1188, 484, 'rau'], [1290, 474, 'dan']]; // stalls in a row along the main road, east of the square
 const V2_SMITHY = [1010, 620], V2_PENS = [[372, 648, 'trau'], [1330, 330, 'ga'], [985, 745, 'heo']];
