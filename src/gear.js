@@ -74,7 +74,7 @@
   const WEPS7 = [
     ['g_moc', 'Thanh Mộc Kiếm', 'Phàm phẩm', 'Kiếm', 'Kiếm gỗ linh ánh lục.', [1, 0], 200, 'kiem', 9, 64, { mul: 1.35, el: ['moc', .08] }, '#a8ffc8'],
     ['g_hoa', 'Xích Hỏa Đoản Đao', 'Phàm phẩm', 'Đoản đao', 'Đoản đao đỏ rực, chém ra lửa.', [1, 6], 600, 'kiem', 8, 50, { mul: 1.55, spd: 1.1, el: ['hoa', .1], burn: 1.5 }, '#ff8a40'],
-    ['g_huyen', 'Huyền Thiết Trọng Kiếm', 'Linh phẩm', 'Trọng kiếm', 'Trọng kiếm đen khắc phù văn, nặng mà phá giáp.', [2, 0], 1500, 'kiem', 11, 74, { mul: 2.1, spd: .9, pen: .08, stun: .2 }, '#b4c4d8'],
+    ['g_huyen', 'Huyền Thiết Trọng Kiếm', 'Linh phẩm', 'Trọng kiếm', 'Trọng kiếm bản rộng, lòng đồng nâu khắc vân hổ phách, nặng mà phá giáp.', [2, 0], 1500, 'kiem', 11, 74, { mul: 2.1, spd: .9, pen: .08, stun: .2 }, '#b4c4d8'],
     ['g_bang', 'Băng Tinh Hàn Phiến', 'Linh phẩm', 'Quạt', 'Quạt băng, quạt đâu chậm đấy.', [2, 2], 2600, 'quat', 7, 40, { mul: 2.2, spd: 1.15, el: ['thuy', .12], slow: 2, pen: .05 }, '#c0f0ff'],
     ['g_lan', 'Kim Lân Thương', 'Địa phẩm', 'Trường thương', 'Trường thương vàng, mũi vảy kim lân.', [3, 0], 4500, 'thuong', 34, 92, { mul: 2.6, spd: 1.05, pen: .12, beast: .15, el: ['kim', .08] }, '#ffe080'],
     ['g_uminh', 'U Minh Quỷ Phiên', 'Địa phẩm', 'Quỷ phiên', 'Phiên đầu lâu lửa ma, hút hồn trả linh lực.', [3, 1], 7000, 'thuong', 30, 88, { mul: 3.05, spd: .95, pen: .1, mp: .004, slow: 1.2 }, '#6affb0'],

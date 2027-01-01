@@ -81,7 +81,7 @@ CX_WEP.push(
   ['phienthuong', 'Phiên vải', 'Phàm phẩm', 'Hồn phiên', 190, '5 đòn/giây', 'Phiên vải xám cán gỗ, chưa nhốt hồn nào.', 'Âm Phiến Phái phát khi nhập môn.', '#a8b0b8'],
   // the sect smiths' wares: each sect sells its own kind of weapon, coloured by how hard it hits: green, blue, purple
   ['thanhcuong', 'Thanh Cương kiếm', 'Phàm phẩm', 'Phi kiếm', 210, '5 đòn/giây', 'Kiếm thép xanh, rẻ nhất ở Binh Khí Các.', 'Binh Khí Các của Hằng Hà, 300 bạc.', '#7ad070'],
-  ['xichdong', 'Xích Đồng câu', 'Linh phẩm', 'Phi câu', 210, '5 đòn/giây', 'Móc câu đồng đỏ tôi lửa, trăng khuyết che tay, mạnh hơn Thanh Cương.', 'Binh Khí Các của Hằng Hà, 500 bạc.', '#7aaaff'],
+  ['xichdong', 'Xích Đồng cung', 'Linh phẩm', 'Linh cung', 210, '5 đòn/giây', 'Cung đồng đỏ cánh lửa, tên bắn ra kéo theo lửa, mạnh hơn Thanh Cương.', 'Binh Khí Các của Hằng Hà, 500 bạc.', '#7aaaff'],
   ['huyenthiet', 'Huyền Thiết giản', 'Linh phẩm', 'Giản', 220, '5 đòn/giây', 'Roi sắt bảy đốt, không lưỡi, nặng tay. Mạnh nhất trong ba món.', 'Binh Khí Các của Hằng Hà, 700 bạc.', '#a87ae0'],
   ['thapluc', 'Thanh Mộc phù', 'Phàm phẩm', 'Phù lục', 200, '5 đòn/giây', 'Bùa giấy mực lục, nổ ra dây leo trói chân kẻ địch.', 'Thợ rèn Huyệt Phù Phái, 300 bạc.', '#7ad070'],
   ['thaplam', 'Lam Thủy phù', 'Linh phẩm', 'Phù lục', 200, '5 đòn/giây', 'Bùa giấy mực lam, nổ thành vòng nước lạnh buốt.', 'Thợ rèn Huyệt Phù Phái, 500 bạc.', '#7aaaff'],
@@ -90,7 +90,7 @@ CX_WEP.push(
   ['phienluc', 'Âm Phong phiên', 'Phàm phẩm', 'Hồn phiên', 200, '5 đòn/giây', 'Phiên vải lục, phất lên là gió âm lạnh gáy.', 'Thợ rèn Âm Phiến Phái, 300 bạc.', '#7ad070'],
   ['phienlam', 'U Hồn phiên', 'Linh phẩm', 'Hồn phiên', 200, '5 đòn/giây', 'Phiên lam, hồn trong phiên lạnh như nước giếng sâu.', 'Thợ rèn Âm Phiến Phái, 500 bạc.', '#7aaaff'],
   ['phientim', 'Vạn Quỷ phiên', 'Linh phẩm', 'Hồn phiên', 210, '5 đòn/giây', 'Phiên tím đen, đêm xuống nghe tiếng khóc trong vải.', 'Thợ rèn Âm Phiến Phái, 700 bạc.', '#a87ae0'],
-  ['tulong', 'Tử Long kiếm', 'Địa phẩm', 'Phi kiếm', 220, '1,3 đòn/giây', 'Kiếm thép xanh mảnh, rồng xanh cuộn quanh chắn tay. Vũ khí riêng của Hằng Hà phái.', 'Đoạt từ Phó chưởng môn Hằng Hà trên võ đài (từ chân truyền). Chiêu của nó cần bí tịch, đoạt từ Chưởng môn Hằng Hà (từ trưởng lão). Người phái khác dùng mạnh 80%.', '#3a9aff'],
+  ['tulong', 'Tử Long kiếm', 'Địa phẩm', 'Phi kiếm', 220, '1,3 đòn/giây', 'Kiếm băng tinh xanh mảnh, gai băng tua tủa quanh chắn tay. Vũ khí riêng của Hằng Hà phái.', 'Đoạt từ Phó chưởng môn Hằng Hà trên võ đài (từ chân truyền). Chiêu của nó cần bí tịch, đoạt từ Chưởng môn Hằng Hà (từ trưởng lão). Người phái khác dùng mạnh 80%.', '#3a9aff'],
   ['amthi', 'Âm Thi Phiên', 'Địa phẩm', 'Hồn phiên', 200, '1,0 đòn/giây', 'Phiên vải xám lục vẽ ấn thi, cán bằng xương, lửa ma xanh trên đỉnh. Vũ khí riêng của Âm Phiến Phái.', 'Đoạt từ Phó chưởng môn Âm Phiến trên võ đài (từ chân truyền). Chiêu của nó cần bí tịch, đoạt từ Chưởng môn Âm Phiến (từ trưởng lão). Người phái khác dùng mạnh 80%.', '#4ac080'],
 );
 // the smiths' wares and the sect weapons follow the hero's element (Ahn: thuộc tính nv nhận như nào thì mua vũ khí theo thuộc tính đó):

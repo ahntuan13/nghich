@@ -142,6 +142,14 @@ File thiếu hình Huyết Kích, Linh Tiên, Phá Giới Đao (đang vẽ tạm
 - Màn đen (31/12): PR 21 giữ nền đất, nhà, cây sẵn ở cỡ màn hình và vẽ ô đất từng dải qua WebGL; trên máy Ahn (Edge) card đồ họa bị lỗi liên tục, mọi hình thành đen. Đã trả `hd.js`, `ink.js` về như trước PR 21. Đừng giữ thêm nhiều canvas lớn hay đổi cỡ canvas WebGL mỗi khung hình; thử trên Chromium có GPU (swiftshader) và kill tiến trình gpu.
 - Hình vũ khí (`src/items2.js`): `reach()` đo hình vẽ, `fit()` thu cho vừa khung, nên vũ khí mới không cần tự canh cỡ, không bị cắt góc. Bùa chỉ có một lá.
 
+## Động tác đánh, hướng đánh, vũ khí, bản đồ, 1/1/2027 (Ahn góp ý lần 5)
+- **Động tác**: `act(pose, t, plain)` trong `src/index.html`. Đánh thường (`plain`) không được cắt ngang động tác đang chạy; trước đây mỗi 0,2 giây lại bắt đầu lại nên nhìn như đứng yên. `figure.js` có tay riêng cho mặt trước và lưng (`l`, `r`).
+- **Hướng**: `face()` ghi `hero.aim` (góc tới quái), `viewTo`, `aimAt` chọn mặt người và hướng vũ khí, hào quang, lưỡi sáng theo góc đó. Ra đòn kiểu mới thì dùng `hero.aim`, đừng chỉ dùng trái phải.
+- **Chiêu ở trên quái**: mọi bí tịch kiểu `nova` (nổ quanh mình) đổi thành `ring` (nổ quanh mục tiêu), cả hình lẫn sát thương. Người ra chiêu được vẽ lại trên lớp sáng (`hero.over`) nên không bị che.
+- **Vũ khí**: `src/arms.js` vẽ lại kiếm, đao, thương, kích, chùy, quạt, roi, bùa, phiên; đồ nghề chung lấy từ `ETCH.kit`. `xichdong` nay là Xích Đồng cung (`BOW`, mũi tên `ARROW()`), mã và chỉ số giữ nguyên.
+- **Bản đồ thế giới**: `tools/worldmap/draw.html` vẽ, `node tools/worldmap/draw.js` ghi ra `src/img/worldmap.jpg`, game chỉ nạp ảnh. Chỗ các nơi theo `WORLD` trong `src/worldmap.js`; đổi chỗ thì sửa cả hai. Tranh cũ của Ahn ở `tools/worldmap/tranh-goc.jpg`, chép đè `src/img/worldmap.jpg` rồi build là về như cũ.
+- Mọi ảnh mẫu (Facebook, Pinterest) là tranh của người khác: chỉ học kiểu, không chép hình.
+
 ## Quái theo nhóm, nam nữ khác nhau, hết hình pixel, 1/1/2027 (Ahn góp ý lần 4)
 
 - `src/yao.js`: 13 họ quái mới (rết, rùa Huyền Vũ, nhện, bọ cạp, trùng bầy, cự ngạc, dị điểu, ma vật, oán linh, giáp linh, khôi lỗi, lão quái, hải quái). Nạp sau `brute.js`, gọi `BRUTE.add(họ, loài, cao, khung)`. Thêm một con: thêm một dòng vào bảng `K`.
@@ -166,7 +174,7 @@ Theo 7 ảnh mẫu và các gói itch.io Ahn gửi. Chỉ học nét: các gói 
 
 - **Hổ**: họ hình mới `bigcat` trong `src/brute.js` (dáng theo tranh hổ mực ở bảo tàng Met, hết bản quyền): lưng cong, đầu thấp, vằn là từng chùm lông. Quái mới `ho` "Sơn hổ" ở Bãi gấu tây (6 gấu, 5 hổ, trước là 8 gấu); không có ảnh pixel riêng, khi tắt `ink.js` thì dùng ảnh Bạch hổ. Đầu sói và gấu vẽ lại, há miệng khi đánh.
 - **Mắt đỏ**: mọi quái gọi `eye()` đều có mắt đỏ. Mắt được ghi lại lúc vẽ rồi thắp lại sau lớp mực (`relit`, qua `etch.over`), nếu không lớp mực làm mờ. Phần động là `BRUTE.gaze` (chớp, kéo vệt khi vồ). Muốn quái mới có mắt đỏ chỉ cần gọi `eye()`.
-- **Vũ khí**: `over` trong `src/etch.js`, mỗi món một dáng. Bốn món đổi loại để bớt kiếm, **mã giữ nguyên** nên bản lưu không đổi: `xichdong` Xích Đồng câu, `huyenthiet` Huyền Thiết giản, `g_loi` Tử Tiêu Lôi Luân, `g_lien` Thanh Liên Tán. Chỉ số và giá không đổi. Luân và tán xoay khi bay.
+- **Vũ khí**: `over` trong `src/etch.js`, mỗi món một dáng. Bốn món đổi loại để bớt kiếm, **mã giữ nguyên** nên bản lưu không đổi: `xichdong` Xích Đồng câu (lần 5 thành cung), `huyenthiet` Huyền Thiết giản, `g_loi` Tử Tiêu Lôi Luân, `g_lien` Thanh Liên Tán. Chỉ số và giá không đổi. Luân và tán xoay khi bay.
 - **Chiêu**: 9 trận lớn `tr-*` và một kiếm quang `dt-kiem` trong `src/strokes.js`; `wskShow` vẽ chúng một hình to theo tầm chiêu thay vì nhiều hình nhỏ. 22 bí tịch dùng (cột 8 của `WSK`). Màu theo hệ. Nút chiêu cũng lấy màu theo hệ.
 - **Sửa lỗi**: trong `castWep` một ghi chú `//` nuốt mất phần sau của dòng, nên dùng bí tịch không có động tác ra chiêu, không quay mặt về quái và người chơi khác không thấy chiêu. Đã tách dòng.
 

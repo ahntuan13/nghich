@@ -85,7 +85,7 @@ function tallFig(c, L, p, f, view) { c.hdp = { p: 14, s: 5, f: (w, h, q) => { q.
 // a frame of the tall figure for a look: pose 'walk' (f 0-11) or anything else (stand, f 0-3); view back shows the back, any other the front
 function tallSprite(L, pose, f, view) {
   if (!L || !TALL.ready() || TALL.off) return null;
-  const act = pose === 'strike' || pose === 'cast' || pose === 'hoe' || pose === 'hammer', back = view === 'back' && !act ? 1 : 0, row = back ? 5 : view === 'front' && (pose === 'walk' || pose === 'stand' && tallBody(L) === BODY.heroine) ? 10 : 0, b = tallBody(L) + row;
+  const act = pose === 'strike' || pose === 'cast' || pose === 'hoe' || pose === 'hammer', back = view === 'back' ? 1 : 0, row = back ? 5 : view === 'front' && (act || pose === 'walk' || pose === 'stand') ? 10 : 0, b = tallBody(L) + row;
   let m = TALL_C.get(L); if (!m) TALL_C.set(L, m = {});
   if (pose === 'hoe' || pose === 'hammer') { const k = pose + (f & 1); if (m[k]) return m[k]; const s = tallSprite({ ...L, tool: 0 }, 'strike', f & 1 ? 2 : 0, 'side'), c = document.createElement('canvas'); c.b = b; c.width = TALL.FW; c.height = TALL.FH; c.getContext('2d').drawImage(s, 0, 0); tallFig(c, { ...L, tool: pose }, 'strike', f & 1 ? 2 : 0, 'side'); return m[k] = tallTool(c, pose, 2, 0, 1, f & 1); }
   const col = pose === 'walk' ? 4 + (f % 12) : pose === 'strike' ? 16 + Math.min(3, f) : pose === 'cast' ? 20 + Math.min(3, f) : pose === 'sit' ? 24 + (f % 2) : f % 4;
