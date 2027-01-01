@@ -48,7 +48,7 @@ function buildCodex(root, { beastSprite, toast, equip, outfit }) {
   const E = [], add = (cat, name, sub, icon, sections, rows, how, extra) => E.push({ cat, name, sub, icon, sections, rows, how, extra });
   CX_REG.forEach(([n, r, el, mn, herb, ore, cave, line], i) => add('map', n, `${CX_WORLD[i < 6 ? 0 : i < 12 ? 1 : 2]} · hệ ${CX_ELN[el]}`, () => zoneThumb(el, i), line, [['Giới', CX_WORLD[i < 6 ? 0 : i < 12 ? 1 : 2]], ['Hệ linh khí', CX_ELN[el]], ['Mở ở cảnh giới', CX_REALM[r]], ['Quái', mn.join(', ')], ['Dược liệu', herb], ['Khoáng', ore], ['Bí cảnh', cave], ['Boss kiếp', CX_BOSS[r][0]]], i === 0 ? 'Nơi bắt đầu.' : `Đi tới khi đạt ${CX_REALM[r]}${r >= 7 ? ', bay qua giới bằng truyền tống trận' : ''}.`));
   CX_BOSS.forEach(([n, el, how], i) => add('boss', n, `Boss kiếp · ${CX_REALM[i]}`, () => bossIcon(el), how, [['Cảnh giới', CX_REALM[i]], ['Hệ', CX_ELN[el]], ['Khắc chế bằng', CX_ELN[{ kim: 'hoa', moc: 'kim', tho: 'moc', thuy: 'tho', hoa: 'thuy' }[el]]]], `Hiện ra sau các đạo thiên lôi khi độ kiếp lên ${CX_REALM[i + 1] || 'đỉnh Đạp Thiên'}.`));
-  CX_BEAST.forEach(([k, n, lv, where, drop]) => add('beast', n, `Yêu thú cấp ${lv}`, () => beastSprite(k), `Gặp ở ${where}.`, [['Cấp', 'Yêu thú cấp ' + lv], ['Nơi gặp', where], ['Rơi đồ', typeof DROPS !== 'undefined' && DROPS[k] ? DROPS[k].map(([it, ch]) => `${ITEM[it] ? ITEM[it][0] : it} ${Math.round(ch * 100)}%`).join(', ') : drop]], 'Đánh bại để nhặt đồ rơi.'));
+  CX_BEAST.forEach(([k, n, lv, where, drop]) => add('beast', n, `${yaoGroup(k)} · cấp ${lv}`, () => beastSprite(k), `Gặp ở ${where}.`, [['Nhóm', yaoGroup(k)], ['Cấp', 'Cấp ' + lv], ['Nơi gặp', where], ['Rơi đồ', typeof DROPS !== 'undefined' && DROPS[k] ? DROPS[k].map(([it, ch]) => `${ITEM[it] ? ITEM[it][0] : it} ${Math.round(ch * 100)}%`).join(', ') : drop]], 'Đánh bại để nhặt đồ rơi.'));
   CX_WEP.forEach(([k, n, g, kind, reach, sp, line, how, gl]) => add('weapon', n, `Vũ khí · ${g}`, () => weapon(k), line, [['Loại', kind], ['Phẩm cấp', g], ['Tầm đánh', reach + ' px'], ['Tốc độ', sp]], how, { key: k, glow: gl }));
   // Giáp: the robes a cultivator wears, one more opening at each step of realm, and Hằng Hà's robes by rank in the sect
   if (outfit) { OUTFITS.forEach(([n, , at, line], i) => { const w = Array.isArray(at) ? 'Mở khi lên ' + rname(...at) : at === 'drop' ? 'Rơi từ boss' + (DROP_NEED[i] ? ', mặc từ ' + rname(...DROP_NEED[i]) : '') : 'Áo môn phái'; add('armor', n, 'Trang phục · ' + w, () => outfit(i), line, [['Có từ', w], ['Đổi ở', 'Túi đồ (I) · Y phục']], w + '.'); });
@@ -61,10 +61,10 @@ function buildCodex(root, { beastSprite, toast, equip, outfit }) {
   root.innerHTML = '<nav class="cx-cats"></nav><div class="cx-mid"><input class="cx-q" type="search" placeholder="Tìm theo tên hoặc công dụng" aria-label="Tìm trong Bách khoa"><div class="cx-grid"></div></div><article class="cx-det" aria-live="polite"></article>';
   const nav = root.querySelector('.cx-cats'), grid = root.querySelector('.cx-grid'), det = root.querySelector('.cx-det'), q = root.querySelector('.cx-q');
   let cat = 'map', sel = E.find(e => e.cat === 'map');
-  const cv = (e, px) => { const c = document.createElement('canvas'); putPic(c, e.icon()); c.style.cssText = `width:${px}px;height:${px}px;object-fit:contain;image-rendering:${MUC.on ? 'auto' : 'pixelated'}`; return c; };
+  const cv = (e, px) => { const c = document.createElement('canvas'); putPic(c, e.icon()); c.style.cssText = `width:${px}px;height:${px}px;max-width:100%;object-fit:contain;image-rendering:${MUC.on ? 'auto' : 'pixelated'}`; return c; };
   const show = e => {
     sel = e; det.innerHTML = '';
-    const head = document.createElement('div'); head.className = 'cx-head'; const fr = document.createElement('div'); fr.className = 'cx-ic big'; fr.append(cv(e, 60)); if (e.extra) fr.style.setProperty('--g', e.extra.glow);
+    const head = document.createElement('div'); head.className = 'cx-head'; const fr = document.createElement('div'); fr.className = 'cx-ic big'; fr.append(cv(e, 92)); if (e.extra) fr.style.setProperty('--g', e.extra.glow);
     head.append(fr); head.insertAdjacentHTML('beforeend', `<div><small>${e.sub}</small><h3>${e.name}</h3></div>`); det.append(head);
     det.insertAdjacentHTML('beforeend', `<h4>Tổng quan</h4><p>${e.sections}</p><h4>Chỉ số &amp; thuộc tính</h4><dl>${e.rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl><h4>Cách sở hữu</h4><p>${e.how}</p>`);
     grid.querySelectorAll('.cx-card').forEach(c => c.setAttribute('aria-pressed', c.dataset.n === e.name));
@@ -72,7 +72,7 @@ function buildCodex(root, { beastSprite, toast, equip, outfit }) {
   const list = () => {
     nav.innerHTML = ''; for (const [k, ic, n] of CATS) { const b = document.createElement('button'); b.className = 'cx-cat'; b.setAttribute('aria-pressed', k === cat); b.innerHTML = `<i>${ic}</i><span>${n}<small>${k === 'all' ? E.length : E.filter(e => e.cat === k).length}</small></span>`; b.onclick = () => { cat = k; list(); }; nav.append(b); }
     const t = q.value.trim().toLowerCase(), L = E.filter(e => (cat === 'all' || e.cat === cat) && (!t || (e.name + ' ' + e.sections + ' ' + e.rows.map(r => r[1]).join(' ')).toLowerCase().includes(t)));
-    grid.innerHTML = ''; for (const e of L) { const b = document.createElement('button'); b.className = 'cx-card'; b.dataset.n = e.name; const fr = document.createElement('div'); fr.className = 'cx-ic'; fr.append(cv(e, 40)); b.append(fr); b.insertAdjacentHTML('beforeend', `<b>${e.name}</b><small>${e.sub}</small>`); b.onclick = () => show(e); grid.append(b); }
+    grid.innerHTML = ''; for (const e of L) { const b = document.createElement('button'); b.className = 'cx-card'; b.dataset.n = e.name; const fr = document.createElement('div'); fr.className = 'cx-ic'; fr.append(cv(e, 64)); b.append(fr); b.insertAdjacentHTML('beforeend', `<b>${e.name}</b><small>${e.sub}</small>`); b.onclick = () => show(e); grid.append(b); }
     if (!L.includes(sel) && L.length) sel = L[0]; if (sel) show(sel);
   };
   q.oninput = list; list();

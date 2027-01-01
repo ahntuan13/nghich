@@ -49,6 +49,7 @@ const BOSSES = [
   ['b_daxoa', 'daxoa', 'Dạ Xoa', 14, 'bucdoi', 0, 0, 2, [['yeudan3', .6], ['tuyetnam', .5], ['robe_xichlong', .1], ['robe_xich', .06]], 3],
   ['b_baohao', 'baohao', 'Bào Hào', 15, 'hoadong', 0, 0, 1.8, [['yeudan3', 1], ['tuyetnam', .5], ['robe_xichlong', .12], ['robe_tu', .05]], 3],
   ['b_tamdien', 'tamdien', 'Tam Diện Quỷ Tướng', 16, 'song', 0, 0, 2.2, [['yeudan3', 1], ['robe_kimgiap', .15], ['robe_xichlong', .1], ['robe_tu', .05]], 3],
+  ['b_laohuyet', 'laohuyet', 'Huyết Bào Lão Tổ', 17, 'modia', 0, 0, 1.6, [['yeudan3', 1], ['tuyetnam', .5], ['robe_xichlong', .15], ['robe_tu', .05]], 3], // lão quái
   ['b_tuonglieu', 'tuonglieu', 'Tương Liễu', 18, 'ran', 0, 0, 1.4, [['yeudan4', .5], ['yeudan3', 1], ['robe_xichlong', .2], ['robe_tu', .05]], 3],
 ];
 const BOSS_RESPAWN = 180;
@@ -121,7 +122,7 @@ for (const [k, n, sh, col, d] of MATS) ITEM[k] = [n, `m:${sh}:${col}`, d];
 
 // ---------- encyclopedia pages ----------
 function CODEX_EXTRA(add) {
-  for (const [k, art, n, lv, map, , , sc, drops, tier] of BOSSES) add('boss', n, `Boss · ${{ village: 'Thôn dưới núi', cave: 'Hang viên châu', hangnhac: 'Hằng Hà Phái' }[map] || (typeof FIELD !== 'undefined' && FIELD[map] ? FIELD[map].n : map)}`, () => W_BEAST(art), `Yêu thú đầu đàn cấp ${lv}, to gấp ${sc === 2 ? 'đôi' : 'rưỡi'} đồng loại. Hiện lại sau ${BOSS_RESPAWN / 60} phút.`, [['Cấp', 'Yêu thú cấp ' + lv], ['Bậc', `Boss ${BOSS_TIER[tier][0]} · ${bossHp(lv, tier).toLocaleString('vi-VN')} khí huyết`], ['Nơi gặp', { village: 'Thôn dưới núi', cave: 'Hang viên châu', hangnhac: 'Rừng củi Hằng Hà' }[map] || (typeof FIELD !== 'undefined' && FIELD[map] ? FIELD[map].n : map)], ['Rơi đồ', drops.map(([i, c]) => `${ITEM[i] ? ITEM[i][0].replace('Bí tịch ', '') : i} ${Math.round(c * 100)}%`).join(', ')]], 'Đánh bại để nhặt đồ rơi. Có thể đánh lại.');
+  for (const [k, art, n, lv, map, , , sc, drops, tier] of BOSSES) add('boss', n, `${yaoGroup(art)} · ${{ village: 'Thôn dưới núi', cave: 'Hang viên châu', hangnhac: 'Hằng Hà Phái' }[map] || (typeof FIELD !== 'undefined' && FIELD[map] ? FIELD[map].n : map)}`, () => W_BEAST(art), `${yaoGroup(art)} đầu đàn cấp ${lv}, to gấp ${sc === 2 ? 'đôi' : 'rưỡi'} đồng loại. Hiện lại sau ${BOSS_RESPAWN / 60} phút.`, [['Cấp', 'Yêu thú cấp ' + lv], ['Bậc', `Boss ${BOSS_TIER[tier][0]} · ${bossHp(lv, tier).toLocaleString('vi-VN')} khí huyết`], ['Nơi gặp', { village: 'Thôn dưới núi', cave: 'Hang viên châu', hangnhac: 'Rừng củi Hằng Hà' }[map] || (typeof FIELD !== 'undefined' && FIELD[map] ? FIELD[map].n : map)], ['Rơi đồ', drops.map(([i, c]) => `${ITEM[i] ? ITEM[i][0].replace('Bí tịch ', '') : i} ${Math.round(c * 100)}%`).join(', ')]], 'Đánh bại để nhặt đồ rơi. Có thể đánh lại.');
   BEAST_TIERS.forEach(([realm, list]) => list.forEach(([art, n, lv, where, tint]) => add('beast', n, `Quái · ${realm}`, () => tint ? W_BEAST(art, tint) : W_BEAST(art), `Yêu thú cấp ${lv}, hợp tu sĩ ${realm}.`, [['Cấp', 'Yêu thú cấp ' + lv], ['Cảnh giới hợp', realm], ['Nơi gặp', where], ['Rơi đồ', (DROPS[art] || []).map(([i]) => ITEM[i] ? ITEM[i][0] : i).join(', ') || 'Linh thạch']], lv <= 5 ? 'Có trong bản này.' : 'Mở ở chương sau.')));
 }
 // self-check: every drop names a known item, every boss uses a known beast drawing

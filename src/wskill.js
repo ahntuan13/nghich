@@ -56,7 +56,7 @@ const WSK_ATK = 32; // four flying swords of 8
 const WSK_MAX = 3, WSK_UP = .2; // the same book again: the skill climbs a tầng, a fifth stronger each
 const WSK_KEYS = 5; // key slots 1 to 5, each holding any skill the player picks
 const WSK_COL = { kim: '#ffe9a0', moc: '#7ae8a0', thuy: '#a8e4ff', hoa: '#ff8a40', tho: '#ffc060', loi: '#c090ff', ma: '#ff5a6a', tinh: '#a8c0ff' };
-const GHOSTS = /^(thima|lamthi|hacquy|tuthan|oanhon|daxoa|hoama|jiangshi|hc_|ct_|c2_ta|tamdien)/; // the dead, demons and devils
+const GHOSTS = /^(thima|lamthi|hacquy|tuthan|oanhon|daxoa|hoama|jiangshi|hoatinh|hoanguyen|nh_kim|thigiao|laohuyet|hc_|ct_|c2_ta|tamdien)/; // the dead, demons and devils
 const wskMul = t => 1 + WSK_UP * (Math.min(WSK_MAX, Math.max(1, t | 0)) - 1);
 // the price as a share of the pool, by what the skill does (its damage, reaching many, each gift, what it heals); wskMp turns it into points
 // (what a skill gives back is a gift like any: castWep never returns more than half the price)

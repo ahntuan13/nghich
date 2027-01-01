@@ -135,6 +135,16 @@ File thiếu hình Huyết Kích, Linh Tiên, Phá Giới Đao (đang vẽ tạm
 - Màn đen (31/12): PR 21 giữ nền đất, nhà, cây sẵn ở cỡ màn hình và vẽ ô đất từng dải qua WebGL; trên máy Ahn (Edge) card đồ họa bị lỗi liên tục, mọi hình thành đen. Đã trả `hd.js`, `ink.js` về như trước PR 21. Đừng giữ thêm nhiều canvas lớn hay đổi cỡ canvas WebGL mỗi khung hình; thử trên Chromium có GPU (swiftshader) và kill tiến trình gpu.
 - Hình vũ khí (`src/items2.js`): `reach()` đo hình vẽ, `fit()` thu cho vừa khung, nên vũ khí mới không cần tự canh cỡ, không bị cắt góc. Bùa chỉ có một lá.
 
+## Quái theo nhóm, nam nữ khác nhau, hết hình pixel, 1/1/2027 (Ahn góp ý lần 4)
+
+- `src/yao.js`: 13 họ quái mới (rết, rùa Huyền Vũ, nhện, bọ cạp, trùng bầy, cự ngạc, dị điểu, ma vật, oán linh, giáp linh, khôi lỗi, lão quái, hải quái). Nạp sau `brute.js`, gọi `BRUTE.add(họ, loài, cao, khung)`. Thêm một con: thêm một dòng vào bảng `K`.
+- `YAO_GROUPS` / `yaoGroup(k)`: nhóm của từng con (Yêu thú, Hung thú viễn cổ, Ma vật, Khôi lỗi, Oán linh, Lão quái). Nhãn trên đầu quái và bách khoa đọc từ đây.
+- Mã quái (`nh_*`, `vm_*`, `lt_*`...) giữ nguyên, chỉ đổi tên hiện ra và cỡ khung ở `nguhanh.js`, `ch2.js`.
+- Boss mới: `b_laohuyet` (Mộ Địa Âm Phiến, cấp 17), `b_laokiem` (Cổ Thần Chi Địa, cấp 23). Tinh Anh Loạn Tinh và Động Hỏa Thú tầng 2 là lão quái.
+- Nam nữ: `face.js` (`hero*`, `heroine*`) và `figure.js`. `FACE.round` là avatar tròn.
+- `miniPaint`: bản đồ nhỏ vẽ từ hình mới, mỗi lượt tối đa vài ms. Bách khoa dùng `gearRobeIcon` cho áo.
+- Ảnh avatar và ArtStation Ahn gửi có bản quyền: chỉ học kiểu, không có file nào trong repo.
+
 ## Vật phẩm, trang phục, chân dung, vòng xoáy chiêu, 1/1/2027 (Ahn góp ý lần 3)
 
 Theo 7 ảnh mẫu và các gói itch.io Ahn gửi. Chỉ học nét: các gói đó cấm phát lại file nên không có file nào trong repo.
