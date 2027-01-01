@@ -29,12 +29,21 @@ assert.ok(walk.n > 3 && walk.still <= walk.n * .2, 'walks without stopping: ' + 
 
 await A.evaluate(() => { const m = window.__m = dbg.W().mon[0]; m.max = 1e6; });
 for (const [name, k, go] of [['strike', null, () => document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }))], ['element', 'he', () => document.dispatchEvent(new KeyboardEvent('keydown', { key: '1', bubbles: true }))],
-  ['orbs', 'chau:moc,kim', () => document.dispatchEvent(new KeyboardEvent('keydown', { key: '2', bubbles: true }))], ['dragons', 'bt33', () => dbg.castWep(0)], ['book', 'bt5', () => dbg.castWep(1)]]) {
+  ['orbs', 'chau:moc,kim', () => document.dispatchEvent(new KeyboardEvent('keydown', { key: '2', bubbles: true }))], ['dragons', 'bt33', () => dbg.castWep(2)], ['book', 'bt5', () => dbg.castWep(3)]]) {
   const was = await seen(); await A.evaluate(() => { const h = dbg.hero; Object.assign(h, { mp: 1e6, cast: 0, atk: 0, wskT: 0, orbT: 0, hp: 400 }); Object.assign(__m, { dead: 0, hp: 1, x: h.x + 90, y: h.y, hx: h.x + 90, hy: h.y }); });
   await A.evaluate(go); await until(name + ' seen', o => k ? o.c > (was.c || 0) && o.k === k : o.a > (was.a || 0)); if (OUT) await Promise.all([[A, 'A'], [B, 'B']].map(([p, w]) => p.screenshot({ path: `${OUT}/${name}-${w}.png` })));
   await sleep(700); assert.ok(await A.evaluate(() => __m.hp < 1 || __m.dead), name + ' still hurts its foe ' + JSON.stringify(await A.evaluate(() => [__m.hp, __m.dead, __m.sid, __m.pend, __m.busy, Coop.share(__m)])) + JSON.stringify(errs.slice(-3)));
 }
 await A.evaluate(() => __line(false)); await until('gone when the line drops', o => !o); await A.evaluate(() => __line(true)); await until('back, whole', o => o && !o.bad && o.wep === 'thanhcuong');
+
+// a duel: asked with F, both go up to the arena, see each other there, the edge holds, one falls, both come back to where they stood, and each can be seen again
+const is = async (what, p, f) => { for (let i = 0; i < 60; i++) { if (await p.evaluate(f)) return; await sleep(200); } assert.fail(what + ' ' + JSON.stringify(errs.slice(-3))); };
+await A.evaluate(() => { const o = Cloud.others.get('B'), h = dbg.hero; h.tx = h.path = null; h.x = o.x - 20; h.y = o.y; }); await sleep(600); const stood = await A.evaluate(() => [dbg.hero.x, dbg.hero.y, dbg.S().stone]);
+await A.keyboard.press('f'); await is('the challenge arrives', B, () => { const b = [...document.querySelectorAll('#cult button')].find(b => b.textContent === 'Nhận'); if (b) b.click(); return b; });
+for (const p of [A, B]) await is('up on the arena, the other there', p, () => dbg.fid() === 'vd_pvp' && dbg.pvp() && dbg.pvp().met); for (const p of [A, B]) await is('begun', p, () => dbg.pvp().live);
+await A.evaluate(() => { dbg.hero.x = 100; }); await sleep(300); assert.ok(await A.evaluate(() => dbg.hero.x > 480), 'the edge holds'); if (OUT) await Promise.all([[A, 'A'], [B, 'B']].map(([p, w]) => p.screenshot({ path: `${OUT}/duel-${w}.png` })));
+await B.evaluate(() => { dbg.hero.hp = 1; }); for (let i = 0; i < 40 && await B.evaluate(() => !!dbg.pvp()); i++) { await A.evaluate(() => { const o = Cloud.others.get('B'), h = dbg.hero; if (o) { h.x = o.x - 30; h.y = o.y; } Object.assign(h, { mp: 1e6, cast: 0, atk: 0 }); document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true })); }); await sleep(400); }
+for (const p of [A, B]) await is('down again', p, () => !dbg.pvp() && dbg.fid() === null); const now = await A.evaluate(() => [dbg.hero.x, dbg.hero.y, dbg.S().stone]); assert.deepEqual(now.slice(0, 2), stood.slice(0, 2)); assert.ok(now[2] > stood[2], 'the winner is paid'); await is('seen again', A, () => Cloud.others.has('B'));
 
 // one beast for both on an ordinary ground: A's blow is seen on B's side, A alone gets the kill, it comes back for both
 for (const p of [A, B]) await p.evaluate(() => { dbg.enter('soi'); const h = dbg.hero; h.x = 1000; h.y = 520; });

@@ -1,5 +1,12 @@
 # Ghi chú cập nhật NGHỊCH
 
+## Sinh Tử Đài, võ đài đấu giữa người chơi, 1/1/2027
+- Cách vào như cũ: đứng cạnh người chơi khác, bấm F, người kia Nhận. Nay cả hai được đưa lên đài riêng (`vd_pvp`, `makePvp`), 5 giây sau bắt đầu, xong thì về đúng chỗ cũ (`pvpBack`, `pvpLeave`). Luật Firebase không đổi; phòng `pres/vd_pvp_{mã trận}` nên người ngoài không thấy.
+- Đối thủ không lên đài trong 12 giây sau khi bắt đầu (`PVP_WAIT`, ví dụ máy còn bản cũ) thì hòa, không ai mất gì.
+- Hình: `ARENA.pvpOps` (nền, vẽ một lần theo ô) và `ARENA.pvpLive` (lửa, than, đèn bay, vẽ mỗi khung). Cảnh đêm vẽ sẵn nên không phủ giờ, thời tiết, màu giấy. Máy quay ở giữa hai người.
+- Đòn lớn theo hệ: `FXP.ult` trong `strokes.js`, gọi bằng `ultFx`, chỉ trên đài này, chỉ là hình, không thêm sát thương. Học kiểu từ trang blusky-studio (gói 3D bán tiền), tự vẽ lại bằng nét 2D, không dùng file nào của họ.
+- Thử: `firebase/two-players.mjs` có thêm một trận đấu. Dòng kiểm tra lỗi cuối trong file này đang trượt vì hai `console.assert` có từ trước (`skill rows and prices`, `items2: weapons keep their height`), không phải do võ đài.
+
 ## Bản đang chạy
 - 28/12/2026 18:52, `main` = `ee79b48`. Bản ngay trước đó: `c0a1a69` (28/12 14:44).
 - Trang chơi: https://ahntuan13.github.io/nghich/ (người chơi tự tải lại khi `version.txt` đổi).
