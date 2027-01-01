@@ -27,9 +27,9 @@ const BOSSES = [
   ['b_gau', 'bear', 'Thạch Giáp Hùng Vương', 7, 'gau', 0, 0, 2, [['huyetsam', .3], ['yeudan1', .6], ['hungqua', .4], ['robe_hac', .08]], 1],
   ['b_xa', 'snake', 'Độc Nhãn Xà Vương', 9, 'ran', 0, 0, 2, [['thanhdiep', .6], ['yeudan1', .6], ['xalinh', .4], ['robe_hac', .08]], 1],
   ['b_suong', 'frost', 'Hàn Sương Lang Vương', 6, 'song', 0, 0, 2, [['thanhdiep', .6], ['yeudan1', .6], ['hungqua', .4], ['robe_tulan', .05], ['robe_hac', .08]], 1],
-  // Huyệt Phù's red toad king guards the valley; the flood dragon sleeps at its far end, the valley's strongest
-  ['b_thiem', 'toad_v', 'Kim Thiềm Vương', 7, 'thucoc', 0, 0, 1, [['yeudan1', 1], ['tuyetnam', .25]], 1],
-  ['b_giao', 'thuonggiao', 'Thương Giao', 8, 'thucoc', 0, 0, 1, [['yeudan1', 1], ['tuyetnam', .5], ['thanhdiep', .36], ['robe_lukim', .05]], 2],
+  // Thú Cốc's red toad king and the flood dragon, moved to Rừng củi Hằng Hà with the toads (Ahn 1/1/2027)
+  ['b_thiem', 'toad_v', 'Kim Thiềm Vương', 7, 'rungcui', 0, 0, 1, [['yeudan1', 1], ['tuyetnam', .25]], 1],
+  ['b_giao', 'thuonggiao', 'Thương Giao', 8, 'rungcui', 0, 0, 1, [['yeudan1', 1], ['tuyetnam', .5], ['thanhdiep', .36], ['robe_lukim', .05]], 2],
   // Hằng Hà's back mountain: a red sword spirit king among the sword spirits
   // the beasts Ahn added: a white tiger king on the scree, a spider mother in the boar wood, a winged demon panther leading the howlers
   ['b_ho', 'hovuong', 'Hổ Vương', 7, 'gau', 0, 0, 2, [['huyetsam', .3], ['yeudan1', .6], ['chuty', .4], ['robe_tulan', .06]], 1],

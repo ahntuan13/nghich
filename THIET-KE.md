@@ -10,7 +10,7 @@ Ghi "Claude chọn" nghĩa là Claude đã chọn và Ahn chưa xác nhận. Đi
 - Sửa trong `src/`, rồi build ra `index.html` ở gốc, không sửa tay. Khi hai PR xung đột ở `index.html` thì build lại từ `src/`.
 - Nhiệm vụ mới **luôn thêm vào cuối `QUESTS`** (`src/rules.js`), vì bản lưu nhớ nhiệm vụ theo số thứ tự. Chèn vào giữa sẽ làm hỏng bản lưu.
 - **Đừng cho game tự tải lại trang** lúc đang chơi, kể cả khi có bản mới hay card đồ họa lỗi. Hiện chỉ có nút "Có bản mới" và nút đỏ "bấm để vẽ lại".
-- Ưu tiên mượt hơn chi tiết. Đừng thêm lại lớp làm mờ hay WebGL mỗi khung hình (xem mục "Chống lag" và "Màn đen" trong ghi chú).
+- Ưu tiên mượt hơn chi tiết. Đừng thêm lại lớp làm mờ, lớp phủ cả màn hình (mix-blend-mode), bóng đổ lớn sau bảng hay WebGL mỗi khung hình (xem mục "Chống lag" và "Màn đen" trong ghi chú).
 - Người chơi hay dùng card Intel (UHD, Iris Xe). Lỗi trên máy người chơi ghi vào Firebase RTDB ở `loi/{uid}`.
 - Thử nhanh: mở `?acct=test`, dùng `window.dbg` trong console.
 
@@ -46,6 +46,7 @@ Ghi "Claude chọn" nghĩa là Claude đã chọn và Ahn chưa xác nhận. Đi
 ## Chương
 
 - 5 chương theo cảnh giới: I Triệu Quốc (tới Trúc Cơ), II Đại Chiến Nhị Phái (Kết Đan, Nguyên Anh), III Sở Quốc (Hóa Thần), IV Chu Tước (Anh Biến), V Thiên Vận (Vấn Đỉnh).
+- Bãi Ngũ Hành (Trúc Cơ) chỉ còn 5 map, mỗi map hai bầy cấp 13 và 14 (Ahn 1/1/2027: 10 map trùng, gộp lại). Thú Cốc đã bỏ, thú của nó ở Rừng củi Hằng Hà.
 - Chương II ở `src/ch2.js`: Động Hỏa Thú tầng 2, Hỏa Quốc, Loạn Tinh, Cổ Thần Chi Địa, Đấu Tà phái. Hai Chưởng môn từng quá trâu, đã giảm.
 
 ### Chương III (đang lên kế hoạch, chưa làm; bản đầy đủ và cách chia việc: `KE-HOACH-CHUONG-3.md`)
