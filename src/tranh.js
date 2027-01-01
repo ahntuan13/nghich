@@ -27,7 +27,7 @@
   const keep = (key, im, w, h) => { const c = draw(im, w, h); c.hd = { cv: draw(im, c.width * HD.K, c.height * HD.K), p: 0 }; c.art = im; c.foot = [c.width / 2 | 0, c.height]; c.ok = 1; return made[key] = c; };
   const full = (k, sc) => { const key = k + '|' + sc; if (made[key]) { made[key].n = HD.n; return made[key]; }
     const im = art[k], z = TALL[k], tall = Math.round(z * sc);
-    const B = BEAST[k]; B.label = Math.round(z / TALL_K) + 4; B.sh = Math.round(z * im.width / im.height / TALL_K * .3); // the name above its head, the shadow under it
+    const B = BEAST[k]; B.label = Math.round(z * (window.TRANH_BAY && TRANH_BAY[k] ? 1.25 : 1) / TALL_K) + 4; B.sh = Math.round(z * im.width / im.height / TALL_K * .3); // the name above its head, the shadow under it
     XB_FULL[k][2] = 3; // no frames of its own: the game gives it the whole of its breathing and lunging
     const c = keep(key, im, tall * im.width / im.height, tall); c.n = HD.n; return c; };
   const wire = () => {

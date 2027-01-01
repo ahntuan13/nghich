@@ -293,3 +293,11 @@ Theo 7 ảnh mẫu và các gói itch.io Ahn gửi. Chỉ học nét: các gói 
 - File lỗi Firebase 1/1 tối: card Intel reset ngay phút đầu ở thôn, cả bản vẽ 1,5 (canvas ~200 MB kể cả hình chờ dọn). `tall.js` `tallPixels` từng để lại mấy khung 2704x1590 (17 MB mỗi cái) lúc mở game: nay đọc bằng CPU rồi thả ngay. Thêm `?cpu=1` (nhớ lại cho lần sau, `?cpu=0` để tắt): mọi canvas 2D nằm ở RAM, card reset không xóa được; báo lỗi ghi thêm chữ `cpu`. Chưa đo tốc độ trên máy thật.
 - Game thôi tự bật toàn màn hình lúc vào chơi (lỗi card hay hiện ngay sau đó, Ahn đề nghị thử). Trang vẫn lấp đầy cửa sổ; muốn toàn màn hình thì F11 hoặc `?full=1`.
 - Ahn thử `?cpu=1` trên card Intel: ổn. Nay tự bật khi tên card có Intel (dò một lần đầu trang, trước mọi canvas) hoặc khi trang từng bị `contextlost` (lưu `nghich_cpu=1`). `nghich_cpu=0` (mở `?cpu=0`) thì không bao giờ tự bật.
+
+## Quái cử động theo khớp (1/1/2027 khuya)
+- Cả 64 tranh quái được cắt rời chân, tay, vũ khí, đầu, cánh, đuôi; mỗi phần xoay quanh khớp của nó. Thân rồng rắn và vạt áo uốn theo vài điểm kéo.
+- `src/tranhkhop.js` là máy chạy, `src/tranhxuong.js` là đường cắt (tọa độ phần trăm trên tranh, mỗi phần một dòng, cách đọc ghi đầu file). Con nào cắt xấu chỉ sửa dòng của con đó. Tranh mới chưa có đường cắt vẫn cử động kiểu cũ (`tranhdong.js`).
+- Con có khớp thì tắt phần lắc, nhảy của game (`rig.calm`). Con biết bay treo tên cao hơn (`TRANH_BAY`).
+- Mảnh cắt giữ thêm canvas: đủ 64 con khoảng 26 MB, một map 1 đến 3 MB. Lần đầu vẽ mỗi loại mất 12 đến 33 ms (máy thử); bản đổi màu (trúng đòn, đóng băng) đổ màu vào mảnh đã cắt.
+- Chưa thử điện thoại. Mép cắt làm mềm bằng `ctx.filter`; trình duyệt không có thì mép sắc hơn, không lỗi.
+- Số đo bộ nhớ theo lộ trình dao động mạnh vì chờ dọn rác: cao nhất 210 MB có khớp, 254 MB tắt khớp.
