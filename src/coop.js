@@ -85,7 +85,7 @@ const Coop = (() => {
   }
   function spawn(W) { // the elite in the middle, the kings round it, each on the nearest open spot
     const P = CO[g], free = (x, y) => { for (let r = 0; r < 500; r += 8) for (let a = 0; a < 6.28; a += .4) { const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r * .7; if (X.walkable(px | 0, py | 0)) return [px | 0, py | 0]; } return [x, y]; };
-    const put = (m, [art, n, sc], hp, x, y, title, bite) => { const w = X.MON(art, ...free(x, y), n); w.lv = CO_FIELDS[g].lv; w.max = hp; w.m = m; w.co = 1; w.pend = 0; w.sent = 0; w.boss = { key: m, sc, drops: [], tier: 1, title, bite }; W.mon.push(w); };
+    const put = (m, [art, n, sc], hp, x, y, title, bite) => { const w = X.MON(art, ...free(x, y), n); w.lv = CO_FIELDS[g].lv; w.max = hp; w.m = m; w.co = 1; w.pend = 0; w.sent = 0; w.boss = { key: m, sc: window.bossSc ? bossSc(art, sc) : sc, drops: [], tier: 1, title, bite }; W.mon.push(w); };
     put('v', P.king, P.hpK, W.w * .5, W.h * .42, 'Boss Tinh Anh', 2.6);
     for (let i = 0; i < HUNT.elites; i++) { const a = i / HUNT.elites * 6.283 + .5; put('t' + i, P.elite, P.hpE, W.w * .5 + Math.cos(a) * W.w * .3, W.h * .45 + Math.sin(a) * W.h * .28, 'Boss Vương', 1.4); }
   }

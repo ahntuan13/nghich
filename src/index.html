@@ -341,8 +341,10 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 #mini{box-shadow:0 0 0 3px #e9e2d2,0 0 0 7px #26221f,0 0 0 8px var(--jade),0 4px 14px 7px #0007}.ink #miniCap{background:radial-gradient(closest-side,#171412b0,#17141200);padding:3px 0}#miniCap b{font:700 15px/1.2 'Charm','Noto Serif',serif}
 .sk,.act,.ink .sk,.ink .act{background:radial-gradient(circle at 42% 34%,#4b4c4c,#1a1a1c 74%);box-shadow:0 0 0 2px #cfc6b2,0 0 0 4px #1b1816,0 0 0 5px #7d7566,0 4px 10px 3px #0007}.sk kbd,.act kbd{background:#1b1816;border-color:#cfc6b2;color:#f3e4bd}.act[aria-pressed=true],.ink .act[aria-pressed=true]{background:radial-gradient(circle at 42% 34%,#7fc4ae,#123a30 74%)}
 #menuB,.ink #menuB{width:46px;height:46px;box-shadow:0 0 0 2px #cfc6b2,0 0 0 4px #1b1816,0 0 0 5px #7d7566,0 4px 10px 3px #0007}#menuB small{bottom:-16px;background:none;border:0;padding:0;color:#f6e6c0}
-.skillbar{inset:0;left:0;bottom:0;transform:none;display:block;background:none;padding:0;pointer-events:none}.skillbar .sk{position:absolute;pointer-events:auto;right:var(--r);bottom:var(--b);width:var(--s,46px);height:var(--s,46px)}.skillbar .sk canvas{width:86%;height:86%}
-.sk.hit{--s:46px;--r:16px;--b:28px;box-shadow:0 0 0 2px #e9e2d2,0 0 0 4px #1b1816,0 0 0 5px #8f8778,0 0 12px 4px #cfe0ea44,0 3px 10px 4px #0008}.sk.k0{--r:80px;--b:28px}.sk.k1{--r:136px;--b:88px}.sk.k2{--r:76px;--b:92px}.sk.k3{--r:16px;--b:96px}.sk.k4{--r:144px;--b:28px}
+.skillbar{inset:0;left:0;bottom:0;transform:none;display:block;background:none;padding:0;pointer-events:none}.skillbar .sk{position:absolute;pointer-events:auto;right:var(--r);bottom:var(--b);width:var(--s,54px);height:var(--s,54px)}.skillbar .sk canvas{width:86%;height:86%}
+.sk.hit{--s:80px;--r:30px;--b:30px;box-shadow:0 0 0 2px #e9e2d2,0 0 0 5px #1b1816,0 0 0 6px #8f8778,0 0 18px 5px #cfe0ea44,0 4px 12px 5px #0008}.sk.k0{--r:141px;--b:15px}.sk.k1{--r:135px;--b:88px}.sk.k2{--r:81px;--b:134px}.sk.k3{--r:8px;--b:135px}.sk.k4{--r:200px;--b:51px}.sk.hit .tip{bottom:88px}.sk.hit .tip,.sk.k3 .tip{left:auto;right:0;transform:none}
+/* a low window: the open menu goes four to a row, so that it ends above the moves */
+#frame.short .acts{width:236px;row-gap:20px}
 .sk.p0{right:auto;left:calc(50% + 76px);--b:26px;--s:52px}.sk.p1{right:auto;left:calc(50% + 8px);--b:26px;--s:52px}.sk.p2{right:auto;left:calc(50% - 60px);--b:26px;--s:52px}
 .acts{top:222px;bottom:auto;right:14px;width:176px;flex-flow:row-reverse wrap;gap:24px 14px}
 #talk{bottom:112px}
@@ -1172,7 +1174,7 @@ function cbTick() {
     let x = 0, y = 0; for (let k = 0; k < 400; k++) { x = 140 + ((cb.fx + k * .618) % 1) * (W.w - 280) | 0; y = 140 + ((cb.fy + k * .382) % 1) * (W.h - 320) | 0; if (!W.block[(y >> 2) * (W.w >> 2) + (x >> 2)]) break; }
     const lv = F.lv + 1, w = MON(cb.k, x, y, BEAST[cb.k] ? BEAST[cb.k].name : cb.k); w.lv = lv; w.slot = cb.slot; w.he = NH_K[(cbRnd(cb.slot * 13) * 5) | 0]; w.hx = x; w.hy = y;
     w.max = Math.round(bossHp(lvPow(lv), 1) * C[3] * (cb.traits.includes(1) ? 1.25 : 1));
-    w.boss = { key: 'cb', cb: cb.c, sc: 1.5 + cb.c * .15, drops: kiepRow([], 1, lv), tier: 1, tag: C[0], col: C[1], bite: 1.6 * C[3] * (cb.traits.includes(0) ? 1.25 : 1), regen: cb.traits.includes(3), fast: cb.traits.includes(2) };
+    w.boss = { key: 'cb', cb: cb.c, sc: window.bossSc ? bossSc(cb.k, 1.5 + cb.c * .15) : 1.5 + cb.c * .15, drops: kiepRow([], 1, lv), tier: 1, tag: C[0], col: C[1], bite: 1.6 * C[3] * (cb.traits.includes(0) ? 1.25 : 1), regen: cb.traits.includes(3), fast: cb.traits.includes(2) };
     W.mon.push(w); }
   for (const w of W.mon) if (w.boss && w.boss.cb != null && !w.dead && w.boss.regen && w.hp < 1) w.hp = Math.min(1, w.hp + (w.nohealT > T ? .0013 : .002)); // ~1% a second (ticked with the HUD, 5 times a second)
   cbHud(cb);
@@ -1274,7 +1276,7 @@ const hero = { hp: 100, med: 0, atk: 0, hitT: 0, weapon: null, wglow: '#c8d2dc',
 const LV = Object.fromEntries(CX_BEAST.map(b => [b[0], b[2]]));
 const MON = (k, x, y, n) => ({ k, he: kindNh(k), x, y, n: n || BEAST[k].name, lv: LV[k] || 1, max: Math.round(80 * Math.pow(2.1, (LV[k] || 1) - 1)), dead: 0, cd: 0, hp: 1, hit: 0, kx: 0, ice: 0, burn: 0, t: Math.random() * 3, hx: x, hy: y, f: -1, mv: 0 });
 const BOSS_FIXED = ['b_gau', 'b_suong', 'b_xa', 'b_cau', 'b_chu', 'b_ho', 'b_hoathu', 'b_kiem', 'b_thiem', ...BOSSES.filter(b => NH_FIELDS[b[4]]).map(b => b[0])]; // the Trúc Cơ herb kings, Hỏa Thú, the Rừng củi kings but Thương Giao, and the Ngũ Hành kings are always there
-const BOSS_MON = b => { const [key, art, n, lv, , x, y, sc, drops, tier] = b, w = MON(art, x, y, n); w.lv = lv; w.max = bossHp(lvPow(lv), tier); w.boss = { key, sc, drops, tier }; return w; };
+const BOSS_MON = b => { const [key, art, n, lv, , x, y, sc, drops, tier] = b, w = MON(art, x, y, n); w.lv = lv; w.max = bossHp(lvPow(lv), tier); w.boss = { key, sc: window.bossSc ? bossSc(art, sc) : sc, drops, tier }; return w; };
 // what chapter III's own file may reach in here (ch3.js)
 C3.api = { duel: (id, kind) => { duelKind = kind; stopMed(); enterField(id); }, MON, BOSS_MON, get W() { return W; }, get S() { return S; }, get hero() { return hero; }, toast: t => toast(t), banner: (t, c) => showBanner(t, c), sheet: (k, x, y, o) => sheet(k, x, y, o), walkable: (x, y) => walkable(x, y), hit: d => heroHit(d), hpMax: () => hpMax(), Q: () => Q(), qActive: () => qActive(), updQuest: () => updQuest(), save: () => save(), leave: () => leaveField(), gain: (k, n) => gain(k, n), renderBag: () => renderBag(), say: (n, t) => say(n, t), float: (x, y, s, c) => floats.push({ x, y, s, c, t: 0 }), qEvent: k => qEvent(k), heroLv: () => heroLv(), get kiep() { return kiep; }, kiepDone: () => kiepDone(), kiepFail: () => kiepFail() };
 // what the task book may reach in here (nhiemvu.js)
@@ -1298,7 +1300,7 @@ addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || !S) retur
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = 0; });
 let clickAct = null, clickMon = null;
 cv.addEventListener('click', e => { if (!S) return; stopMed(); const r = cv.getBoundingClientRect(), wx = cam.x + (e.clientX - r.left) / r.width * VW, wy = cam.y + (e.clientY - r.top) / r.height * VH, at = o => ISO.to(W, o.x, o.y); demo = false; setAuto(false); NV.stop(); clickAct = null; clickMon = null;
-  const m = W.mon.find(w => { if (w.dead) return false; const B = BEAST[w.k], sc = w.boss ? w.boss.sc : 1, bw = (B ? B.w : 60) * sc / 2, bh = (B ? B.h : 50) * sc + (B && B.fly || 0); const [x, y] = at(w); return Math.abs(wx - x) < bw && wy < y + 8 && wy > y - bh; });
+  const m = W.mon.find(w => { if (w.dead) return false; const B = BEAST[w.k], sc = (w.boss ? w.boss.sc : 1) * (window.tranhGrow ? tranhGrow(w.k) : 1), bw = (B ? B.w : 60) * sc / 2, bh = (B ? B.h : 50) * sc + (B && B.fly || 0); const [x, y] = at(w); return Math.abs(wx - x) < bw && wy < y + 8 && wy > y - bh; });
   if (m) { pick(m); if (Math.hypot(m.x - hero.x, m.y - hero.y) > reachOf()) goTo(m.x, m.y + 4); else hero.tx = hero.path = null; return; }
   const on = o => { const [x, y] = at(o); return Math.abs(wx - x) < 16 && wy > y - 60 && wy < y + 8; }, n = W.npc.find(on) || (W.amb || []).find(o => o.n && on(o));
   if (n) { goTo(n.x, n.y + 18); clickAct = [n.x, n.y + 18]; return; }
@@ -2548,7 +2550,7 @@ function htEquip(mid, show, hide) {
   const pos = [[1, 1], [1, 3], [2, 1], [3, 1], [2, 3], [3, 3]];
   cells.forEach(([n, cv, t, f, r], i) => { const d = eqSlot(n, cv, t, f, r); d.style.gridRow = pos[i][0]; d.style.gridColumn = pos[i][1]; if (cv) { d.onmouseenter = d.onfocus = () => show(n, t, cv, r); d.onmouseleave = d.onblur = hide; } fig.append(d); });
   const h = document.createElement('div'); h.className = 'hero'; const c = document.createElement('canvas'); c.className = 'live'; c.width = 240; c.height = 414; h.append(c); fig.append(h);
-  let f = 0; const draw = () => { const g = c.getContext('2d'), t = tallSprite(LOOK.player, 'stand', f % 4, 'front'); g.clearRect(0, 0, c.width, c.height); if (t) { const m = MUC.fig(t, 3); g.drawImage(m.cv, 120 - (46 + m.p) * 3, (30 - m.p) * 3); } else g.drawImage(person('player', 'stand', f % 2, 'front'), 0, 0); f++; };
+  let f = 0; const draw = () => { const g = c.getContext('2d'), t = tallSprite(LOOK.player, 'stand', f % 4, 'front'); g.clearRect(0, 0, c.width, c.height); if (t) { const m = MUC.fig(t, 3); g.drawImage(m.cv, 120 - (46 + m.p) * 3, (30 - m.p) * 3); } else g.drawImage(person('player', 'stand', f % 2, 'front'), 0, 0); if (hero.weapon && S.r >= 1) { const H = heldWeapon(hero.weapon), w = MUC.pic(H ? H.img : weapon(hero.weapon, true), 3), wh = 300, ww = wh * w.width / w.height; g.save(); g.translate(44, 250 + Math.sin(f * .6) * 2); g.rotate(-.18); g.drawImage(w, -ww / 2, -wh / 2, ww, wh); g.restore(); } f++; };
   draw(); clearInterval(HT.anim); HT.anim = setInterval(() => document.getElementById('bagPanel').hidden || HT.tab !== 'equip' ? clearInterval(HT.anim) : draw(), 600); // breathing
   const st = document.createElement('div'); st.className = 'htStats';
   st.innerHTML = [['Cảnh giới', rname(S.r, S.s | 0)], ['Khí huyết', hpMax()], ['Linh lực', mpMax()], ['Sát thương', 'x' + dmgMul().toFixed(2)], ['Tu vi', Math.floor(S.tv || 0) + '/' + needTv(S.r, S.s)], ['Linh căn', hes.map(e => NH[e][0]).join(', ') || '—']].map(([a, b]) => `<div>${a}<b>${b}</b></div>`).join('');
@@ -3186,7 +3188,7 @@ const hourEl = document.getElementById('hour'), realBtn = document.getElementByI
 document.getElementById('hdOn').onchange = e => document.getElementById('frame').classList.toggle('nohd', !e.target.checked);
 hourEl.oninput = () => { hour = +hourEl.value; realHour = false; realBtn.setAttribute('aria-pressed', false); };
 realBtn.onclick = () => { realHour = true; season = SEASONS[weekNo() % 4]; setSeason(season); realBtn.setAttribute('aria-pressed', true); };
-{ const fr = document.getElementById('frame'); new ResizeObserver(() => fr.style.setProperty('--z', Math.max(.45, Math.min(1, fr.clientHeight / 640)).toFixed(3))).observe(fr); }
+{ const fr = document.getElementById('frame'); new ResizeObserver(() => { const z = Math.max(.45, Math.min(1, fr.clientHeight / 640)); fr.style.setProperty('--z', z.toFixed(3)); fr.classList.toggle('short', fr.clientHeight / z < 725); }).observe(fr); }
 const worlds = {};
 function setSeason(k) { season = k; for (const j in sBtn) sBtn[j].setAttribute('aria-pressed', j === k); surf = worlds[k] || (worlds[k] = make(k)); for (const j in worlds) if (j !== k && worlds[j] !== W) delete worlds[j]; for (const j in SECTW) if (j !== k && SECTW[j] !== W) delete SECTW[j]; /* one season's places kept, not four */ if (inSect && !fieldId) W = sectWorld(k); else if (!inCave && !fieldId) W = surf; }
 function sky(h) {
@@ -3213,18 +3215,18 @@ const skc = {}; function skullOf(e) { if (skc[e]) return skc[e]; const c = docum
   q.fillStyle = '#1a1210'; q.fillRect(5, 5, 2, 2); q.fillRect(9, 5, 2, 2); q.fillRect(7, 8, 2, 1); q.fillRect(6, 11, 1, 1); q.fillRect(9, 11, 1, 1); q.fillStyle = '#ffffff'; q.fillRect(5, 5, 1, 1); q.fillRect(9, 5, 1, 1);
   return skc[e] = c; }
 const isSwordW = k => window.isKiem ? isKiem(k) : false; // a blade that can fly; talismans and banners stay in the hand
-const HELD_K = .7, HELD_S = { kiem: .44, thuong: .46, phien: .46 }; // Ahn 28/12: beside the figure they were too big; 31/12: shorter and slighter still in the air
+const HELD_K = .9, HELD_S = { kiem: .6, thuong: .74, phien: .6 }; // Ahn 28/12 and 31/12 had them small beside the figure; the painted ones could then hardly be seen, so larger again (2/1/2027)
 // a cultivator's weapon hangs in the air beside its owner and strikes by itself (Ahn 31/12: vũ khí bay lơ lửng bên người, không cầm).
 // x, y: the owner's feet; a: 0 points up, turning forward. It is laid on the people layer, so it is as fine as they are
 const asHe = (e, f) => { const o = window.heMain; window.heMain = () => e || 'kim'; try { return f(); } finally { window.heMain = o; } }; // a sect's weapon takes its bearer's element: another player's is drawn in theirs
-function floatAt(k, x, y, f, a, cx, cy, z = 1) { const H = heldWeapon(k), im = H ? H.img : WV(k), s = (H && HELD_S[H.kind] || .52) * TALL_K * z * (k === BOW ? 1.45 : 1); im.foot = [im.width / 2, im.height / 2]; tallQ(g, im, Math.round(x - cx), Math.round(y - cy), f, VW, VH, null, { rot: a, kx: s, ky: s, al: 1 }); }
+function floatAt(k, x, y, f, a, cx, cy, z = 1) { const H = heldWeapon(k), im = H ? H.img : WV(k), s = (H && HELD_S[H.kind] || .68) * TALL_K * z * (k === BOW ? 1.25 : 1); im.foot = [im.width / 2, im.height / 2]; tallQ(g, im, Math.round(x - cx), Math.round(y - cy), f, VW, VH, null, { rot: a, kx: s, ky: s, al: 1 }); }
 // while its owner strikes: thrust out toward the foe with a cast, one sweep across that line with a strike. al: the way to the foe (aimAt)
 function strikeW(k, x, y, f, pose, pt, al = 0, cx, cy) { const c = Math.cos(al), s = Math.sin(al);
   if (pose === 'cast') { const r = 14 + 16 * Math.min(1, pt / .15) + Math.sin(T * 9); return floatAt(k, x + f * c * r, y - 42 + s * r * .8, f, k.startsWith('phien') || k === 'amthi' ? .25 : k === BOW ? al : al + 1.57, cx, cy); }
   const u = Math.min(1, pt / .24), a = al - 1 + 3 * u * u * (3 - 2 * u); floatAt(k, x + f * (c * 8 + Math.sin(a) * 30), y - 32 + s * 8 - Math.cos(a) * 30, f, a, cx, cy, 1.1); }
 let heroTop = null; const BOW = 'xichdong'; // drawn standing, its belly to the front, so it turns to the foe as it is; it looses ARROW()
 // at rest: behind the shoulder, point up and leaning back, rising and sinking a little
-function holdAt(k, x, y, f, view, pose, fr, cx, cy, L, t = T + x * .01) { const back = view === 'back' ? -1 : 1; floatAt(k, x - f * (19 + Math.sin(t * 1.3) * 1.5), y - 40 + Math.sin(t * 2.1) * 3, f, -.32 * back + Math.sin(t * 1.7) * .05, cx, cy); }
+function holdAt(k, x, y, f, view, pose, fr, cx, cy, L, t = T + x * .01) { const back = view === 'back' ? -1 : 1; floatAt(k, x - f * (28 + Math.sin(t * 1.3) * 1.5), y - 42 + Math.sin(t * 2.1) * 3, f, -.32 * back + Math.sin(t * 1.7) * .05, cx, cy); }
 // a villager's hoe or hammer in the right hand: raised high, or brought down to the ground or the anvil (Ahn: nông dân cầm cuốc)
 function tool(o, f, up, cx, cy) { const ham = o.act === 'hammer', hy = o.y - (LOOK[o.who] && LOOK[o.who].hat ? 25 : 28) - (up ? 7 : 0);
   g.save(); g.translate(Math.round(o.x + f * 7.6 - cx), Math.round(hy - cy)); g.scale(f, 1); g.rotate(up ? (ham ? -1.9 : -2.3) : (ham ? .55 : .95));

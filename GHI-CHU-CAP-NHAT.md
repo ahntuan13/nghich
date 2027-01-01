@@ -1,5 +1,21 @@
 # Ghi chú cập nhật NGHỊCH
 
+## Vũ khí cầm tay và cỡ quái, 2/1/2027 (đã lên main)
+
+Bạn của Ahn báo: cầm trượng mà trên nhân vật không thấy, quái nhỏ và trong suốt nên không rõ hình.
+
+- Độ trong: `tools/tranh/ro.py` làm đặc thân hình, thêm một nét viền tối mảnh; đã chạy **một lần** cho `src/img/quai` và `src/img/tranh/vk` (chạy lại sẽ gắt thêm). Cắt hình mới thì chạy `ro.py` cho đúng các hình mới.
+- Vũ khí: `HELD_S` trong `src/index.html` to hơn (trái với lần thu nhỏ 28/12 và 31/12, vì hình vẽ mảnh nên thu nhỏ là mất hút), lơ lửng xa thân hơn, có quầng sáng theo màu vũ khí (`tranhdo.js`). Bảng nhân vật cũng vẽ vũ khí đang cầm.
+- Cỡ quái (`src/tranh.js`, sau bảng `TALL`): nhân vật cao khoảng 115; quái đi hai chân cao ít nhất 115, rồng ít nhất 122, dơi 80, còn lại to thêm một phần mười; trên 165 giữ nguyên. Quái vẽ mới thuộc dạng người hay rồng thì thêm vào `MAN` / `DRAGON`.
+- Trùm: `bossSc(code, sc)` để trùm to hơn quái thường cùng hình ít nhất 1,2 lần, tối đa 170 (con nào vốn to hơn thì giữ). Ô bấm chọn quái rộng theo hình (`tranhGrow`).
+- 9 hình nhỏ quá so với cỡ mới (daotinh, thachnhan, thomoc, nh_kim, nh_tho, nh_moc, thuyquy, c2_hoa, c2_ta) đã cắt lại từ tranh gốc.
+- Quái vẽ bằng mã (chương IV, sự kiện) không đổi: loại dạng người vốn đã cao cỡ 120.
+
+## Nút chiêu xếp lại thành vòng cung, 2/1/2027 (đã lên main)
+- Theo hình người giao việc gửi: chiêu 1 tới 4 ôm quanh nút Space, chiêu 5 nằm ngoài bên trái. Chiêu 54 px, Space 80 px (bản đầu 62 và 106, bản trước 46 cả). Vị trí ở `.sk.hit`, `.sk.k0` tới `.k4` trong `index.html`.
+- Cửa sổ thấp (`#frame.short`, cao dưới 725 px sau khi tính thu phóng): menu mở xếp 4 nút một hàng để không đè lên chiêu.
+- Đo ở 1366×760, 1280×720, 1280×600, 812×375: chiêu không chạm menu, bình thuốc, mép màn. Chưa thử điện thoại thật.
+
 ## Tranh vẽ mới đợt hai và bốn sửa giao diện, 2/1/2027 (đã lên main)
 - Nguồn: thư mục `hinh anh (update)` của người giao việc. Cắt bằng `tools/tranh/do.py` (vũ khí, y phục nữ, chân dung, hiệu ứng, bản đồ thế giới, xoáy nền, sân tạo nhân vật) và `tools/tranh/quai.py` (48 quái). Ra `src/img/tranh/**`, `src/img/quai/*.webp`; bảng tra ở `src/tranhdo.js`. `tools/build_game.sh` chép thêm `img/tranh`.
 - 48 quái mới đã cắt khớp (`src/tranhxuong.js`, khối "the second lot"). Đã dựng thử các tư thế, chưa xem từng con trong trận.

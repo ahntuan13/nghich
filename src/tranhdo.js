@@ -34,7 +34,9 @@
   const LONG = /^(kiem|thuong|riu)$/; // these lie across their square slot, point up to the right
   const one = (key, w, h, draw) => made[key] || (made[key] = painted(w, h, draw));
   // the weapon h tall, standing point up: in the hand, in flight, thrown at a foe
-  const standing = (k, h, old) => { const c = one(k + '|' + h, h, h, c => here(VK[k]) ? put(c, VK[k]) : copy(c, old())); c.to = t => standing(k, Math.round(t), old); return c; };
+  // a thin light round it in its own colour, painted once into the picture, so it stands out from the ground and from the robe
+  const glow = (c, col) => { const q = c.getContext('2d'), s = cv(c.width, c.height); s.getContext('2d').drawImage(c, 0, 0); q.save(); q.shadowColor = col; q.shadowBlur = c.width * .07; q.globalCompositeOperation = 'destination-over'; q.drawImage(s, 0, 0); q.drawImage(s, 0, 0); q.restore(); };
+  const standing = (k, h, old) => { const col = (h0(k).col || [])[2] || '#dff4ff'; const c = one(k + '|' + h, h, h, c => { if (!here(VK[k])) return copy(c, old()); put(c, VK[k], 0, c.width * .04); glow(c, col); return c; }); c.to = t => standing(k, Math.round(t), old); return c; };
   const slot = k => { const o = w0(k), flat = !LONG.test(h0(k).kind); return one(k + '|i', o.width, o.height, c => here(VK[k]) ? put(c, VK[k], flat ? 0 : Math.PI / 4, c.width * .03) : copy(c, o)); };
   weapon = (k, vert = false) => !VK[k] ? w0(k, vert) : vert ? standing(k, h0(k).img.height, () => w0(k, true)) : slot(k);
   window.weaponSmall = k => { if (!VK[k]) return s0(k); const H = h0(k); return standing(k, Math.round(H.img.height * (k.startsWith('g_') ? .55 : H.kind === 'phu' ? .72 : .5)), () => s0(k)); };

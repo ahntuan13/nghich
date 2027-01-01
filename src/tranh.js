@@ -21,6 +21,18 @@
     nh_kim: 61, nh_moc: 69, nh_thuy: 61, nhenbach: 91, oanhon: 76, sq_hon: 90, sq_phong: 78, thachnhan: 55,
     thima: 91, thomoc: 56, thuyquy: 66, toad: 66, tuthan: 93, tv_hon: 87, tv_lang: 79, um_amve: 145,
     um_phan: 143, um_quy: 86, vm_hoa: 71, vm_kim: 62, vm_moc: 57, vm_tho: 64, vm_thuy: 61, xichhoa: 58 };
+  // 2/1/2027: sized against the hero, who stands about 115 here. The table above stays as it was cut; this is what is drawn.
+  // What walks on two legs is about a man's height, a dragon no less, everything else a tenth larger; nothing past 165 grows.
+  // A new beast of either kind goes into its list.
+  const MAN = ('bear bull c2_hoa c2_ta ct_mat ct_t ct_thi ct_tram ct_v daotinh daxoa hacquy hb_khoi hb_lang hc_bung hc_t hc_thach hinhthien ' +
+    'hoama hoanguyen hoatinh jiangshi khoiloi kiemlinh kimkiem kiemlinh_v lamthi laohuyet laokiem lt_ngu lt_t nh_kim nh_kim_v nh_moc nh_moc_v ' +
+    'nh_tho nh_tho_v oanhon sq_hon sq_t tamdien thachnhan thima thomoc thuyquy tuthan tv_hon tv_hung tv_t um_amve um_boss um_phan um_quy').split(' ');
+  const DRAGON = 'lt_sao sq_giao sq_v thigiao thuonggiao tuonglieu tv_v uminh'.split(' ');
+  const CUT = { ...TALL };
+  for (const k in TALL) TALL[k] = Math.max(CUT[k], Math.min(165, Math.round(CUT[k] * 1.1)), MAN.includes(k) ? 115 : DRAGON.includes(k) ? 122 : k === 'bat' || k === 'hacbuc' ? 80 : 0); // the bats have arms and legs, and fly
+  // a boss is drawn sc times its beast: a tenth larger than it was and at least 1.2 times the common one, up to 170 unless it was larger
+  window.bossSc = (k, sc) => { k = (window.TRANH_SAME || {})[k] || k; return k in TALL ? +(Math.max(CUT[k] * sc, Math.min(170, Math.max(CUT[k] * sc * 1.1, TALL[k] * 1.2))) / TALL[k]).toFixed(3) : sc; };
+  window.tranhGrow = k => { k = (window.TRANH_SAME || {})[k] || k; return k in TALL ? TALL[k] / CUT[k] : 1; }; // the box a click finds it by grows with it
   // chapter IV's beasts that are an old beast under a new code (ch4.js): the same painting, joints and movement
   window.TRANH_SAME = { ck_nguu: 'bull', mo_buc: 'bat', ld_lang: 'frost' };
   for (const k in TRANH_SAME) TALL[k] = TALL[TRANH_SAME[k]];
