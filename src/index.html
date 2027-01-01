@@ -348,6 +348,9 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
 </head>
 <body>
 <script>
+// every canvas made, held weakly, so a card error can say how many pixels the page was keeping (Ahn 1/1/2027: card vẫn lỗi, need to know why)
+{ const ce = Document.prototype.createElement, refs = []; Document.prototype.createElement = function (n, o) { const e = ce.call(this, n, o); if (e.localName === 'canvas') { refs.push(new WeakRef(e)); if (refs.length > 6000) window.cvMem(); } return e; };
+  window.cvMem = () => { let n = 0, px = 0, big = 0; for (let i = refs.length; i--;) { const c = refs[i].deref(); if (!c) { refs.splice(i, 1); continue; } const a = c.width * c.height; n++; px += a; if (a > big) big = a; } return { n, mb: Math.round(px * 4 / 1048576), big: Math.round(big * 4 / 1048576) }; }; }
 // The torn ink edge of the paper panels, drawn once into a small picture and laid on as a border image. It used to be an SVG filter
 // (turbulence + displacement) worked out by the graphics card over every open panel; Intel cards of three players reset again and again,
 // and Ahn's opened the bag (two big panels) when it did (Firebase "loi", 1/1/2027). The wobble repeats every 160 px (80 on screen) so the edge tiles.
@@ -533,8 +536,11 @@ const toast = t => { const m = /^([^:"]{2,30}): "([\s\S]*)"$/.exec(t); if (m) re
 // what goes wrong on a player's machine is written to the Firebase console (loi/{uid}) with the card's name, so nobody has to guess (Ahn 31/12).
 // Signed-in players only, by their uid and nothing else of theirs; five a page at most
 const GPU = (() => { try { const x = document.createElement('canvas').getContext('webgl'); if (!x) return 'không có WebGL'; const e = x.getExtension('WEBGL_debug_renderer_info'), v = String(x.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : x.RENDERER)), l = x.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); return v; } catch (er) { return '?'; } })();
+// what the page was doing when it broke: canvas memory (MB, number, biggest), minutes since load, open panels, light mode, screen
+const how = () => { try { const c = window.cvMem(), open = [...document.querySelectorAll('.modal:not([hidden]),.paper:not([hidden])')].map(e => e.id).filter(Boolean).join(',').slice(0, 60);
+  return `canvas ${c.mb}MB/${c.n} lớn nhất ${c.big}MB · ${Math.round(performance.now() / 6e4)} phút · mở ${open || '-'} · nhẹ ${sndSet.lite | 0} · ${innerWidth}x${innerHeight}@${devicePixelRatio} · heap ${performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : '?'}MB`; } catch (er) { return '?'; } }; // inside m: the rules refuse any new field
 let reported = 0; const report = (k, m) => { if (reported >= 5 || !Cloud.user) return; reported++; let map = '?'; try { map = mapKey(); } catch (er) {} const uid = Cloud.user.uid;
-  Cloud.rt().then(({ d, db }) => d.push(d.ref(db, 'loi/' + uid), { k, m: String(m || '').slice(0, 300), gpu: GPU.slice(0, 120), b: String(window.BUILD || 'nháp').slice(0, 20), ua: navigator.userAgent.slice(0, 200), map: String(map).slice(0, 30), t: d.serverTimestamp() })).catch(() => {}); };
+  Cloud.rt().then(({ d, db }) => d.push(d.ref(db, 'loi/' + uid), { k, m: (String(m || '').slice(0, 180) + ' | ' + how()).slice(0, 300), gpu: GPU.slice(0, 120), b: String(window.BUILD || 'nháp').slice(0, 20), ua: navigator.userAgent.slice(0, 200), map: String(map).slice(0, 30), t: d.serverTimestamp() })).catch(() => {}); };
 addEventListener('error', e => report('loi', `${e.message} @${String(e.filename || '').split('/').pop()}:${e.lineno}`));
 addEventListener('unhandledrejection', e => { const r = e.reason; report('hua', r && (r.stack || r.message) || r); });
 ov.addEventListener('contextlost', () => { report('card', 'card đồ họa lỗi, hình bị mất'); if (S) save();
