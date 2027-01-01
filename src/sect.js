@@ -301,7 +301,7 @@ function placeSect(season, gr) {
   const put = (spr, x, y, foot) => { P.push([spr, x, y]); foot = propFoot(spr, foot); if (foot) solid.push([x - foot[0] / 2, y - foot[1], foot[0], foot[1]]); };
   const TU = [5, 6, 7, 8, 9, 10, 11].map(n => tuft(s, n)), FLW = [0, 1, 2, 3].map(() => prop('flowers', s)), BU = [5, 6, 7].map(n => bush(s, n)), RK = [0, 1, 2].map(() => prop('rock', s));
   const lamp = (x, y) => { put(stoneLantern(s), x, y, [8, 5]); T.lamps.push([x, y - 28, '#ffd890', 24]); };
-  const hallAt = (x, y, w, big, R, name) => { put(hall(s, w, big, R, HN_WALL), x, y, [w - 6, big ? 40 : 30]); for (const [a, b] of HALL_WIN(w, big)) T.windows.push([x + a, y + b]); if (name) T.spots[name] = [x, y + 8]; };
+  const hallAt = (x, y, w, big, R, name) => { put(hall(s, w, big, R, HN_WALL, 1), x, y, [w - 6, big ? 40 : 30]); for (const [a, b] of HALL_WIN(w, big)) T.windows.push([x + a, y + b]); if (name) T.spots[name] = [x, y + 8]; };
   const cot = (x, y, w) => { put(cottage(s, w), x, y, [w + 10, 16]); for (const [a, b] of COTTAGE_WIN(w)) T.windows.push([x + a, y + b]); };
   // Sơn Môn: the gate, its lions and lanterns; the landing above the first flight, a pavilion, flags
   put(paifangArt(s, 'hangnhac'), 1100, 2392, null); T.signs = [gateSign(1100, 2392, 'hangnhac')]; for (const dx of [-100, -46, 46, 100]) solid.push([1100 + dx - 9, 2380, 18, 12]);
