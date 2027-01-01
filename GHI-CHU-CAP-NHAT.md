@@ -230,3 +230,4 @@ Theo 7 ảnh mẫu và các gói itch.io Ahn gửi. Chỉ học nét: các gói 
 - Lò rèn vẽ lại thành lán chéo (`KIND.smithy` trong iso.js). Nút Thiền/Tự động/Menu (`#acts`) tự xuống dưới bản đồ nhỏ trong `hud()`.
 - Cây rộng chồng lên nhà: `ISO.key` xếp cả cây trước hoặc sau cả nhà theo chỗ gốc cây đứng, để các dải 20 px của nhà không cắt đôi tán cây.
 - Chưa làm: thuyền trên hào thành, đèn cửa sổ ban đêm còn ô vuông, cầu trong thôn còn phẳng, võ đài giờ lớn hơn một màn hình.
+- File lỗi 1/1 chiều: 24 lần `card`, 3 người chơi, đều card Intel (UHD, Iris Xe), ở mọi map; Ahn thấy bấm I (mở túi, hai bảng to) là lỗi. Viền mực rách của bảng trước là bộ lọc SVG (`#rough`, feTurbulence + feDisplacementMap) card tính lại trên cả bảng; nay vẽ một lần ra hình nhỏ (`--rough`, script ngay đầu `<body>`) và đặt làm `border-image`. Không còn `filter:url(#rough)` nào. Chưa chứng minh trên card Intel thật.
