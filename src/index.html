@@ -1274,7 +1274,7 @@ function goTo(x, y) {
   hero.tx = null; hero.goal = [x, y]; hero.replan = 0;
   if (hero.fly) { hero.path = [[x, y]]; return true; }
   hero.path = findPath(W.block, W.w, W.h, hero.x, hero.y, x, y);
-  if (!hero.path) { hero.goal = null; toast(S && S.r >= 2 ? 'Không có đường bộ tới đó. Ngự kiếm (V) để bay qua.' : 'Không có đường bộ tới đó. Lên Trúc Cơ mới ngự kiếm bay qua được.'); return false; }
+  if (!hero.path) { hero.goal = null; toast(W && (W.dg || W.cave) ? 'Không có đường tới đó.' : S && S.r >= 2 ? 'Không có đường bộ tới đó. Ngự kiếm (V) để bay qua.' : 'Không có đường bộ tới đó. Lên Trúc Cơ mới ngự kiếm bay qua được.'); return false; }
   return true;
 }
 // bumped into something on the way: look for the way again from here, a few times at most
