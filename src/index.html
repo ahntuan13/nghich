@@ -2543,7 +2543,9 @@ function tutShow(i) {
 const HSTY = { nam: [['Đuôi ngựa buộc cao', { knot: 1, tail: 1 }], ['Tóc dài thả', { long: 2 }], ['Búi tóc', { knot: 1 }]], nu: [['Búi cao cài hoa', { knot: 1, long: 3 }], ['Tóc dài cài hoa', { long: 2 }], ['Hai búi vòng', { bun: 1, long: 1 }]] }; // no hats, pins or bands: a commoner starts plain
 const HCOL = [['Đen', 'black'], ['Nâu', 'brown'], ['Bạc', 'silver'], ['Trắng', 'white'], ['Đỏ', 'red'], ['Hồng', 'pink'], ['Lục', 'green']];
 const ROBES = OUTFITS.map(o => [o[0], o[1]]);
-const buildLook = L => { const b = LOOK[ROBES[L.robe][1]]; return { g: L.g, hair: HCOL[L.hc][1], ...(HSTY[L.g][L.hs] || HSTY[L.g][0])[1], robe: b.robe, inner: b.inner, trim: b.trim, sash: b.sash, lower: b.lower, collar: b.collar, tassel: b.tassel, tie: b.tie, emb: b.emb, gear: b.gear, armor: b.armor, ocap: b.cap, strap: L.robe === 0 ? 1 : 0, skirt: L.g === 'nu' ? 1 : 0 }; };
+// a girl's first clothes are her own: a rose jacket over a pale skirt, where a boy's are plain grey
+const GIRL0 = { robe: R5('#8a3a52', '#b05a72', '#cf8096', '#e6a6b4', '#f6ccd2'), lower: R5('#9a8f9c', '#c4bac4', '#e2dae0', '#f6f2f4'), sash: R5('#2a5a5a', '#3f8580', '#7ac0b4'), trim: R5('#6a2238', '#98405a', '#c86a80', '#f0b0bc') };
+const buildLook = L => { const b = L.robe === 1 && L.g === 'nu' ? { ...LOOK[ROBES[1][1]], ...GIRL0 } : LOOK[ROBES[L.robe][1]]; return { g: L.g, hair: HCOL[L.hc][1], ...(HSTY[L.g][L.hs] || HSTY[L.g][0])[1], robe: b.robe, inner: b.inner, trim: b.trim, sash: b.sash, lower: b.lower, collar: b.collar, tassel: b.tassel, tie: b.tie, emb: b.emb, gear: b.gear, armor: b.armor, ocap: b.cap, strap: L.robe === 0 ? 1 : 0, skirt: L.g === 'nu' ? 1 : 0 }; };
 const RANK_CAP = ['khan', 'moc', 'sat', 'ngoc', 'lien'];
 // a look with the sect's rank cap and, in Hằng Hà, the rank's robe; also used for other players seen online
 const lookOf = (L, sk, rk) => { const P = buildLook(L); if (sk && !P.hat) { const i = Math.max(0, Math.min(4, rk | 0)); P.cap = RANK_CAP[i]; if (P.cap !== 'khan') { P.knot = 1; P.bun = 0; }
