@@ -2279,7 +2279,7 @@ function play(dt) {
   if (clickMon && hero.path && hero.path.length && Math.hypot(clickMon.x - hero.x, clickMon.y - hero.y) <= reachOf()) hero.tx = hero.path = null; // close enough: stop and fight
   if (clickAct && hero.tx === null && !(hero.path && hero.path.length)) { const a = nearAct(); if (a && Math.hypot(a.x - clickAct[0], a.y - clickAct[1]) < 110) a.go(); clickAct = null; }
   if (!hero.fly && !hero.med && !kiep && hero.cast <= 0) { const moving = hero.tx !== null || (hero.path && hero.path.length) || Object.values(keys).some(Boolean); if ((autoOn || !moving) && S.af !== false) autoFight(dt); if (!autoOn && !moving && S.af !== false) hunt(dt); else huntT = 0; }
-  if (autoOn && hero.hp < hpMax() * .25 && !(S.items.hoixuan > 0) && !(S.items.daihoan > 0)) { setAuto(false); toast('Tự làm nhiệm vụ tắt: máu dưới 25% mà hết thuốc. Về thôn hồi sức (P dùng phù).'); }
+  if (autoOn && hero.hp < hpMax() * .25 && !HPPOT.some(([k]) => S.items[k] > 0)) { setAuto(false); toast('Tự làm nhiệm vụ tắt: máu dưới 25% mà hết thuốc. Về thôn hồi sức (P dùng phù).'); }
   if (hero.hp > hpMax()) hero.hp = hpMax(); if (hero.mp > mpMax()) hero.mp = mpMax(); // an orb's added share fades when it ends
   if (autoOn) unstick(dt);
   if (pvp) { if (autoOn) setAuto(false); routeGoal = null; } else if (autoOn) autoQuest(dt); else if (routeGoal && (routeT -= dt) <= 0) { routeT = .4; routeStep(); }
@@ -2866,7 +2866,7 @@ function openRefine() {
   m.querySelector('#cuX').onclick = () => m.hidden = true; m.hidden = false; stopMed();
 }
 // only everyday things for silver; the higher treasures, the lệnh bài and the books are won from bosses (Ahn 27/12: mấy món này phải săn boss)
-const SHOP = [['hoixuan', 20, 0], ['daihoan', 80, 0], ['hoilinh1', 18, 0], ['hoilinh2', 70, 0], ['tukhi', 20, 0], ['linhchi', 8, 0], ['danloi', 90, 0], ['bothien', 60, 0]]; // Tị Lôi Châu, Huyền Vũ Thuẫn are treasures: hunted from bosses only (Ahn 27/12)
+const SHOP = [['hoixuan', 15, 0], ['hoihuyet2', 35, 0], ['daihoan', 80, 0], ['hoilinh1', 18, 0], ['hoilinh2', 70, 0], ['tukhi', 20, 0], ['linhchi', 8, 0], ['danloi', 90, 0], ['bothien', 60, 0]]; // Tị Lôi Châu, Huyền Vũ Thuẫn are treasures: hunted from bosses only (Ahn 27/12)
 function openShop() {
   const m = document.getElementById('cult'), here = W.sect ? 'hangnhac' : FIELD[W.field] && FIELD[W.field].sect; if (!member() || here !== S.sect) { toast('Chấp sự: "Người phái khác thì không đổi được ở đây."'); return; }
   const nx = rankNext(), canUp = rankOk(nx);
@@ -2933,7 +2933,7 @@ function openWepShop(sk) {
 // in hand, and every weapon owned with a button to take it up
 function openInfo() { if (!S) return; closeModals(); HT.tab = 'equip'; HT.grid = 'equip'; document.getElementById('bagPanel').hidden = false; stopMed(); renderBag(); }
 // the healer: potions for linh thạch, or brewed from the herbs picked round the village
-const MED = [['hoilinh1', 18, { linhchi: 1, thanhdiep: 1 }], ['hoilinh2', 70, { linhchi: 2, huyetsam: 1 }], ['hoilinh3', 260, { huyetsam: 2, tuyetnam: 2 }], ['hoilinh4', 900, { tuyetnam: 4, yeudan3: 1 }], ['hoihuyet3', 300, { huyetsam: 3, tuyetnam: 1 }], ['hoihuyet4', 1000, { tuyetnam: 4, yeudan3: 2 }], ['tukhi', 60, { linhchi: 5 }], ['bothien', 50, { linhchi: 3, huyetsam: 1 }], ['danloi', 120, { yeudan1: 2, linhchi: 2 }], ['hoixuan', 20, { linhchi: 2, thanhdiep: 1 }], ['daihoan', 80, { huyetsam: 2, thanhdiep: 2, linhchi: 1 }]];
+const MED = [['hoilinh1', 18, { linhchi: 1, thanhdiep: 1 }], ['hoilinh2', 70, { linhchi: 2, huyetsam: 1 }], ['hoilinh3', 260, { huyetsam: 2, tuyetnam: 2 }], ['hoilinh4', 900, { tuyetnam: 4, yeudan3: 1 }], ['hoihuyet3', 200, { huyetsam: 3, tuyetnam: 1 }], ['hoihuyet4', 400, { tuyetnam: 4, yeudan3: 2 }], ['tukhi', 60, { linhchi: 5 }], ['bothien', 50, { linhchi: 3, huyetsam: 1 }], ['danloi', 120, { yeudan1: 2, linhchi: 2 }], ['hoixuan', 15, { linhchi: 2, thanhdiep: 1 }], ['hoihuyet2', 35, { linhchi: 3, thanhdiep: 2 }], ['daihoan', 80, { huyetsam: 2, thanhdiep: 2, linhchi: 1 }]];
 function openMed() {
   const m = document.getElementById('cult'), it = S.items, has = r => Object.entries(r).every(([k, n]) => (it[k] || 0) >= n);
   m.innerHTML = `<h3>Thuốc và phù</h3><p style="margin:0;font-size:13px">Bạc: ${bacHTML(S.bac || 0)} (thuốc mua bằng bạc) · linh thạch: ${stoneHTML(S.stone)} (phù). Mua sẵn, hoặc mang thảo dược tới sắc. Quanh thôn hái được Linh Chi (đốm cam), Thanh Diệp thảo (đốm xanh), Huyết sâm (đốm đỏ, hiếm). Bấm T uống máu, R uống linh lực; máu hoặc linh lực dưới 40% thì tự uống nếu trong túi có thuốc.</p><ul>${PHU.map(([k, c], i) => `<li><img src="${icoOf(k)}" width="28" height="28" style="image-rendering:pixelated" alt=""><span style="flex:1">${ITEM[k][0]} · đang có ${it[k] || 0}<br><small>${ITEM[k][2]}</small></span><button data-p="${i}" ${S.stone < c ? 'disabled' : ''}>Mua ${stoneHTML(c)}</button></li>`).join('')}${MED.map(([k, c, r], i) => `<li><img src="${icoOf(k)}" width="28" height="28" style="image-rendering:pixelated" alt=""><span style="flex:1">${ITEM[k][0]} · đang có ${it[k] || 0}<br><small>${ITEM[k][2]}<br>Sắc từ: ${Object.entries(r).map(([q, n]) => `${ITEM[q][0]} ${it[q] || 0}/${n}`).join(', ')}</small></span><button data-b="${i}" ${(S.bac || 0) < c ? 'disabled' : ''}>Mua ${bacHTML(c)}</button><button data-c="${i}" ${has(r) ? '' : 'disabled'}>Sắc</button></li>`).join('')}</ul><div class="row2"><button id="cuX">Đóng</button></div>`;
@@ -2956,8 +2956,9 @@ function usePhu(i) {
 }
 let potT = 0, mpT = 0;
 // Hồi Linh bottles, small to great: the higher the realm the deeper the pool, so the bigger bottles matter later
-// healing bottles: the two old ones heal a share of the blood; the higher ones a fixed deep draught for the higher realms
-const HPPOT = [['hoixuan'], ['daihoan'], ['hoihuyet3'], ['hoihuyet4']], potAdd = k => k === 'hoixuan' ? hpMax() * .35 : k === 'daihoan' ? hpMax() * .8 : k === 'hoihuyet3' ? 1500 : 5000;
+// healing bottles, one for each stretch of the road (Ahn 1/1/2027: máu hơi ít, thêm bình 200, chia đều theo cấp): each heals about half to
+// most of the pool of the realm it is for; the pool is 100 + 35 a tầng, up to a third more from the robe
+const HPPOT = [['hoixuan', 80], ['hoihuyet2', 200], ['daihoan', 400], ['hoihuyet3', 700], ['hoihuyet4', 1200]], potAdd = k => HPPOT.find(p => p[0] === k)[1];
 const MPPOT = [['hoilinh1', 40], ['hoilinh2', 120], ['hoilinh3', 360], ['hoilinh4', 1000]];
 function drinkMp(auto) {
   if (!S || mpT > 0 || hero.hp <= 0) return false; const mm = mpMax(), gap = mm - (hero.mp || 0);
