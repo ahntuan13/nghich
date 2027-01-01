@@ -113,8 +113,10 @@ function nvRaise(M, x, y, n) {
     Object.assign(o, { lv: s.lv, max: s.max, he: s.he, aggro: 1, nv: 1 }); M.mon.push(o); out.push(o); }
   return out;
 }
-function nvClear() {
-  const T = NV.set; if (!T) return; NV.set = null; const M = T.M;
+function nvClear() { const T = NV.set; NV.set = null; if (T) nvDrop(T); }
+// take away all a task put on its map
+function nvDrop(T) {
+  const M = T.M;
   M.c3 = (M.c3 || []).filter(o => !T.things.includes(o)); M.mon = M.mon.filter(o => !T.mons.includes(o));
   for (const e of T.labels) { const i = (M.T.names || []).indexOf(e); if (i >= 0) M.T.names.splice(i, 1); }
 }
@@ -127,10 +129,11 @@ function nvRemove(T, o) {
   T.M.c3 = T.M.c3.filter(k => k !== o); T.things = T.things.filter(k => k !== o);
   const i = o.label ? (T.M.T.names || []).indexOf(o.label) : -1; if (i >= 0) T.M.T.names.splice(i, 1);
 }
-// set a task up on the ground the hero stands on
-function nvSet(M, t) {
-  const A = NV.api, T = NV.set = { M, id: t.id, things: [], mons: [], labels: [] }, need = NV_KIND[t.k].need;
-  if (t.k === 'linh') for (const [x, y] of nvSpots(M, need - t.got, 90)) { const o = nvAdd(T, x, y, 'nvHerb', { act: () => 'F  Hái Sương Diệp Thảo', go: () => { nvRemove(T, o); if (++t.got >= need) nvDone(); else { A.toast(`Hái được (${t.got}/${need}).`); A.save(); } } }, 'Linh thảo'); }
+// set a task up on the ground the hero stands on; the side stories (phutuyen.js) build theirs the same way,
+// with their own names for the things (label, actText), their own places (spots, spot) and what follows (done)
+function nvBuild(M, t, done) {
+  const A = NV.api, T = { M, id: t.id, things: [], mons: [], labels: [] }, need = t.need || NV_KIND[t.k].need;
+  if (t.k === 'linh') for (const [x, y] of (t.spots || nvSpots(M, need - t.got, 90)).slice(0, need - t.got)) { const o = nvAdd(T, x, y, t.kind || 'nvHerb', { act: () => t.actText || 'F  Hái Sương Diệp Thảo', go: () => { nvRemove(T, o); if (++t.got >= need) done(); else { A.toast(`${t.got}/${need}.`); A.save(); } } }, t.label || 'Linh thảo'); }
   if (t.k === 'tuan') for (const [x, y] of nvSpots(M, need - t.got, 260)) nvAdd(T, x, y, 'nvFlag', { done: 0 }, 'Cờ tuần');
   if (t.k === 'ho') { t.got = 0; T.wave = 0; const [[x, y]] = nvSpots(M, 1, 0);
     const o = T.ally = nvAdd(T, x, y, 'nvSit', { live: 0, on: () => o.live && Math.hypot(A.hero.x - x, (A.hero.y - y) / .6) < NV_RING, act: () => o.live ? null : 'F  Hộ pháp', go: () => { o.live = 1; A.toast('Đồng môn nhập định. Đứng trong vòng sáng, đừng để yêu thú tới gần.'); } }, 'Đồng môn'); }
@@ -139,21 +142,24 @@ function nvSet(M, t) {
       const lv = A.FIELD[M.field].lv, sk = ['hangnhac', 'huyendao', 'thiam'][Math.random() * 3 | 0], w = A.BOSS_MON(['nv_luan', 'duel_' + sk + '_pho', 'Tán tu', lv, M.field, x, y, 1, [], 2]);
       Object.assign(w, { max: bossHp(lvPow(lv), 0), nv: 1, /* a boss's health for the level: four common beasts was twice an arena master */ nvFoe: 1, aggro: 1, provoked: 1, picked: 1 }); w.boss.once = 1; w.boss.back = 1e9; M.mon.push(w); T.mons.push(w); T.foe = w; A.banner('Luận đạo', '#ffd860'); } }, 'Tán tu'); }
   if (t.k === 'tran') { t.got = 0; const off = [[-110, 0], [0, -75], [110, 0], [0, 75]], open = (X, Y) => !M.block[(Y >> 2) * (M.w >> 2) + (X >> 2)];
-    let x, y; for (let i = 0; i < 60; i++) { [[x, y]] = nvSpots(M, 1, 0); if (off.every(([dx, dy]) => open(x + dx, y + dy))) break; }
+    let [x, y] = t.spot || [0, 0]; for (let i = 0; !t.spot && i < 60; i++) { [[x, y]] = nvSpots(M, 1, 0); if (off.every(([dx, dy]) => open(x + dx, y + dy))) break; }
     T.order = [0, 1, 2, 3]; for (let i = 3; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [T.order[i], T.order[j]] = [T.order[j], T.order[i]]; }
     T.eye = nvAdd(T, x, y, 'nvEye', { act: () => T.show ? null : 'F  Xem trận', go: () => { T.show = { t: 0 }; t.got = 0; A.toast('Nhìn thứ tự các trụ sáng.'); } }, 'Trận nhãn');
     T.posts = NV_POSTS.map(([mark, col], i) => { const [X, Y] = c3Free(M, x + off[i][0], y + off[i][1]); const o = nvAdd(T, X, Y, 'nvPost', { mark, col, lit: false, on: () => o.lit,
       act: () => T.show || !T.seen || o.lit ? null : 'F  Kích trụ ' + mark, go: () => {
-        if (T.order[t.got] === i) { o.lit = true; if (++t.got >= need) { A.banner('Cấm chế tan', '#ffd860'); nvDone(); } }
+        if (T.order[t.got] === i) { o.lit = true; if (++t.got >= need) { A.banner('Cấm chế tan', '#ffd860'); done(); } }
         else { t.got = 0; for (const p of T.posts) p.lit = false; A.hit(Math.round(A.hpMax() * .08)); A.toast('Sai thứ tự, cấm chế phản lại. Xem trận lại nếu quên.'); } } }); return o; }); }
+  return T;
 }
+function nvSet(M, t) { NV.set = nvBuild(M, t, nvDone); }
 // what moves on its own
-function nvRun(dt, t) {
-  const A = NV.api, h = A.hero, T = NV.set, need = NV_KIND[t.k].need;
+function nvRun(dt, t) { nvTick(NV.set, dt, t, nvDone); }
+function nvTick(T, dt, t, done) {
+  const A = NV.api, h = A.hero, need = t.need || NV_KIND[t.k].need;
   for (const o of T.mons) if (o.dead) o.dead = 1e9;
-  if (t.k === 'tuan') for (const o of T.things) if (!o.done && Math.hypot(o.x - h.x, o.y - h.y) < 46) { o.done = 1; if (++t.got >= need) return nvDone(); A.toast(`Đã tuần (${t.got}/${need}).`); A.save(); }
+  if (t.k === 'tuan') for (const o of T.things) if (!o.done && Math.hypot(o.x - h.x, o.y - h.y) < 46) { o.done = 1; if (++t.got >= need) return done(); A.toast(`Đã tuần (${t.got}/${need}).`); A.save(); }
   if (t.k === 'ho' && T.ally.live) { const o = T.ally;
-    if (o.on()) { t.got += dt; if (T.wave === 0 || (T.wave === 1 && t.got > need * .5)) { T.wave++; T.mons.push(...nvRaise(T.M, o.x, o.y, 3)); A.banner('Yêu thú kéo tới!', '#ff9a7a'); } if (t.got >= need) nvDone(); } }
+    if (o.on()) { t.got += dt; if (T.wave === 0 || (T.wave === 1 && t.got > need * .5)) { T.wave++; T.mons.push(...nvRaise(T.M, o.x, o.y, 3)); A.banner('Yêu thú kéo tới!', '#ff9a7a'); } if (t.got >= need) done(); } }
   if (t.k === 'tran' && T.show) { T.show.t += dt; const i = Math.floor(T.show.t / .7), off = T.show.t % .7 > .55; T.posts.forEach((p, k) => p.lit = !off && T.order[i] === k);
     if (i >= 4) { T.show = null; T.seen = true; for (const p of T.posts) p.lit = false; } }
 }
@@ -161,26 +167,26 @@ function nvRun(dt, t) {
 // ---------- the hooks the main file calls ----------
 NV.killed = w => { const A = NV.api, S = A.S; if (!S || !S.nv || !nvOpenTo()) return; const N = nvState(), t = N.task;
   if (t && t.k === 'san' && A.W.field === t.g && !w.duel && ++t.got >= NV_KIND.san.need) nvDone();
-  CD.killed(w); };
-NV.down = w => { if (w.nv === 'truy') return TS.down(w); if (w.nv === 'cd') return CD.down(w);
+  CD.killed(w); PP.killed(w); };
+NV.down = w => { if (w.nv === 'truy') return TS.down(w); if (w.nv === 'cd') return CD.down(w); if (w.nv === 'pp') return PP.down(w);
   const N = nvState(), t = N.task; if (w.nvFoe && t && t.k === 'luan' && NV.set && NV.set.foe === w) { A_say('Tán tu', 'Đạo hữu cao tay. Xin nhường một bậc.'); nvDone(); } };
 const A_say = (n, line) => NV.api.say(n, line);
 NV.act = () => {
-  const A = NV.api, S = A.S; if (!S || !nvOpenTo()) return null; const other = TS.act() || CD.act(); if (other && !C3.act(A.W, A.hero)) return other; // a thing right at one's feet comes before a mark a few steps off
+  const A = NV.api, S = A.S; if (!S || !nvOpenTo()) return null; const pp = PP.act(); if (pp) return pp; const other = TS.act() || CD.act(); if (other && !C3.act(A.W, A.hero)) return other; // a thing right at one's feet comes before a mark a few steps off
   const t = S.nv && S.nv.day === c3Day() && S.nv.task; if (!t || t.k !== 'thu' || A.placeId() !== t.at) return null;
   const n = (A.W.npc || []).find(o => o.n === t.who); if (!n || Math.hypot(n.x - A.hero.x, n.y - A.hero.y) > 44) return null;
   return { x: n.x, y: n.y - 64, t: 'F  Giao ngọc giản · ' + n.n, go: () => { A.say(n.n, 'Ngọc giản đã tới tay ta. Về bẩm với tông môn.'); nvDone(); } };
 };
 NV.step = dt => {
-  const A = NV.api, S = A.S; if (!S || !nvOpenTo()) return nvHud(null);
+  const A = NV.api, S = A.S; if (!S || !nvOpenTo()) { ppHud(null); return nvHud(null); }
   const N = nvState(); if (N.task && N.task.g && !A.FIELD[N.task.g]) N.task = null; // a ground that has left the game
   if (N.n < NV_DAY && !N.task) { N.task = nvMake(); A.save(); }
-  const t = N.task, M = A.W, own = o => (NV.set && NV.set.mons.includes(o)) || TS.own(o) || CD.own(o);
+  const t = N.task, M = A.W, own = o => (NV.set && NV.set.mons.includes(o)) || TS.own(o) || CD.own(o) || PP.own(o);
   if (NV.set && (NV.set.M !== M || !t || NV.set.id !== t.id)) nvClear();
   if (M.field && M.mon.some(o => o.nv && !own(o))) M.mon = M.mon.filter(o => !o.nv || own(o)); // a map kept from before
   if (t && t.g && M.field === t.g && !NV.set) nvSet(M, t);
   if (NV.set && N.task === t) nvRun(dt, t);
-  TS.step(dt); CD.step(dt);
+  TS.step(dt); CD.step(dt); PP.step(dt);
   if (NV.go) nvFollow(dt);
   nvHud(NV.api.S.nv);
 };
@@ -204,18 +210,22 @@ function nvFollow(dt) {
   const A = NV.api, d = NV.dest, t = d ? null : nvState().task, h = A.hero, M = A.W; if (!d && !t) return NV.stop();
   if ((NV.wait -= dt) > 0 || h.tx !== null || (h.path && h.path.length) || A.busy()) return;
   NV.wait = .4;
-  if (t && t.k === 'thu') {
-    const n = A.placeId() === t.at && (M.npc || []).find(o => o.n === t.who);
+  const at = d ? d.at : t.k === 'thu' && t.at; // someone in a town: the daily delivery, or a step of a side story
+  if (at) {
+    const here = !d ? A.placeId() === at : at === 'thon' ? !M.field && !M.sect && !M.cave : M.field === at;
+    const n = here && (d ? d.find() : (M.npc || []).find(o => o.n === t.who));
     if (n) { if (Math.hypot(n.x - h.x, n.y + 18 - h.y) > 30 && A.goTo(n.x, n.y + 18)) return; return NV.stop(); }
-    if (M.field && (A.placeId() === t.at || !M.T.portal)) return A.walkOut();
-    if (A.atPortal()) return A.travel(t.at === 'thon' ? 'village' : t.at);
+    if (here && d) return NV.stop();
+    if (M.field && (A.placeId() === at || !M.T.portal)) return A.walkOut();
+    if (A.atPortal()) return A.travel(at === 'thon' ? 'village' : at);
     if (M.T.portal && A.goTo(M.T.portal[0], M.T.portal[1] + 10)) return;
     return NV.stop();
   }
   const g = d ? d.g : t.g;
   if (M.field !== g) { if (!A.goGround([g])) { NV.stop(); A.toast(`Chưa dẫn được từ đây. Mở bản đồ (M) để tới ${A.FIELD[g].n}.`); } return; }
   const p = d ? d.find() : nvTarget(t); // a mark is walked up to, not into: the player chooses when to start
-  if (p && Math.hypot(p.x - h.x, p.y - h.y) > (d ? 70 : 44) && A.goTo(p.x, p.y + (d ? 44 : 14))) { if (h.path && h.path.length > 1) return; }
+  const far = d && !d.close; // a thing to pick up or strike is walked right to
+  if (p && Math.hypot(p.x - h.x, p.y - h.y) > (far ? 70 : 44) && A.goTo(p.x, p.y + (far ? 44 : 14))) { if (h.path && h.path.length > 1) return; }
   NV.stop();
 }
 
@@ -234,8 +244,9 @@ NV.open = tab => {
   const close = () => { m.hidden = true; };
   add('h3', 'Sổ nhiệm vụ');
   const nav = add('div', '', m, 'display:flex;gap:6px;margin:0 0 6px');
-  for (const [k, name] of [['chinh', 'Chính tuyến'], ['ngay', 'Hằng ngày'], ['tuan', 'Tuần'], ['truy', 'Truy sát']]) { const b = add('button', (NV.tab === k ? '● ' : '') + name, nav, 'flex:1'); b.onclick = () => NV.open(k); }
+  for (const [k, name] of [['chinh', 'Chính tuyến'], ['ngay', 'Hằng ngày'], ['tuan', 'Tuần'], ['truy', 'Truy sát'], ['phu', 'Phụ tuyến']]) { const b = add('button', (NV.tab === k ? '● ' : '') + name, nav, 'flex:1'); b.onclick = () => NV.open(k); }
   if (NV.tab === 'chinh') row(document.getElementById('qT').textContent, document.getElementById('qD').textContent, 'Đi tới', true, () => { close(); document.getElementById('questBox').click(); });
+  else if (NV.tab === 'phu') PP.page(line, row, close);
   else if (!nvOpenTo()) line('Lệnh Tông Môn và Truy Sát Lệnh mở khi đạt Trúc Cơ.');
   else if (NV.tab === 'truy') TS.page(line, row, close);
   else {

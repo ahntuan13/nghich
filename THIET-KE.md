@@ -73,6 +73,12 @@ Theo kịch bản `Kich_Ban_Game_Chuong_3_v2` của Ahn, Ahn chốt ngày 1/1/20
 - Từ Trúc Cơ: Lệnh Tông Môn 10 việc mỗi ngày, làm đủ được 15% thanh tu vi và 15% linh thạch đột phá của bậc đang đứng; đủ 4 ngày trong tuần thêm 10%. Việc này làm game nhanh hơn: muốn chậm lại thì hạ `NV_PART`, `NV_MARK`, `NV_WEEK` trong `src/nhiemvu.js`.
 - Truy Sát Lệnh (đã lên main): mỗi ngày thêm tối đa 3% thanh tu vi và 3% linh thạch, mỗi tuần thêm 5% và 5% (`TS_PART`, `TS_PART_WEEK` trong `src/truysat.js`). Cơ duyên: mỗi loại một lần một ngày, cộng lại tối đa khoảng 8% tu vi và 3% linh thạch một ngày (`src/coduyen.js`). Mục tiêu và boss cơ duyên không rơi đồ, nên tỉ lệ rơi đồ giữ nguyên.
 
+## Phụ tuyến (đã lên main, **Claude tự viết, Ahn chưa xác nhận**)
+
+- Kết Đan: **Đan phương cổ** (đường tu cẩn trọng, bạn đường phản trắc, động phủ cổ tu). Nguyên Anh: **Hóa Phàm** (sống như người phàm để ngộ, rồi đấu tâm ma). Mỗi mạch làm một lần.
+- Không chép cốt truyện, tên người hay vật của truyện nào. Không thêm vật phẩm mới, không phụ kiện, không cường hóa, không danh vọng.
+- Số thưởng ở `PP_STEP`, `PP_END` trong `src/phutuyen.js`: cả mạch khoảng 32% thanh tu vi và 23% linh thạch đột phá của một bậc Trung Kỳ, nhận một lần.
+
 ## Online
 
 - Firebase (gói miễn phí, không Cloud Functions): lưu mây, thấy nhau cùng map, thấy chiêu của nhau, chat, tỷ thí, Sinh Tử Đài.

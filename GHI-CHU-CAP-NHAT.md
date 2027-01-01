@@ -1,5 +1,15 @@
 # Ghi chú cập nhật NGHỊCH
 
+## Phụ tuyến Kết Đan và Nguyên Anh (một phần đợt 4 của KE-HOACH-NHIEM-VU.md), 2/1/2027 (đã lên main)
+- File mới: `src/phutuyen.js`, nạp sau `coduyen.js`. Hai mạch: **Đan phương cổ** (mở từ Kết Đan, 12 bước) và **Hóa Phàm** (mở từ Nguyên Anh, 12 bước). Cốt, người và lời thoại là viết mới, chỉ mượn không khí truyện tu tiên. **Mọi con số và lời thoại do Claude viết, Ahn chưa xác nhận.**
+- Lưu ở `S.nv.pp` = `{cur, arcs: {dan: {i, got, flag}, pham: {...}}}`. `i` là số bước, nên **chỉ thêm bước mới vào cuối mạch**, không chèn giữa. `QUESTS` không đổi.
+- Các loại bước: `talk` (hội thoại, có thể có lựa chọn), `kill`, `gather`, `guard`, `seal`, `duel`, `sit`. Bước `gather` và `seal` dùng lại `nvBuild` / `nvTick` / `nvDrop` tách ra từ `nhiemvu.js`.
+- Thưởng: mỗi bước phải ra tay được 4% thanh tu vi và 3% linh thạch của Trung Kỳ cảnh giới mở mạch, cộng bạc; xong mạch được thêm 12% và 8% (`PP_STEP`, `PP_END`). Chọn cứu Khô Mộc thì linh thạch cuối còn một nửa, đổi lại bạc gấp đôi và 5 Đại Hoàn Đan.
+- Trùm đấu tay đôi trong truyện có một nửa máu trùm thường (`PP_DUEL`). Ngã giữa chừng thì quay lại đấu tiếp, các bước đã xong vẫn giữ.
+- Thẻ **Phụ tuyến** trong sổ (`J`) xem cả hai mạch và đổi mạch đang theo; bảng theo dõi thứ ba ở góc trái. Màn hình thấp (cao tối đa 640 px) thì mô tả trong ba bảng tự thu gọn.
+- **Sửa lỗi tìm đường có sẵn** (`src/path.js`, `src/index.html`): tự đi từ Sơn đạo xuống Động Hỏa Thú có thể kẹt ở góc đá trong Hẻm núi đông rồi đứng mãi. Nay ô xuất phát ưu tiên ô đi thẳng tới được, và nhân vật đứng đúng điểm ngoặt rồi mới rẽ. Thử 200 đường ngẫu nhiên giống nhau trên 5 bản đồ: bản cũ hỏng 3, bản mới không hỏng.
+- Đã thử bằng script trên máy: chạy trọn cả hai mạch, 7 loại việc ngày sau khi tách code, màn hình 1280×720 và 812×375. Chưa chơi tay, chưa thử chơi nhóm, chưa thử trên điện thoại thật. Độ khó hai trận đấu chưa đo với đồ thật của người chơi.
+
 ## Truy Sát Lệnh và Cơ duyên (đợt 2 của KE-HOACH-NHIEM-VU.md), 2/1/2027 (đã lên main)
 - File mới: `src/truysat.js` và `src/coduyen.js`, nạp ngay sau `nhiemvu.js`. Cả hai mở từ Trúc Cơ. **Mọi con số bên dưới do Claude chọn, Ahn chưa xác nhận.**
 - Truy sát (thẻ mới trong sổ `J`): mỗi ngày 3 mục tiêu (2 tà tu, 1 yêu vương), mỗi tuần 1 đại mục tiêu mang 2 tính chất. Chúng đứng ở bãi cao nhất người vào được, không tự đánh; bấm chuột hoặc `F` để khiêu chiến. Tính chất: Phân thân (còn nửa máu gọi 2 bóng), Hút máu (mỗi đòn áp sát hồi 0,4% máu), Độn thổ (7 giây trồi lên sát người).
