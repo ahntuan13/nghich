@@ -1,5 +1,10 @@
 # Ghi chú cập nhật NGHỊCH
 
+## Boss chung đứng ở 0,1% máu, và bảng nhiệm vụ gọn lại, 2/1/2027 (đã lên main)
+
+- Bãi săn chung: luật máy chủ chỉ cho mỗi nhịp 0,45 giây trừ tối đa 1% máu Boss Tinh Anh, 6% máu Boss Vương. Game trừ ngay toàn bộ sát thương đang chờ nên người đánh mạnh thấy boss còn 0,1% rất lâu, tưởng đánh hụt. Nay thanh máu chỉ trừ nhịp đang gửi lên, sát thương chờ tối đa 100% máu, và có một câu báo khi đòn vượt mức. Luật và con số giữ nguyên (muốn hạ nhanh hơn thì Ahn phải sửa cả `firebase/coop.rules.json` lẫn `HUNT.cap`).
+- Bảng nhiệm vụ: thành danh sách, mỗi lúc mở một việc, việc khác một dòng kèm tiến độ; bấm chữ "Nhiệm vụ" để đóng cả bảng. Bấm dòng đóng thì mở, bấm tiêu đề việc đang mở thì đóng, bấm phần mô tả vẫn tự đi. Nhớ trong `localStorage` (`nghich.qbox`).
+
 ## Vũ khí cầm tay và cỡ quái, 2/1/2027 (đã lên main)
 
 Bạn của Ahn báo: cầm trượng mà trên nhân vật không thấy, quái nhỏ và trong suốt nên không rõ hình.

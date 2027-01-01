@@ -98,13 +98,19 @@ const Coop = (() => {
     for (const w of W.mon) { if (!w.co) continue; const v = st[w.m];
       if (gone(v, w.m)) { if (!w.dead) { w.dead = 1e9; w.deadT = X.T(); w.aggro = w.picked = 0; w.pend = 0; } continue; }
       if (w.dead) { w.dead = 0; w.aggro = w.provoked = w.picked = 0; w.pend = 0; w.x = w.hx; w.y = w.hy; }
-      w.hp = Math.max(.001, ((v && !v.dead ? v.hp : 1000) - w.pend) / 1000);
+      // only the blow on its way up comes off the bar: taking off all that is queued left it at 0.1% while the server,
+      // which takes no more than cap a time, still had most of it (2/1/2027)
+      w.hp = Math.max(.001, ((v && !v.dead ? v.hp : 1000) - Math.min(w.pend, HUNT.cap(w.m))) / 1000);
       if (w.pend > 0 && !w.busy && Date.now() - w.sent > HUNT.every) strike(w);
       // whoever it chases tells the others where it is; everyone else eases it there, and it still bites whoever has struck it
       const p = pos[w.m]; if (p && p.u !== me && now() - p.t < 2500) { const e = 1 - Math.exp(-10 * dt); w.x += (p.x - w.x) * e; w.y += (p.y - w.y) * e; }
       else if (w.aggro && Date.now() - (w.told || 0) > 400) { w.told = Date.now(); d.set(ref(`mv/${g}/${w.m}`), { u: me, x: Math.round(w.x), y: Math.round(w.y), t: d.serverTimestamp() }).catch(() => {}); } }
   }
-  const hit = (w, dmg) => { w.pend = (w.pend || 0) + dmg / w.max * 1000; };
+  const hit = (w, dmg) => {
+    const d = dmg / w.max * 1000, cap = w.co ? HUNT.cap(w.m) : 1000;
+    w.pend = Math.min(1000, (w.pend || 0) + d);
+    if (d > cap && !w.toldCap) { w.toldCap = 1; X.toast(`Boss chung dày giáp: mỗi nhịp chỉ mất tối đa ${cap / 10}% máu, cứ đánh tiếp.`); }
+  };
   function strike(w) { // the blows of the last half second go up as one
     const dmg = Math.min(w.pend, HUNT.cap(w.m)), m = w.m, at = g; w.busy = 1;
     d.runTransaction(ref(`hunt/${at}/${m}`), v => { if (gone(v, m)) return; const up = !v || v.dead, hp = Math.max(0, (up ? 1000 : v.hp) - dmg);
