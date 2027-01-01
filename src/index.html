@@ -3371,7 +3371,7 @@ function renderView() {
     const L = W.bins.get(i + ',' + j); if (!L) continue;
     for (const p of L) { const [s, x, y] = p; if (x + s.width / 2 < cx || x - s.width / 2 > cx + VW || y < cy || y - s.height > cy + VH) continue; const fade = s.tree && behind(x, y, s); D.push([s.height < 34 && !s.tree ? y - 1e6 : W.iso && s.width > 40 ? ISO.key(W, p) : y, s.wave ? () => waveDraw(s, Math.round(x - s.width / 2 - cx), Math.round(y - s.height - cy), x) : () => { if (fade) g.globalAlpha = .42; const X = Math.round(x - s.width / 2 - cx), Y = Math.round(y - s.height - cy); g.drawImage(s, X, Y); g.globalAlpha = 1; }]); }
   }
-  if (W.iso) ISO.props(D, W, g, cx, cy, VW, VH);
+  if (W.iso) { ISO.props(D, W, g, cx, cy, VW, VH); if (vil()) ISO.rails(D, W, g, cx, cy, VW, VH, V2_BRIDGES); }
   const shadow = (x, y, w) => { for (const [k, a] of [[1.5, .16], [1, .26]]) { g.fillStyle = `rgba(8,12,24,${a})`; g.beginPath(); g.ellipse(Math.round(x - cx) + 2, Math.round(y - cy), w * k, w * k * .34, 0, 0, 7); g.fill(); } }; // dark at the feet, fading out
   const draw = (c, x, y, f) => g.drawImage(f < 0 ? flipped(c) : c, Math.round(x - c.width / 2 - cx), Math.round(y - c.height - cy));
   TALL.pz = W.T.portal ? [W.T.portal[0] - cx, W.T.portal[1] - cy] : null;
@@ -3432,7 +3432,7 @@ function renderView() {
   for (const [uid, o] of Cloud.others) { // other players online on this map, eased toward where they last said they were
     const d = o.d, w = 'pl_' + uid; if (d !== o.seen) { o.seen = d; const lk = JSON.stringify([d.l, d.sk, d.rk]); if (lk !== o.lk) { o.lk = lk; try { LOOK[w] = lookOf(d.l, d.sk, d.rk); o.bad = 0; } catch (e) { o.bad = 1; } for (const k in pc) if (k.startsWith(w)) delete pc[k]; }
       o.he = NH_K.includes(d.he) ? d.he : null; o.wep = CX_WEP.some(r => r[0] === d.w) ? d.w : null; o.sp = Math.max(30, Math.hypot(d.x - o.x, d.y - o.y) / .38); } // a little slower than the 0.33 s between two messages, so they walk without stopping
-    const dx = W.iso ? 1.02 : d.x - o.x, dy = W.iso ? 0 : d.y - o.y /* iso: already eased, on the plan */, far = W.iso ? o.far : Math.hypot(dx, dy), e = far > .5 ? Math.min(1, o.sp * (T - (o.t ?? T)) / far) : 1; o.t = T; o.mv = far > 1 || d.p === 'walk'; o.x += dx * e; o.y += dy * e;
+    const dx = W.iso ? 0 : d.x - o.x, dy = W.iso ? 0 : d.y - o.y /* iso: already eased, on the plan */, far = W.iso ? o.far : Math.hypot(dx, dy), e = far > .5 ? Math.min(1, o.sp * (T - (o.t ?? T)) / far) : 1; o.t = T; o.mv = far > 1 || d.p === 'walk'; o.x += dx * e; o.y += dy * e;
     if (d.a !== o.a) { if (o.a !== undefined && inView(o.x, o.y)) W.iso ? later.push(() => seenStrike(o, d.at)) : seenStrike(o, d.at); o.a = d.a; }
     { const n = Array.isArray(d.c) ? d.c[0] : 0; if (n !== o.c) { if (o.c !== undefined && n) W.iso ? later.push(() => seenCast(o, d.c)) : seenCast(o, d.c); o.c = n; } }
     if (d.m && typeof d.m.t === 'string' && d.m.i !== o.mi) { const first = o.mi === undefined; o.mi = d.m.i; if (!first || Date.now() - (+d.m.mt || 0) < 15000) { const t = d.m.t.slice(0, 80); o.bub = { t, T: T + 6 }; say(String(d.n || 'Đạo hữu').slice(0, 16), t); } }
@@ -3529,9 +3529,12 @@ function renderView() {
   for (const F of [].concat(W.T.fall || [])) { if (F.mine) continue; const fo = F.options, fx0 = fo.x, fy0 = fo.y; if (inView(fx0, fy0)) { fo.x = fx0 - cx; fo.y = fy0 - cy; F.draw(frame); fo.x = fx0; fo.y = fy0; } }
   const p = painterFor(frame); p.place(-cx, -cy, false, 0); p.fade = 1; p.lightK = 1;
   for (const F of [].concat(W.T.fall || [])) if (F.mine && !F.options.v2 && !MUC.on && inView(F.options.x, F.options.y - F.options.height / 2)) drawFall(p, F.options);
+  ISO.night = night;
   if (night > .05) {
     for (const [lx, ly, col, r] of W.T.lamps) if (inView(lx, ly)) { p.glow(lx, ly, r + 8, hex(col), .55 * night * (.92 + .08 * Math.sin(T * 9 + lx))); p.glow(lx, ly, 6, hex('#fff0c0'), .5 * night); }
-    for (const [wx, wy] of W.T.windows) if (inView(wx, wy)) { p.glow(wx, wy, 20, hex('#ffc070'), .45 * night); p.rect(wx - 5, wy - 4, 11, 9, hex('#ffd890'), night > .5 ? 1 : 0); }
+    if (W.iso) ISO.panes(W, cx, cy, VW, VH, (wx, wy) => { p.glow(wx, wy, 24, hex('#ffb060'), .5 * night); p.glow(wx, wy, 9, hex('#ffd890'), .6 * night); });
+    for (const [wx, wy] of W.iso ? [] : W.T.windows) if (inView(wx, wy)) { // slanting view: the painted panes light up instead (iso.js)
+      p.glow(wx, wy, 20, hex('#ffc070'), .45 * night); p.rect(wx - 5, wy - 4, 11, 9, hex('#ffd890'), night > .5 ? 1 : 0); }
     if (W.cave) { p.glow(hero.x, hero.y - 22, 90, hex('#ffc880'), .5); p.glow(W.T.exit[0], W.T.exit[1], 70, hex('#c8e0ff'), .7); for (const m of motes.slice(0, 30)) { const b = .5 + .5 * Math.sin(T * 2 + m.p * 3); p.dot(m.x + cx, m.y + cy, hex('#80fff0'), b * .8); } }
     if (season === 'summer' && !W.cave) for (const m of motes.slice(0, 40)) { const b = .5 + .5 * Math.sin(T * 3 + m.p * 3); if (b > .4) { p.px(m.x + cx, m.y + cy, hex('#e8ff90')); p.glow(m.x + cx, m.y + cy, 5, hex('#c0ff60'), .5 * night * b); } }
   }

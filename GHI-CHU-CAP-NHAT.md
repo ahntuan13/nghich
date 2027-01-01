@@ -229,5 +229,8 @@ Theo 7 ảnh mẫu và các gói itch.io Ahn gửi. Chỉ học nét: các gói 
 - Camera xa hơn (zoom 1.02 ở map chéo) cho người nhỏ như Võ Lâm. Không xoay, không phóng to.
 - Lò rèn vẽ lại thành lán chéo (`KIND.smithy` trong iso.js). Nút Thiền/Tự động/Menu (`#acts`) tự xuống dưới bản đồ nhỏ trong `hud()`.
 - Cây rộng chồng lên nhà: `ISO.key` xếp cả cây trước hoặc sau cả nhà theo chỗ gốc cây đứng, để các dải 20 px của nhà không cắt đôi tán cây.
-- Chưa làm: thuyền trên hào thành, đèn cửa sổ ban đêm còn ô vuông, cầu trong thôn còn phẳng, võ đài giờ lớn hơn một màn hình.
+- Rừng cây ngoài mép map (`V.woods`) vẽ thẳng vào ô nền lúc dựng ô (`ISO.wood`, gọi từ `tile()` trong hd.js), không vẽ lại mỗi khung hình. Vẽ từng cây tốn khoảng 20 ms mỗi khung trên máy thử.
+- Đèn cửa sổ ban đêm: nhà vẽ thêm một lần với ô cửa màu khóa (`o.pane` trong `storey` ở paint.js), chỉ giữ những điểm đó thành ô cửa vàng ấm (`panes`, `litStrip`), cộng quầng sáng ở lớp đèn (`ISO.panes`). Ô vuông cũ (`T.windows`) tắt trong góc chéo.
+- Cầu trong thôn: lan can và cột đứng lên trên mặt cầu phẳng (`ISO.rails`), người đi trên cầu đứng giữa hai lan can.
+- Ahn 1/1: bỏ thuyền hào thành; võ đài lớn hơn màn hình là được.
 - File lỗi 1/1 chiều: 24 lần `card`, 3 người chơi, đều card Intel (UHD, Iris Xe), ở mọi map; Ahn thấy bấm I (mở túi, hai bảng to) là lỗi. Viền mực rách của bảng trước là bộ lọc SVG (`#rough`, feTurbulence + feDisplacementMap) card tính lại trên cả bảng; nay vẽ một lần ra hình nhỏ (`--rough`, script ngay đầu `<body>`) và đặt làm `border-image`. Không còn `filter:url(#rough)` nào. Chưa chứng minh trên card Intel thật.
