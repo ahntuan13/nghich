@@ -1,5 +1,8 @@
 # Ghi chú cập nhật NGHỊCH
 
+## Trả về bản trước PR 69, 2/1/2027 (PR 70)
+Ahn thấy hình PR 69 (chiêu ngũ hành, quà vũ khí phái, dấu boss vẽ mới, trúng đòn bằng bản nhỏ của chiêu, khựng khi trúng) xấu hơn bản trước. Đã trả nguyên về như sau PR 68. Bài học: đừng bỏ vòng trận và quả nổ chung khi chưa có gì đẹp hơn thay vào; hình mới phải cho Ahn xem ảnh trước khi gộp.
+
 ## Mỗi chiêu một hình riêng, 2/1/2027 (PR 68)
 Ahn: tách nốt các chiêu còn chung hình. Sau PR 67 còn 15 chiêu dùng chung hình với chiêu khác (chỉ khác màu). Nay không còn hình nào hai chiêu dùng chung (chạy thử: nhóm `WSK` theo cột 7, không nhóm nào quá 1). Chiêu đầu mỗi nhóm giữ hình cũ, các chiêu sau có hình mới trong `strokes.js`:
 - Vòng quanh mục tiêu (`tr-`): Xích Viêm Bạo Phù `tr-phu` (8 lá bùa cháy lần lượt rồi nổ), Vạn Quỷ Dạ Hành `tr-quy` (đoàn quỷ đi ngang), Chấp Niệm Kiếm `tr-niem` (hai vòng chém đỏ, kiếm treo giữa), Hậu Thổ Bất Động `tr-khien` (bia đá mọc vòng rồi đổ vào), Huyền Thiết Đoạn Nhạc `tr-doan` (lưỡi kiếm lớn rơi, đất nứt ngang), Tử Lôi Liên Phù `tr-loiphu` (ba lá bùa, sét đánh lần lượt), Thái Bạch Kiếm Trận `tr-kiemtran` (bốn phi kiếm bay vòng rồi đâm vào), Hóa Thần Quyết `tr-thanhon` (mắt thần trên cao, ba lượt cột sáng rộng dần), Phần Thiên Hỏa Hải `tr-haihoa` (biển lửa phủ kín), Chấn Nhạc Nhất Kích `tr-chan` (ba nhịp sóng đất, đá bật lên), Huyền Thủy Băng Ấn `tr-bangan` (ấn băng hình bông tuyết, gai băng rồi vỡ).
