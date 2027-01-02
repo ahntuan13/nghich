@@ -1,11 +1,11 @@
 // The telling: the opening, one line of story for each main quest, and the guide a player can open when they forget.
-// Novel characters only appear in the narration; the player's own name is put in where {n} stands.
+// The player's own name is put in where {n} stands.
 const INTRO = [ // one line a scene of film.js
-  'Triệu Quốc, một nước nhỏ nằm ở rìa tu chân giới. Dưới núi, phàm nhân cày ruộng, đốn củi. Trên núi cao, tiên môn ẩn mình trong mây.',
+  'Lương Quốc, một nước nhỏ nằm ở rìa tu chân giới. Dưới núi, phàm nhân cày ruộng, đốn củi. Trên núi cao, tiên môn ẩn mình trong mây.',
   'Người ta truyền nhau: ai có linh căn, dẫn được linh khí trời đất vào người, sẽ sống lâu hơn núi sông, đạp kiếm mà bay, gọi gió hô mưa.',
   'Nhưng đường tu là đường nghịch. Thuận theo trời thì làm phàm nhân, sinh lão bệnh tử. Nghịch trời mới thành tiên, và mỗi lần phá cảnh, trời giáng kiếp xuống.',
   'Năm ấy, ở một thôn nhỏ dưới chân núi, có một thiếu niên tên {n}. Cha đốn gỗ, mẹ hái thuốc. Không ai nghĩ đứa trẻ ấy sẽ bước lên tiên lộ.',
-  'Truyện cũ còn kể, cũng thời ấy, một thiếu niên khác của Triệu Quốc rời thôn lên núi. Về sau người đời gọi hắn là Vương Lâm. Đường của hắn là truyện của hắn.',
+  'Trên núi có ba tông môn. Mỗi năm họ xuống núi một lần tìm người có linh căn, phần lớn chỉ nhìn qua rồi lắc đầu.',
   'Còn đường của {n}, bắt đầu từ sáng nay. Mẹ đang gọi ngoài sân.',
 ];
 // keyed by quest id: shown as a chapter card when that quest begins
@@ -23,16 +23,16 @@ const STORY_Q = {
   yeu: 'Rừng củi có yêu thú, mấy tạp dịch đã bị thương. Chấp sự cần người ra tay.',
   doi: 'Công sức có chỗ đổi: Cống Hiến Đường đổi điểm lấy đan dược và pháp khí.',
   hauson: 'Trưởng lão truyền công để ý tới ngươi. Hậu sơn linh khí dày, ít ai được lên.',
-  ketkim: 'Trúc Cơ đã tới đỉnh mà cửa Kết Đan vẫn đóng. Triệu Quốc nhỏ quá, muốn đi tiếp phải biết ngoài kia có gì.',
+  ketkim: 'Trúc Cơ đã tới đỉnh mà cửa Kết Đan vẫn đóng. Lương Quốc nhỏ quá, muốn đi tiếp phải biết ngoài kia có gì.',
   ketdan: 'Dưới Động Hỏa Thú còn một tầng nữa. Lửa ở đó già hơn cả ba tông.',
   c2_hoa: 'Hỏa Quốc giữ cây Anh Nguyên nghìn năm. Chưởng môn chỉ trao quả cho kẻ đánh ngã mình.',
   c2_kd: 'Có quả trong tay, còn thiếu công phu. Lại xuống tầng lửa mà luyện.',
-  c2_lt: 'Cổng vào Ma Hải mở trên một vùng đảo vỡ. Tàng Kinh Các gọi nó là Loạn Tinh.',
+  c2_lt: 'Cổng vào Yêu Hải mở trên một vùng đảo vỡ. Tàng Kinh Các gọi nó là Toái Tinh Đảo.',
   c2_na: 'Đan vỡ thì anh sinh. Trời sẽ giáng chín đạo lôi xuống đầu bạn.',
-  c2_ct: 'Bộ xương lớn bằng quả núi, mắt vẫn sáng. Người ta gọi chỗ này là Cổ Thần Chi Địa.',
-  c2_ta: 'Hỏa Quốc và Đấu Tà phái đánh nhau mấy trăm năm. Một người đã ngã dưới tay bạn, còn một người.',
-  c2_tn: 'Hai phái đều lặng. Túi đồ thì nặng trĩu, Thành Triệu vẫn họp chợ như ngày bạn rời thôn.',
-  c2_nv: 'Nguyên Anh còn ba tầng nữa. Đấu Tà Lệnh đã ở trong tay, chỉ còn đường tu.',
+  c2_ct: 'Bộ xương lớn bằng quả núi, mắt vẫn sáng. Người ta gọi chỗ này là Vẫn Thần Cốc.',
+  c2_ta: 'Hỏa Quốc và Cuồng Tà Môn đánh nhau mấy trăm năm. Một người đã ngã dưới tay bạn, còn một người.',
+  c2_tn: 'Hai phái đều lặng. Túi đồ thì nặng trĩu, Thành Lương vẫn họp chợ như ngày bạn rời thôn.',
+  c2_nv: 'Nguyên Anh còn ba tầng nữa. Cuồng Tà Lệnh đã ở trong tay, chỉ còn đường tu.',
   truc: 'Ngưng Khí mới là bậc đầu. Muốn lên Trúc Cơ phải chịu thiên kiếp: trời không để ai nghịch dễ dàng.',
 };
 const GUIDE = [
@@ -52,9 +52,9 @@ const GUIDE = [
   ['Võ đài', 'Gặp Đệ tử tiếp dẫn phái nào thì đấu ở phái đó, cả phái mình. Phó chưởng môn (từ chân truyền) cho vũ khí phái; Chưởng môn (từ trưởng lão) cho bí tịch, chiêu của vũ khí ấy. Đồ phái khác mạnh 80%, thắng phái khác lần đầu ngộ thêm hệ. Đấu lại phải chờ 15 phút.'],
   ['Ngũ Hành Châu', 'Rơi từ boss săn (30%) và Chưởng môn (10%). Mộc, Thủy, Thổ cộng thẳng 20% máu, linh lực, phòng vệ. Có viên đầu tiên thì học Ngũ Hành Quy Nhất (<kbd>2</kbd>); Kim làm chậm, Hỏa chí mạng. Đủ 5 viên thì châu xoay sau lưng. Thua đấu pháp mất một viên.'],
   ['Boss săn', 'Boss ghi chữ SĂN không tự đánh mình; phải bấm vào mới đánh. Mạnh, 15 phút mới hiện lại, rơi áo có kháng hệ, Yêu đan, Ngũ Hành Châu.'],
-  ['Linh thạch, bạc', 'Linh thạch để đột phá: có từ săn quái, boss, nhiệm vụ, võ đài. Chương I dùng hạ phẩm (viên nhỏ, trắng). Từ lúc lên Kết Đan (chương II) dùng trung phẩm (viên vuông, xanh ngọc), có nhiều ở ba bãi chương II. Chương I chỉ Hỏa Thú, boss màu tím và vàng, nhiệm vụ Kết Đan và Chưởng môn trả trung phẩm; còn lại mang hạ phẩm tới Linh Thạch Điện của phái (ở sân Sơn Môn) luyện, 11 viên được 1. Yêu đan cũng vậy: cấp 1 cho Trúc Cơ, cấp 2 cho Kết Đan (Động Hỏa Thú tầng 2, hoặc Đan sư luyện 5 viên cấp 1 thành 1 viên cấp 2), cấp 3 cho Nguyên Anh (Loạn Tinh). Đồ dư bán cho Thương nhân ở Thành Triệu Quốc hay Hỏa Quốc, lấy bạc hoặc linh thạch. Bạc để mua vũ khí ở thợ rèn và đổi đồ ở Chấp sự cống hiến: có từ diệt quái và làm việc trong phái.'],
+  ['Linh thạch, bạc', 'Linh thạch để đột phá: có từ săn quái, boss, nhiệm vụ, võ đài. Chương I dùng hạ phẩm (viên nhỏ, trắng). Từ lúc lên Kết Đan (chương II) dùng trung phẩm (viên vuông, xanh ngọc), có nhiều ở ba bãi chương II. Chương I chỉ Hỏa Thú, boss màu tím và vàng, nhiệm vụ Kết Đan và Chưởng môn trả trung phẩm; còn lại mang hạ phẩm tới Linh Thạch Điện của phái (ở sân Sơn Môn) luyện, 11 viên được 1. Yêu đan cũng vậy: cấp 1 cho Trúc Cơ, cấp 2 cho Kết Đan (Động Hỏa Thú tầng 2, hoặc Đan sư luyện 5 viên cấp 1 thành 1 viên cấp 2), cấp 3 cho Nguyên Anh (Toái Tinh Đảo). Đồ dư bán cho Thương nhân ở Thành Lương Quốc hay Hỏa Quốc, lấy bạc hoặc linh thạch. Bạc để mua vũ khí ở thợ rèn và đổi đồ ở Chấp sự cống hiến: có từ diệt quái và làm việc trong phái.'],
   ['Bãi quái', 'Thôn chỉ có đường lên ba phái và xuống Thành. Bãi quái chương I đi từ <b>Sơn đạo</b> ở sân Sơn Môn của phái nào cũng được (Hằng Hà: bên phải trận truyền tống; Huyệt Phù, Âm Phiến: sân phía tây, dưới cổng bãi riêng của phái). Đánh xong ra cổng là về lại đúng Sơn đạo đó. Bản đồ (<kbd>M</kbd>) có ghi tên và cấp từng bãi. Trước khi vào phái, sói gió lảng vảng ven suối phía tây thôn.'],
-  ['Chương II', 'Động Hỏa Thú tầng 2 (cấp 15, cửa trong Động Hỏa Thú) mở từ Trúc Cơ Viên Mãn; Hỏa Quốc từ Kết Đan; Loạn Tinh (cấp 18) từ Kết Đan Viên Mãn; Cổ Thần Chi Địa (cấp 20) từ Nguyên Anh, Đấu Tà phái ở sâu trong đó. Bốn nơi sau đi bằng bản đồ thế giới. Mỗi bãi có Quái Vương đứng yên một chỗ và một <b>Tinh Anh</b> thỉnh thoảng hiện ra khi đang săn, ở lại 5 phút.'],
+  ['Chương II', 'Động Hỏa Thú tầng 2 (cấp 15, cửa trong Động Hỏa Thú) mở từ Trúc Cơ Viên Mãn; Hỏa Quốc từ Kết Đan; Toái Tinh Đảo (cấp 18) từ Kết Đan Viên Mãn; Vẫn Thần Cốc (cấp 20) từ Nguyên Anh, Cuồng Tà Môn ở sâu trong đó. Bốn nơi sau đi bằng bản đồ thế giới. Mỗi bãi có Quái Vương đứng yên một chỗ và một <b>Tinh Anh</b> thỉnh thoảng hiện ra khi đang săn, ở lại 5 phút.'],
   ['Vũ khí, y phục', 'Màu của tên theo số tính năng, ghi khi rê chuột vào món đồ: 1 trắng, 2 xanh lá, 3 xanh dương, 4 tím, từ 5 là vàng. Phẩm chất: ' + QUAL.map((q, i) => qName(i, `${q[1]} (${q[0]})`)).join(', ') + '. Càng về sau đồ càng nhiều tính năng; từ Nguyên Anh trở lên chỉ còn tím và vàng. Chương sau mạnh hơn chương trước, nên đồ trắng chương II vẫn hơn đồ vàng chương I. Quái thường rơi trắng 4%, xanh lá 2%, xanh dương 0,8%, chỉ những màu mà đồ của chương đó có. Quái Vương rơi tím 25–35%, vàng 1–2%, kèm linh thạch trung phẩm. Tinh Anh, boss SĂN và boss theo giờ rơi vàng 3–7%, tím 6–10%; ' + GOLD_SURE + ' con liền (từ chương II) không ra vàng thì con cuối chắc ra. Bãi cấp thấp chỉ rơi tới màu tốt nhất hợp cấp bãi. Đồ trùng đổi ra bạc. Bách khoa (<kbd>K</kbd>) ghi từng món rơi ở đâu. Tinh phẩm, Vương phẩm và đồ giao dịch được thì chỉ có ở bãi săn chung.'],
   ['Đi xa', '<kbd>M</kbd> một lần xem bản đồ nơi đang đứng, lần nữa mở bản đồ thế giới, lần ba (hay <kbd>Esc</kbd>) để đóng. Muốn qua vùng khác phải đứng trên <b>trận truyền tống</b> (vòng đá có chữ) rồi chọn nơi đến. <kbd>P</kbd> dùng phù truyền tống.'],
   ['An toàn', 'Thôn, sân sơn môn là vùng an toàn: yêu thú không theo vào. Ngất thì tỉnh lại ở nhà hoặc sơn môn, mất 10% linh thạch.'],

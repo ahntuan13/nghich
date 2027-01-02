@@ -15,10 +15,10 @@ const PP_NGUYET = [620, 960], PP_HANMON = [760, 1210], PP_SUOI = [1880, 620], PP
 
 PP_ARCS.push(
   { id: 'nq', r: 5, need: ['dan', 'pham'], n: 'Nhân quả', intro: 'Một cô gái tìm tới hỏi về người ngươi từng giết. Nợ cũ không tự mất đi.', steps: [
-    { k: 'talk', at: 'thanh', npc: 'nguyet', spot: PP_NGUYET, goal: 'Có người đang tìm ngươi ở Thành Triệu Quốc', btn: 'Được, ta đi', lines: [
+    { k: 'talk', at: 'thanh', npc: 'nguyet', spot: PP_NGUYET, goal: 'Có người đang tìm ngươi ở Thành Lương Quốc', btn: 'Được, ta đi', lines: [
       ['n', 'Đạo hữu dừng bước. Ngươi còn nhớ một người tên Tề Vân không?'],
       ['ta', 'Nhớ. Cô là gì của hắn?'],
-      ['n', 'Em gái. Ta hỏi khắp Triệu Quốc, ai cũng bảo người cuối cùng đi cùng ca ta là ngươi.'],
+      ['n', 'Em gái. Ta hỏi khắp Lương Quốc, ai cũng bảo người cuối cùng đi cùng ca ta là ngươi.'],
       ['n', 'Ta đánh không lại ngươi, ta biết. Nhưng trước khi chết, ta muốn biết ca ta chết vì cái gì.'],
       ['ta', 'Hắn muốn giết ta trước.'],
       ['n', 'Ca ta không phải người như thế. Vào lại động phủ tìm di vật của huynh ấy đi, nếu ngươi không chột dạ.']] },
@@ -33,7 +33,7 @@ PP_ARCS.push(
       key: 'ke', choose: [['Kể thật từng lời', 'that'], ['Bảo hắn chết vì cấm chế', 'giau']], after: {
         that: [['n', '... Huynh ấy ra tay trước thật.'], ['n', 'Đa tạ đã không dối ta. Nhưng ta chưa tha cho ngươi.'], ['n', 'Ta muốn biết ai đã dạy ca ta câu "chỉ cứu được một người".']],
         giau: [['n', 'Cấm chế... ra vậy.'], ['n', 'Ngươi nói dối không khéo đâu. Thôi, chuyện đó để sau.'], ['n', 'Ta muốn biết Mạc Cửu là ai.']] } },
-    { k: 'talk', at: 'thanh', npc: { cuu: 'kho', giu: 'dong' }, on: ['dan', 'flag'], spot: PP_KHO, goal: 'Hỏi về Mạc Cửu ở chỗ Khô Mộc lão nhân (Thành Triệu Quốc)', btn: 'Ta đi lấy nọc', by: {
+    { k: 'talk', at: 'thanh', npc: { cuu: 'kho', giu: 'dong' }, on: ['dan', 'flag'], spot: PP_KHO, goal: 'Hỏi về Mạc Cửu ở chỗ Khô Mộc lão nhân (Thành Lương Quốc)', btn: 'Ta đi lấy nọc', by: {
       cuu: [['n', 'Mạc Cửu? ... Lâu lắm rồi mới có người nhắc cái tên đó trước mặt lão.'], ['n', 'Hắn là đồ đệ của ta. Đưa lọ thuốc đây... Phải rồi. Khô Diệp Độc.'],
         ['n', 'Năm xưa kinh mạch ta khô đi, ta cứ ngỡ là mệnh. Hóa ra là chén trà đồ đệ dâng mỗi tối.'], ['n', 'Hắn muốn đan phương. Tự lấy không được thì nuôi người khác đi lấy. Tề Vân, rồi cả ngươi.'],
         ['ta', 'Độc này giải được không?'], ['n', 'Được. Lấy nọc Độc vân phong ở Sở Quốc, dĩ độc trị độc. Ngươi cứu ta một lần, lần này ta chép phương cho con bé.']],
@@ -41,7 +41,7 @@ PP_ARCS.push(
         ['n', 'Thư viết: "Đồ đệ ta là Mạc Cửu. Ta khô mạch không tại mệnh, mà tại chén trà nó dâng. Khi ta hiểu ra thì đã muộn."'],
         ['n', 'Thư viết: "Độc ấy là Khô Diệp, lấy nọc Độc vân phong ở Sở Quốc mà giải. Ta không trách ngươi giữ đan. Chỉ mong ngươi đừng thành người như nó."']] } },
     { k: 'loot', g: 'soquoc', mob: 'sq_phong', n: 6, chance: .6, thing: 'Nọc phong', goal: 'Lấy nọc Độc vân phong ở Sở Quốc' },
-    { k: 'talk', g: 'tuyetvuc', npc: 'nguyet', spot: PP_HANMON, goal: 'Gặp Tề Nguyệt ở Tuyết Vực', btn: 'Đi thôi', on: ['nq', 'ke'], by: {
+    { k: 'talk', g: 'tuyetvuc', npc: 'nguyet', spot: PP_HANMON, goal: 'Gặp Tề Nguyệt ở Băng Nguyên', btn: 'Đi thôi', on: ['nq', 'ke'], by: {
       that: [['n', 'Có nọc rồi à. Phải giải độc ở chỗ lạnh nhất mà nước còn chảy: suối Hàn Tâm phía đông.'], ['n', 'Chân ta đã bắt đầu cứng lại, đi một mình không tới được.'], ['n', 'Ngươi đã không dối ta. Lần này ta tin ngươi dẫn đường.']],
       giau: [['n', 'Có nọc rồi à. Phải giải độc ở chỗ lạnh nhất mà nước còn chảy: suối Hàn Tâm phía đông.'], ['n', 'Chân ta đã bắt đầu cứng lại, đi một mình không tới được.'], ['n', 'Dẫn ta đi. Còn chuyện ngươi giấu, khỏi bệnh rồi ta sẽ hỏi lại.']] } },
     { k: 'escort', g: 'tuyetvuc', npc: 'nguyet', from: PP_HANMON, to: PP_SUOI, mark: 'ppSpring', goal: 'Hộ tống Tề Nguyệt tới suối Hàn Tâm', idle: 'Đi thôi, đừng xa ta quá.' },
@@ -59,30 +59,30 @@ PP_ARCS.push(
         giet: [['n', 'Tốt... Gọn hơn lão già nhà ta. Rồi ngươi sẽ nhớ câu này: giết được người, không giết được nhân.']],
         tha: [['n', 'Phế ta rồi để ta sống? Ha ha... Ngươi tàn nhẫn hơn ta tưởng.'], ['n', 'Ta sẽ sống. Sống để nhớ mặt ngươi.']] } },
     { k: 'sit', g: 'soquoc', spot: PP_BIA, secs: 60, act: 'Ngồi bên bia cổ mà ngẫm', goal: 'Ngồi bên bia cổ Sở Quốc, ngẫm hai chữ Nhân Quả' },
-    { k: 'talk', g: 'cothan', npc: 'mo', spot: PP_MO, goal: 'Gặp Thủ Mộ lão nhân ở Cổ Thần Chi Địa', btn: 'Vãn bối ghi nhớ', lines: [
+    { k: 'talk', g: 'cothan', npc: 'mo', spot: PP_MO, goal: 'Gặp Thủ Mộ lão nhân ở Vẫn Thần Cốc', btn: 'Vãn bối ghi nhớ', lines: [
       ['n', 'Sát khí chưa dày mà mắt đã nặng. Ngươi vừa gánh thêm thứ gì?'],
       ['ta', 'Vãn bối giết một người, vì thế một người khác suýt chết. Cứu được rồi vẫn thấy mình mắc nợ.'],
       ['n', 'Nợ ấy không trả xong được. Biết vậy mà vẫn đi tiếp, đó là chạm tới nhân quả.'],
-      ['n', 'Còn chuyện này. Gần đây tu sĩ Chu Tước Quốc nhiều người ngủ mà không tỉnh. Có kẻ gom ý cảnh trong mộng, ngươi liệu giữ mình.']] },
-    { k: 'talk', at: 'thanh', npc: 'nguyet', spot: PP_NGUYET, goal: 'Về Thành Triệu Quốc thăm Tề Nguyệt', btn: 'Bảo trọng', on: ['nq', 'ke'], by: {
+      ['n', 'Còn chuyện này. Gần đây tu sĩ Xích Tước Quốc nhiều người ngủ mà không tỉnh. Có kẻ gom ý cảnh trong mộng, ngươi liệu giữ mình.']] },
+    { k: 'talk', at: 'thanh', npc: 'nguyet', spot: PP_NGUYET, goal: 'Về Thành Lương Quốc thăm Tề Nguyệt', btn: 'Bảo trọng', on: ['nq', 'ke'], by: {
       that: [['n', 'Kinh mạch ta ấm lại rồi.'], ['n', 'Ta từng nghĩ giết được ngươi là hết chuyện. Giờ thì không muốn nữa.'], ['n', 'Mộ ca ta ở ngoài thành. Khi nào đi ngang, thắp giúp huynh ấy một nén.']],
       giau: [['n', 'Kinh mạch ta ấm lại rồi.'], ['n', 'Trong động ta còn nhặt được ngọc giản ghi tiếng ca ta. Ta biết huynh ấy ra tay trước.'], ['n', 'Ngươi giấu vì thương ta, ta hiểu. Đừng làm thế nữa. Người tu đạo chịu được sự thật.']] } },
   ] },
   { id: 'mong', r: 6, need: ['nq'], n: 'Mộng trung đạo', intro: 'Tu sĩ ngủ không tỉnh, một giấc mộng nơi chẳng ai phải chết. Tỉnh, hay ở lại?', steps: [
-    { k: 'talk', at: 'thanh', npc: 'nguyet', spot: PP_NGUYET, goal: 'Tề Nguyệt có tin gấp ở Thành Triệu Quốc', btn: 'Đi ngay', lines: [
+    { k: 'talk', at: 'thanh', npc: 'nguyet', spot: PP_NGUYET, goal: 'Tề Nguyệt có tin gấp ở Thành Lương Quốc', btn: 'Đi ngay', lines: [
       ['n', 'Ngươi đây rồi. Thủ Mộ lão nhân ngủ ba ngày nay không tỉnh, gọi thế nào cũng chỉ mỉm cười.'],
       ['ta', 'Tu vi như lão mà cũng trúng chiêu?'],
-      ['n', 'Chu Tước Quốc đã mấy chục người như thế. Người ta bảo họ mơ giấc đẹp quá nên không chịu về.']] },
-    { k: 'talk', g: 'cothan', npc: 'momong', pose: 'sit', spot: PP_MO, goal: 'Xem Thủ Mộ lão nhân ở Cổ Thần Chi Địa', btn: 'Tới Chu Tước Quốc', lines: [
+      ['n', 'Xích Tước Quốc đã mấy chục người như thế. Người ta bảo họ mơ giấc đẹp quá nên không chịu về.']] },
+    { k: 'talk', g: 'cothan', npc: 'momong', pose: 'sit', spot: PP_MO, goal: 'Xem Thủ Mộ lão nhân ở Vẫn Thần Cốc', btn: 'Tới Xích Tước Quốc', lines: [
       ['n', '... A Tố... về rồi đấy à... cơm còn nóng...'],
       ['ta', 'Tiền bối! Tỉnh lại.'],
-      ['n', '... đừng gọi... hương... Chu Tước... chưa cháy hết...'],
-      ['ta', 'Áo lão ám mùi nhang lạ. Manh mối nằm ở Chu Tước Quốc.']] },
-    { k: 'talk', g: 'chutuocquoc', npc: 'tantu', spot: PP_CTQ, goal: 'Hỏi người từng tỉnh mộng ở Chu Tước Quốc', btn: 'Ta đi gom', lines: [
+      ['n', '... đừng gọi... hương... Xích Tước... chưa cháy hết...'],
+      ['ta', 'Áo lão ám mùi nhang lạ. Manh mối nằm ở Xích Tước Quốc.']] },
+    { k: 'talk', g: 'chutuocquoc', npc: 'tantu', spot: PP_CTQ, goal: 'Hỏi người từng tỉnh mộng ở Xích Tước Quốc', btn: 'Ta đi gom', lines: [
       ['n', 'Hỏi người ngủ à? Ta từng là một trong số đó. Tỉnh được vì mộng của ta chẳng có gì hay.'],
       ['n', 'Mộng Chủ đốt Mộng Hương ở chỗ người ta hay thiền. Ngửi vào là thấy đúng điều mình tiếc nhất.'],
       ['n', 'Muốn vào mộng mà còn đường về: tàn hương làm dẫn, mật Xích diễm xà giữ thần thức.']] },
-    { k: 'gather', g: 'chutuocquoc', n: 3, thing: 'Tàn hương', goal: 'Gom tàn Mộng Hương ở Chu Tước Quốc', clues: [
+    { k: 'gather', g: 'chutuocquoc', n: 3, thing: 'Tàn hương', goal: 'Gom tàn Mộng Hương ở Xích Tước Quốc', clues: [
       'Tàn hương còn ấm. Dưới lớp tro có một chiếc nhẫn cỏ của người phàm.',
       'Cạnh chân hương có dòng chữ khắc vội: "Ở đây con ta còn sống."',
       'Tro hương xếp thành một chữ: LƯU. Ở lại.'] },
@@ -107,7 +107,7 @@ PP_ARCS.push(
       key: 'di', choose: [['Lạy bà rồi từ biệt', 'lay'], ['Kể bà nghe chuyện ngoài kia', 'ke']], after: {
         lay: [['n', 'Ừ. Đi đi cháu. Người sống thì phải đi.']],
         ke: [['n', 'Thế à... Vẫn còn ông lính nhớ chỗ nó nằm à. Vậy là nó không bơ vơ. Bà yên lòng rồi, cháu đi đi.']] } },
-    { k: 'talk', g: 'chutuocquoc', npc: { giet: 'mongchu', tha: 'mac' }, on: ['nq', 'mac'], spot: PP_CTQ, goal: 'Tỉnh mộng rồi: tìm Mộng Chủ ở Chu Tước Quốc', btn: 'Trả lại đời thật cho họ', engage: 1, by: {
+    { k: 'talk', g: 'chutuocquoc', npc: { giet: 'mongchu', tha: 'mac' }, on: ['nq', 'mac'], spot: PP_CTQ, goal: 'Tỉnh mộng rồi: tìm Mộng Chủ ở Xích Tước Quốc', btn: 'Trả lại đời thật cho họ', engage: 1, by: {
       giet: [['n', 'Ngươi giết một kẻ tên Mạc Cửu. Nỗi sợ chết của hắn không tan, tụ lại ở đây. Là ta.'], ['n', 'Giết được người, không giết được nhân. Hắn đã nói rồi mà.'], ['n', 'Ta cho người ta một đời không phải chết. Ngươi lấy gì mà phá?']],
       tha: [['n', 'Còn nhận ra ta không? Ngươi phế tu vi ta, ta còn lại mỗi giấc ngủ.'], ['n', 'Trong mộng ta không khô mạch, không chết. Ta cho họ đúng thứ ta muốn có. Sao gọi là hại người?'], ['n', 'Lần này giết ta cho gọn đi, nếu làm được.']] } },
     { k: 'duel', g: 'chutuocquoc', spot: PP_CTQ, foe: { giet: 'pp_mong', tha: 'pp_mongmac' }, on: ['nq', 'mac'], tier: 0, goal: 'Đánh bại Mộng Chủ' },
@@ -116,8 +116,8 @@ PP_ARCS.push(
       lay: [['n', '... Ta mơ thấy vợ ta. Ba trăm năm rồi.'], ['n', 'Ta ngồi giữ mộ, miệng khuyên người buông, mà chính mình nào buông được.'], ['n', 'Ngươi lạy một người trong mộng rồi quay đi. Chân giả ngươi phân được, mà không khinh cái giả.']],
       ke: [['n', '... Ta mơ thấy vợ ta. Ba trăm năm rồi.'], ['n', 'Ta ngồi giữ mộ, miệng khuyên người buông, mà chính mình nào buông được.'], ['n', 'Ngươi kể chuyện thật cho một người trong mộng. Biết là giả mà vẫn đối thật, cái đó mới khó.']] } },
     { k: 'sit', at: 'thon', spot: PP_NGO, secs: 60, act: 'Ngồi xuống mà ngẫm', goal: 'Ngồi ở bãi trống đầu thôn, ngẫm Chân và Giả' },
-    { k: 'talk', at: 'thanh', npc: 'nguyet', spot: PP_NGUYET, goal: 'Về Thành Triệu Quốc gặp Tề Nguyệt', btn: 'Cáo từ', lines: [
-      ['n', 'Lão tỉnh rồi, mấy chục người ở Chu Tước cũng tỉnh. Có người còn trách ta gọi họ dậy.'],
+    { k: 'talk', at: 'thanh', npc: 'nguyet', spot: PP_NGUYET, goal: 'Về Thành Lương Quốc gặp Tề Nguyệt', btn: 'Cáo từ', lines: [
+      ['n', 'Lão tỉnh rồi, mấy chục người ở Xích Tước cũng tỉnh. Có người còn trách ta gọi họ dậy.'],
       ['ta', 'Trách cũng được. Còn trách là còn sống.'],
       ['n', 'Lão nhân nhắn: đường lên Vấn Đỉnh chưa mở, đừng vội. Cái ngươi ngộ được còn phải đem ra mà sống.']] },
   ] });

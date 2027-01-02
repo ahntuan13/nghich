@@ -1,7 +1,7 @@
 // Big upright weapons, about as tall as a person (72-80 px), after Ahn's reference sheet: own designs, each with the
 // silhouette its kind should have (a saw-toothed jade greatsword, a banner on a pole, a three-skull staff...).
 // weapon(k, true) gives the upright weapon; weapon(k) a 34 px icon of it, tilted like the old icons.
-// Also the strongest treasures named in the novel (Huyết Sát Kiếm, Cấm Phiên, Diệt Thần Mâu...), drawn our own way.
+// Also a few legendary treasures, drawn our own way.
 'use strict';
 const WBIG = {};
 {

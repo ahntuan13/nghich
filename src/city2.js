@@ -1,4 +1,4 @@
-// Thành Triệu Quốc, redrawn after Ahn's picture (25/12/2026): a square walled town inside a moat. Bridges over the moat to a
+// Thành Lương Quốc, redrawn after Ahn's picture (25/12/2026): a square walled town inside a moat. Bridges over the moat to a
 // three-arched gate tower in the south wall; a stone avenue north from it through a round plaza with the yin-yang at its heart
 // (the teleport circle) to the lord's hall in its own walled court; canals with arched bridges either side of the middle; on the
 // west a lantern street of tiled shophouses and the inn, on the east the Dược Đường's pagoda court with its cauldrons, and below
@@ -15,24 +15,24 @@ const C2_DAN = [1410, 330, 1800, 760];     // the Dược Đường's pagoda cou
 const C2_VO = [1410, 930, 1800, 1170];     // the drill ground
 const C2_CANALS = [660, 1340];             // the two canals, x of their middles
 const C2_NPC = [
-  { who: 'thanhchu', x: 1000, y: 502, n: 'Thành chủ Triệu Quốc', line: 'Ta giữ thành này cho Triệu Quốc. Ba tông trên núi muốn gì cũng phải qua cửa phủ ta trước.' },
+  { who: 'thanhchu', x: 1000, y: 502, n: 'Thành chủ Lương Quốc', line: 'Ta giữ thành này cho Lương Quốc. Ba tông trên núi muốn gì cũng phải qua cửa phủ ta trước.' },
   { who: 'trutri', x: 1605, y: 600, n: 'Trụ trì Chùa Vàng', line: 'A Di Đà Phật. Tu tiên hay tu Phật, gốc cũng ở cái tâm. Thí chủ muốn tĩnh tọa thì vào tĩnh thất sau tháp.' },
   { who: 't3', x: 1605, y: 800, n: 'Chưởng quỹ Dược Đường', shop: 'med', line: '' },
-  { who: 't1', x: 470, y: 788, n: 'Tiểu nhị khách điếm', line: 'Khách quan nghỉ chân? Trên lầu có phòng sạch, dưới nhà có rượu Triệu Quốc.' },
+  { who: 't1', x: 470, y: 788, n: 'Tiểu nhị khách điếm', line: 'Khách quan nghỉ chân? Trên lầu có phòng sạch, dưới nhà có rượu Lương Quốc.' },
   { who: 'linhgac', x: 962, y: 688, n: 'Quan binh', line: 'Phủ thành chủ. Không có việc thì đi chỗ khác.' },
   { who: 'linhgac', x: 1038, y: 688, n: 'Quan binh', line: 'Tu sĩ vào thành phải giữ phép. Đánh nhau trong thành là bị đuổi ra.' },
-  { who: 't2', x: 838, y: 770, n: 'Người bán vải', line: 'Lụa Sở Quốc, vải bông Triệu Quốc, rẻ đây!' },
+  { who: 't2', x: 838, y: 770, n: 'Người bán vải', line: 'Lụa Sở Quốc, vải bông Lương Quốc, rẻ đây!' },
   { who: 't4', x: 1162, y: 770, n: 'Người bán trà', line: 'Trà núi Hằng Hà, mỗi năm chỉ hái một lứa.' },
   { who: 't1', x: 1120, y: 990, n: 'Người kể chuyện', line: 'Nghe nói có kẻ phàm nhân bước lên tiên lộ, nghịch thiên mà đi...' },
   { who: 't2', x: 880, y: 990, n: 'Thương nhân', shop: 'thuong', toc: 1, line: '' }, // sells the hair dew (index.html, openHair); buys what beasts leave (ch2.js)
   // people going about the town, straight along the avenues
-  { who: 't5', x: 1250, y: 862, n: 'Thư sinh thành Triệu', path: [[1250, 862], [1800, 862]], line: 'Năm trăm năm trước Hằng Hà phái thống nhất Triệu Quốc. Giờ ba tông chia nhau, thành chủ chỉ giữ lấy cái thành này.' },
+  { who: 't5', x: 1250, y: 862, n: 'Thư sinh thành Triệu', path: [[1250, 862], [1800, 862]], line: 'Năm trăm năm trước Hằng Hà phái thống nhất Lương Quốc. Giờ ba tông chia nhau, thành chủ chỉ giữ lấy cái thành này.' },
   { who: 'linhgac', x: 975, y: 1180, n: 'Quan binh tuần thành', path: [[975, 1180], [975, 1040], [975, 1180]], line: 'Đi đứng cho đàng hoàng.' },
   { who: 't2', x: 425, y: 320, n: 'Người đi chợ', path: [[425, 320], [425, 1160]], line: 'Chợ sáng nay đông quá.' },
   { who: 't4', x: 200, y: 870, n: 'Người gánh hàng', path: [[200, 870], [620, 870]], line: 'Tránh ra, tránh ra, hàng nặng!' },
   { who: 't3', x: 1025, y: 1040, n: 'Bà lão', path: [[1025, 1040], [1025, 1180]], line: 'Con nhà ai mà đẹp trai thế.' },
   { who: 't1', x: 1600, y: 872, n: 'Phu xe', path: [[1600, 872], [1390, 872]], line: 'Xe lên phủ thành chủ, năm đồng một chuyến.' },
-  { who: 't5', x: 436, y: 1150, n: 'Người khách lạ', path: [[436, 1150], [436, 420]], line: 'Ta từ Sở Quốc tới, nghe nói Triệu Quốc có ba tông thu đồ.' },
+  { who: 't5', x: 436, y: 1150, n: 'Người khách lạ', path: [[436, 1150], [436, 420]], line: 'Ta từ Sở Quốc tới, nghe nói Lương Quốc có ba tông thu đồ.' },
   // soldiers walking the top of the wall (Ahn 1/1/2027: tường thành có lối tuần cho lính); z, zk: how high they walk and how far in front of the wall's foot they count, in the slanting view
   { who: 'linhgac', x: 300, y: 1227, n: 'Lính tuần thành', quiet: 1, z: 52, zk: 10, path: [[300, 1227], [880, 1227]], line: 'Trên thành gió lớn lắm.' },
   { who: 'linhgac', x: 1700, y: 1227, n: 'Lính tuần thành', quiet: 1, z: 52, zk: 10, path: [[1700, 1227], [1120, 1227]], line: 'Canh hết đêm nay là được về.' },
@@ -229,7 +229,7 @@ AMB.thanh = [
   { who: 't2', act: 'stand', x: 870, y: 950, n: null }, { who: 't4', act: 'stand', x: 1140, y: 730, n: null },
 ];
 
-// boatmen on the moat (Ahn 26/12: 2-3 ông chèo thuyền trên sông quanh Thành Triệu, có hiệu ứng): a sampan with a woven bamboo
+// boatmen on the moat (Ahn 26/12: 2-3 ông chèo thuyền trên sông quanh Thành Lương, có hiệu ứng): a sampan with a woven bamboo
 // canopy, the boatman in a nón lá at the stern working a long oar; the boat bobs, the oar dips and splashes, rings spread behind.
 // Each runs back and forth on a stretch of moat clear of the bridges: [x from, x to, water y, phase]
 const C2_BOATS = (() => { const S = C2.y1 + C2.top + C2.face + C2.moat / 2, N = C2.y0 - C2.top - C2.face - C2.moat / 2 - 16; return [[150, 870, S, 0], [1130, 1560, S, .55], [220, 1780, N, .3]]; })();

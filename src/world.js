@@ -5,7 +5,7 @@ const riverX = y => 1250 + Math.sin(y / 130) * 46 + (y - 300) * .05, RW = 36;
 // roads as smooth curves: control points a Catmull-Rom spline runs through, cut into short pieces so they join without corners
 // branch roads start on their parent's centre line so the dirt runs on unbroken; each road ends somewhere: a beast ground, a gate, the town
 const VROADS = [
-  { p: [[850, 760], [850, 905], [858, 1060], [842, 1240], [862, 1380], [850, 1500]], w: 24 }, // south: past the portal to Thành Triệu Quốc
+  { p: [[850, 760], [850, 905], [858, 1060], [842, 1240], [862, 1380], [850, 1500]], w: 24 }, // south: past the portal to Thành Lương Quốc
   { p: [[850, 600], [850, 660]], w: 16 },
   { p: [[700, 722], [560, 738], [430, 768], [330, 792]], w: 22 }, // west out of the plaza
   { p: [[330, 792], [300, 860], [276, 944]], w: 16 }, // on to the bears' ground

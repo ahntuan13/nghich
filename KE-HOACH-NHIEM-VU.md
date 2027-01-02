@@ -19,7 +19,7 @@ Số lấy từ công thức trong game, tính quái thường đúng cấp, kh�
 
 - 77 mục nhiệm vụ, mỗi người thực làm khoảng 67 (ba nhánh môn phái chỉ đi một).
 - Chỉ có một nhiệm vụ chính tại một thời điểm, không có nhiệm vụ phụ chạy song song.
-- Việc lặp lại chỉ có từ chương III: bảng ngày/tuần ở Sở Quốc và Tuyết Vực, phụ bản mỗi ngày, đấu lại tông. Từ Ngưng Khí tới Nguyên Anh không có lý do gì để mai quay lại.
+- Việc lặp lại chỉ có từ chương III: bảng ngày/tuần ở Sở Quốc và Băng Nguyên, phụ bản mỗi ngày, đấu lại tông. Từ Ngưng Khí tới Nguyên Anh không có lý do gì để mai quay lại.
 
 ## 2. Học gì từ ba game
 
@@ -47,13 +47,13 @@ Nguồn tìm trên mạng chỉ rõ cho Thiên Long ([sư môn](https://news.171
 
 ### Đợt 3: Cổ đồ cấm chế (vừa)
 - Tinh Anh rơi mảnh đồ, đủ 4 mảnh thì ra một điểm trên bản đồ.
-- Tới nơi phá cấm chế (đạp trận kỳ đúng thứ tự, chất liệu Tiên Nghịch), ra ngẫu nhiên: động phủ cổ tu, tà tu mai phục, tàn hồn truyền công.
+- Tới nơi phá cấm chế (đạp trận kỳ đúng thứ tự, chất liệu truyện tu tiên), ra ngẫu nhiên: động phủ cổ tu, tà tu mai phục, tàn hồn truyền công.
 
 ### Đợt 4: Cốt truyện phụ mỗi cảnh giới (lớn, nhiều chữ)
 - **Đã lên main (2/1/2027):** Kết Đan (Đan phương cổ) và Nguyên Anh (Hóa Phàm), xem `src/phutuyen.js`. Còn Trúc Cơ.
 - **Đã lên main (2/1/2027):** Hóa Thần (Nhân quả) và Anh Biến (Mộng trung đạo), xem `src/phutuyen2.js`.
 - Mỗi cảnh 5–8 nhiệm vụ phụ, ưu tiên Trúc Cơ (đang có 2).
-- Chủ đề kiểu Tiên Nghịch, viết cốt mới: Hóa Phàm (sống đời người thường trong thôn để ngộ), ý cảnh, cấm chế, chiến trường ngoại vực.
+- Chủ đề kiểu truyện tu tiên, viết cốt mới: Hóa Phàm (sống đời người thường trong thôn để ngộ), ý cảnh, cấm chế, chiến trường ngoại vực.
 
 ### Đợt 5: Chất Phàm Nhân (lớn, cần vẽ)
 - Cấm địa hái thuốc mỗi tuần: vào có giờ, hái càng lâu càng lời, gục thì mất túi thuốc đang mang.

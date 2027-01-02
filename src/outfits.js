@@ -56,7 +56,7 @@ const outfitWear = (i, r, s) => { const q = DROP_NEED[i]; return outfitOpen(i, r
 
 const outfitOpen = (i, r, s) => { const q = OUTFITS[i][2]; if (typeof q === 'string' && q.startsWith('sect:')) return !!(typeof S !== 'undefined' && S && S.sect === q.slice(5)); if (q !== 'drop' && i > 1 && typeof S !== 'undefined' && S && !S.sect) return false; /* realm robes only once in a sect */ if (q === 'drop') return !!(typeof S !== 'undefined' && S && S.robes && S.robes.includes(i)); return r > q[0] || (r === q[0] && s >= q[1]); };
 console.assert(OUTFITS.every(o => LOOK[o[1]]) && outfitOpen(0, 0, 0) && !outfitOpen(2, 0, 9) && outfitOpen(3, 1, 9) && Object.values(ROBE_DROP).every(i => OUTFITS[i][2] === 'drop'), 'outfits');
-// Hằng Hà robes by rank, as in the novel: grey, black, white, red, purple. A disciple wears the robe of the rank, and only that
+// Hằng Hà robes by rank: grey, black, white, red, purple. A disciple wears the robe of the rank, and only that
 const HN_ROBES = [
   { robe: R5('#4a4c50', '#64666c', '#7e8086', '#9a9ca2', '#b8bac0'), trim: R5('#2a2c30', '#3a3c42', '#4a4c52', '#5a5c62'), lower: R5('#2a2c30', '#3a3c42', '#4a4c52', '#5a5c62'), collar: '#9a9ca2', tassel: '#64666c' },
   { robe: INK5, trim: R5('#3a3c42', '#5a5e66', '#8a8e96', '#b4b8c0'), lower: INKL, collar: '#b4b8c0', tassel: '#8a8e96' },
