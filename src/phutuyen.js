@@ -25,7 +25,7 @@ const PP_CUI = [[-70, -10], [10, -75], [90, -30], [-70, -130], [-150, -70]]; // 
 // on: [story, choice] picks which of by / npc / foe is used; key: where this step's own choice is kept (else 'flag'); need: stories to finish first
 const PP_ARCS = [
   { id: 'dan', r: 3, n: 'Đan phương cổ', intro: 'Nửa tờ đan phương, một người bạn đường không nên tin, một động phủ đã khóa nghìn năm.', steps: [
-    { k: 'talk', at: 'thanh', npc: 'kho', spot: PP_KHO, goal: 'Gặp Khô Mộc lão nhân ở Thành Triệu Quốc', btn: 'Vãn bối đi ngay', lines: [
+    { k: 'talk', at: 'thanh', npc: 'kho', spot: PP_KHO, goal: 'Gặp Khô Mộc lão nhân ở Thành Lương Quốc', btn: 'Vãn bối đi ngay', lines: [
       ['n', 'Tiểu hữu dừng bước. Đan điền đã kết thành đan, cái thành này mấy chục năm mới thấy một người.'],
       ['ta', 'Tiền bối gọi vãn bối có việc gì?'],
       ['n', 'Ta giữ nửa tờ đan phương cổ. Kinh mạch ta khô rồi, không tự đi hái thuốc được nữa.'],
@@ -60,16 +60,16 @@ const PP_ARCS = [
       ['n', 'Giờ cả hai nửa ở trong tay ngươi. Khô mạch như lão già ngoài kia, một lò đan cứu được. Giữ cho riêng mình thì đường ngươi đi xa hơn.']],
       choose: [['Luyện đan cứu Khô Mộc', 'cuu'], ['Giữ đan cho mình', 'giu']], after: {
         cuu: [['n', 'Ngu. Ta thích. Lửa ở lò còn âm ỉ, cầm đan đi đi.']], giu: [['n', 'Phải. Ta cũng từng chọn như thế. Đi đi.']] } },
-    { k: 'talk', at: 'thanh', npc: 'kho', spot: PP_KHO, goal: 'Về Thành Triệu Quốc gặp Khô Mộc lão nhân', btn: 'Cáo từ', by: {
+    { k: 'talk', at: 'thanh', npc: 'kho', spot: PP_KHO, goal: 'Về Thành Lương Quốc gặp Khô Mộc lão nhân', btn: 'Cáo từ', by: {
       cuu: [['n', 'Ngươi... đem đan về cho ta? Lão phu sống ba trăm năm, lần đầu thấy kẻ được của mà còn quay lại.'], ['n', 'Chút vốn liếng này cầm lấy. Nhớ, tu tiên là nghịch trời, chớ nghịch lòng mình.']],
       giu: [['n', 'Về rồi à. Tay không, ta hiểu.'], ['n', 'Không trách ngươi. Đường này ai cũng phải lo cho mạng mình trước. Của ngươi đây, coi như tiền công hái thuốc.']] } },
   ] },
   { id: 'pham', r: 4, n: 'Hóa Phàm', intro: 'Muốn thấy đạo thì trước hết làm người phàm. Một mái nhà cuối thôn, một bà cụ đợi con.', steps: [
-    { k: 'talk', g: 'cothan', npc: 'mo', spot: PP_MO, goal: 'Gặp Thủ Mộ lão nhân ở Cổ Thần Chi Địa', btn: 'Vãn bối xin đi', lines: [
+    { k: 'talk', g: 'cothan', npc: 'mo', spot: PP_MO, goal: 'Gặp Thủ Mộ lão nhân ở Vẫn Thần Cốc', btn: 'Vãn bối xin đi', lines: [
       ['n', 'Dừng lại. Sát khí trên người ngươi đủ đánh thức cả đống hài cốt dưới chân.'],
       ['ta', 'Vãn bối muốn hỏi đường lên Hóa Thần.'],
       ['n', 'Hóa Thần không ở trong đan, cũng không ở trong công pháp. Nó ở chỗ ngươi thấy được gì khi buông hết ra.'],
-      ['n', 'Về làm người phàm đi. Cuối thôn ở Triệu Quốc có bà cụ họ Trần sống một mình. Giúp bà ấy, đừng dùng phép.']] },
+      ['n', 'Về làm người phàm đi. Cuối thôn ở Lương Quốc có bà cụ họ Trần sống một mình. Giúp bà ấy, đừng dùng phép.']] },
     { k: 'talk', at: 'thon', npc: 'ba', spot: PP_BA, goal: 'Tìm bà cụ Trần ở cuối thôn', btn: 'Để cháu đi nhặt', lines: [
       ['n', 'Cháu tìm ai? Nhà già này có gì mà tìm.'],
       ['ta', 'Cháu đi ngang, xin ở nhờ ít hôm. Việc nặng cháu làm.'],
@@ -78,8 +78,8 @@ const PP_ARCS = [
     { k: 'talk', at: 'thon', npc: 'ba', spot: PP_BA, goal: 'Đem củi về cho bà cụ', btn: 'Cháu sẽ hỏi', lines: [
       ['n', 'Khéo tay, củi bó chặt thế này. Thằng Thạch nhà bà ngày xưa cũng bó thế.'],
       ['n', 'Nó đi lính mười hai năm rồi. Năm nào bà cũng viết thư, mà chẳng biết gửi đâu.'],
-      ['n', 'Cháu có lên Thành Triệu thì hỏi giúp bà. Trên ấy có ông lính què, ngày trước đi cùng đợt với nó.']] },
-    { k: 'talk', at: 'thanh', npc: 'linh', spot: [1180, 1040], goal: 'Hỏi lão lính què ở Thành Triệu Quốc', btn: 'Để ta nghĩ', lines: [
+      ['n', 'Cháu có lên Thành Lương thì hỏi giúp bà. Trên ấy có ông lính què, ngày trước đi cùng đợt với nó.']] },
+    { k: 'talk', at: 'thanh', npc: 'linh', spot: [1180, 1040], goal: 'Hỏi lão lính què ở Thành Lương Quốc', btn: 'Để ta nghĩ', lines: [
       ['n', 'Thạch à... Trần Thạch, người cuối thôn?'],
       ['n', 'Nó nằm lại ải Bắc, năm thứ ba. Chính tay ta chôn. Thư của bà cụ, ta không đủ gan mang về.'],
       ['n', 'Ngươi định nói sao với bà ấy?']] },

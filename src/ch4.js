@@ -1,5 +1,5 @@
-// Chapter IV (KE-HOACH-CHUONG-4.md): Chu Tước, Anh Biến. Two lands (Chu Tước Quốc, Núi Chu Tước), the arenas of three sects
-// that pay Vật phẩm tiên môn, two instances (Chu Tước Mộ, Lôi Tiên Điện), their pieces and the chapter's main quests.
+// Chapter IV (KE-HOACH-CHUONG-4.md): Xích Tước, Anh Biến. Two lands (Xích Tước Quốc, Núi Xích Tước), the arenas of three sects
+// that pay Vật phẩm tiên môn, two instances (Xích Tước Mộ, Thiên Lôi Điện), their pieces and the chapter's main quests.
 // Ahn has written no scenario for it: every name, number and way a fight goes here is Claude's choice, listed in GHI-CHU-CAP-NHAT.md.
 // It hangs on chapter III's hooks (C3.built, step, loot ...), so it loads after ch3night.js.
 'use strict';
@@ -7,27 +7,27 @@
 // [code, name, frame w, h, element, cấp, floats]. ck_nguu, mo_buc and ld_lang wear the paintings of bull, bat and frost (tranh.js)
 const C4_BEASTS = {
   chutuocquoc: { mob: [['ck_nguu', 'Địa hồn ngưu', 150, 120, 'tho', 27], ['ck_lang', 'Hỏa vân lang', 140, 96, 'hoa', 27], ['ck_xa', 'Xích diễm xà', 140, 104, 'hoa', 28]],
-    king: ['ck_v', 'Liệt Hỏa Hổ Vương', 220, 170, 'hoa', 28], elite: ['ck_t', 'Chu Tước Tán Nhân', 220, 184, 'hoa', 28] },
+    king: ['ck_v', 'Liệt Hỏa Hổ Vương', 220, 170, 'hoa', 28], elite: ['ck_t', 'Xích Tước Tán Nhân', 220, 184, 'hoa', 28] },
   chutuocson: { mob: [['cs_giao', 'Hỏa lân giao', 150, 112, 'hoa', 29], ['cs_giap', 'Dung nham cự giáp', 170, 160, 'tho', 29], ['cs_hon', 'Hỏa diễm oán linh', 110, 116, 'hoa', 30, 6]],
     king: ['cs_v', 'Xích Vũ Loan Vương', 260, 220, 'hoa', 29, 10], elite: ['cs_t', 'Viêm Ma Lão Tổ', 220, 184, 'hoa', 30] },
 };
-const C4_INSIDE = [['mo_buc', 'U minh bức', 110, 90, 'thuy', 28, 10], ['mo_tuong', 'Thủ Mộ Chiến Tướng', 190, 180, 'kim', 28], ['mo_linh', 'Thủ Mộ Linh Quan', 200, 180, 'hoa', 28, 4], ['mo_chu', 'Chu Tước Mộ Chủ', 280, 260, 'hoa', 28],
-  ['ld_lang', 'Lôi lang', 130, 100, 'kim', 30], ['ld_ve', 'Lôi Giáp Vệ', 200, 184, 'kim', 30], ['ld_lan', 'Lôi Kỳ Lân', 240, 190, 'kim', 30], ['ld_chu', 'Lôi Tiên Điện Chủ', 280, 260, 'kim', 30]];
+const C4_INSIDE = [['mo_buc', 'U minh bức', 110, 90, 'thuy', 28, 10], ['mo_tuong', 'Thủ Mộ Chiến Tướng', 190, 180, 'kim', 28], ['mo_linh', 'Thủ Mộ Linh Quan', 200, 180, 'hoa', 28, 4], ['mo_chu', 'Xích Tước Mộ Chủ', 280, 260, 'hoa', 28],
+  ['ld_lang', 'Lôi lang', 130, 100, 'kim', 30], ['ld_ve', 'Lôi Giáp Vệ', 200, 184, 'kim', 30], ['ld_lan', 'Lôi Kỳ Lân', 240, 190, 'kim', 30], ['ld_chu', 'Thiên Lôi Điện Chủ', 280, 260, 'kim', 30]];
 
 const C4_FIELDS = {
-  chutuocquoc: { n: 'Chu Tước Quốc', land: 1, lv: 27, req: [5, 3], w: 2400, h: 1600, tp: 10, npc: [
+  chutuocquoc: { n: 'Xích Tước Quốc', land: 1, lv: 27, req: [5, 3], w: 2400, h: 1600, tp: 10, npc: [
     { who: 'ta1', x: 500, y: 450, n: 'Tiếp dẫn Xích Diễm Tông', sect4: 'xichdiem', line: '' }, { who: 'linhgac', x: 1200, y: 390, n: 'Tiếp dẫn Thiên Kiếm Tông', sect4: 'thienkiem', line: '' },
     { who: 'ta2', x: 1900, y: 450, n: 'Tiếp dẫn Bách Linh Cốc', sect4: 'bachlinh', line: '' },
-    { who: 't4', x: 1060, y: 870, n: 'Đan sư Chu Tước', shop: 'med', line: '' }, { who: 't2', x: 1340, y: 870, ...C2_TRADER },
-    { who: 't3', x: 1200, y: 1010, n: 'Thợ rèn Chu Tước', shop: 'ghep4', line: '' }] },
-  chutuocson: { n: 'Núi Chu Tước', land: 1, lv: 29, req: [6, 1], w: 2200, h: 1700, tp: 12, npc: [
+    { who: 't4', x: 1060, y: 870, n: 'Đan sư Xích Tước', shop: 'med', line: '' }, { who: 't2', x: 1340, y: 870, ...C2_TRADER },
+    { who: 't3', x: 1200, y: 1010, n: 'Thợ rèn Xích Tước', shop: 'ghep4', line: '' }] },
+  chutuocson: { n: 'Núi Xích Tước', land: 1, lv: 29, req: [6, 1], w: 2200, h: 1700, tp: 12, npc: [
     { who: 't4', x: 960, y: 1450, n: 'Dược sư chân núi', shop: 'med', line: '' }, { who: 't2', x: 1240, y: 1450, ...C2_TRADER },
-    { who: 't3', x: 1100, y: 1380, n: 'Thợ rèn Chu Tước', shop: 'ghep4', line: '' }] },
-  chutuocmo: { n: 'Chu Tước Mộ', from: 'chutuocquoc', door: [2140, 900], back: [2140, 975], lv: 28, req: [6, 0], w: 1100, h: 2400, tp: 10, dg: 1 },
-  loidien: { n: 'Lôi Tiên Điện', from: 'chutuocson', door: [1100, 200], back: [1100, 275], lv: 30, req: [6, 2], w: 1300, h: 2400, tp: 12, dg: 1 },
+    { who: 't3', x: 1100, y: 1380, n: 'Thợ rèn Xích Tước', shop: 'ghep4', line: '' }] },
+  chutuocmo: { n: 'Xích Tước Mộ', from: 'chutuocquoc', door: [2140, 900], back: [2140, 975], lv: 28, req: [6, 0], w: 1100, h: 2400, tp: 10, dg: 1 },
+  loidien: { n: 'Thiên Lôi Điện', from: 'chutuocson', door: [1100, 200], back: [1100, 275], lv: 30, req: [6, 2], w: 1300, h: 2400, tp: 12, dg: 1 },
 };
 
-// the three sects of Chu Tước: [name, level, tier of its health]; each fights on one of the three arenas the game already has, in one of its figures, dyed
+// the three sects of Xích Tước: [name, level, tier of its health]; each fights on one of the three arenas the game already has, in one of its figures, dyed
 const C4_SECTS = {
   xichdiem: { n: 'Xích Diễm Tông', arena: 'huyendao', el: 'hoa', at: [500, 450], tint: '#b02810', pho: ['Phó tông chủ Xích Diễm', 26, 1, 'pho_hd'], cm: ['Tông chủ Xích Diễm', 28, 2, 'phuclang'] },
   thienkiem: { n: 'Thiên Kiếm Tông', arena: 'hangnhac', el: 'kim', at: [1200, 390], tint: '#c8a428', pho: ['Phó tông chủ Thiên Kiếm', 26, 1, 'pho_hn'], cm: ['Tông chủ Thiên Kiếm', 28, 2, 'chuongmon'] },
@@ -47,8 +47,8 @@ for (const [id, p, shard] of [['chutuocquoc', 'ck', 'longchutuoc'], ['chutuocson
 
 // ---------- things ----------
 Object.assign(ITEM, {
-  longchutuoc: ['Lông Chu Tước', 'core', '10 chiếc ghép thành Niết Bàn Hỏa Y ở Thợ rèn Chu Tước. Rơi từ Tinh Anh Chu Tước Quốc (60%) và hai hộ vệ trong Chu Tước Mộ (35%).'],
-  manhloi: ['Mảnh Lôi Tinh', 'crystal', '10 mảnh ghép thành Lôi Tiên Trượng ở Thợ rèn Chu Tước. Rơi từ Tinh Anh Núi Chu Tước (60%) và hai hộ vệ trong Lôi Tiên Điện (35%).'],
+  longchutuoc: ['Lông Xích Tước', 'core', '10 chiếc ghép thành Niết Bàn Hỏa Y ở Thợ rèn Xích Tước. Rơi từ Tinh Anh Xích Tước Quốc (60%) và hai hộ vệ trong Xích Tước Mộ (35%).'],
+  manhloi: ['Mảnh Lôi Tinh', 'crystal', '10 mảnh ghép thành Thiên Lôi Trượng ở Thợ rèn Xích Tước. Rơi từ Tinh Anh Núi Xích Tước (60%) và hai hộ vệ trong Thiên Lôi Điện (35%).'],
 });
 
 // ---------- the four maps ----------
@@ -211,10 +211,10 @@ C3.masterDown = w => {
 };
 
 // ---------- putting shards together ----------
-const C4_FORGE = [['Niết Bàn Hỏa Y', 'longchutuoc', 10, 'robe', 31], ['Lôi Tiên Trượng', 'manhloi', 10, 'wep', 'g_loithuong']];
+const C4_FORGE = [['Niết Bàn Hỏa Y', 'longchutuoc', 10, 'robe', 31], ['Thiên Lôi Trượng', 'manhloi', 10, 'wep', 'g_loithuong']];
 function c4Forge() {
   const A = C3.api, S = A.S;
-  c3Panel('Thợ rèn Chu Tước', 'Ghép mảnh thành đồ Anh Biến. Nguyên liệu mất khi ghép.', C4_FORGE.map(([name, item, n, kind, id]) => {
+  c3Panel('Thợ rèn Xích Tước', 'Ghép mảnh thành đồ Anh Biến. Nguyên liệu mất khi ghép.', C4_FORGE.map(([name, item, n, kind, id]) => {
     const have = S.items[item] || 0, owned = kind === 'robe' ? (S.robes || []).includes(id) : c3Own(S, id);
     return [name, `${ITEM[item][0]} ${have}/${n}`, owned ? 'Đã có' : 'Ghép', !owned && have >= n, () => {
       if (!(S.items[item] -= n)) delete S.items[item];
@@ -227,14 +227,14 @@ function c4Forge() {
 const C4_EV = { c4pho: S => c4Won(S, 'pho'), c4cm: S => c4Won(S, 'cm'), c4mo: S => S.c4mo | 0, c4loi: S => S.c4loi | 0 };
 const C4_Q = (id, title, text, goal) => ({ id: 'c4_' + id, from: null, to: null, title, text, goal, pay: { stone2: 600 } });
 QUESTS.push(
-  C4_Q('ct', 'Đường lên phương bắc', 'Bấm M hai lần, qua Chu Tước Quốc ở phương bắc, diệt 10 Địa hồn ngưu.', { kill: 'ck_nguu', n: 10 }),
-  C4_Q('pho', 'Ba tông thử sức', 'Đầu bắc Chu Tước Quốc có người tiếp dẫn của ba tông. Lên võ đài thắng đủ ba Phó.', { ev: 'c4pho', n: 3 }),
+  C4_Q('ct', 'Đường lên phương bắc', 'Bấm M hai lần, qua Xích Tước Quốc ở phương bắc, diệt 10 Địa hồn ngưu.', { kill: 'ck_nguu', n: 10 }),
+  C4_Q('pho', 'Ba tông thử sức', 'Đầu bắc Xích Tước Quốc có người tiếp dẫn của ba tông. Lên võ đài thắng đủ ba Phó.', { ev: 'c4pho', n: 3 }),
   C4_Q('ab', 'Anh Biến', 'Đầy tu vi Hóa Thần Viên Mãn, đủ 3 Vật phẩm tiên môn và linh thạch trung phẩm thì bấm B độ kiếp (15 đạo lôi).', { realm: [6, 0] }),
-  C4_Q('mo', 'Chu Tước Mộ', 'Vào Chu Tước Mộ ở phía đông Chu Tước Quốc, hạ Mộ Chủ.', { ev: 'c4mo', n: 1 }),
-  C4_Q('son', 'Núi lửa Chu Tước', 'Tu tới Anh Biến Trung Kỳ, lên Núi Chu Tước (bấm M), diệt 10 Hỏa lân giao.', { kill: 'cs_giao', n: 10 }),
-  C4_Q('cm', 'Ba vị Tông chủ', 'Trở lại ba tông ở Chu Tước Quốc, thắng đủ ba Tông chủ.', { ev: 'c4cm', n: 3 }),
-  C4_Q('loi', 'Lôi Tiên Điện', 'Tu tới Anh Biến Hậu Kỳ, vào Lôi Tiên Điện trên đỉnh Núi Chu Tước, hạ Điện Chủ lấy Lôi Tiên Ấn.', { ev: 'c4loi', n: 1 }),
-  C4_Q('vm', 'Anh Biến Viên Mãn', 'Đầy tu vi Anh Biến Hậu Kỳ, đủ 3 Vật phẩm tiên môn, Lôi Tiên Ấn và linh thạch trung phẩm thì bấm B đột phá.', { realm: [6, 3] }));
+  C4_Q('mo', 'Xích Tước Mộ', 'Vào Xích Tước Mộ ở phía đông Xích Tước Quốc, hạ Mộ Chủ.', { ev: 'c4mo', n: 1 }),
+  C4_Q('son', 'Núi lửa Xích Tước', 'Tu tới Anh Biến Trung Kỳ, lên Núi Xích Tước (bấm M), diệt 10 Hỏa lân giao.', { kill: 'cs_giao', n: 10 }),
+  C4_Q('cm', 'Ba vị Tông chủ', 'Trở lại ba tông ở Xích Tước Quốc, thắng đủ ba Tông chủ.', { ev: 'c4cm', n: 3 }),
+  C4_Q('loi', 'Thiên Lôi Điện', 'Tu tới Anh Biến Hậu Kỳ, vào Thiên Lôi Điện trên đỉnh Núi Xích Tước, hạ Điện Chủ lấy Thiên Lôi Ấn.', { ev: 'c4loi', n: 1 }),
+  C4_Q('vm', 'Anh Biến Viên Mãn', 'Đầy tu vi Anh Biến Hậu Kỳ, đủ 3 Vật phẩm tiên môn, Thiên Lôi Ấn và linh thạch trung phẩm thì bấm B đột phá.', { realm: [6, 3] }));
 console.assert(QUESTS.findIndex(q => q.id === 'c4_ct') === QUESTS.findIndex(q => q.id === 'c3_vm') + 1, 'chapter IV tasks come after chapter III\'s last');
 
 // ---------- hanging it on chapter III's hooks ----------

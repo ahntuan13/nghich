@@ -81,7 +81,7 @@ def c2_boat():
     s = Shape(); s.path([(-48, -22), (-30, -8), (20, -7), (50, -26)], 9, 7, wood, 6).cap((-34, -16), (36, -16), 4, 4, Mat(('#6a4a2a', '#8a6638', '#aa844c')), 12).cap((2, -14), (2, -96), 2.6, 2, wood, 4)
     for i in range(6): s.cap((-22 + i * .8, -36 - i * 10), (28 - i * 1.6, -38 - i * 10), 6, 6, redl, 7 + i % 2)
     return s
-def c2_totem():  # a pillar of Đấu Tà's fighting ground, a chain of skulls and a purple fire
+def c2_totem():  # a pillar of Cuồng Tà's fighting ground, a chain of skulls and a purple fire
     s = Shape().ell(0, -4, 17, 7, stone, 4).cap((0, -4), (0, -78), 11, 9, iron, 0); skull(s, 1, -40, .42)
     s.ell(0, -80, 14, 5, stone, 3); v = Mat(('#6a1ac0', '#9a4af0', '#d08cff', '#f8e4ff'), 'flesh', light=1.3)
     for q in (-6, 0, 6): s.path([(q, -82), (q * 1.3, -94), (q * .6 + 2, -102 + abs(q))], 4.6, .8, v, 5)

@@ -1,4 +1,4 @@
-// Hằng Hà Phái: the sect on its mountain, built after the novel's outline: a gate at the foot, a long stone stair
+// Hằng Hà Phái: the sect on its mountain, built as: a gate at the foot, a long stone stair
 // (the test of patience), the outer court where grey-robed servants fill ten vats and fetch firewood, the five academies
 // round a training ground, the main court with the great hall, and the back mountain where inner disciples cultivate.
 // Names of halls and NPC roles are the game's own; no novel character is drawn.

@@ -8,8 +8,8 @@ const HE = { kim: ['Kim', '#e8d070'], moc: ['Mộc', '#6ac04a'], bang: ['Băng',
 const PASSIVES = [
   ['tp_dankhi', 'Dẫn Khí Quyết', 0, 'Tâm pháp nhập môn: biết ngồi thiền.', 'Thư Tử Vân, nhặt bên thác trong thôn.'],
   ['tp_tunguyen', 'Tụ Nguyên Quyết', 1, 'Tâm pháp: ngồi thiền nhanh thêm 25%.', 'Quái Vương Động Hỏa Thú tầng 2 rơi 8%, Chưởng môn Hỏa Quốc 10%.'],
-  ['tp_thaihu', 'Thái Hư Tâm Pháp', 2, 'Tâm pháp: ngồi thiền nhanh thêm 50%.', 'Tinh Anh ở ba bãi chương II rơi 6–12%, Chưởng môn Đấu Tà 10%.'],
-  ['tp_honnguyen', 'Hỗn Nguyên Đạo Kinh', 3, 'Tâm pháp: ngồi thiền nhanh thêm 90%.', 'Tiên môn ở Thiên Vận tinh (chương 5).'],
+  ['tp_thaihu', 'Thái Hư Tâm Pháp', 2, 'Tâm pháp: ngồi thiền nhanh thêm 50%.', 'Tinh Anh ở ba bãi chương II rơi 6–12%, Chưởng môn Cuồng Tà 10%.'],
+  ['tp_honnguyen', 'Hỗn Nguyên Đạo Kinh', 3, 'Tâm pháp: ngồi thiền nhanh thêm 90%.', 'Tiên môn ở Thiên Diễn tinh (chương 5).'],
   ['tp_kimcang', 'Kim Cang Thể', 1, 'Thân pháp: giảm 15% sát thương nhận vào.', 'Rơi từ Man Ngưu Vương, Quái Vương và Tinh Anh chương II (hiếm).'],
   ['tp_hoixuan', 'Thanh Mộc Hồi Xuân', 0, 'Thân pháp: khí huyết hồi nhanh gấp đôi khi không đánh nhau.', 'Đan sư Hằng Hà, đổi bằng 10 Linh Chi.'],
 ];
@@ -65,13 +65,13 @@ console.assert(bossHp(4, 1) > 3000 && bossHp(4, 1) < 3600, 'boss hp');
 const DROPS = { ho: [['huyetsam', .12], ['yeudan1', .15]], baho: [['huyetsam', .12], ['yeudan1', .2]], nhenbach: [['huyetsam', .12], ['yeudan1', .2]], nganmao: [['linhchi', .48]], songduc: [['thanhdiep', .3]], uminh: [['huyetsam', .15], ['thanhdiep', .24], ['yeudan1', .2]], grey: [['nanhsoi', .6], ['dasoi', .4]], frost: [['linhchi', .3], ['thanhdiep', .24]], blood: [['yeudan1', .35], ['thanhdiep', .3]], boar: [['linhchi', .36], ['thanhdiep', .18]], bear: [['huyetsam', .15]], snake: [['huyetsam', .15], ['thanhdiep', .12]], mosquito: [['yeudan1', .15]], bat: [['yeudan1', .2], ['thanhdiep', .18]], spider: [['yeudan1', .2]], scorpion: [['yeudan1', .25], ['tuyetnam', .1]], bull: [['thanhdiep', .24], ['yeudan1', .5]] };
 // beasts of every realm: art key, name, level, where, tint (null = as drawn)
 const BEAST_TIERS = [
-  ['Phàm Nhân', [['grey', 'Sói gió', 1, 'Thôn dưới núi'], ['boar', 'Thiết bối trư', 1, 'Bãi heo rừng'], ['bat', 'Huyết bức', 11, 'Khe Huyết Bức'], ['spider', 'Độc chu', 2, 'Hang viên châu'], ['snake', 'Thanh lân xà', 2, 'Hốc rắn, rừng củi Hằng Hà']]],
+  ['Phàm Nhân', [['grey', 'Sói gió', 1, 'Thôn dưới núi'], ['boar', 'Thiết bối trư', 1, 'Bãi heo rừng'], ['bat', 'Huyết bức', 11, 'Khe Huyết Bức'], ['spider', 'Độc chu', 2, 'Hang bia cổ'], ['snake', 'Thanh lân xà', 2, 'Hốc rắn, rừng củi Hằng Hà']]],
   ['Ngưng Khí', [['frost', 'Hàn sương lang', 3, 'Bờ sông đông'], ['bear', 'Hắc nguyệt hùng', 3, 'Bãi gấu tây'], ['scorpion', 'Xích vĩ hạt', 3, 'Hẻm núi đông'], ['mosquito', 'Huyết văn', 4, 'Rừng bắc'], ['blood', 'Huyết lang', 4, 'Bên kia núi'], ['bull', 'Man ngưu yêu', 5, 'Mé đông']]],
-  ['Trúc Cơ', [['bear', 'Thạch giáp hùng', 6, 'Hậu sơn các tông', '#8a96a6'], ['snake', 'Xích lân mãng', 7, 'Đầm Âm Phiến', '#e04a2a'], ['bat', 'Thiết dực bức', 7, 'Hang viên châu tầng sâu', '#3a3a4a'], ['grey', 'Phong lang', 8, 'Đất Huyệt Phù', '#6ad08a'], ['spider', 'Ngọc chu', 9, 'Hang viên châu tầng sâu', '#9ae8ff']]],
-  ['Kết Đan', [['bull', 'Hỏa ngưu', 10, 'Hỏa Phần Quốc', '#ff6a2a'], ['scorpion', 'Băng yết', 11, 'Hỏa Phần Quốc, hang băng', '#7ad0ff'], ['boar', 'Phong địa trư', 12, 'Ngoại vi Tu Ma Hải', '#c09a5a'], ['blood', 'Huyết ma lang', 13, 'Loạn Tinh', '#a01020']]],
-  ['Nguyên Anh', [['bear', 'Tuyết vực bạo hùng', 14, 'Tuyết Vực', '#e8f0f8'], ['snake', 'Giao long con', 15, 'Biển mây Sở Quốc', '#3a7ad0'], ['mosquito', 'Độc phong vương', 16, 'Rừng Sở Quốc', '#e0c030']]],
-  ['Hóa Thần', [['bull', 'Địa hồn ngưu', 18, 'Chu Tước Quốc', '#6a4a2a'], ['bat', 'U minh bức', 19, 'Chu Tước mộ', '#5a2a8a']]],
-  ['Anh Biến', [['frost', 'Lôi lang', 22, 'Lôi Tiên Điện', '#b0a0ff'], ['spider', 'Thiên ma chu', 24, 'Thiên Vận tinh', '#202030']]],
+  ['Trúc Cơ', [['bear', 'Thạch giáp hùng', 6, 'Hậu sơn các tông', '#8a96a6'], ['snake', 'Xích lân mãng', 7, 'Đầm Âm Phiến', '#e04a2a'], ['bat', 'Thiết dực bức', 7, 'Hang bia cổ tầng sâu', '#3a3a4a'], ['grey', 'Phong lang', 8, 'Đất Huyệt Phù', '#6ad08a'], ['spider', 'Ngọc chu', 9, 'Hang bia cổ tầng sâu', '#9ae8ff']]],
+  ['Kết Đan', [['bull', 'Hỏa ngưu', 10, 'Hỏa Quốc', '#ff6a2a'], ['scorpion', 'Băng yết', 11, 'Hỏa Quốc, hang băng', '#7ad0ff'], ['boar', 'Phong địa trư', 12, 'Ngoại vi Vạn Yêu Hải', '#c09a5a'], ['blood', 'Huyết ma lang', 13, 'Toái Tinh Đảo', '#a01020']]],
+  ['Nguyên Anh', [['bear', 'Tuyết nguyên bạo hùng', 14, 'Băng Nguyên', '#e8f0f8'], ['snake', 'Giao long con', 15, 'Biển mây Sở Quốc', '#3a7ad0'], ['mosquito', 'Độc phong vương', 16, 'Rừng Sở Quốc', '#e0c030']]],
+  ['Hóa Thần', [['bull', 'Địa hồn ngưu', 18, 'Xích Tước Quốc', '#6a4a2a'], ['bat', 'U minh bức', 19, 'Xích Tước mộ', '#5a2a8a']]],
+  ['Anh Biến', [['frost', 'Lôi lang', 22, 'Thiên Lôi Điện', '#b0a0ff'], ['spider', 'Thiên ma chu', 24, 'Thiên Diễn tinh', '#202030']]],
 ];
 
 // ---------- icons ----------
@@ -122,7 +122,7 @@ for (const [k, n, sh, col, d] of MATS) ITEM[k] = [n, `m:${sh}:${col}`, d];
 
 // ---------- encyclopedia pages ----------
 function CODEX_EXTRA(add) {
-  for (const [k, art, n, lv, map, , , sc, drops, tier] of BOSSES) add('boss', n, `${yaoGroup(art)} · ${{ village: 'Thôn dưới núi', cave: 'Hang viên châu', hangnhac: 'Hằng Hà Phái' }[map] || (typeof FIELD !== 'undefined' && FIELD[map] ? FIELD[map].n : map)}`, () => W_BEAST(art), `${yaoGroup(art)} đầu đàn cấp ${lv}, to gấp ${sc === 2 ? 'đôi' : 'rưỡi'} đồng loại. Hiện lại sau ${BOSS_RESPAWN / 60} phút.`, [['Cấp', 'Yêu thú cấp ' + lv], ['Bậc', `Boss ${BOSS_TIER[tier][0]} · ${bossHp(lv, tier).toLocaleString('vi-VN')} khí huyết`], ['Nơi gặp', { village: 'Thôn dưới núi', cave: 'Hang viên châu', hangnhac: 'Rừng củi Hằng Hà' }[map] || (typeof FIELD !== 'undefined' && FIELD[map] ? FIELD[map].n : map)], ['Rơi đồ', drops.map(([i, c]) => `${ITEM[i] ? ITEM[i][0].replace('Bí tịch ', '') : i} ${Math.round(c * 100)}%`).join(', ')]], 'Đánh bại để nhặt đồ rơi. Có thể đánh lại.');
+  for (const [k, art, n, lv, map, , , sc, drops, tier] of BOSSES) add('boss', n, `${yaoGroup(art)} · ${{ village: 'Thôn dưới núi', cave: 'Hang bia cổ', hangnhac: 'Hằng Hà Phái' }[map] || (typeof FIELD !== 'undefined' && FIELD[map] ? FIELD[map].n : map)}`, () => W_BEAST(art), `${yaoGroup(art)} đầu đàn cấp ${lv}, to gấp ${sc === 2 ? 'đôi' : 'rưỡi'} đồng loại. Hiện lại sau ${BOSS_RESPAWN / 60} phút.`, [['Cấp', 'Yêu thú cấp ' + lv], ['Bậc', `Boss ${BOSS_TIER[tier][0]} · ${bossHp(lv, tier).toLocaleString('vi-VN')} khí huyết`], ['Nơi gặp', { village: 'Thôn dưới núi', cave: 'Hang bia cổ', hangnhac: 'Rừng củi Hằng Hà' }[map] || (typeof FIELD !== 'undefined' && FIELD[map] ? FIELD[map].n : map)], ['Rơi đồ', drops.map(([i, c]) => `${ITEM[i] ? ITEM[i][0].replace('Bí tịch ', '') : i} ${Math.round(c * 100)}%`).join(', ')]], 'Đánh bại để nhặt đồ rơi. Có thể đánh lại.');
   BEAST_TIERS.forEach(([realm, list]) => list.forEach(([art, n, lv, where, tint]) => add('beast', n, `Quái · ${realm}`, () => tint ? W_BEAST(art, tint) : W_BEAST(art), `Yêu thú cấp ${lv}, hợp tu sĩ ${realm}.`, [['Cấp', 'Yêu thú cấp ' + lv], ['Cảnh giới hợp', realm], ['Nơi gặp', where], ['Rơi đồ', (DROPS[art] || []).map(([i]) => ITEM[i] ? ITEM[i][0] : i).join(', ') || 'Linh thạch']], lv <= 5 ? 'Có trong bản này.' : 'Mở ở chương sau.')));
 }
 // self-check: every drop names a known item, every boss uses a known beast drawing
