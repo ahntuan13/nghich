@@ -1,0 +1,4 @@
+Hinh hieu ung trong thu muc nay (CC0, dung tu do):
+- Cac file *_0N.png: Kenney Particle Pack (kenney.nl), tai tu https://opengameart.org/content/particle-pack-80-sprites . Giay phep goc: LICENSE-kenney-cc0.txt.
+- no_lua.png: explosion10 trong "70 Animated 2D Game Effects" (CC0), https://opengameart.org/content/70-animated-2d-game-effects , thu nho 4x4 khung 160px.
+Hinh trang, game to mau khi ve (FXP.tx trong src/strokes.js).

@@ -1100,7 +1100,7 @@ function duelLeap(w) { const h0 = [hero.x, hero.y], h1 = W.stage.heroTo, w0 = [w
     if (k >= 1 && !done) { done = 1; hero.alt = 0; w.jz = 0; w.hx = w.x; w.hy = w.y; w.duel.wait = 0; w.aggro = 1; W.cheer = 1; W.cheerT = .3; shake = .3; sheet('impacts-crit-hit', hero.x, hero.y); sheet('impacts-crit-hit', w.x, w.y); showBanner('Tỷ thí bắt đầu'); } } }); }
 function cheerStep(dt) { if ((W.cheerT -= dt) > 0 || !W.npc.length) return; W.cheerT = .7 + Math.random() * .9; const n = W.npc[(Math.random() * W.npc.length) | 0];
   floats.push({ x: n.x, y: n.y - 74, s: CHEER[(Math.random() * CHEER.length) | 0], c: '#ffe8a0', t: 0 }); }
-const DUEL_FX = { hangnhac: ['melee-blade-beam-slash', '#7ac8ff'], huyendao: ['lightning-lightning-strike', '#c8a0ff'], thiam: ['nature-vine-snare', '#5affb0'] };
+const DUEL_FX = { hangnhac: ['duel-hangnhac', '#4aa8ff'], huyendao: ['duel-huyendao', '#a878ff'], thiam: ['duel-thiam', '#3ad88a'] }; // the elders' own blows, none a book's (Ahn 2/1/2027)
 // every few seconds the opponent marks where you stand and strikes there with its sect's move: step out of the circle
 function duelAct(w, dt) { const D = w.duel; if ((D.t -= dt) > 0) return; D.t = w.duel.kind === 'cm' ? 3.2 : 4.2; const x = hero.x, y = hero.y, [fx] = DUEL_FX[D.sk];
   sheet('telegraphs-aoe-circle-warn', x, y); setTimeout(() => { if (w.dead || W.mon[0] !== w) return; sheet(fx, x, y - 10, { fl: isLeft(w, { x, y }) ? -1 : 1 }); if (Math.hypot(hero.x - x, (hero.y - y) / .6) < 46) heroHit(Math.round((lvPow(w.lv) * 9 + 10) * (D.kind === 'cm' ? 1.4 : 1)), D.ct ? w.he : sectNh(D.sk)); }, 900); }
@@ -1547,7 +1547,7 @@ function beastSkill(w, dt, d) {
     if (K.ph === 'wind' && K.t <= 0) { K.ph = 'go';
       if (K.kind === 'lunge' || K.kind === 'charge') K.t = K.kind === 'charge' ? .42 : .22;
       else if (K.kind === 'spit') { const n = w.boss ? 3 : 1; for (let i = 0; i < n; i++) { const a = Math.atan2(hero.y - 18 - (w.y - 14), hero.x - w.x) + (i - (n - 1) / 2) * .28; ESHOTS.push({ x: w.x, y: w.y - 14, vx: Math.cos(a) * 190, vy: Math.sin(a) * 190, t: 1.6, dmg: skBite(w) * (w.boss ? .9 : 1.4), he: w.he, col: /hoa/.test(w.k) ? '#ff7a30' : '#9ae84a', W }); } w.sk = null; w.skT = w.boss ? 4 + Math.random() : 5 + Math.random() * 2; }
-      else { const [x, y, R] = K.at; sheet(K.kind === 'mark' ? (w.he === 'hoa' ? 'fire-fire-pillar' : 'lightning-lightning-strike') : 'nature-earth-spike', x, y - 6, { s: R / 46 }); if (Math.hypot(hero.x - x, (hero.y - y) / .6) < R) heroHit(Math.round(skBite(w) * (K.kind === 'mark' ? 2.2 : 1.6)), w.he); w.sk = null; w.skT = w.boss ? 4 + Math.random() : 5 + Math.random() * 2; } return true; }
+      else { const [x, y, R] = K.at; sheet(K.kind === 'mark' ? (w.he === 'hoa' ? 'boss-cotlua' : 'boss-loi') : 'boss-gai', x, y - 6, { s: R / 46 }) /* their own pictures, not the books' (Ahn 2/1/2027) */; if (Math.hypot(hero.x - x, (hero.y - y) / .6) < R) heroHit(Math.round(skBite(w) * (K.kind === 'mark' ? 2.2 : 1.6)), w.he); w.sk = null; w.skT = w.boss ? 4 + Math.random() : 5 + Math.random() * 2; } return true; }
     if (K.ph === 'go') { const sp = K.dist / (K.kind === 'charge' ? .42 : .22), nx = w.x + K.dx * sp * dt, ny = w.y + K.dy * sp * dt; if (walkable(nx, ny)) { w.x = nx; w.y = ny; } w.run = 1;
       if (!K.hit && Math.hypot(hero.x - w.x, hero.y - w.y) < (w.boss ? 30 : 22)) { K.hit = 1; heroHit(Math.round(skBite(w) * (K.kind === 'charge' ? 1.8 : 1.5)), w.he); }
       if (K.t <= 0) { w.sk = null; w.skT = w.boss ? 4 + Math.random() : 5 + Math.random() * 2; } return true; }
