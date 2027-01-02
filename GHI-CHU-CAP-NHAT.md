@@ -1,5 +1,8 @@
 # Ghi chú cập nhật NGHỊCH
 
+## Nét cọ khô dưới các chiêu, 2/1/2027 (PR 71)
+Ahn chọn trả về bản trước PR 69 rồi làm nét cọ. Học từ inkproto (repo không có giấy phép: chỉ học cách, không chép mã): nét cọ gồm nhiều sợi lông, nhấn vào, phình rồi nhả, gần cuối nét từng sợi khô và đứt để lộ giấy (phi bạch). `dry()` trong `strokes.js`. Dùng ở: vòng cọ (ensō) dưới mọi chiêu vòng `tr-` (`enso`), vệt mực dọc đường dưới chiêu `dt-` (`trail`), lớp mực dưới mọi vết chém `crescent` và `cut`. Không thêm canvas; mỗi nét khoảng 11 đường.
+
 ## Trả về bản trước PR 69, 2/1/2027 (PR 70)
 Ahn thấy hình PR 69 (chiêu ngũ hành, quà vũ khí phái, dấu boss vẽ mới, trúng đòn bằng bản nhỏ của chiêu, khựng khi trúng) xấu hơn bản trước. Đã trả nguyên về như sau PR 68. Bài học: đừng bỏ vòng trận và quả nổ chung khi chưa có gì đẹp hơn thay vào; hình mới phải cho Ahn xem ảnh trước khi gộp.
 
