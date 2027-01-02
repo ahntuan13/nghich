@@ -1,5 +1,13 @@
 # Ghi chú cập nhật NGHỊCH
 
+## Cử động mềm cho quái và nhân vật chính, 2/1/2027 (PR, chưa gộp)
+Ahn: tranh thủy mặc mà người và quái cử động cứng. Quái đã có khớp từ 1/1 (`tranhkhop.js`), chỗ cứng nằm ở nhịp:
+- `tranhdong.js` `pose`: trước đây `walk` chỉ 0 hoặc 1 và pha bước là `w.t * (đi ? 10 : 2,6)`, nên lúc quái dừng hay chạy thì chân nhảy sang chỗ khác. Nay `walk` tăng giảm dần (khoảng 0,15 giây), pha bước cộng dồn theo thời gian nên chạy liền. Thêm `jig`: một lò xo lỏng theo sau thân, để đuôi và đầu lắc trễ rồi lắng lại.
+- `tranhkhop.js`: đuôi lệch pha sau thân và vung tiếp sau cú vồ (`jig`); đầu gật theo. Cả con co giãn quanh chân (thu thấp và bè ra trước đòn, duỗi dài khi đánh, nhún mỗi bước), quái bốn chân chồm lên xuống theo nhịp phi, quái đi hai chân lắc nhẹ. Rồng rắn và thân uốn (`bend`) chạy theo pha bước thay vì `s.t * f` (đổi `f` giữa chừng làm giật).
+- Nhân vật chính (`heroSoft` trong `index.html`, chỉ khi vẽ nét mực): hai lò xo cho độ nghiêng và độ co giãn: nghiêng người theo bước và ngả lại khi dừng, thở khi đứng, ngả ra sau và thu thấp trước nhát chém rồi duỗi tới. Truyền qua tham số `o` có sẵn của `tallQ` (trước chỉ dùng cho xác ngã); `tallQ` nay lấy `TALL_FOOT` khi hình không có `foot`.
+- Không thêm canvas, không thêm lượt vẽ: chỉ thêm một phép biến đổi mỗi con mỗi khung.
+- Chưa làm: tà áo, tóc nhân vật lắc theo lò xo (đang vẽ sẵn trong từng khung hình, muốn lắc thật phải vẽ lại theo từng khung), NPC và người chơi khác chưa có `heroSoft`. Chưa thử điện thoại.
+
 ## Boss chung đứng ở 0,1% máu, và bảng nhiệm vụ gọn lại, 2/1/2027 (đã lên main)
 
 - Bãi săn chung: luật máy chủ chỉ cho mỗi nhịp 0,45 giây trừ tối đa 1% máu Boss Tinh Anh, 6% máu Boss Vương. Game trừ ngay toàn bộ sát thương đang chờ nên người đánh mạnh thấy boss còn 0,1% rất lâu, tưởng đánh hụt. Nay thanh máu chỉ trừ nhịp đang gửi lên, sát thương chờ tối đa 100% máu, và có một câu báo khi đòn vượt mức. Luật và con số giữ nguyên (muốn hạ nhanh hơn thì Ahn phải sửa cả `firebase/coop.rules.json` lẫn `HUNT.cap`).

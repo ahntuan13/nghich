@@ -31,7 +31,13 @@
       if (since >= 0 && since <= 1) { p = since; hit = since < .3 ? sm(0, .3, since) : 1 - sm(.3, 1, since); }
       else if (near && w.cd > 0 && w.cd < .4) wind = sm(0, 1, 1 - w.cd / .4); // it gathers itself just before a bite
     }
-    return { walk: mv || (sk && sk.ph === 'go') ? 1 : 0, ph: w.t * (mv ? 10 : 2.6) + (w.hx || 0), flap: w.t * (mv ? 11 : 7) + (w.hx || 0), wind, hit, p, flinch: w.hit > 0 ? Math.min(1, w.hit / .16) : 0, t: w.t + (w.hx || 0) };
+    // soft (Ahn 2/1: mềm mại, uyển chuyển): the stride eases in and out instead of snapping, and its phase runs on, so legs never jump
+    // when the beast stops or sets off; `jig` trails the body on a loose spring, for tails and heads to follow through and settle
+    const dt = A.lt == null ? 0 : Math.max(0, Math.min(.1, w.t - A.lt)); A.lt = w.t;
+    const go = mv || (sk && sk.ph === 'go') ? 1 : 0; A.mv = A.mv == null ? go : A.mv + (go - A.mv) * (1 - Math.exp(-dt * 8));
+    A.ph = (A.ph == null ? w.t * 2.6 : A.ph) + dt * (2.6 + 7.4 * A.mv); A.fl = (A.fl == null ? w.t * 7 : A.fl) + dt * (7 + 4 * A.mv);
+    const drive = hit - wind * .8 + A.mv * .3; A.jv = (A.jv || 0) + ((drive - (A.j || 0)) * 90 - (A.jv || 0) * 7) * dt; A.j = (A.j || 0) + A.jv * dt;
+    return { walk: A.mv, ph: A.ph + (w.hx || 0), flap: A.fl + (w.hx || 0), wind, hit, p, flinch: w.hit > 0 ? Math.min(1, w.hit / .16) : 0, t: w.t + (w.hx || 0), jig: A.j - drive };
   };
 
   // where the point (u, v) of the painting goes (u: tail 0 to head 1, v: top 0 to feet 1), in heights of the painting
@@ -52,7 +58,7 @@
       dy += -wing * .17 * f + .03 * Math.sin(s.flap - 1.3); dx -= (u - .5) * wing * .16 * f * f;
       dy += wing * (-.16 * s.wind + .2 * s.hit); }
     if (kind === 'nhieuchan') { const leg = Math.max(sm(.42, .95, v), sm(.55, 1, edge) * sm(.2, .6, v)), t = s.ph * 1.4 + u * 15;
-      dy -= leg * (s.walk ? .08 : .02) * Math.max(0, Math.sin(t)); dx += leg * (s.walk ? .045 : .012) * Math.cos(t); }
+      dy -= leg * (.02 + .06 * s.walk) * Math.max(0, Math.sin(t)); dx += leg * (.012 + .033 * s.walk) * Math.cos(t); }
     // drawing back: the upper body goes back and down; the blow: it all goes forward, the front coming down
     dx += -up * .19 * s.wind - (u - .5) * .06 * s.wind; dy += up * .1 * s.wind;
     dx += up * .2 * s.hit + sm(.45, 1, u) * .15 * s.hit;

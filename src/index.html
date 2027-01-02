@@ -1390,6 +1390,14 @@ const face = w => { const [dx, dy] = ISO.dir(W, w.x - hero.x, w.y - hero.y); her
 const viewTo = (dx, dy) => Math.abs(dx) >= Math.abs(dy) * .8 ? 'side' : dy < 0 ? 'back' : 'front', aimAt = (dx, dy) => dx || dy ? Math.atan2(dy, Math.abs(dx)) : 0;
 // the gesture: t how long it holds the hero. A plain blow coming while the last is still being made lets it finish (they come every .2 s or less, and the hand never got past the wind-up)
 const ACT_T = .36, act = (pose, t, plain) => { if (!(plain && hero.cast > 0 && hero.pt < ACT_T)) { hero.pose = pose; hero.pt = 0; } if (!plain) hero.over = T + 1.2; hero.cast = Math.max(t, ACT_T - hero.pt); };
+// the hero's body on two loose springs (turn, squash), so each move is eased in, carried past and settled, not switched:
+// leaning into the walk and rocking back on the stop, breathing at rest, drawn back and low before a cut, long and forward through it
+const heroSoft = (pose, pt, hv) => { const M = hero._soft || (hero._soft = { t: T, r: 0, rv: 0, q: 0, qv: 0 }), dt = Math.max(0, Math.min(.05, T - M.t)); M.t = T;
+  const act = pose === 'strike' || pose === 'cast', side = hv !== 'front' && hv !== 'back';
+  const r0 = act ? (pt < .1 ? -.07 : pt < .3 ? .1 : 0) : pose === 'walk' && side ? .06 : 0, q0 = act ? (pt < .1 ? .06 : pt < .3 ? -.05 : 0) : pose === 'walk' ? .015 : 0;
+  M.rv += ((r0 - M.r) * 160 - M.rv * 13) * dt; M.r += M.rv * dt; M.qv += ((q0 - M.q) * 220 - M.qv * 15) * dt; M.q += M.qv * dt;
+  const br = pose === 'stand' ? .012 * Math.sin(T * 2.2) : 0;
+  return { al: 1, rot: side ? M.r : 0, kx: 1 + M.q * .7 - br * .4, ky: 1 - M.q + br }; };
 const actFr = (pose, pt) => { const K = pose === 'strike' ? [.08, .17, .29] : [.06, .13, .28]; let i = 0; while (i < 3 && pt >= K[i]) i++; return i; }, lunge = pt => pt < .08 ? -3 * pt / .08 : pt < .15 ? -3 + 12 * (pt - .08) / .07 : 9 * Math.max(0, 1 - (pt - .15) / .25); // px toward the foe: back a little, then in
 // is b seen to the left of a?
 const isLeft = (a, b) => ISO.dir(W, b.x - a.x, b.y - a.y)[0] < 0;
@@ -3520,11 +3528,12 @@ function renderView() {
     const behind = held && (hero.weapon.startsWith('phien') || hero.weapon === 'amthi' || hv !== 'back'); // the weapon shows behind its bearer (a banner from every side), so it never veils the face
     if (behind) holdAt(hero.weapon, hero.x, y, hero.f, hv, pose, fr, cx, cy, LOOK[hero.look]); // seen from behind, the blade is half behind the body
     const tl = tallSprite(LOOK[hero.look], pose, fr, hv); // the tall figure goes on the finer people layer (tallFlush), not into the scene
-    if (tl) { const n0 = TQ.length; tallQ(g, tl, Math.round(hero.x + lx - cx), Math.round(y + 2 + ly - cy), hero.f, VW, VH, S && orbHave().length === 5 && !hero.fly ? vanTuong : null); if (TQ.length > n0) TQ[n0].ghost = 1; } else draw(P_(hero.look, pose, fr, hv), hero.x, y + 2, hero.f);
+    const soft = MUC.on && !hero.fly ? heroSoft(pose, pt, hv) : undefined; // lean, breath, gather and stretch (Ahn 2/1: mềm mại)
+    if (tl) { const n0 = TQ.length; tallQ(g, tl, Math.round(hero.x + lx - cx), Math.round(y + 2 + ly - cy), hero.f, VW, VH, S && orbHave().length === 5 && !hero.fly ? vanTuong : null, soft); if (TQ.length > n0) TQ[n0].ghost = 1; } else draw(P_(hero.look, pose, fr, hv), hero.x, y + 2, hero.f);
     if (held && !behind) holdAt(hero.weapon, hero.x, y, hero.f, hv, pose, fr, cx, cy, LOOK[hero.look]);
     if (isPhu(hero.weapon) && !hero.fly && !hero.med && (pose === 'strike' || pose === 'cast' || hero.atk > 0)) { const wv = WV(hero.weapon); g.save(); g.translate(Math.round(hero.x + lx + hero.f * Math.cos(al) * 20 - cx), Math.round(y - 30 + Math.sin(al) * 16 - cy)); g.rotate(hero.f * (.35 + Math.sin(T * 9) * .08)); g.drawImage(wv, -wv.width / 2 | 0, -wv.height / 2 | 0); g.restore(); }
     if (hv !== 'back') swing();
-    heroTop = tl && MUC.on && hero.over > T ? () => tallQ(g, tl, Math.round(hero.x + lx - cx), Math.round(y + 2 + ly - cy), hero.f, VW, VH) : null;
+    heroTop = tl && MUC.on && hero.over > T ? () => tallQ(g, tl, Math.round(hero.x + lx - cx), Math.round(y + 2 + ly - cy), hero.f, VW, VH, null, soft) : null;
     if (pose === 'strike' && !isPhu(hero.weapon)) { // the blade sweeps by itself, and a pale crescent trails the cut
       if (fr === 1 || fr === 2) onFx(() => { const H = hero.weapon && heldWeapon(hero.weapon), R = (H ? 30 + H.grade * 3 : 20) * HELD_K; g.save(); g.translate(Math.round(hero.x + lx + hero.f * Math.cos(al) * 6 - cx), Math.round(y - 30 + ly - cy)); g.scale(hero.f, 1); g.rotate(al); g.globalAlpha = fr === 1 ? .9 : .45;
         const arc = (r, w, col, a0, a1) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, a0, a1); g.stroke(); };

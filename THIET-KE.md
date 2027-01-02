@@ -21,6 +21,7 @@ Ghi "Claude chọn" nghĩa là Claude đã chọn và Ahn chưa xác nhận. Đi
 - Vũ khí **bay lơ lửng bên người**, không cầm tay. Kiếm phải thanh, nhỏ, ngắn. Hình vũ khí không được cắt góc.
 - Bí tịch là cuộn sách tre. Bùa chỉ 1 lá.
 - Quái phải có mắt đỏ, chia nhóm Yêu thú/Linh thú, Hung thú/Dị thú, Ma vật/Khôi lỗi/Oán linh, Lão quái (`src/yao.js`). Nam ra nam, nữ ra nữ.
+- Cử động phải **mềm, có đà** (Ahn 2/1/2027, sau khi xem ảnh mẫu pixel thì chọn làm xương cho tranh mực thay vì đổi sang pixel): bước chậm dần rồi mới dừng, đuôi, đầu, tà áo lắc trễ rồi lắng lại, thu mình trước đòn, duỗi ra khi đánh. Đừng cho người hay quái đổi dáng đột ngột.
 - Góc nhìn chéo khoảng 45° kiểu Võ Lâm cho toàn bộ game, camera cố định quanh nhân vật (`src/iso.js`, PR 45, có thể chưa gộp). `?goc=thang` để xem góc cũ.
 - Ahn 1/1/2027: nhà, tường không làm mờ khi nhân vật đứng sau, nhân vật tự đi vòng. Bỏ ruộng bậc thang. Trên tường thành là tháp canh vừa bề dày tường (không phải nhà), cổng thành có bệ riêng với lầu cổng.
 - Các phái có nhà nhiều tầng. Huyệt Phù: tường trắng, mái ngói tím, cây xanh, núi xanh ngọc. Âm Phiến giữ nguyên.

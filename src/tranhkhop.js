@@ -58,8 +58,8 @@
       case 'F': r = w * .5 * Math.sin(a) + wind * .45 - hit * .6; y = -w * .06 * Math.max(0, Math.cos(a)) - hit * .03; break; // fore leg: reaches out with its claws
       case 'H': r = w * .5 * Math.sin(a) - wind * .25 + hit * .5; y = -w * .05 * Math.max(0, Math.cos(a)); break;             // hind leg: pushes off behind
       case 'L': r = w * .3 * Math.sin(a); y = -w * .075 * Math.max(0, Math.cos(a)); break;                                     // a leg to walk on upright
-      case 'A': r = (w ? .22 : .12) * idle + wind * .3 - hit * .25; break;                                                     // tail, a hanging end of cloth
-      case 'D': r = .025 * idle * (1 - w) + w * .04 * Math.sin(s.ph * 2 + P.at * TAU) + wind * .09 - hit * .09; x = hit * .04; y = wind * .015 + hit * .012; k = 1 + hit * .13; break; // head: dips, then lunges
+      case 'A': r = (.12 + .1 * w) * Math.sin(s.ph - 1.3 + P.at * TAU) + wind * .3 - hit * .25 - (s.jig || 0) * .55; break;                                                     // tail, a hanging end of cloth
+      case 'D': r = .025 * idle * (1 - w) + w * .04 * Math.sin(s.ph * 2 + P.at * TAU) + wind * .09 - hit * .09; x = hit * .04; y = wind * .015 + hit * .012 + (s.jig || 0) * .01; r -= (s.jig || 0) * .06; k = 1 + hit * .13; break; // head: dips, then lunges
       case 'P': r = w * .28 * Math.sin(a) + .03 * idle + wind * (o ? o[0] : .35) + hit * (o ? o[1] : -.45); break;             // an empty arm
       case 'W': { const [w0, h0, hx, hy, hk] = o || [-.6, 2.3, .1, .06, 1.3];                                                  // an arm with a weapon: drawn back, then through
         r = -w * .16 * Math.sin(s.ph) + .04 * idle + wind * w0 + hit * h0; x = hit * hx; y = hit * hy; k = 1 + hit * (hk - 1); break; }
@@ -67,7 +67,7 @@
       case 'G': r = P.side * (.3 * Math.sin(s.flap + P.at * TAU) * (1 - wind - hit) + wind * .45 - hit * .4); break;           // wing: up on the back stroke
       case 'C': r = w * .2 * Math.sin(a * 1.4) + .04 * idle * (1 - w) - hit * .35 * P.side * (P.back ? 0 : 1) + wind * .15; y = -w * .05 * Math.max(0, Math.cos(a * 1.4)); break; // one of many legs
       case 'S': r = .1 * idle + wind * -.45 + hit * .75; x = hit * .06; k = 1 + hit * .12; break;                              // a sting: cocked, then over
-      case 'N': { const t = s.t, f = w ? 7 : 2.6, amp = w ? 2.2 : 1;                                                           // a dragon's head: weaves, draws back, is thrown
+      case 'N': { const t = s.ph * .75, f = 1, amp = 1 + 1.2 * w; // the stride's own phase: it runs on smoothly as the pace changes                                                           // a dragon's head: weaves, draws back, is thrown
         x = .01 * amp * Math.sin(t * f - P.at * TAU) - wind * .03 + hit * .07; y = .012 * amp * Math.sin(t * f - 1.2 - P.at * TAU) - wind * .02 + hit * .08;
         r = .06 * Math.sin(t * f - .6 - P.at * TAU) + wind * .3 - hit * .3; k = 1 + hit * (o ? o[0] : .5) - wind * .1; break; }
     }
@@ -77,7 +77,7 @@
   // the body bent: each bone [x, y, reach, sway x, its lag, sway y, its lag, push on the blow x, y] pulls the paint near it
   const N = 12, OVER = 1.6;
   const bend = (g, c, src, F, R, s, bx, by, lean) => {
-    const W = c.width, H = c.height, M = g.getTransform(), K = src.width / W, t = s.t, f = s.walk ? 7 : 2.6, amp = s.walk ? 2.2 : 1, P = [];
+    const W = c.width, H = c.height, M = g.getTransform(), K = src.width / W, t = s.ph * .75, f = 1, amp = 1 + 1.2 * s.walk, P = [];
     const pull = R.bones.map(([x, y, reach, ax = 0, lx = 0, ay = 0, ly = 0, px = 0, py = 0]) => [x / 100 * W, y / 100 * H, reach / 100 * H, ax * amp * Math.sin(t * f - lx) + px * s.hit, ay * amp * Math.sin(t * f - ly) + py * s.hit]);
     for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) {
       const x = i / N * W, y = j / N * H; let sum = 0, X = 0, Y = 0;
@@ -99,16 +99,23 @@
   const paint = (g, c, F, R, s) => {
     const m = pieces(c, R), W = c.width, H = c.height, ox = -F[0], oy = -F[1], w = s.walk;
     // the whole of it: off the ground if it flies; a bound in the run, a crouch before the blow, the weight thrown into it
-    const lift = R.fly ? R.fly + (w ? .045 * Math.sin(s.t * 7) : .03 * Math.sin(s.t * 2.2)) : 0;
-    const hop = R.hop && w ? R.hop * Math.abs(Math.sin(s.ph / 2)) : 0;
+    const lift = R.fly ? R.fly + (.03 + .015 * w) * Math.sin(s.ph * .8) : 0;
+    const hop = R.hop ? R.hop * w * Math.abs(Math.sin(s.ph / 2)) : 0;
     const lean = R.fly ? w * .12 + s.hit * .07 - s.wind * .1 : 0;
     const bx = (s.hit * (R.fly ? .06 : .13) - s.wind * .07 - s.flinch * .06) * H;
     const by = (s.wind * .035 - w * .03 * Math.abs(Math.sin(s.ph)) - .006 * Math.sin(s.ph) * (1 - w) - lift - hop) * H;
     const part = q => { const [r, x, y, k] = pose(q.P, s, R), px = ox + q.P.pivot[0] / 100 * W, py = oy + q.P.pivot[1] / 100 * H;
       g.save(); g.translate(px + x * H + bx + (1 - q.P.pivot[1] / 100) * lean * H, py + y * H + by); g.rotate(r); g.scale(k, k); g.translate(-px, -py); g.drawImage(q.v, ox + q.x * W, oy + q.y * H, q.w * W, q.h * H); g.restore(); };
+    // squash and stretch (Ahn 2/1: mềm mại): it gathers low and wide before the blow, stretches long into it, gives on each footfall;
+    // a four-legged beast rocks fore and aft with the gallop, an upright one rolls a little from foot to foot
+    const four = R.parts.some(q => q.t === 'F' || q.t === 'H'), up = !four && R.parts.some(q => q.t === 'L');
+    const sq = s.wind * .07 - s.hit * .06 + (R.fly ? 0 : w * .03 * Math.abs(Math.cos(s.ph))) + s.flinch * .04 - (s.jig || 0) * .03;
+    const rock = R.fly ? 0 : four ? w * .05 * Math.sin(s.ph - .5) - s.wind * .06 + s.hit * .05 : up ? w * .025 * Math.sin(s.ph) : 0;
+    g.save(); const cx = ox + W * .5, fy = oy + H * (R.fly ? .6 : .95); g.translate(cx, fy); g.rotate(rock); g.scale(1 + sq * .7, 1 - sq); g.translate(-cx, -fy);
     for (const q of m.parts) if (q.P.back) part(q);
     if (R.bones) bend(g, c, m.body, F, R, s, bx, by, lean); else g.drawImage(m.body, ox + bx, oy + by, W, H);
     for (const q of m.parts) if (!q.P.back) part(q);
+    g.restore();
   };
 
   // these fly: tranh.js hangs their names higher
