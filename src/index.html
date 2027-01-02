@@ -1760,7 +1760,7 @@ function castWep(i = 0, auto) {
   wskShow(k, hero, w); src = name; skMul = wskMul(btLv(k));
   const dmg = pct / 100 * WSK_ATK * (1 + (E.pierce || 0) + (E.high && hp > .8 ? E.high : 0) + (E.low && hp < .5 ? E.low : 0) + (E.lost || 0) * (1 - hp)), dot = E.dot && E.dot[0] / 100 * WSK_ATK * skMul;
   for (const o of L) for (let i = 0; i < n; i++) { const cr = sure || (E.crit && Math.random() < E.crit), all = fan && fan.get(o)[0] === FAN.length, soft = !o.duel && !o.pvp; if (cr && E.haste && o === w && !i) hero.mp = Math.min(mpMax(), hero.mp + c * .25);
-    hurt(o, dmg * (fan ? fan.get(o)[1] : 1) * (cr ? 2 + (E.crush || 0) : 1) * (soft ? 1 + (E.beast || 0) + (E.ghost && GHOSTS.test(o.k) ? E.ghost : 0) + (E.vsBoss && o.boss ? E.vsBoss : 0) : 1), fan ? .1 + Math.hypot(o.x - hero.x, o.y - hero.y) / 500 : i * .13, () => { if (W !== W0) return; wskLand(k, o);
+    hurt(o, dmg * (fan ? fan.get(o)[1] : 1) * (cr ? 2 + (E.crush || 0) : 1) * (soft ? 1 + (E.beast || 0) + (E.ghost && GHOSTS.test(o.k) ? E.ghost : 0) + (E.vsBoss && o.boss ? E.vsBoss : 0) : 1), fan ? .1 + Math.hypot(o.x - hero.x, o.y - hero.y) / 500 : (WSK[k][7] === 'dt-kiem' ? .3 : 0) + i * .13 /* the falling sword strikes when it lands (Ahn 2/1/2027) */, () => { if (W !== W0) return; wskLand(k, o);
       if (cr) floats.push({ x: o.x, y: o.y - 74, s: 'Chí mạng!', c: col, t: 0 }); if (o.pvp) return;
       if (E.burst && o.hp <= 0 && !auto) splash(o, E.burst, 100, '#ff3a2a');
       if (i) return; const b = o.boss ? .5 : 1; if (E.slow) o.slow = Math.max(o.slow || 0, E.slow); if (E.stun && (!fan || all)) stunFor(o, E.stun * b); if (E.weak) o.weak = [E.weak[0], T + E.weak[1]]; if (E.noheal) o.nohealT = T + E.noheal; if (E.purge && o.boss) o.boss.regen = false;
