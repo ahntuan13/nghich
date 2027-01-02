@@ -80,19 +80,21 @@ function nvClaimWeek() {
 
 // ---------- the things a task puts on a ground (drawn and reached the way chapter III's are) ----------
 Object.assign(C3_DRAW, {
-  nvHerb: (o, g, x, y, t) => { c3Glow(g, x, y - 12, 24, 'rgba(120,230,220,.5)'); for (const [dx, a] of [[-7, -.7], [7, .7], [0, 0]]) { g.beginPath(); g.ellipse(x + dx, y - 8, 4, 10, a, 0, 7); g.fillStyle = '#3f8a6a'; g.fill(); c3Ink(g, 1.5); }
+  nvHerb: (o, g, x, y, t) => { if (window.herbPic) { c3Glow(g, x, y - 12, 26, 'rgba(120,230,220,.45)'); return g.drawImage(window.herbPic({ k: 'thanhdiep', t: 0 }), x - 14, y - 22, 28, 22); } c3Glow(g, x, y - 12, 24, 'rgba(120,230,220,.5)'); for (const [dx, a] of [[-7, -.7], [7, .7], [0, 0]]) { g.beginPath(); g.ellipse(x + dx, y - 8, 4, 10, a, 0, 7); g.fillStyle = '#3f8a6a'; g.fill(); c3Ink(g, 1.5); }
     g.beginPath(); g.arc(x, y - 22 + Math.sin(t * 3 + x) * 1.5, 4.5, 0, 7); g.fillStyle = '#d8fff8'; g.fill(); c3Ink(g, 1.5); },
   nvFlag: (o, g, x, y, t) => { if (!o.done) c3Glow(g, x, y - 34, 28, 'rgba(255,200,110,.45)'); c3Box(g, x - 2, y - 50, 4, 50, '#5a4030'); const w = Math.sin(t * 4 + x) * 3;
     g.beginPath(); g.moveTo(x + 2, y - 49); g.quadraticCurveTo(x + 15, y - 45 + w, x + 28, y - 42); g.lineTo(x + 2, y - 31); g.closePath(); g.fillStyle = o.done ? '#4a9a58' : '#b5322a'; g.fill(); c3Ink(g, 1.5); },
   // a fellow disciple sitting in meditation, inside the ring the hero must keep to
   nvSit: (o, g, x, y, t) => { g.save(); g.setLineDash([9, 8]); g.lineDashOffset = -t * 14; g.lineWidth = 2; g.strokeStyle = o.on() ? 'rgba(140,230,255,.9)' : 'rgba(240,210,130,.65)'; g.beginPath(); g.ellipse(x, y, NV_RING, NV_RING * .6, 0, 0, 7); g.stroke(); g.restore();
-    c3Glow(g, x, y - 20, 36, 'rgba(140,220,255,.45)'); nvMan(g, x, y, '#5a6a90', '#3a4a6a'); },
-  nvStand: (o, g, x, y, t) => { c3Glow(g, x, y - 24, 30, 'rgba(255,170,120,.4)'); const b = Math.sin(t * 2 + x); g.beginPath(); g.moveTo(x - 13, y); g.lineTo(x - 7, y - 34 + b); g.lineTo(x + 7, y - 34 + b); g.lineTo(x + 13, y); g.closePath(); g.fillStyle = '#7a4a3a'; g.fill(); c3Ink(g);
+    c3Glow(g, x, y - 20, 36, 'rgba(140,220,255,.45)'); nvMan(g, x, y, '#5a6a90', '#3a4a6a', { huyendao: 'hd1', thiam: 'ta1' }[NV.api.S.sect] || 'disciple'); },
+  nvStand: (o, g, x, y, t) => { c3Glow(g, x, y - 24, 30, 'rgba(255,170,120,.4)'); if (window.C3FIG) return window.C3FIG('scholar', 'stand', x, y + 2, NV.api.hero.x < x ? -1 : 1, 'front', (t * 3 | 0) % 4); const b = Math.sin(t * 2 + x); g.beginPath(); g.moveTo(x - 13, y); g.lineTo(x - 7, y - 34 + b); g.lineTo(x + 7, y - 34 + b); g.lineTo(x + 13, y); g.closePath(); g.fillStyle = '#7a4a3a'; g.fill(); c3Ink(g);
     g.beginPath(); g.arc(x, y - 41 + b, 7, 0, 7); g.fillStyle = '#e8c8a0'; g.fill(); c3Ink(g); g.beginPath(); g.ellipse(x, y - 46 + b, 13, 4, 0, 0, 7); g.fillStyle = '#c8a860'; g.fill(); c3Ink(g); },
   nvEye: (o, g, x, y, t) => { c3Glow(g, x, y - 4, 34, 'rgba(200,170,255,.5)'); g.beginPath(); g.ellipse(x, y - 4, 24, 13, 0, 0, 7); g.fillStyle = '#4a3a6a'; g.fill(); c3Ink(g); g.beginPath(); g.ellipse(x, y - 4, 9 + Math.sin(t * 3) * 2, 5, 0, 0, 7); g.fillStyle = '#e8d8ff'; g.fill(); c3Ink(g, 1.5); },
   nvPost: (o, g, x, y) => { const on = o.on(); c3Glow(g, x, y - 30, 34, o.col + (on ? 'bb' : '55')); c3Box(g, x - 10, y - 42, 20, 42, on ? o.col : '#6a625c'); c3Box(g, x - 14, y - 48, 28, 7, '#3a322c'); g.fillStyle = on ? '#fffaf0' : o.col; g.font = '700 17px "Noto Serif",serif'; g.textAlign = 'center'; g.fillText(o.mark, x, y - 17); },
 });
-function nvMan(g, x, y, robe, legs) {
+// a person seated (or pose): the game's own figure of look who when the scene has drawn one this frame, else the old plain shape (Ahn 2/1/2027: không thấy tạo hình)
+function nvMan(g, x, y, robe, legs, who, pose = 'sit', f = 1) {
+  if (who && window.C3FIG) return window.C3FIG(who, pose, x, y + 2, f);
   g.beginPath(); g.ellipse(x, y - 5, 17, 7, 0, 0, 7); g.fillStyle = legs; g.fill(); c3Ink(g);
   g.beginPath(); g.moveTo(x - 11, y - 6); g.quadraticCurveTo(x - 8, y - 31, x, y - 31); g.quadraticCurveTo(x + 8, y - 31, x + 11, y - 6); g.closePath(); g.fillStyle = robe; g.fill(); c3Ink(g);
   g.beginPath(); g.arc(x, y - 37, 7, 0, 7); g.fillStyle = '#e8c8a0'; g.fill(); c3Ink(g); g.beginPath(); g.arc(x, y - 44, 4, 0, 7); g.fillStyle = '#241c18'; g.fill();
