@@ -156,7 +156,7 @@ QUESTS.push(
     { end: 'Người Bí Ẩn: "Bia đã yên. Việc cuối cùng không ai làm thay ngươi được."' }),
   C3_AN('an3', 'Đối diện bản ngã', 'Gặp Người Bí Ẩn ở Băng Nguyên, bấm F, đánh bại chính mình.', { ev: 'banga', n: 1 },
     { pay: { items: { anhbienngoc: 1 } }, end: 'Người Bí Ẩn tháo nón: "Năm xưa ta không thắng nổi trận này. Ngọc này là của ngươi."' }),
-  C3_Q('vm', 'Hóa Thần Viên Mãn', 'Đầy tu vi Hóa Thần Hậu Kỳ, đủ 3 Tàn phiến, linh thạch trung phẩm và Anh Biến Ngọc thì bấm B đột phá.', { realm: [5, 3] }));
+  C3_Q('vm', 'Hóa Thần Viên Mãn', 'Đầy tu vi Hóa Thần Hậu Kỳ, đủ 3 Tàn phiến, linh thạch trung phẩm và Anh Biến Ngọc thì bấm B đột phá.', { realm: [5, 3] }, { ground: 'tuyetvuc' }));
 console.assert(QUESTS.findIndex(q => q.id === 'c3_an1') === QUESTS.findIndex(q => q.id === 'c3_hk') + 1, 'chapter III tasks come after its last');
 
 // the stele's spirits, and the fight against oneself outside a tribulation
