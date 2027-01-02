@@ -1,12 +1,7 @@
 # Ghi chú cập nhật NGHỊCH
 
-## Làm lại hiệu ứng chiêu cho khỏi trùng, giữ nét mực, học cách của pixelfx, 2/1/2027 (PR 69)
-Ahn: hiệu ứng chiêu vẫn trùng nhiều, muốn làm lại theo agent-sprite-forge và pixelfx. Claude nói thẳng hai link là pixel (agent-sprite-forge còn là vẽ bằng AI trả tiền); Ahn chọn giữ nét mực, chỉ học cách làm của pixelfx.
-- Chỗ trùng thật nằm ở các lớp chung: chiêu nào ra cũng kèm `arcane-magic-circle` và `burstAt` dưới chân quái; mọi chiêu `tr-` trúng đòn đều nổ `impacts-crit-hit`, mọi chiêu `dt-` đều `melee-x-slash`. Đã bỏ hết trong `wskShow` và `skShow`.
-- `wskLand` (mỗi con trúng đòn): chiêu `tr-` hiện bản nhỏ (0,35) của chính hình đó; chiêu `dt-` hiện bản nhỏ của lưỡi sáng đó chém xuống con trúng. Chiêu khác giữ hình của nó.
-- Học từ pixelfx (theo Hollow Crown): lúc trúng đòn cả cảnh khựng 0,06 giây và màn hình rung nhẹ (`hitFelt`, `hitStop` trong `tick`), tối đa một lần mỗi 0,3 giây cho khỏi giật.
-- Hình mới trong `strokes.js`: chiêu ngũ hành phím 1 `ng-kim/moc/thuy/hoa/tho` (trước dùng chung với bí tịch); quà vũ khí phái `qa-kim/moc/thuy/hoa/tho` (trước dùng chung với bí tịch); dấu đòn của quái và boss `bm-hoa/loi/dia`; Vạn Thú Triệu Lai `tr-thu` (trước chung móng hổ với đòn cắn của quái); Cực Cảnh Diệt Hồn `melee-soul-slash`; Bạch Kim Tam Long Phá nổ `xf-tamlong-no`.
-- Kiểm tra: đếm mọi khóa hình trong `WSK` và các lệnh `sheet(...)` của `index.html`: không còn hình chiêu nào dùng ở hai chỗ. Còn dùng chung nhưng không phải chiêu: tia trúng đòn đánh thường, dịch chuyển, lên cấp.
+## Trả về bản trước PR 69, 2/1/2027 (PR 70)
+Ahn thấy hình PR 69 (chiêu ngũ hành, quà vũ khí phái, dấu boss vẽ mới, trúng đòn bằng bản nhỏ của chiêu, khựng khi trúng) xấu hơn bản trước. Đã trả nguyên về như sau PR 68. Bài học: đừng bỏ vòng trận và quả nổ chung khi chưa có gì đẹp hơn thay vào; hình mới phải cho Ahn xem ảnh trước khi gộp.
 
 ## Mỗi chiêu một hình riêng, 2/1/2027 (PR 68)
 Ahn: tách nốt các chiêu còn chung hình. Sau PR 67 còn 15 chiêu dùng chung hình với chiêu khác (chỉ khác màu). Nay không còn hình nào hai chiêu dùng chung (chạy thử: nhóm `WSK` theo cột 7, không nhóm nào quá 1). Chiêu đầu mỗi nhóm giữ hình cũ, các chiêu sau có hình mới trong `strokes.js`:
