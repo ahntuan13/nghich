@@ -1,5 +1,18 @@
 # Ghi chú cập nhật NGHỊCH
 
+## Cử động mềm cho quái và mọi người, game chạy khi ẩn tab, chiêu không trùng hình, 2/1/2027 (PR 67)
+Ahn: tranh thủy mặc mà người và quái cử động cứng. Quái đã có khớp từ 1/1 (`tranhkhop.js`), chỗ cứng nằm ở nhịp:
+- `tranhdong.js` `pose`: trước đây `walk` chỉ 0 hoặc 1 và pha bước là `w.t * (đi ? 10 : 2,6)`, nên lúc quái dừng hay chạy thì chân nhảy sang chỗ khác. Nay `walk` tăng giảm dần (khoảng 0,15 giây), pha bước cộng dồn theo thời gian nên chạy liền. Thêm `jig`: một lò xo lỏng theo sau thân, để đuôi và đầu lắc trễ rồi lắng lại.
+- `tranhkhop.js`: đuôi lệch pha sau thân và vung tiếp sau cú vồ (`jig`); đầu gật theo. Cả con co giãn quanh chân (thu thấp và bè ra trước đòn, duỗi dài khi đánh, nhún mỗi bước), quái bốn chân chồm lên xuống theo nhịp phi, quái đi hai chân lắc nhẹ. Rồng rắn và thân uốn (`bend`) chạy theo pha bước thay vì `s.t * f` (đổi `f` giữa chừng làm giật).
+- Nhân vật chính (`heroSoft` trong `index.html`, chỉ khi vẽ nét mực): hai lò xo cho độ nghiêng và độ co giãn: nghiêng người theo bước và ngả lại khi dừng, thở khi đứng, ngả ra sau và thu thấp trước nhát chém rồi duỗi tới. Truyền qua tham số `o` có sẵn của `tallQ` (trước chỉ dùng cho xác ngã); `tallQ` nay lấy `TALL_FOOT` khi hình không có `foot`.
+- Không thêm canvas, không thêm lượt vẽ: chỉ thêm một phép biến đổi mỗi con mỗi khung.
+- Lần 2 (Ahn chọn thủy mặc gắn xương): `heroSoft` thành `figSoft(o, pose, pt, view)`, lò xo giữ trong `o._soft`. Dùng cho nhân vật chính, NPC và người chơi khác (`drawP` nhận thêm `o`), lão quái dạng người đấu võ (`duelFig`).
+- Chưa làm: tà áo, tóc lắc theo lò xo (vẽ sẵn trong từng khung hình, muốn lắc thật phải vẽ lại). Chưa thử điện thoại.
+- **Ẩn tab game vẫn chạy** (Ahn: mở tab mới thì game không được dừng): trình duyệt ngừng `requestAnimationFrame` khi tab ẩn. `index.html` sau `tick`: lúc ẩn tab, một Worker đếm 100 ms gọi `step` (mỗi lần tối đa 1 giây, chia bước 0,05), không vẽ; hiện lại thì tắt Worker. Thử: giả ẩn tab 3 giây, `hero.t` chạy 2,9 giây. `cloud.js` vẫn rời phòng bãi chung khi ẩn tab như cũ.
+- **Chiêu trùng hình**: 8 bí tịch cùng dùng kiếm quang `dt-kiem` (chỉ khác màu). Vẽ thêm trong `strokes.js`: `dt-rift` (Hư Không Đoạn Nhai: khe rách không gian), `dt-flame` (Cửu U Hắc Diễm: sóng lửa), `dt-twin` (Hỗn Độn Khai Thiên: hai dải sáng tối quấn nhau), `dt-star` (Tinh Vân Xuyên Phá: giáo sao), `dt-arrow` (Xích Đồng Phá Quân: mũi tên lửa, vì vũ khí là cung). Kim Lân, Đạp Thiên (dài cả bản đồ), Canh Kim (ba kiếm) giữ kiếm quang. Mọi mã `dt-*` đi đường của `dt-kiem` trong `wskShow`.
+- Vẫn dùng chung hình (đã khác màu theo hệ): tr-sao, tr-hon, nature-earth-spike mỗi cái 3 chiêu; tr-quyen, tr-loi, tr-duong, melee-x-slash, melee-blade-beam-slash, ice-frost-nova, fire-fire-pillar mỗi cái 2.
+- Sửa lỗi có sẵn: `joinSect` gọi `giveSectWep` (không còn tồn tại) khi vào phái từ Trúc Cơ trở lên, làm đứt giữa chừng. Vũ khí phái nay đoạt ở võ đài phái nên bỏ dòng đó.
+
 ## Boss chung đứng ở 0,1% máu, và bảng nhiệm vụ gọn lại, 2/1/2027 (đã lên main)
 
 - Bãi săn chung: luật máy chủ chỉ cho mỗi nhịp 0,45 giây trừ tối đa 1% máu Boss Tinh Anh, 6% máu Boss Vương. Game trừ ngay toàn bộ sát thương đang chờ nên người đánh mạnh thấy boss còn 0,1% rất lâu, tưởng đánh hụt. Nay thanh máu chỉ trừ nhịp đang gửi lên, sát thương chờ tối đa 100% máu, và có một câu báo khi đòn vượt mức. Luật và con số giữ nguyên (muốn hạ nhanh hơn thì Ahn phải sửa cả `firebase/coop.rules.json` lẫn `HUNT.cap`).
