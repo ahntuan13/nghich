@@ -18,6 +18,7 @@ Ghi "Claude chọn" nghĩa là Claude đã chọn và Ahn chưa xác nhận. Đi
 
 - Cả game theo kiểu **tranh mực, thủy mặc màu đậm**, nét như Tale of Immortal (chỉ tham khảo). Bỏ hẳn pixel. Đừng làm nhạt màu.
 - Nền giấy vàng nâu, bảng giấy kem viền mực rách, chiêu là ánh sáng (không viền đen), vòng trận phát sáng.
+- Hiệu ứng chiêu (Ahn 2/1/2027): hình đặc, rõ, có lực như ba con rồng của Bạch Kim Tam Long Phá. Không dùng nét cọ khô hay vệt mực xám dưới chiêu (Ahn chê). Hình sáng lấy từ gói CC0 (`src/img/fxk/`), tô màu theo chiêu. Mỗi chiêu, dấu đòn boss, chiêu trưởng lão có hình riêng. Hình mới phải gửi ảnh cho Ahn xem trước khi gộp.
 - Vũ khí **bay lơ lửng bên người**, không cầm tay. Kiếm phải thanh, nhỏ, ngắn. Hình vũ khí không được cắt góc.
 - Bí tịch là cuộn sách tre. Bùa chỉ 1 lá.
 - Quái phải có mắt đỏ, chia nhóm Yêu thú/Linh thú, Hung thú/Dị thú, Ma vật/Khôi lỗi/Oán linh, Lão quái (`src/yao.js`). Nam ra nam, nữ ra nữ.

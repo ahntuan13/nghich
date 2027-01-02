@@ -1100,7 +1100,7 @@ function duelLeap(w) { const h0 = [hero.x, hero.y], h1 = W.stage.heroTo, w0 = [w
     if (k >= 1 && !done) { done = 1; hero.alt = 0; w.jz = 0; w.hx = w.x; w.hy = w.y; w.duel.wait = 0; w.aggro = 1; W.cheer = 1; W.cheerT = .3; shake = .3; sheet('impacts-crit-hit', hero.x, hero.y); sheet('impacts-crit-hit', w.x, w.y); showBanner('Tỷ thí bắt đầu'); } } }); }
 function cheerStep(dt) { if ((W.cheerT -= dt) > 0 || !W.npc.length) return; W.cheerT = .7 + Math.random() * .9; const n = W.npc[(Math.random() * W.npc.length) | 0];
   floats.push({ x: n.x, y: n.y - 74, s: CHEER[(Math.random() * CHEER.length) | 0], c: '#ffe8a0', t: 0 }); }
-const DUEL_FX = { hangnhac: ['melee-blade-beam-slash', '#7ac8ff'], huyendao: ['lightning-lightning-strike', '#c8a0ff'], thiam: ['nature-vine-snare', '#5affb0'] };
+const DUEL_FX = { hangnhac: ['duel-hangnhac', '#4aa8ff'], huyendao: ['duel-huyendao', '#a878ff'], thiam: ['duel-thiam', '#3ad88a'] }; // the elders' own blows, none a book's (Ahn 2/1/2027)
 // every few seconds the opponent marks where you stand and strikes there with its sect's move: step out of the circle
 function duelAct(w, dt) { const D = w.duel; if ((D.t -= dt) > 0) return; D.t = w.duel.kind === 'cm' ? 3.2 : 4.2; const x = hero.x, y = hero.y, [fx] = DUEL_FX[D.sk];
   sheet('telegraphs-aoe-circle-warn', x, y); setTimeout(() => { if (w.dead || W.mon[0] !== w) return; sheet(fx, x, y - 10, { fl: isLeft(w, { x, y }) ? -1 : 1 }); if (Math.hypot(hero.x - x, (hero.y - y) / .6) < 46) heroHit(Math.round((lvPow(w.lv) * 9 + 10) * (D.kind === 'cm' ? 1.4 : 1)), D.ct ? w.he : sectNh(D.sk)); }, 900); }
@@ -1547,7 +1547,7 @@ function beastSkill(w, dt, d) {
     if (K.ph === 'wind' && K.t <= 0) { K.ph = 'go';
       if (K.kind === 'lunge' || K.kind === 'charge') K.t = K.kind === 'charge' ? .42 : .22;
       else if (K.kind === 'spit') { const n = w.boss ? 3 : 1; for (let i = 0; i < n; i++) { const a = Math.atan2(hero.y - 18 - (w.y - 14), hero.x - w.x) + (i - (n - 1) / 2) * .28; ESHOTS.push({ x: w.x, y: w.y - 14, vx: Math.cos(a) * 190, vy: Math.sin(a) * 190, t: 1.6, dmg: skBite(w) * (w.boss ? .9 : 1.4), he: w.he, col: /hoa/.test(w.k) ? '#ff7a30' : '#9ae84a', W }); } w.sk = null; w.skT = w.boss ? 4 + Math.random() : 5 + Math.random() * 2; }
-      else { const [x, y, R] = K.at; sheet(K.kind === 'mark' ? (w.he === 'hoa' ? 'fire-fire-pillar' : 'lightning-lightning-strike') : 'nature-earth-spike', x, y - 6, { s: R / 46 }); if (Math.hypot(hero.x - x, (hero.y - y) / .6) < R) heroHit(Math.round(skBite(w) * (K.kind === 'mark' ? 2.2 : 1.6)), w.he); w.sk = null; w.skT = w.boss ? 4 + Math.random() : 5 + Math.random() * 2; } return true; }
+      else { const [x, y, R] = K.at; sheet(K.kind === 'mark' ? (w.he === 'hoa' ? 'boss-cotlua' : 'boss-loi') : 'boss-gai', x, y - 6, { s: R / 46 }) /* their own pictures, not the books' (Ahn 2/1/2027) */; if (Math.hypot(hero.x - x, (hero.y - y) / .6) < R) heroHit(Math.round(skBite(w) * (K.kind === 'mark' ? 2.2 : 1.6)), w.he); w.sk = null; w.skT = w.boss ? 4 + Math.random() : 5 + Math.random() * 2; } return true; }
     if (K.ph === 'go') { const sp = K.dist / (K.kind === 'charge' ? .42 : .22), nx = w.x + K.dx * sp * dt, ny = w.y + K.dy * sp * dt; if (walkable(nx, ny)) { w.x = nx; w.y = ny; } w.run = 1;
       if (!K.hit && Math.hypot(hero.x - w.x, hero.y - w.y) < (w.boss ? 30 : 22)) { K.hit = 1; heroHit(Math.round(skBite(w) * (K.kind === 'charge' ? 1.8 : 1.5)), w.he); }
       if (K.t <= 0) { w.sk = null; w.skT = w.boss ? 4 + Math.random() : 5 + Math.random() * 2; } return true; }
@@ -1583,7 +1583,7 @@ function beastAct(w, dt) {
   if (w.ice > 0) { w.sk = null; return true; } // frozen mid-move: the move is lost
   if (beastSkill(w, dt, d)) return true;
   if (d > 18) { const v = (w.boss && w.boss.fast ? 64 : 46) * (w.slow > 0 ? (w.slowN ? Math.pow(.7, w.slowN) : .5) : 1); /* Canh Kim stacks: 70%, 49%, 34% speed */ w.x += (hero.x - w.x) / d * v * dt; w.y += (hero.y - w.y) / d * v * dt; w.f = isLeft(w, hero) ? -1 : 1; w.run = 1; }
-  else { w.run = 0; if (w.cd <= 0) { w.cd = 1.3; if (w.onBite) w.onBite(); heroHit(Math.round((lvPow(w.lv) * 4 + 2) * (S.r === 0 ? .55 : 1) * (w.boss ? w.boss.bite || BOSS_TIER[w.boss.tier][2] : 1) * (w.rage || 1) * heIn(w)), w.he); w.kx = w.f * 12; sheet('xf-tiger_claw', hero.x, hero.y - 24, { s: w.boss ? .6 : .4, fl: w.x > hero.x ? -1 : 1 }); /* it lunges into the hero and the claw mark shows on them (Ahn 27/12: quái ra đòn trực tiếp vào nv) */ } }
+  else { w.run = 0; if (w.cd <= 0) { w.cd = 1.3; if (w.onBite) w.onBite(); heroHit(Math.round((lvPow(w.lv) * 4 + 2) * (S.r === 0 ? .55 : 1) * (w.boss ? w.boss.bite || BOSS_TIER[w.boss.tier][2] : 1) * (w.rage || 1) * heIn(w)), w.he); w.kx = w.f * 12; sheet('impacts-hit-spark', hero.x, hero.y - 24, { s: w.boss ? .9 : .7 }) /* the tiger's claw is Vạn Thú Triệu Lai's own picture (Ahn 2/1/2027) */; /* it lunges into the hero and the claw mark shows on them (Ahn 27/12: quái ra đòn trực tiếp vào nv) */ } }
   return true;
 }
 // safe ground: the village core and the sect's own grounds (x, y, rx, ry); beasts stay out of it
@@ -1607,18 +1607,18 @@ function basic() {
   const [ux, uy] = dirTo(w), n = flyN(); for (let i = 0; i < n; i++) shots.push({ kind: 'fly', wep: hero.weapon, w, x: hero.x + ux * 10, y: hero.y - 30 - hero.alt + uy * 34 /* clear of the body */, side: [0, 80, -80, 140][i], sp: 380 * (1 + .1 * rkN()), delay: i * .06, fx: null, t: 0, a: Math.atan2(uy, ux), sk: isGift(hero.weapon) && hasBT(hero.weapon) && i === 0 ? heMain() : null });
 }
 // the skill of the sect's weapon, on the first sword of each volley (Ahn's sheet, column Q)
-function giftHit(w, e, solo) { const m0 = skMul; if (!ownGift(hero.weapon)) skMul = m0 * .8; try { giftHit0(w, e, solo); } finally { skMul = m0; } } // another sect's manual works at 80%
+function giftHit(w, e, solo, quiet) { const m0 = skMul; if (!ownGift(hero.weapon)) skMul = m0 * .8; fxQuiet = !!quiet; try { giftHit0(w, e, solo); } finally { skMul = m0; fxQuiet = false; } } // another sect's manual works at 80%
 function giftHit0(w, e, solo) {
   const near = r => solo ? [] : W.mon.filter(o => o !== w && !o.dead && !o.duel && Math.hypot(o.x - w.x, o.y - w.y) < r);
-  if (e === 'kim') { const cr = Math.random() < .35; hurt(w, cr ? 18 : 9); if (cr) { sheet('impacts-crit-hit', w.x, w.y - 18); floats.push({ x: w.x, y: w.y - 64, s: 'Bạo kích!', c: NH.kim[1], t: 0 }); } }
-  else if (e === 'moc') { sheet('nature-vine-snare', w.x, w.y + 2); hurt(w, 8, 0, () => { stunFor(w, w.boss ? .75 : 1.5); hero.hp = Math.min(hpMax(), hero.hp + hpMax() * .04); }); }
-  else if (e === 'thuy') { sheet('ice-frost-nova', w.x, w.y + 2); for (const o of [w, ...near(60)]) { const d = Math.hypot(o.x - hero.x, o.y - hero.y) || 1, nx = o.x + (o.x - hero.x) / d * 22, ny = o.y + (o.y - hero.y) / d * 22; if (walkable(nx | 0, ny | 0)) { o.x = nx; o.y = ny; } o.slow = 2.5; if (o !== w) hurt(o, 4); } hurt(w, 8); }
-  else if (e === 'hoa') { sheet('fire-fire-pillar', w.x, w.y + 2); for (const o of near(50)) hurt(o, 5, 0, () => o.burn = 2.5); hurt(w, 8, 0, () => w.burn = 2.5); }
-  else if (e === 'tho') { sheet('nature-earth-spike', w.x, w.y + 2); hurt(w, w.boss ? 10 : 8, 0, () => stunFor(w, w.boss ? .5 : 1)); }
+  if (e === 'kim') { const cr = Math.random() < .35; hurt(w, cr ? 18 : 9); if (cr) { sheet('gift-mark', w.x, w.y + 2, { tint: NH.kim[1] }); floats.push({ x: w.x, y: w.y - 64, s: 'Bạo kích!', c: NH.kim[1], t: 0 }); } }
+  else if (e === 'moc') { sheet('gift-mark', w.x, w.y + 2, { tint: NH.moc[1] }); hurt(w, 8, 0, () => { stunFor(w, w.boss ? .75 : 1.5); hero.hp = Math.min(hpMax(), hero.hp + hpMax() * .04); }); }
+  else if (e === 'thuy') { sheet('gift-mark', w.x, w.y + 2, { tint: NH.thuy[1] }); for (const o of [w, ...near(60)]) { const d = Math.hypot(o.x - hero.x, o.y - hero.y) || 1, nx = o.x + (o.x - hero.x) / d * 22, ny = o.y + (o.y - hero.y) / d * 22; if (walkable(nx | 0, ny | 0)) { o.x = nx; o.y = ny; } o.slow = 2.5; if (o !== w) hurt(o, 4); } hurt(w, 8); }
+  else if (e === 'hoa') { sheet('gift-mark', w.x, w.y + 2, { tint: NH.hoa[1] }); for (const o of near(50)) hurt(o, 5, 0, () => o.burn = 2.5); hurt(w, 8, 0, () => w.burn = 2.5); }
+  else if (e === 'tho') { sheet('gift-mark', w.x, w.y + 2, { tint: NH.tho[1] }); hurt(w, w.boss ? 10 : 8, 0, () => stunFor(w, w.boss ? .5 : 1)); }
 }
 // the element skill (key 1): no wait between casts, only the Linh lực it costs. It strikes the foe and all close round it with the weapon's element
 const SKN = { kim: 'Canh Kim Trảm', moc: 'Thanh Đằng Phọc', thuy: 'Huyền Băng Bạo', hoa: 'Xích Viêm Phần', tho: 'Hậu Thổ Chấn' };
-const SKF = { kim: 'xf-sword_rain', moc: 'xf-lotus', thuy: 'xf-frost_shard', hoa: 'xf-phoenix', tho: 'xf-stone_spike' }; // the picture each one leaves on the foe
+const SKF = { kim: 'xf-sword_rain', moc: 'ng-moc', thuy: 'ng-thuy', hoa: 'xf-phoenix', tho: 'ng-tho' }; // Mộc, Thủy, Thổ had borrowed the pictures of Thanh Liên Song Trảm, Hàn Băng Phiến Vũ and Huyền Thiết Phá Sơn (Ahn 2/1/2027) // the picture each one leaves on the foe
 const skCost = () => Math.round(mpAt(S.r, S.s | 0) * .08); // fixed points for each realm and tầng (Ahn 31/12: points, not %); a bigger pool from robes or Thủy châu does not raise it // Ahn 28/12: two or three casts emptied the pool, farming stalled // of the base pool: Thủy Nguyên Châu's extra 20% is extra casts
 const orbCost = () => Math.round(mpAt(S.r, S.s | 0) * .15);
 // Vạn Tượng Đồng Quy: all five orbs owned, they turn slowly in a ring behind the hero's shoulders, in the cycle of creation
@@ -1654,7 +1654,7 @@ function orbStreak(h, w, has, land) { // the picture of it, for the one who cast
   const [vx, vy] = ISO.to(W, h.x, h.y), x0 = vx + h.f * 10, y0 = vy - 36, aimed = ISO.to(W, w.x, w.y); // where it starts, as seen; aimed: a foe told of by another player is no one on this map, so nothing moves it into the view
   let hit = 0; const fly = .38;
   wfx({ W, dur: fly + .25, upd(e) { if (hit || e.t < fly) return; hit = 1; const tx = w.x, ty = w.y - 20;
-      boom(X.sunburst, { x: tx, y: ty, size: .7, life: .35 }); boom(X.smallExplosion, { x: tx, y: ty + 6, size: .7 }); burstAt(tx, w.y, '#ffd870', 96); sheet('xf-taiji', tx, ty); land && land(tx, ty); },
+      boom(X.sunburst, { x: tx, y: ty, size: .7, life: .35 }); burstAt(tx, w.y, '#ffd870', 96); sheet('xf-taiji', tx, ty); land && land(tx, ty); },
     draw(e, cx, cy) { // the streak: a gold comet from the hand to the foe, the owned orbs strung along it in rings
       const k = Math.min(1, e.t / fly), [tx, wy] = W.iso && !W.mon.includes(w) ? aimed : [w.x, w.y], ty = wy - 20, hx = x0 + (tx - x0) * k, hy = y0 + (ty - y0) * k, dx = tx - x0, dy = ty - y0, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
       const run = L * k, tail = Math.min(run, 30 + has.length * 22), sx = hx - ux * tail, sy = hy - uy * tail, a = e.t < fly ? 1 : Math.max(0, 1 - (e.t - fly) / .25);
@@ -1667,7 +1667,7 @@ function orbStreak(h, w, has, land) { // the picture of it, for the one who cast
         if (im && im.complete && im.naturalWidth) g.drawImage(im, Math.round(ox - 8 - cx), Math.round(oy - 8 - cy), 16, 16); });
       g.globalAlpha = 1; } });
 }
-const skShow = (e, h, w) => { ultFx(e, h, w); burstAt(w.x, w.y, NH[e][1], 78); sheet(SKF[e], w.x, w.y + 6, { s: .9, fl: isLeft(h, w) ? -1 : 1 }); sheet('arcane-magic-circle', w.x, w.y + 2, { tint: NH[e][1] }); /* the circle in the element's colour, not always purple */ floats.push({ x: h.x, y: h.y - 90, s: SKN[e], c: NH[e][1], t: 0 }); };
+const skShow = (e, h, w) => { ultFx(e, h, w); burstAt(w.x, w.y, NH[e][1], 78); sheet(SKF[e], w.x, w.y + 6, { s: .9, fl: isLeft(h, w) ? -1 : 1 }); /* one skill, one picture: no magic circle of its own under it (Ahn 2/1/2027) */ floats.push({ x: h.x, y: h.y - 90, s: SKN[e], c: NH[e][1], t: 0 }); };
 // tells the others on this map what was just cast and on whom, the one aimed at first (Cloud.pres sends hero.told, seenCast shows it)
 const tell = (k, L) => { hero.told = [(hero.told ? hero.told[0] : 0) + 1, k, ...L.slice(0, 5).flatMap(o => [Math.round(o.x), Math.round(o.y)])]; };
 function castSkill(auto) {
@@ -1677,7 +1677,7 @@ function castSkill(auto) {
   const w = auto ? focus(reachOf()) : clickMon && !clickMon.dead && W.mon.includes(clickMon) ? clickMon : near(reachOf()); if (!w) { if (!auto) toast('Không có quái trong tầm.'); return false; }
   hero.mp -= c; stopMed(); face(w); act('cast', .4); hero.ring = .8; Snd.play('sword'); src = SKN[e]; tell('he', [w]);
   skShow(e, hero, w);
-  for (const o of W.mon.filter(o => !o.dead && (o === w || !auto && !o.duel && Math.hypot(o.x - w.x, o.y - w.y) < 70))) { hurt(o, isGift(hero.weapon) ? 22 : 14); if (isGift(hero.weapon) && hasBT(hero.weapon)) giftHit(o, e, auto); }
+  for (const o of W.mon.filter(o => !o.dead && (o === w || !auto && !o.duel && Math.hypot(o.x - w.x, o.y - w.y) < 70))) { hurt(o, isGift(hero.weapon) ? 22 : 14); if (isGift(hero.weapon) && hasBT(hero.weapon)) giftHit(o, e, auto, true); } // the gift works but draws nothing: the skill's own picture is the one seen (Ahn 2/1/2027: trói dây rồi còn hoa sen)
   return true;
 }
 // bí tịch and the five key slots (S.bton), their tầng in S.bt; the table is in wskill.js
@@ -1713,13 +1713,14 @@ const dragon = (x0, y0, a0, col, off = 0, [x, y] = ISO.lift(W, x0, y0), a = ISO.
 const wskTint = k => /^(melee|impacts|wind|tr-|dt-)/.test(WSK[k][7]) ? { tint: WSK_COL[WSK[k][2]] } : {};
 // stun and root without waits between casts: once held, a foe shrugs off the next for a while (a boss longer), so no one can be locked for good
 const stunFor = (o, s) => { if ((o.ccT || 0) > T) return; o.ice = Math.max(o.ice || 0, s); o.ccT = T + s + (o.boss ? 3 : 1.5); };
-const wskOn = k => WSK[k][7].startsWith('tr-') ? 'impacts-crit-hit' : WSK[k][7].startsWith('dt-') ? 'melee-x-slash' : WSK[k][7], wskLand = (k, o, h = hero) => sheet(wskOn(k), o.x, o.y + (/slash|hit|claw/.test(wskOn(k)) ? -20 : 2), { until: performance.now() + 1100, fl: isLeft(h, o) ? -1 : 1, ...wskTint(k) }); // on each one struck
+const wskOn = k => /^(tr|dt)-/.test(WSK[k][7]) ? 'impacts-hit-spark' : WSK[k][7] /* a plain spark on each one struck: the big picture is the skill (impacts-crit-hit and melee-x-slash are other books' own) */, wskLand = (k, o, h = hero) => sheet(wskOn(k), o.x, o.y + (/slash|hit|claw/.test(wskOn(k)) ? -20 : 2), { until: performance.now() + 1100, fl: isLeft(h, o) ? -1 : 1, ...wskTint(k) }); // on each one struck
 function wskShow(k, h, w) { // the cast itself: h the caster, w the one aimed at
   const row = WSK[k], shape = row[3], fx = row[7], col = WSK_COL[row[2]], tint = wskTint(k); floats.push({ x: h.x, y: h.y - 90, s: row[0], c: col, t: 0 }); ultFx(row[2], h, w);
   // the great ones (strokes.js) are one picture as wide as the skill reaches, or one sword of light from the hand to past the foe
   if (fx.startsWith('tr-')) { burstAt(w.x, w.y, col, 90); return void sheet(fx, w.x, w.y + 2, { s: Math.min(1, Math.max(.75, row[6] / 110)), tint: col }); }
-  if (fx.startsWith('dt-')) { const [vx, vy] = ISO.dir(W, w.x - h.x, w.y - h.y), a = Math.atan2(vy, vx), L = row[8].far ? 420 : Math.max(150, Math.hypot(vx, vy) + 70), [hx, hy] = ISO.to(W, h.x, h.y); for (let i = 0; i < row[5]; i++) wfx({ W, dur: .8 + i * .13, draw(e, cx, cy) { const u = (e.t - i * .13) / .8; if (u < 0) return; const c = MUC.on ? fxg : g; c.save(); c.translate(hx - cx, hy - 14 - cy); c.rotate(a + (row[5] > 1 ? (i - (row[5] - 1) / 2) * .16 : 0)); c.scale(1, Math.min(1, 200 / L)); /* a long one is no thicker */ if (FXP.has(fx)) FXP.draw(c, fx, u, 16, 0, L / 200, col); c.restore(); } }); return void sheet('arcane-magic-circle', w.x, w.y + 2, { tint: col }); }
-  if (shape === 'fan') { const a = Math.atan2(w.y - h.y, w.x - h.x); for (const d of FAN) dragon(h.x, h.y - 18, a + d, col, d); } else if (shape !== 'one') burstAt(w.x, w.y, col, Math.max(78, Math.min(140, row[6]))); sheet('arcane-magic-circle', w.x, w.y + 2, { tint: col }); // all of it on the foe, nothing over the caster (Ahn 1/1/2027)
+  if (fx === 'dt-kiem') { const [tx, ty] = ISO.to(W, w.x, w.y); let hit = 0; wfx({ W, dur: 1.2, upd(e) { if (!hit && e.t > .28) { hit = 1; shake = Math.max(shake, .3); } }, draw(e, cx, cy) { FXP.draw(MUC.on ? fxg : g, fx, e.t / 1.2, tx - cx, ty - cy, 1, col); } }); return; } // the sword falls from the sky onto the foe itself, and the ground quakes (Ahn 2/1/2027)
+  if (fx.startsWith('dt-')) { const [vx, vy] = ISO.dir(W, w.x - h.x, w.y - h.y), a = Math.atan2(vy, vx), L = row[8].far ? 420 : Math.max(150, Math.hypot(vx, vy) + 70), [hx, hy] = ISO.to(W, h.x, h.y); for (let i = 0; i < row[5]; i++) wfx({ W, dur: .8 + i * .13, draw(e, cx, cy) { const u = (e.t - i * .13) / .8; if (u < 0) return; const c = MUC.on ? fxg : g; c.save(); c.translate(hx - cx, hy - 14 - cy); c.rotate(a + (row[5] > 1 ? (i - (row[5] - 1) / 2) * .16 : 0)); c.scale(1, Math.min(1, 200 / L)); /* a long one is no thicker */ if (FXP.has(fx)) FXP.draw(c, fx, u, 16, 0, L / 200, col); c.restore(); } }); return; } // no magic circle under it: the sword of light is the whole picture (Ahn 2/1/2027)
+  if (shape === 'fan') { const a = Math.atan2(w.y - h.y, w.x - h.x); for (const d of FAN) dragon(h.x, h.y - 18, a + d, col, d); } else if (shape !== 'one') burstAt(w.x, w.y, col, Math.max(78, Math.min(140, row[6]))); // no shared magic circle: one skill, one picture (Ahn 2/1/2027) // all of it on the foe, nothing over the caster (Ahn 1/1/2027)
   if (shape === 'line') for (let i = 2; i < 5; i++) sheet(fx, h.x + (w.x - h.x) * i / 4, h.y + (w.y - h.y) * i / 4 - 14, { until: performance.now() + 700, fl: isLeft(h, w) ? -1 : 1, ...tint });
   // the area the line speaks of, drawn as it says: one big at the middle, then a ring of them
   // going round one after another; a slash stays a slash, on the foe
@@ -1759,7 +1760,7 @@ function castWep(i = 0, auto) {
   wskShow(k, hero, w); src = name; skMul = wskMul(btLv(k));
   const dmg = pct / 100 * WSK_ATK * (1 + (E.pierce || 0) + (E.high && hp > .8 ? E.high : 0) + (E.low && hp < .5 ? E.low : 0) + (E.lost || 0) * (1 - hp)), dot = E.dot && E.dot[0] / 100 * WSK_ATK * skMul;
   for (const o of L) for (let i = 0; i < n; i++) { const cr = sure || (E.crit && Math.random() < E.crit), all = fan && fan.get(o)[0] === FAN.length, soft = !o.duel && !o.pvp; if (cr && E.haste && o === w && !i) hero.mp = Math.min(mpMax(), hero.mp + c * .25);
-    hurt(o, dmg * (fan ? fan.get(o)[1] : 1) * (cr ? 2 + (E.crush || 0) : 1) * (soft ? 1 + (E.beast || 0) + (E.ghost && GHOSTS.test(o.k) ? E.ghost : 0) + (E.vsBoss && o.boss ? E.vsBoss : 0) : 1), fan ? .1 + Math.hypot(o.x - hero.x, o.y - hero.y) / 500 : i * .13, () => { if (W !== W0) return; wskLand(k, o);
+    hurt(o, dmg * (fan ? fan.get(o)[1] : 1) * (cr ? 2 + (E.crush || 0) : 1) * (soft ? 1 + (E.beast || 0) + (E.ghost && GHOSTS.test(o.k) ? E.ghost : 0) + (E.vsBoss && o.boss ? E.vsBoss : 0) : 1), fan ? .1 + Math.hypot(o.x - hero.x, o.y - hero.y) / 500 : (WSK[k][7] === 'dt-kiem' ? .3 : 0) + i * .13 /* the falling sword strikes when it lands (Ahn 2/1/2027) */, () => { if (W !== W0) return; wskLand(k, o);
       if (cr) floats.push({ x: o.x, y: o.y - 74, s: 'Chí mạng!', c: col, t: 0 }); if (o.pvp) return;
       if (E.burst && o.hp <= 0 && !auto) splash(o, E.burst, 100, '#ff3a2a');
       if (i) return; const b = o.boss ? .5 : 1; if (E.slow) o.slow = Math.max(o.slow || 0, E.slow); if (E.stun && (!fan || all)) stunFor(o, E.stun * b); if (E.weak) o.weak = [E.weak[0], T + E.weak[1]]; if (E.noheal) o.nohealT = T + E.noheal; if (E.purge && o.boss) o.boss.regen = false;
@@ -2439,7 +2440,7 @@ function monFar() {
 const NA = Object.fromEntries(['petal', 'leaf', 'splash'].map(k => { const i = new Image(); i.src = 'img/na/' + k + '.png'; return [k, i]; }));
 const SAKURA = [[955, 2445], [1245, 2445], [925, 2350], [1275, 2350]];
 // PVFX Foundry's CC0 sheets played over the scene: hits, kills, the element of each art, breakthroughs, arrivals
-const SHEETS = [], sheet = (k, x, y, o) => { if (FXS[k]) SHEETS.push({ k, x, y, t0: performance.now(), s: 1, oy: 0, ...o }); };
+let fxQuiet = false; const SHEETS = [], sheet = (k, x, y, o) => { if (FXS[k] && !fxQuiet) SHEETS.push({ k, x, y, t0: performance.now(), s: 1, oy: 0, ...o }); };
 function sheetFrame(k, t) { const M = FXS[k]; M.tot ||= M.f.reduce((a, f) => a + f[2], 0); if (t >= M.tot) { if (!M.loop) return null; t %= M.tot; } let j = 0; while (t >= M.f[j][2]) { t -= M.f[j][2]; j++; } return M.f[j]; }
 function sheetAt(k, f, x, y, s, cx, cy, tint, u) { if (window.TRANHDO && TRANHDO.fx(g, k, u, x - cx, y - cy, s, tint, tinted)) return; if (u !== undefined && FXP.has(k)) return FXP.draw(g, k, u, x - cx, y - cy, s, tint); const M = FXS[k]; let im = FXIMG[k]; if (!im.complete || !f) return; if (tint) im = tinted(im, tint, .75); g.drawImage(im, f[0], f[1], M.w, M.h, Math.round(x - M.px * s - cx), Math.round(y - M.py * s - cy), Math.round(M.w * s), Math.round(M.h * s)); }
 function sheetDraw(cx, cy) {
@@ -3717,7 +3718,7 @@ Coop.init({ wepName, S: () => S, W: () => W, T: () => T, hero, MON, kill, mobSha
     const tv = Math.round(killTv(S.r, S.s, w.lv) * x * PT_XP[N] * (1 + (robeGift().tv || 0)) / n), bc = last ? Math.round(lvPow(w.lv) * x) : 0; addTv(tv); S.bac = (S.bac || 0) + bc; if (fight) { fight.kills++; fight.tv += tv; }
     if (last) { if (robeGift().kill) hero.hp = Math.min(hpMax(), hero.hp + hpMax() * robeGift().kill); Snd.play('kill'); } floats.push({ x: w.x, y: w.y - 50, s: `+${tv} tu vi` + (n > 1 ? ` (chia ${n})` : '') + (bc ? `  ⬤${bc}` : ''), c: '#9ad0ff', t: 0 }); save(); } });
 document.getElementById('ptB').onclick = () => S && Coop.open(); document.getElementById('tdB').onclick = () => S && Coop.tradeOpen();
-window.dbg = { WFX, mobHit: (w, d) => hurt(w, d / (dmgMul() * heOut(w))), castWep: a => castWep(a), dropGear: i => dropGear(i), enter: id => enterField(id), duel: k => { duelKind = k; }, brew: () => brew(), refine: () => openRefine(), wepName: () => wepName(hero.weapon), walkable: (x, y) => walkable(x, y), qTarget: () => qTarget(), needTv: (r, s) => needTv(r, s), ff: sec => { for (let t = 0; t < sec; t += .05) { T += .05; hero.t += .05; step(.05); } }, cost: (r, s) => cost(r, s), kiep: () => kiep, autoOn: () => autoOn, W_, P_, WV, BLADE: () => BLADE, fid: () => fieldId, pvp: () => pvp, nearAct, near: r => near(r), shots: () => shots.length, atk: () => [hero.atk, hero.cast, hero.pose], rankUp, openShop, openTrade, duelAsk, fieldW: () => FIELDW, enterField, leaveField, joinSect, openWepShop, openMed, drinkPot, FIELD, asc: () => asc, view: () => [VW, VH], buildLook, teleport, say, goTo, setAuto, auto: () => autoOn, hero, cam, setSeason, W: () => W, FIELDS, interact, prof: () => PROF, travel, openWorld, sectWorld: () => sectWorld(season), today: () => today(), S: () => S, Q: () => Q(), npcAct, kill, openCult, doBreak, startKiep, HERBS, NPC, toggleMed, demoOff: () => { demo = false; hero.tx = hero.path = null; } };
+window.dbg = { WFX, sheets: () => SHEETS, castSk: () => castSkill(), mobHit: (w, d) => hurt(w, d / (dmgMul() * heOut(w))), castWep: a => castWep(a), dropGear: i => dropGear(i), enter: id => enterField(id), duel: k => { duelKind = k; }, brew: () => brew(), refine: () => openRefine(), wepName: () => wepName(hero.weapon), walkable: (x, y) => walkable(x, y), qTarget: () => qTarget(), needTv: (r, s) => needTv(r, s), ff: sec => { for (let t = 0; t < sec; t += .05) { T += .05; hero.t += .05; step(.05); } }, cost: (r, s) => cost(r, s), kiep: () => kiep, autoOn: () => autoOn, W_, P_, WV, BLADE: () => BLADE, fid: () => fieldId, pvp: () => pvp, nearAct, near: r => near(r), shots: () => shots.length, atk: () => [hero.atk, hero.cast, hero.pose], rankUp, openShop, openTrade, duelAsk, fieldW: () => FIELDW, enterField, leaveField, joinSect, openWepShop, openMed, drinkPot, FIELD, asc: () => asc, view: () => [VW, VH], buildLook, teleport, say, goTo, setAuto, auto: () => autoOn, hero, cam, setSeason, W: () => W, FIELDS, interact, prof: () => PROF, travel, openWorld, sectWorld: () => sectWorld(season), today: () => today(), S: () => S, Q: () => Q(), npcAct, kill, openCult, doBreak, startKiep, HERBS, NPC, toggleMed, demoOff: () => { demo = false; hero.tx = hero.path = null; } };
 let PROF = 0;
 let rAcc = 0, slowT = 0, GAP = 0; // GAP: s between frames, which also shows a graphics card that cannot keep up
 // one bad frame is told and passed over: before, any error here ended the loop and the game stood still until F5
