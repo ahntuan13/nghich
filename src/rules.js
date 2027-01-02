@@ -62,7 +62,7 @@ const ITEM = {
   nanhsoi: ['Nanh sói', 'fang', 'Rơi từ sói gió.'],
   thanhdiep: ['Thanh Diệp thảo', 'm:leaf:#4ab05a', 'Lá thuốc mọc ven rừng quanh thôn, yêu thú cũng hay rơi. Sắc Hồi Xuân Đan (máu) và Tiểu Hồi Linh Đan (linh lực).'],
   huyetsam: ['Huyết sâm', 'm:root:#c8484a', 'Rễ sâm đỏ, hiếm, mọc ở bìa rừng; gấu, rắn, nhện, hổ đôi khi rơi. Sắc Đại Hoàn Đan (máu) và Trung Hồi Linh Đan (linh lực).'],
-  hoanphat: ['Hoán Phát Lộ', 'm:vial:#c8468a', 'Bình nước thơm đổi kiểu tóc và màu tóc. Bấm vào bình trong túi để chọn, đổi xong mất bình. Thương nhân Thành Triệu Quốc bán, 100 bạc.'],
+  hoanphat: ['Hoán Phát Lộ', 'm:vial:#c8468a', 'Bình nước thơm đổi kiểu tóc và màu tóc. Bấm vào bình trong túi để chọn, đổi xong mất bình. Thương nhân Thành Lương Quốc bán, 100 bạc.'],
   hoixuan: ['Hồi Xuân Đan', 'm:vial:#d84040', 'Bình nhỏ: hồi 80 máu, cho Ngưng Khí tầng đầu. Bấm T, hoặc tự uống khi máu dưới 40%. Mua bằng bạc ở Thầy thuốc, Cống Hiến Đường.'],
   hoihuyet2: ['Hồi Huyết Đan', 'm:vial:#c02a48', 'Bình nhỏ: hồi 200 máu, cho Ngưng Khí tầng cao. Mua bằng bạc ở Thầy thuốc, Cống Hiến Đường.'],
   hoihuyet3: ['Huyết Linh Đan', 'm:vial:#a01830', 'Bình lớn: hồi 700 máu, cho Kết Đan.'],
@@ -80,20 +80,20 @@ const ITEM = {
   tuyetnam: ['Tuyết Nấm', 'm:mush:#e8eef8', 'Nấm trắng mọc ở các bãi cao (từ cấp 8). Dùng sắc Đại Hồi Linh Đan và Huyết Linh Đan.'],
   daihoan: ['Đại Hoàn Đan', 'm:vial:#e86030', 'Bình vừa: hồi 400 máu, cho Trúc Cơ.'],
   phu_thon: ['Hồi Thôn Phù', 'talisman', 'Bóp nát là về thôn dưới núi, ở đâu cũng được. Bấm P để dùng.'],
-  phu_thanh: ['Hồi Thành Phù', 'talisman', 'Bóp nát là về Thành Triệu Quốc. Bấm P để dùng.'],
+  phu_thanh: ['Hồi Thành Phù', 'talisman', 'Bóp nát là về Thành Lương Quốc. Bấm P để dùng.'],
   phu_phai: ['Hồi Môn Phù', 'talisman', 'Bóp nát là về sơn môn của phái mình. Bấm P để dùng.'],
   dankhi: ['Dẫn Khí Đan', 'pill_g', 'Phàm nhân uống vào thì dẫn được khí nhập thể, lên Ngưng Khí.'],
   tukhi: ['Tụ Khí Đan', 'pill_b', 'Cần để qua Ngưng Khí tầng 5. Đổi ở Cống Hiến Đường, hoặc nhờ Đan sư luyện từ 5 Linh Chi.'],
   hnlenh: ['Hằng Hà lệnh', 'jade', 'Lệnh bài nội môn. Thiền ở hậu sơn nhanh thêm 30%. Phái ban khi đệ tử Hằng Hà lên nội môn.'],
   trucco: ['Trúc Cơ Đan', 'pill_r', 'Cần để lên Trúc Cơ. Đan sư luyện từ Thạch Hùng Quả, Xà Linh Thảo, Chu Ty Hoa (mỗi vị một cây) và 400 linh thạch.'],
   yeudan1: ['Yêu đan cấp 1', 'core', 'Rơi từ yêu thú và boss các bãi cấp 1–10. Cần cho các tầng Trúc Cơ.'],
-  yeudan3: ['Yêu đan cấp 2', 'core', 'Cần cho bốn bước Kết Đan (mỗi bước 2 viên). Rơi ở Động Hỏa Thú tầng 2: quái thường 3%, Quái Vương và Tinh Anh chắc rơi. Động Hỏa Thú và các boss săn thỉnh thoảng cũng có; hoặc nhờ Đan sư luyện 5 Yêu đan cấp 1 và 50 linh thạch.'], yeudan4: ['Yêu đan cấp 3', 'core', 'Cần cho bốn bước Nguyên Anh (mỗi bước 2 viên). Rơi ở Loạn Tinh: quái thường 3%, Quái Vương và Tinh Anh chắc rơi. Tương Liễu (boss săn, Hốc rắn) rơi một nửa số lần.'],
+  yeudan3: ['Yêu đan cấp 2', 'core', 'Cần cho bốn bước Kết Đan (mỗi bước 2 viên). Rơi ở Động Hỏa Thú tầng 2: quái thường 3%, Quái Vương và Tinh Anh chắc rơi. Động Hỏa Thú và các boss săn thỉnh thoảng cũng có; hoặc nhờ Đan sư luyện 5 Yêu đan cấp 1 và 50 linh thạch.'], yeudan4: ['Yêu đan cấp 3', 'core', 'Cần cho bốn bước Nguyên Anh (mỗi bước 2 viên). Rơi ở Toái Tinh Đảo: quái thường 3%, Quái Vương và Tinh Anh chắc rơi. Tương Liễu (boss săn, Hốc rắn) rơi một nửa số lần.'],
   xalinh: ['Xà Linh Thảo', 'herb', 'Một vị của Trúc Cơ Đan. Rơi 40% mỗi lần từ Độc Nhãn Xà Vương (Mộc, Hốc rắn) hoặc Hắc A Cẩu (Kim, Mộ Địa Âm Phiến).'], chuty: ['Chu Ty Hoa', 'herb', 'Một vị của Trúc Cơ Đan. Rơi 40% mỗi lần từ Bạch Chu Mẫu (Mộc, Hang nhện) hoặc Hổ Vương (Thổ, Bãi gấu tây).'],
   hungqua: ['Thạch Hùng Quả', 'herb', 'Một vị của Trúc Cơ Đan. Rơi 40% mỗi lần từ Thạch Giáp Hùng Vương (Thổ, Bãi gấu tây) hoặc Hàn Sương Lang Vương (Thủy, Bờ sông đông).'],
   anhnguyen: ['Anh Nguyên Quả', 'herb', 'Cần để lên Kết Đan Viên Mãn. Hạ Chưởng môn Hỏa Quốc (bản đồ thế giới, từ Kết Đan) chắc chắn được.'],
   hoathan3: ['Hóa Thần Lệnh', 'talisman', 'Cần để từ Nguyên Anh Viên Mãn phá cảnh Hóa Thần. Nộp Lõi Hồn Sở Miếu và Lõi Băng Hoàng cho Người Bí Ẩn.'], loihon: ['Lõi Hồn Sở Miếu', 'core', 'Chấp niệm Sở Vương để lại. Hạ boss U Minh Sở Miếu chắc chắn được.'], loibang: ['Lõi Băng Hoàng', 'iceshard', 'Hàn ý kết thành lõi. Hạ boss Hàn Uyên Băng Cốc chắc chắn được.'],
-  hoathanlenh: ['Đấu Tà Lệnh', 'talisman', 'Cần để lên Nguyên Anh Viên Mãn. Hạ Chưởng môn Đấu Tà phái, ở sâu trong Cổ Thần Chi Địa, chắc chắn được.'], anhbienngoc: ['Anh Biến Ngọc', 'jade', 'Cần để từ Hóa Thần Hậu Kỳ lên Viên Mãn. Người Bí Ẩn đội nón đen trao sau ba việc, khi bạn đã tới Hóa Thần Hậu Kỳ.'],
-  loitienan: ['Lôi Tiên Ấn', 'crystal', 'Điện chủ Lôi Tiên Điện.'], tanphien: ['Tàn phiến môn phái', 'scroll', 'Thắng chiến môn phái.'], tienvat: ['Vật phẩm tiên môn', 'crystal', 'Chiến tiên môn.'],
+  hoathanlenh: ['Cuồng Tà Lệnh', 'talisman', 'Cần để lên Nguyên Anh Viên Mãn. Hạ Chưởng môn Cuồng Tà Môn, ở sâu trong Vẫn Thần Cốc, chắc chắn được.'], anhbienngoc: ['Anh Biến Ngọc', 'jade', 'Cần để từ Hóa Thần Hậu Kỳ lên Viên Mãn. Người Bí Ẩn đội nón đen trao sau ba việc, khi bạn đã tới Hóa Thần Hậu Kỳ.'],
+  loitienan: ['Thiên Lôi Ấn', 'crystal', 'Điện chủ Thiên Lôi Điện.'], tanphien: ['Tàn phiến môn phái', 'scroll', 'Thắng chiến môn phái.'], tienvat: ['Vật phẩm tiên môn', 'crystal', 'Chiến tiên môn.'],
 };
 // the village chain: from a mortal to Ngưng Khí tầng 1 and the choice of a sect
 // goal kinds: collect {item: n}, kill {kind, n}, reach (a named spot), full (bar full), realm [r, s], sect
@@ -139,21 +139,21 @@ const QUESTS = [
   { id: 'chienpho', from: null, to: null, title: 'Chiến phái khác: Phó chưởng môn', text: 'Tới hai phái còn lại (bấm M ở trận truyền tống), gặp Đệ tử tiếp dẫn, lên võ đài thắng Phó chưởng môn của họ để đoạt vũ khí phái và ngộ thêm hệ.', goal: { win: 'pho', other: 1, n: 2 }, pay: { stone: 300, bac: 200 } },
   { id: 'chiencm', from: null, to: null, title: 'Chiến phái khác: Chưởng môn', text: 'Trở lại hai phái còn lại, thắng Chưởng môn của họ trên võ đài để đoạt bí tịch chiêu của vũ khí phái ấy.', goal: { win: 'cm', other: 1, n: 2 }, pay: { stone2: 30, bac: 400 } },
   // chapter II, Đại Chiến Nhị Phái (Ahn's sheet, 31/12); always added at the end, a save holds its place in this list by number
-  { id: 'c2_hoa', from: null, to: null, title: 'Thử thách Hỏa Quốc', text: 'Bấm M hai lần, qua Hỏa Quốc phía tây. Chưởng môn đứng trước Hỏa Điện, bấm vào để thách đấu. Thắng được Anh Nguyên Quả.', goal: { kill: 'c2_hoa', n: 1 }, pay: { stone2: 60, tv: 400 }, end: 'Chưởng môn Hỏa Quốc: "Quả này ngươi xứng. Đấu Tà phái thì không dễ nói chuyện như ta đâu."' },
+  { id: 'c2_hoa', from: null, to: null, title: 'Thử thách Hỏa Quốc', text: 'Bấm M hai lần, qua Hỏa Quốc phía tây. Chưởng môn đứng trước Hỏa Điện, bấm vào để thách đấu. Thắng được Anh Nguyên Quả.', goal: { kill: 'c2_hoa', n: 1 }, pay: { stone2: 60, tv: 400 }, end: 'Chưởng môn Hỏa Quốc: "Quả này ngươi xứng. Cuồng Tà Môn thì không dễ nói chuyện như ta đâu."' },
   { id: 'c2_kd', from: null, to: null, title: 'Kết Đan Viên Mãn', text: 'Tu tới Kết Đan Viên Mãn. Mỗi bước cần 2 Yêu đan cấp 2 và linh thạch trung phẩm, săn ở Động Hỏa Thú tầng 2; bước cuối thêm Anh Nguyên Quả.', goal: { realm: [3, 3] }, pay: { stone2: 80 }, ground: 'hoadong2' },
-  { id: 'c2_lt', from: null, to: null, title: 'Vào Ma Hải: Loạn Tinh', text: 'Cổng Ma Hải đã mở cho bạn. Bấm M hai lần, qua Loạn Tinh, diệt 8 Đăng ngư nhân trên các đảo.', goal: { kill: 'lt_ngu', n: 8 }, pay: { stone2: 80, tv: 600, items: { yeudan4: 1 } } },
-  { id: 'c2_na', from: null, to: null, title: 'Nguyên Anh', text: 'Đầy tu vi Kết Đan Viên Mãn, đủ 2 Yêu đan cấp 3 và 600 linh thạch trung phẩm (săn ở Loạn Tinh) thì bấm B độ kiếp lên Nguyên Anh (9 đạo lôi).', goal: { realm: [4, 0] }, pay: { stone2: 100 }, ground: 'loantinh' },
-  { id: 'c2_ct', from: null, to: null, title: 'Cổ Thần Chi Địa', text: 'Bấm M hai lần, qua Cổ Thần Chi Địa, diệt 8 Cổ thi quanh bộ hài cốt.', goal: { kill: 'ct_thi', n: 8 }, pay: { stone2: 120, tv: 1000 } },
-  { id: 'c2_ta', from: null, to: null, title: 'Đại Chiến Nhị Phái', text: 'Cổng Đấu Tà phái ở góc đông bắc Cổ Thần Chi Địa. Lên đấu trường giữa đảo, hạ Chưởng môn Đấu Tà để kết thúc cuộc chiến hai phái. Thắng được Đấu Tà Lệnh.', goal: { kill: 'c2_ta', n: 1 }, pay: { stone2: 200, tv: 2000 }, end: 'Chưởng môn Đấu Tà: "Mấy trăm năm, rốt cuộc lại thua một kẻ từ Triệu Quốc tới."' },
-  { id: 'c2_tn', from: null, to: null, title: 'Chợ Thành Triệu', text: 'Về Thành Triệu Quốc gặp Thương nhân ở phía nam quảng trường, bán một món đồ dư lấy bạc hoặc linh thạch.', goal: { ev: 'ban', n: 1 }, pay: { bac: 1000 } },
-  { id: 'c2_nv', from: null, to: null, title: 'Nguyên Anh Viên Mãn', text: 'Tu tới Nguyên Anh Viên Mãn. Mỗi bước cần 2 Yêu đan cấp 3 (Loạn Tinh) và linh thạch trung phẩm (nhiều nhất ở Cổ Thần Chi Địa); bước cuối thêm Đấu Tà Lệnh.', goal: { realm: [4, 3] }, pay: { stone2: 300 }, ground: 'loantinh' },
+  { id: 'c2_lt', from: null, to: null, title: 'Vào Yêu Hải: Toái Tinh Đảo', text: 'Cổng Yêu Hải đã mở cho bạn. Bấm M hai lần, qua Toái Tinh Đảo, diệt 8 Đăng ngư nhân trên các đảo.', goal: { kill: 'lt_ngu', n: 8 }, pay: { stone2: 80, tv: 600, items: { yeudan4: 1 } } },
+  { id: 'c2_na', from: null, to: null, title: 'Nguyên Anh', text: 'Đầy tu vi Kết Đan Viên Mãn, đủ 2 Yêu đan cấp 3 và 600 linh thạch trung phẩm (săn ở Toái Tinh Đảo) thì bấm B độ kiếp lên Nguyên Anh (9 đạo lôi).', goal: { realm: [4, 0] }, pay: { stone2: 100 }, ground: 'loantinh' },
+  { id: 'c2_ct', from: null, to: null, title: 'Vẫn Thần Cốc', text: 'Bấm M hai lần, qua Vẫn Thần Cốc, diệt 8 Cổ thi quanh bộ hài cốt.', goal: { kill: 'ct_thi', n: 8 }, pay: { stone2: 120, tv: 1000 } },
+  { id: 'c2_ta', from: null, to: null, title: 'Đại Chiến Nhị Phái', text: 'Cổng Cuồng Tà Môn ở góc đông bắc Vẫn Thần Cốc. Lên đấu trường giữa đảo, hạ Chưởng môn Cuồng Tà để kết thúc cuộc chiến hai phái. Thắng được Cuồng Tà Lệnh.', goal: { kill: 'c2_ta', n: 1 }, pay: { stone2: 200, tv: 2000 }, end: 'Chưởng môn Cuồng Tà: "Mấy trăm năm, rốt cuộc lại thua một kẻ từ Lương Quốc tới."' },
+  { id: 'c2_tn', from: null, to: null, title: 'Chợ Thành Lương', text: 'Về Thành Lương Quốc gặp Thương nhân ở phía nam quảng trường, bán một món đồ dư lấy bạc hoặc linh thạch.', goal: { ev: 'ban', n: 1 }, pay: { bac: 1000 } },
+  { id: 'c2_nv', from: null, to: null, title: 'Nguyên Anh Viên Mãn', text: 'Tu tới Nguyên Anh Viên Mãn. Mỗi bước cần 2 Yêu đan cấp 3 (Toái Tinh Đảo) và linh thạch trung phẩm (nhiều nhất ở Vẫn Thần Cốc); bước cuối thêm Cuồng Tà Lệnh.', goal: { realm: [4, 3] }, pay: { stone2: 300 }, ground: 'loantinh' },
 ];
 // the five chapters, by realm: I Phàm Nhân → Trúc Cơ, II Kết Đan and Nguyên Anh, III Hóa Thần, IV Anh Biến, V Vấn Đỉnh
-const CHAPTERS = [['I', 'Triệu Quốc'], ['II', 'Đại Chiến Nhị Phái'], ['III', 'Sở Quốc'], ['IV', 'Chu Tước'], ['V', 'Thiên Vận']];
+const CHAPTERS = [['I', 'Lương Quốc'], ['II', 'Đại Chiến Nhị Phái'], ['III', 'Sở Quốc'], ['IV', 'Xích Tước'], ['V', 'Thiên Diễn']];
 const chapOf = r => CHAPTERS[r <= 2 ? 0 : r <= 4 ? 1 : r - 3];
 const chapName = r => { const c = chapOf(r); return `Chương ${c[0]}: ${c[1]}`; };
 const SECTS = {
-  hangnhac: { n: 'Hằng Hà phái', look: 'Kiếm tu, chính phái', wep: 'tulong', text: 'Từng thống nhất Triệu Quốc năm trăm năm trước, nay sa sút nhưng còn nhiều tiên pháp. Đệ tử chia bậc theo màu áo: xám, vàng, đen, trắng, đỏ, tím. Tạp dịch gánh nước, đốn củi; năm viện Kim Mộc Thủy Hỏa Thổ; hậu sơn để nội môn tu.', col: '#8a5ad0' },
+  hangnhac: { n: 'Hằng Hà phái', look: 'Kiếm tu, chính phái', wep: 'tulong', text: 'Từng thống nhất Lương Quốc năm trăm năm trước, nay sa sút nhưng còn nhiều tiên pháp. Đệ tử chia bậc theo màu áo: xám, vàng, đen, trắng, đỏ, tím. Tạp dịch gánh nước, đốn củi; năm viện Kim Mộc Thủy Hỏa Thổ; hậu sơn để nội môn tu.', col: '#8a5ad0' },
   huyendao: { n: 'Huyệt Phù Phái', look: 'Phù lục, chính phái', wep: 'phuto', text: 'Phái trẻ, năm trăm năm trước còn vô danh, giờ lấn át Hằng Hà nhờ thuật phù lục: bùa vẽ bằng huyết mực, tung ra là nổ, đốt lên là gọi được linh thú. Đệ tử ai cũng mang theo một xấp bùa.', col: '#3aa86a' },
   thiam: { n: 'Âm Phiến Phái', look: 'Hồn phiến, tà phái', wep: 'amthi', text: 'Phái tà dùng hồn phiến: lá cờ nhốt oan hồn, phất lên là âm khí ùa ra. Luyện thi khôi từ xác chết, tu bằng âm khí ban đêm. Người ngoài sợ, nhưng sức mạnh tăng nhanh nhất.', col: '#8a8ac0' },
 };

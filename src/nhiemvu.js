@@ -8,7 +8,7 @@ const NV_KIND = {
   san: { n: 'Trừ yêu', need: 8 }, linh: { n: 'Hái linh thảo', need: 5 }, tuan: { n: 'Tuần sơn', need: 3 }, thu: { n: 'Đưa ngọc giản', need: 1 },
   ho: { n: 'Hộ pháp', need: 30 }, luan: { n: 'Luận đạo', need: 1 }, tran: { n: 'Phá cấm chế', need: 4 },
 };
-const NV_SEND = [['thon', 'Trưởng thôn'], ['thon', 'Thư sinh'], ['thon', 'Lão tiều phu'], ['thanh', 'Thương nhân'], ['soquoc', 'Đệ tử Vân Thiên Tông'], ['tuyetvuc', 'Vệ binh Hàn Môn']];
+const NV_SEND = [['thon', 'Trưởng thôn'], ['thon', 'Thư sinh'], ['thon', 'Lão tiều phu'], ['thanh', 'Thương nhân'], ['soquoc', 'Đệ tử Vân Đan Tông'], ['tuyetvuc', 'Vệ binh Hàn Môn']];
 
 const NV = { api: null, go: false, dest: null, wait: 0, set: null, tab: 'ngay', sig: '' };
 
@@ -268,7 +268,7 @@ NV.open = tab => {
       line('Tuần mới bắt đầu sáng thứ Hai (giờ Việt Nam).');
       row(`Làm đủ ${NV_DAY} việc trong ${NV_WEEK_DAYS} ngày`, `${days}/${NV_WEEK_DAYS} ngày. Thưởng ${nvPayText(p, 0)}.`, N.claimed ? 'Đã nhận' : 'Nhận thưởng', !N.claimed && days >= NV_WEEK_DAYS, () => { nvClaimWeek(); NV.open('tuan'); });
     }
-    if (S.r >= 5) line('Sở Quốc và Tuyết Vực còn bảng việc ngày, việc tuần riêng: gặp Đệ tử Vân Thiên Tông hoặc Vệ binh Hàn Môn.');
+    if (S.r >= 5) line('Sở Quốc và Băng Nguyên còn bảng việc ngày, việc tuần riêng: gặp Đệ tử Vân Đan Tông hoặc Vệ binh Hàn Môn.');
   }
   const foot = add('div'); foot.className = 'row2'; add('button', 'Đóng (J)', foot).onclick = close; m.hidden = false;
 };

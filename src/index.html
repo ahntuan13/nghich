@@ -381,7 +381,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
   document.documentElement.style.setProperty('--rough', `url(${c.toDataURL()})`); }
 </script>
 <main>
-<div class="kban" id="kban"><span class="kart"></span><b>NGHỊCH</b><i>·</i><em id="kbChap">Chương I: Triệu Quốc</em><small>bản thử</small></div>
+<div class="kban" id="kban"><span class="kart"></span><b>NGHỊCH</b><i>·</i><em id="kbChap">Chương I: Lương Quốc</em><small>bản thử</small></div>
 <p class="sub">Đi: WASD, phím mũi tên hoặc bấm chuột · F nói chuyện, làm việc · Space đánh · T uống thuốc · P phù truyền tống · X bật/tắt tự đánh (tự tìm quái) · G tự làm nhiệm vụ · Q bế quan (ở am thờ, tĩnh thất, chỗ bế quan của phái) · F cạnh người chơi khác: thách đấu (từ Trúc Cơ, cùng cảnh giới) · B tu luyện · M bản đồ · I túi đồ · K bách khoa · V ngự kiếm · H hướng dẫn. Game tự lưu.</p>
 <div class="frame" id="frame">
   <canvas id="scene" class="px" width="960" height="540"></canvas>
@@ -406,7 +406,7 @@ body.play .frame{width:min(100vw,calc(100vh * 16 / 9));max-width:none;border:0;o
   <div class="tut" id="tut" hidden></div>
   <div id="create" hidden></div>
   <div id="areaMap" hidden><canvas id="amC" width="1663" height="945"></canvas><div class="amBar"><button id="amW">Bản đồ thế giới (M)</button><button id="amX">Đóng (Esc)</button></div></div>
-  <div id="worldMap" hidden><canvas id="wmC" width="1663" height="945"></canvas><svg id="wmR" viewBox="0 0 480 270" preserveAspectRatio="none" aria-hidden="true"></svg><div id="wmL"></div><div class="wmTitle">Thế giới · Tiên Nghịch</div><button id="wmX">Đóng (M)</button><div class="wmFoot">Bấm vào một nơi để xem. Càng xa Triệu Quốc, cảnh giới càng cao.</div><div id="wmCard" hidden></div></div>
+  <div id="worldMap" hidden><canvas id="wmC" width="1663" height="945"></canvas><svg id="wmR" viewBox="0 0 480 270" preserveAspectRatio="none" aria-hidden="true"></svg><div id="wmL"></div><div class="wmTitle">Thế giới · Nghịch</div><button id="wmX">Đóng (M)</button><div class="wmFoot">Bấm vào một nơi để xem. Càng xa Lương Quốc, cảnh giới càng cao.</div><div id="wmCard" hidden></div></div>
   <div id="miniBox"><canvas id="mini" width="200" height="200"></canvas><div id="miniCap"><b id="zoneN"></b><span id="xyT"></span><span id="clock"></span><span id="cbT"></span><span id="verT" style="opacity:.6"></span></div></div>
   <div id="zoneBan"></div>
   <div id="log" aria-live="polite"></div>
@@ -739,8 +739,8 @@ const FIELD = {
   // Động Hỏa Thú: a lava cave behind the head of the east canyon; Hỏa Thú at the bottom waits
   hoadong: { layout: 'canyon', cave: 1, lava: 1, n: 'Động Hỏa Thú', from: 'dong', door: [1000, 176], back: [1000, 232], req: [2, 0], gl: [700, 430, 560, 340, .5], trees: [], plants: [], rocks: 6, rockSet: ['rockD', 'rockTallD', 'pebD'],
     lv: 12, mon: [['hoama', 10, 0]], cb: ['hoatinh', 'hoanguyen', 'tamkhuyen'] },
-  // Thành Triệu Quốc: the walled town at the end of the south road; shops, an inn, the lord's hall, no beasts
-  thanh: { n: 'Thành Triệu Quốc', city: 1, back: [850, 1440], w: C2W, h: C2H, gl: [900, 700, 860, 600, 0], trees: ['pine', 'oak', 'willow'], plants: ['leafy', 'sprout', 'fern'], rocks: 0, rockSet: ['pebD'], mon: [],
+  // Thành Lương Quốc: the walled town at the end of the south road; shops, an inn, the lord's hall, no beasts
+  thanh: { n: 'Thành Lương Quốc', city: 1, back: [850, 1440], w: C2W, h: C2H, gl: [900, 700, 860, 600, 0], trees: ['pine', 'oak', 'willow'], plants: ['leafy', 'sprout', 'fern'], rocks: 0, rockSet: ['pebD'], mon: [],
     npc: C2_NPC }, // the town's people stand where city2.js put them
   // each sect's arena, reached only by asking its greeter for a fight (no gate on the map); walk out through the gate at the bottom
   vd_hangnhac: { arena: 'hangnhac', n: 'Võ đài Hằng Hà', from: 'hangnhac', back: [1100, 2484], w: 1800, h: 1340 },
@@ -777,7 +777,7 @@ function lanternString(w) { const c = document.createElement('canvas'); c.width 
   q.fillStyle = '#3a2414'; q.fillRect(2, 10, 3, 80); q.fillRect(w + 3, 10, 3, 80); q.strokeStyle = '#2a1a10'; q.lineWidth = 1; q.beginPath(); q.moveTo(4, 14); q.quadraticCurveTo(w / 2 + 4, 34, w + 4, 14); q.stroke();
   for (let i = 1; i < 7; i++) { const x = 4 + w * i / 7, y = 14 + 20 * (1 - Math.pow(2 * i / 7 - 1, 2)); q.fillStyle = '#5a1a10'; q.fillRect(x - .5, y, 1, 4); q.fillStyle = '#c8301e'; q.beginPath(); q.ellipse(x, y + 9, 4, 5.5, 0, 0, 7); q.fill(); q.fillStyle = '#ff7a3a'; q.fillRect(x - 1, y + 6, 2, 5); q.fillStyle = '#e8b030'; q.fillRect(x - 2, y + 3, 4, 1); q.fillRect(x - 2, y + 14, 4, 1); }
   return c; }
-// Thành Triệu Quốc (city2.js draws it): the yin-yang in the plaza is the teleport circle, a pad for seclusion in the pagoda's court
+// Thành Lương Quốc (city2.js draws it): the yin-yang in the plaza is the teleport circle, a pad for seclusion in the pagoda's court
 function cityField(id) {
   const F = FIELD[id], s = season, C = city2Build(s), T = C.T, FW = C2W, FH = C2H, gr = { cv: C.cv, block: C.block }, g2 = C.cv.getContext('2d');
   { const bg = BLD.baguaCourt(), [px, py] = C2_PLAZA; pad(g2, T, bg, px - bg.width / 2, py - bg.height / 2); T.portal = [px, py]; T.portalTh = 'city'; T.lamps.push([px, py, '#ffd27a', 40]); }
@@ -1226,7 +1226,7 @@ function teachAct(n) {
 }
 const needTeach = () => S && S.sect && S.r === 1 && (S.phong | 0) < phongCan();
 // chapter II begins among the books: the elder of the scripture hall shows two of them (Ahn's sheet)
-const BOOKS2 = ['Kết Đan Lục: "Trúc Cơ Viên Mãn muốn kết đan, tìm Yêu đan cấp 2 dưới tầng hai Động Hỏa Thú. Muốn đan viên mãn, phải có Anh Nguyên Quả trong tay Chưởng môn Hỏa Quốc."', 'Nguyên Anh Chí: "Kết Đan Viên Mãn mới qua nổi cổng Ma Hải. Ngoại vi là Loạn Tinh, có Yêu đan cấp 3. Vào sâu là Cổ Thần Chi Địa, Đấu Tà phái giữ Đấu Tà Lệnh."'];
+const BOOKS2 = ['Kết Đan Lục: "Trúc Cơ Viên Mãn muốn kết đan, tìm Yêu đan cấp 2 dưới tầng hai Động Hỏa Thú. Muốn đan viên mãn, phải có Anh Nguyên Quả trong tay Chưởng môn Hỏa Quốc."', 'Nguyên Anh Chí: "Kết Đan Viên Mãn mới qua nổi cổng Yêu Hải. Ngoại vi là Toái Tinh Đảo, có Yêu đan cấp 3. Vào sâu là Vẫn Thần Cốc, Cuồng Tà Môn giữ Cuồng Tà Lệnh."'];
 const need2 = q => q.need && (S.r < q.need[0] || (S.r === q.need[0] && S.s < q.need[1])); // a quest that first wants a realm
 function bookAct(n) { const q = Q(); if (n.n !== 'Trưởng lão Tàng Kinh' || !q || q.goal.ev !== 'sach' || !qActive() || qDone()) return null;
   if (need2(q)) return { t: 'F  Nói chuyện · ' + n.n, go: () => toast(`${n.n}: "Sách này cho người đã ${rname(...q.need)}. Về tu thêm đi."`) };
@@ -1245,7 +1245,7 @@ function fieldNpcAct(n) {
   if (n.shop === 'lt') return { t: 'F  Luyện linh thạch · ' + n.n, go: openRefine };
   if (n.shop === 'cong') return { t: 'F  Đổi đồ bằng bạc · ' + n.n, go: openShop };
   if (n.shop === 'sell') return { t: 'F  Đổi đồ dư lấy linh thạch · ' + n.n, go: openSell };
-  if (n.shop === 'thuong') return { t: 'F  Bán đồ săn được · ' + n.n, go: () => openTrade(n) };
+  if (n.shop === 'thuong') return { t: 'F  Bán đồ · ' + n.n, go: () => openTrade(n) };
   return { t: 'F  Nói chuyện · ' + n.n, go: () => say(n.n, n.line) };
 }
 // ---------- joining a sect: the village head writes a letter, the sect's greeter at the gate takes it ----------
@@ -1792,7 +1792,7 @@ function toggleMed() {
   if (!S) return; if (!S.open.meditate) return toast('Chưa biết tâm pháp. Làm xong việc "Phong thư bên thác" trước.');
   if (hero.fly || kiep) return;
   if (!hero.med && !seclusionHere()) { const sp = seclusionSpot(); hero.medGo = 0;
-    if (!sp) return toast('Ở đây không bế quan được. Về am thờ trong thôn, tĩnh thất ở Thành Triệu Quốc hoặc chỗ bế quan của phái.');
+    if (!sp) return toast('Ở đây không bế quan được. Về am thờ trong thôn, tĩnh thất ở Thành Lương Quốc hoặc chỗ bế quan của phái.');
     if (goTo(sp[0], sp[1])) { hero.medGo = 1; toast(`Bế quan phải ngồi ở ${sp[2]}. Đang đi tới đó.`); } return; }
   hero.med = hero.med ? 0 : 1; hero.medGo = 0; hero.tx = hero.path = null;
   toast(hero.med ? 'Bế quan: tu vi tăng dần. Bấm phím đi để đứng dậy.' : 'Đứng dậy.');
@@ -1822,7 +1822,7 @@ function finishQuest() {
   sheet('ui-quest-complete', 0, 0, { follow: hero, oy: -40 }); toast(q.end || `Xong việc: ${q.title}.`); S.q++; while (QUESTS[S.q] && QUESTS[S.q].sect && QUESTS[S.q].sect !== S.sect) S.q++; S.qc = 0; S.qtake = false; renderBag(); updQuest(); save();
   if (p.open === 'meditate') tutShow(3);
 }
-const CHAT = { 'Mẹ': 'Đi đâu cũng nhớ về ăn cơm.', 'Cha': 'Gỗ này phải phơi đủ ba nắng mới đóng được.', 'Lão tiều phu': 'Rừng tây nam nhiều Linh Chi, nhưng coi chừng heo rừng.', 'Trưởng thôn': 'Ba tông của Triệu Quốc đang mở cửa thu đồ đệ. Có tu vi thì tới tìm ta.', 'Thư sinh': 'Sách nói tu tiên cần linh thạch, đan dược và cả vận may.', 'Thợ săn': 'Sói bên kia cầu dạo này dữ lắm.' };
+const CHAT = { 'Mẹ': 'Đi đâu cũng nhớ về ăn cơm.', 'Cha': 'Gỗ này phải phơi đủ ba nắng mới đóng được.', 'Lão tiều phu': 'Rừng tây nam nhiều Linh Chi, nhưng coi chừng heo rừng.', 'Trưởng thôn': 'Ba tông của Lương Quốc đang mở cửa thu đồ đệ. Có tu vi thì tới tìm ta.', 'Thư sinh': 'Sách nói tu tiên cần linh thạch, đan dược và cả vận may.', 'Thợ săn': 'Sói bên kia cầu dạo này dữ lắm.' };
 function npcAct(n) {
   if (W.sect && n.n === 'Đệ tử tiếp dẫn') return greetAct('hangnhac', n);
   if (n.n === 'Binh Khí Các') return { t: 'F  Mua kiếm · Binh Khí Các', go: openWepShop };
@@ -2495,7 +2495,7 @@ function hud() {
   { const mm = mpMax(); hero.mp = Math.min(hero.mp ?? mm, mm); $('mpI').style.width = Math.max(0, hero.mp / mm * 100) + '%'; $('mpT').textContent = `${Math.floor(hero.mp)}/${mm}`; }
   $('tvI').style.width = (S.tv / n * 100) + '%'; $('tvT').textContent = S.tv >= n ? (breakTo() ? 'Đầy · bấm B' : 'Đầy') : `${Math.floor(S.tv)}/${n}`;
   { const tg = (S.hes || []).map(e => `<i style="--c:${NH[e][1]}" title="Linh căn">${NH[e][0]} căn</i>`); if (S.sect) tg.push(`<i class="ma">${SECTS[S.sect].n.split(' ')[0]}</i>`); const h = tg.join('') || '<i style="--c:#a89a80">Phàm</i>'; if (tagsEl.innerHTML !== h) tagsEl.innerHTML = h; }
-  { const zn = W.cave ? 'Hang viên châu' : W.name || 'Triệu Quốc', dx = hero.x / W.w - .5, dy = hero.y / W.h - .5, sec = Math.hypot(dx, dy) < .16 ? 'Trung tâm' : (dy < -.16 ? 'Bắc' : dy > .16 ? 'Nam' : '') + (dx < -.16 ? (dy < -.16 || dy > .16 ? ' tây' : 'Tây') : dx > .16 ? (dy < -.16 || dy > .16 ? ' đông' : 'Đông') : '');
+  { const zn = W.cave ? 'Hang bia cổ' : W.name || 'Lương Quốc', dx = hero.x / W.w - .5, dy = hero.y / W.h - .5, sec = Math.hypot(dx, dy) < .16 ? 'Trung tâm' : (dy < -.16 ? 'Bắc' : dy > .16 ? 'Nam' : '') + (dx < -.16 ? (dy < -.16 || dy > .16 ? ' tây' : 'Tây') : dx > .16 ? (dy < -.16 || dy > .16 ? ' đông' : 'Đông') : '');
     $('zoneN').textContent = `${zn} · ${sec}`; $('xyT').textContent = `${Math.round(hero.x)}, ${Math.round(hero.y)}`;
     if (zn !== lastZone) { if (lastZone) { zoneBan.textContent = 'Tiến vào ' + zn; zoneBan.classList.add('on'); clearTimeout(zoneBan.t); zoneBan.t = setTimeout(() => zoneBan.classList.remove('on'), 2800); } lastZone = zn; } }
   { const open = OUTFITS.map((_, i) => i).filter(i => outfitOpen(i, S.r, S.s)), fresh = lastRobes === -1 ? [] : open.filter(i => !lastRobes.includes(i)), neu = fresh.includes(bestRobe(S.r, S.s)) ? bestRobe(S.r, S.s) : fresh[0]; if (typeof neu === 'number') toast(`Mở y phục mới: ${OUTFITS[neu][0]}. Đổi trong Túi đồ (I).`); lastRobes = open; }
@@ -2808,11 +2808,11 @@ const SECT_NPC = [
 window.SECT_KEEP = SECT_NPC.map(n => [n.x, n.y]); // the sect's builder keeps its houses off the people
 for (const n of SECT_NPC) { if (n.who === 'elder') n.who = 'elder_s'; if (n.who === 'tapdich' || n.who === 'tapdich2' || n.who === 'dtvang') n.who += hash(n.x | 0, n.y | 0) > .5 ? '_k' : '_b'; }
 Object.assign(CHAT, {
-  'Hi Chân Nhân': 'Hằng Hà ta từng một tay thống nhất Triệu Quốc. Nay sa sút, nhưng kiếm ý chưa tắt. Tu cho đàng hoàng, đừng làm nhục sơn môn.',
+  'Hi Chân Nhân': 'Hằng Hà ta từng một tay thống nhất Lương Quốc. Nay sa sút, nhưng kiếm ý chưa tắt. Tu cho đàng hoàng, đừng làm nhục sơn môn.',
   'Trung Soái Ca': 'Ngươi cũng muốn nghịch thiên sao? Ha... trời cao lắm, đường xa lắm. Tới ngày ngươi Trúc Cơ, có lẽ ta sẽ tìm ngươi.',
   'Đệ tử tiếp dẫn': 'Bậc đá này ba nghìn bậc. Người không có chí thì đi nửa đường đã quay về.',
   'Chấp sự nhiệm vụ': 'Việc của tông dán trên bảng. Xong việc thì lĩnh bạc.',
-  'Trưởng lão truyền công': 'Hằng Hà từng thống nhất Triệu Quốc. Muốn tông môn hưng lại, đệ tử phải chịu khổ.',
+  'Trưởng lão truyền công': 'Hằng Hà từng thống nhất Lương Quốc. Muốn tông môn hưng lại, đệ tử phải chịu khổ.',
   'Chấp sự cống hiến': 'Bạc đổi được đan dược và Dẫn Lôi Trâm. Bảo vật chống kiếp thì phải tự săn.',
   'Đan sư': 'Năm Linh Chi luyện được một Tụ Khí Đan. Linh Chi mọc ở hậu sơn.',
   'Trưởng lão Tàng Kinh': 'Tử Long Kiếm Quyết cất ở tầng ba. Chưa tới áo đỏ thì chưa đọc được.',
@@ -2951,17 +2951,41 @@ function openSell() {
   m.querySelectorAll('[data-sr]').forEach(b => b.onclick = () => { const k = b.dataset.sr; S.spare[k]--; S.stone += SELL_ROBE[k]; toast(`Đổi ${OUTFITS[ROBE_DROP[k]][0]} lấy ${SELL_ROBE[k]} linh thạch.`); save(); openSell(); });
   m.querySelector('#cuX').onclick = () => m.hidden = true; m.hidden = false; stopMed();
 }
-// the merchant of chapter II: what beasts leave, for bạc or linh thạch as one likes (Ahn's sheet: thương nhân Thành Triệu)
-// the merchant in Thành Triệu also sells the hair dew to anyone (Ahn 1/1/2027: 100 bạc); buying what beasts leave waits for Trúc Cơ
+// the merchant of chapter II buys everything in the bag (Ahn 2/1/2027), for bạc or linh thạch as one likes; the hair dew is sold in Thành Lương (Ahn 1/1/2027: 100 bạc); buying waits for Trúc Cơ
+// prices in linh thạch hạ phẩm, bạc three times that (C2_BAC). Weapons and robes pay what the Sư huynh pays (a tenth of the smith's price), so the two never differ
 const HAIR_COST = 100;
+const SELL_MORE = { tiloi1: 60, tiloi2: 150, tiloi3: 400, huyenvu1: 60, huyenvu2: 150, huyenvu3: 400, hoanphat: HAIR_COST / 10, trucco: 40, hoathan3: 500, tantrang: 150, manhgiap: 20, manhngoc: 20, longchutuoc: 20, manhloi: 20 };
+const SELL_BT = [3, 8, 20, 60, 200, 600], SELL_TP = [20, 80, 250, 800]; // bí tịch by colour; tâm pháp, thân pháp by grade
+const NO_SELL = new Set(['thutv', 'tnso', 'tnbang', 'ankytro', 'ankyhan']); // the story's own keepsakes: sold, the chain they belong to could never end
+function itemPrice(k) {
+  const sh = SHOP.find(r => r[0] === k), tp = PASSIVES.find(r => r[0] === k);
+  return C2_SELL[k] || SELL_MORE[k] || SELL_ROBE[k] || (WSK[k] ? SELL_BT[wskQ(k)] : tp ? SELL_TP[tp[2]] : /^chau_/.test(k) ? 200 : sh ? Math.max(1, Math.round(sh[1] / 10)) : 3);
+}
+const wepPrice = k => sellWepPrice(k) || 120; // a sect weapon won in the arena has no smith's price
+const robePrice = i => { const G = GEAR14.find(G => G.out === i); return G ? sellWepPrice(G.wep) : 50; };
+console.assert(Object.keys(ITEM).every(k => itemPrice(k) >= 1) && itemPrice('yeudan3') === 40 && itemPrice('hoixuan') === 2 && itemPrice('tiloi3') === 400 && robePrice(GEAR14[9].out) === sellWepPrice(GEAR14[9].wep), 'merchant prices');
 function openTrade(n) {
   const m = document.getElementById('cult'), toc = n && n.toc, low = S.r < 2 || (S.r === 2 && S.s < 3), lowTxt = `Đồ của phàm tục ta không thu. ${rname(2, 3)} rồi hẵng tới.`;
   if (low && !toc) return toast(`Thương nhân: "${lowTxt}"`);
-  const L = low ? [] : Object.keys(C2_SELL).filter(k => S.items[k] > 0);
-  m.innerHTML = `<h3>Thương nhân</h3>${toc ? `<ul><li><img src="${icoOf('hoanphat')}" width="28" height="28" alt=""><span style="flex:1">${ITEM.hoanphat[0]}${S.items.hoanphat > 0 ? ' · có ' + S.items.hoanphat : ''}<br><small>${ITEM.hoanphat[2]}</small></span><button id="buyToc" ${(S.bac || 0) < HAIR_COST ? 'disabled' : ''}>${bacHTML(HAIR_COST)}</button></li></ul>` : ''}${low ? `<p style="margin:0;font-size:13px">${lowTxt}</p><ul></ul>` : `<p style="margin:0;font-size:13px">Mỗi món bán được hoặc linh thạch hạ phẩm, hoặc bạc. Yêu đan, Anh Nguyên Quả, hai loại Lệnh còn dùng để đột phá, bán rồi phải săn lại.</p><ul>${L.map(k => `<li><img src="${icoOf(k)}" width="28" height="28" style="image-rendering:pixelated" alt=""><span style="flex:1">${ITEM[k][0]} · có ${S.items[k]}</span><button data-st="${k}">${stoneHTML(C2_SELL[k])}</button><button data-ba="${k}">${bacHTML(C2_SELL[k] * C2_BAC)}</button></li>`).join('') || '<li><span>Túi không có món nào ta cần.</span></li>'}</ul>`}<div class="row2"><button id="cuX">Đóng</button></div>`;
-  const sell = (k, bac) => { if (!(S.items[k] > 0)) return; S.items[k]--; const v = C2_SELL[k]; if (bac) S.bac = (S.bac || 0) + v * C2_BAC; else S.stone += v; toast(`Bán ${ITEM[k][0]} được ${bac ? v * C2_BAC + ' bạc' : v + ' linh thạch hạ phẩm'}.`); qEvent('ban'); renderBag(); save(); openTrade(n); };
+  // one row per thing: [kind, key, name, count, price, picture]
+  const L = low ? [] : [
+    ...Object.keys(S.items).filter(k => S.items[k] > 0 && ITEM[k] && !NO_SELL.has(k)).map(k => ['i', k, ITEM[k][0], S.items[k], itemPrice(k), `<img src="${icoOf(k)}" width="28" height="28" style="image-rendering:pixelated" alt="">`]),
+    ...Object.entries(S.spare || {}).filter(([k, c]) => c > 0 && SELL_ROBE[k]).map(([k, c]) => ['s', k, OUTFITS[ROBE_DROP[k]][0] + ' (dư)', c, SELL_ROBE[k], '']),
+    ...(S.weps || []).filter(k => k !== hero.weapon).map(k => ['w', k, qName(wepQ(k), wepName(k)), 1, wepPrice(k), `<canvas data-w="${k}" width="40" height="40" style="image-rendering:pixelated;width:28px;height:28px"></canvas>`]),
+    ...(S.robes || []).filter(i => i !== S.look.robe && OUTFITS[i]).map(i => ['r', i, qName(ROBE_Q[i] || 0, OUTFITS[i][0]), 1, robePrice(i), ''])];
+  m.innerHTML = `<h3>Thương nhân</h3>${toc ? `<ul><li><img src="${icoOf('hoanphat')}" width="28" height="28" alt=""><span style="flex:1">${ITEM.hoanphat[0]}${S.items.hoanphat > 0 ? ' · có ' + S.items.hoanphat : ''}<br><small>${ITEM.hoanphat[2]}</small></span><button id="buyToc" ${(S.bac || 0) < HAIR_COST ? 'disabled' : ''}>${bacHTML(HAIR_COST)}</button></li></ul>` : ''}${low ? `<p style="margin:0;font-size:13px">${lowTxt}</p><ul></ul>` : `<p style="margin:0;font-size:13px">Ta mua mọi thứ trong túi, trả linh thạch hạ phẩm hoặc bạc. Vũ khí đang cầm và áo đang mặc thì không. Yêu đan, Anh Nguyên Quả, các loại Lệnh còn dùng để đột phá, bán rồi phải săn lại.</p><ul>${L.map(([t, k, name, c, v, pic], j) => `<li>${pic}<span style="flex:1">${name}${c > 1 ? ' · có ' + c : ''}</span><button data-st="${j}">${stoneHTML(v)}</button><button data-ba="${j}">${bacHTML(v * C2_BAC)}</button></li>`).join('') || '<li><span>Túi trống.</span></li>'}</ul>`}<div class="row2"><button id="cuX">Đóng</button></div>`;
+  m.querySelectorAll('canvas[data-w]').forEach(c => putPic(c, weapon(c.dataset.w)));
+  const sell = (j, bac) => {
+    const [t, k, , , v] = L[j];
+    if (t === 'i') { if (!(S.items[k] > 0)) return; S.items[k]--; if (!S.items[k]) S.kiepSet = (S.kiepSet || []).filter(q => q !== k); } // a treasure sold off its slot
+    else if (t === 's') { if (!(S.spare[k] > 0)) return; S.spare[k]--; }
+    else if (t === 'w') { if (k === hero.weapon || !S.weps.includes(k)) return; S.weps = S.weps.filter(x => x !== k); }
+    else { if (k === S.look.robe || !S.robes.includes(k)) return; S.robes = S.robes.filter(x => x !== k); }
+    if (bac) S.bac = (S.bac || 0) + v * C2_BAC; else S.stone += v;
+    toast(`Bán ${L[j][2].replace(/<[^>]+>/g, '')} được ${bac ? v * C2_BAC + ' bạc' : v + ' linh thạch hạ phẩm'}.`); qEvent('ban'); renderBag(); save(); openTrade(n);
+  };
   { const b = m.querySelector('#buyToc'); if (b) b.onclick = () => { if ((S.bac || 0) < HAIR_COST) return; S.bac -= HAIR_COST; gain('hoanphat', 1); toast(`Mua ${ITEM.hoanphat[0]}. Mở túi đồ (I), bấm vào bình để đổi tóc.`); renderBag(); save(); openTrade(n); }; }
-  m.querySelectorAll('[data-st]').forEach(b => b.onclick = () => sell(b.dataset.st)); m.querySelectorAll('[data-ba]').forEach(b => b.onclick = () => sell(b.dataset.ba, 1));
+  m.querySelectorAll('[data-st]').forEach(b => b.onclick = () => sell(+b.dataset.st)); m.querySelectorAll('[data-ba]').forEach(b => b.onclick = () => sell(+b.dataset.ba, 1));
   m.querySelector('#cuX').onclick = () => m.hidden = true; m.hidden = false; stopMed();
 }
 // the hair dew: pick a style and a colour on a preview of yourself, one bottle per change; the sex stays as created
@@ -3006,7 +3030,7 @@ function openMed() {
   m.querySelector('#cuX').onclick = () => m.hidden = true; m.hidden = false; stopMed();
 }
 // teleport talismans: crush one to go home from a beast ground or a cave
-const PHU = [['phu_thon', 15, 'village', 'thôn'], ['phu_thanh', 25, 'thanh', 'Thành Triệu Quốc'], ['phu_phai', 25, null, 'sơn môn']];
+const PHU = [['phu_thon', 15, 'village', 'thôn'], ['phu_thanh', 25, 'thanh', 'Thành Lương Quốc'], ['phu_phai', 25, null, 'sơn môn']];
 function openPhu() {
   const m = document.getElementById('cult'), it = S.items;
   m.innerHTML = `<h3>Phù truyền tống</h3><p style="margin:0;font-size:13px">Bóp nát một lá là về ngay, ở bãi quái hay trong hang đều được. Mua ở Thầy thuốc trong thôn hoặc Dược Đường trong thành.</p><ul>${PHU.map(([k, , , nm], i) => `<li><img src="${icoOf(k)}" width="28" height="28" style="image-rendering:pixelated" alt=""><span style="flex:1">${ITEM[k][0]} · có ${it[k] || 0}<br><small>Về ${i === 2 && S.sect ? SECTS[S.sect].n : nm}</small></span><button data-u="${i}" ${(it[k] || 0) > 0 && (i < 2 || S.sect) ? '' : 'disabled'}>Dùng</button></li>`).join('')}</ul><div class="row2"><button id="cuX">Đóng</button></div>`;
@@ -3078,7 +3102,7 @@ const medMul = () => (W.T.seclude && W.T.seclude.mul && seclusionHere() ? W.T.se
 function teleport(id) {
   Snd.play('dash');
   closeModals(); hero.cast = 1.2; add(X.blinkOut, { x: hero.x, y: hero.y - 10 });
-  setTimeout(() => { tpT = .7; travel(id); sheet('arcane-teleport-in', hero.x, hero.y + 2); add(X.blinkIn, { x: hero.x, y: hero.y - 10 }, .2); add(X.holyPillar, { x: hero.x, y: hero.y + 4 }, .3); setTimeout(() => showBanner(W.name || 'Triệu Quốc'), 500); }, 900);
+  setTimeout(() => { tpT = .7; travel(id); sheet('arcane-teleport-in', hero.x, hero.y + 2); add(X.blinkIn, { x: hero.x, y: hero.y - 10 }, .2); add(X.holyPillar, { x: hero.x, y: hero.y + 4 }, .3); setTimeout(() => showBanner(W.name || 'Lương Quốc'), 500); }, 900);
 }
 const glintsOn = (w, h, wet) => { const out = []; for (let y = 8; y < h - 8; y += 7) for (let x = 6; x < w - 6; x += 9) { const j = ((Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) >>> 0) % 1000 / 1000; if (j > .55 && wet(x, y) && wet(x, y - 6) && wet(x, y + 6)) out.push([x + (j * 7 | 0), y, j * 40]); } return out.length > 300 ? out.filter((_, i) => i % Math.ceil(out.length / 300) === 0) : out; }; // points of light on a map's water, at most 300
 function waveDraw(s, X, Y, seed) { const w = s.width, h = s.height, f = s.from;
@@ -3694,7 +3718,7 @@ Coop.init({ wepName, S: () => S, W: () => W, T: () => T, hero, MON, kill, mobSha
     const tv = Math.round(killTv(S.r, S.s, w.lv) * x * PT_XP[N] * (1 + (robeGift().tv || 0)) / n), bc = last ? Math.round(lvPow(w.lv) * x) : 0; addTv(tv); S.bac = (S.bac || 0) + bc; if (fight) { fight.kills++; fight.tv += tv; }
     if (last) { if (robeGift().kill) hero.hp = Math.min(hpMax(), hero.hp + hpMax() * robeGift().kill); Snd.play('kill'); } floats.push({ x: w.x, y: w.y - 50, s: `+${tv} tu vi` + (n > 1 ? ` (chia ${n})` : '') + (bc ? `  ⬤${bc}` : ''), c: '#9ad0ff', t: 0 }); save(); } });
 document.getElementById('ptB').onclick = () => S && Coop.open(); document.getElementById('tdB').onclick = () => S && Coop.tradeOpen();
-window.dbg = { WFX, sheets: () => SHEETS, castSk: () => castSkill(), mobHit: (w, d) => hurt(w, d / (dmgMul() * heOut(w))), castWep: a => castWep(a), dropGear: i => dropGear(i), enter: id => enterField(id), duel: k => { duelKind = k; }, brew: () => brew(), refine: () => openRefine(), wepName: () => wepName(hero.weapon), walkable: (x, y) => walkable(x, y), qTarget: () => qTarget(), needTv: (r, s) => needTv(r, s), ff: sec => { for (let t = 0; t < sec; t += .05) { T += .05; hero.t += .05; step(.05); } }, cost: (r, s) => cost(r, s), kiep: () => kiep, autoOn: () => autoOn, W_, P_, WV, BLADE: () => BLADE, fid: () => fieldId, pvp: () => pvp, nearAct, near: r => near(r), shots: () => shots.length, atk: () => [hero.atk, hero.cast, hero.pose], rankUp, openShop, duelAsk, fieldW: () => FIELDW, enterField, leaveField, joinSect, openWepShop, openMed, drinkPot, FIELD, asc: () => asc, view: () => [VW, VH], buildLook, teleport, say, goTo, setAuto, auto: () => autoOn, hero, cam, setSeason, W: () => W, FIELDS, interact, prof: () => PROF, travel, openWorld, sectWorld: () => sectWorld(season), today: () => today(), S: () => S, Q: () => Q(), npcAct, kill, openCult, doBreak, startKiep, HERBS, NPC, toggleMed, demoOff: () => { demo = false; hero.tx = hero.path = null; } };
+window.dbg = { WFX, sheets: () => SHEETS, castSk: () => castSkill(), mobHit: (w, d) => hurt(w, d / (dmgMul() * heOut(w))), castWep: a => castWep(a), dropGear: i => dropGear(i), enter: id => enterField(id), duel: k => { duelKind = k; }, brew: () => brew(), refine: () => openRefine(), wepName: () => wepName(hero.weapon), walkable: (x, y) => walkable(x, y), qTarget: () => qTarget(), needTv: (r, s) => needTv(r, s), ff: sec => { for (let t = 0; t < sec; t += .05) { T += .05; hero.t += .05; step(.05); } }, cost: (r, s) => cost(r, s), kiep: () => kiep, autoOn: () => autoOn, W_, P_, WV, BLADE: () => BLADE, fid: () => fieldId, pvp: () => pvp, nearAct, near: r => near(r), shots: () => shots.length, atk: () => [hero.atk, hero.cast, hero.pose], rankUp, openShop, openTrade, duelAsk, fieldW: () => FIELDW, enterField, leaveField, joinSect, openWepShop, openMed, drinkPot, FIELD, asc: () => asc, view: () => [VW, VH], buildLook, teleport, say, goTo, setAuto, auto: () => autoOn, hero, cam, setSeason, W: () => W, FIELDS, interact, prof: () => PROF, travel, openWorld, sectWorld: () => sectWorld(season), today: () => today(), S: () => S, Q: () => Q(), npcAct, kill, openCult, doBreak, startKiep, HERBS, NPC, toggleMed, demoOff: () => { demo = false; hero.tx = hero.path = null; } };
 let PROF = 0;
 let rAcc = 0, slowT = 0, GAP = 0; // GAP: s between frames, which also shows a graphics card that cannot keep up
 // one bad frame is told and passed over: before, any error here ended the loop and the game stood still until F5

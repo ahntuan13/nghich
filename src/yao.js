@@ -110,7 +110,7 @@
     T(2, -108, hit ? .12 : 0, () => { const sk = o.skin || '#d8c0a0'; lump([[-13, -4], [-10, -18], [4, -21], [14, -12], [14, 1], [9, 10], [0, 14], [-9, 8]], sk); for (const y of [-14, -11]) ink([[-6, y], [2, y - 2], [10, y]], 1, sh(sk, -.45), .7); ink([[-6, 2], [-8, 7]], 1.2, sh(sk, -.5)); ink([[12, 2], [13, 6]], 1.2, sh(sk, -.5)); ink([[4, -3], [7, 3], [3, 4]], 1.3, sh(sk, -.6)); eye(-2, -4, 2.3, 0, .2); eye(8.4, -4, 2.2, 0, -.15); for (const q of [-1, 1]) { const x = q > 0 ? 9 : -3; limb([[x - q * 3, -8], [x + q * 6, -11], [x + q * 13, -3], [x + q * 15, 9]], [2.4, 2.8, 1.8, .4], hair, { lw: 1.1 }); } for (const u of [-9, 11, -4, 7, 1]) limb([[3 + u * .8, 6], [3 + u, 22], [3 + u * .7 + wv * .5, 42], [3 + u * .3 + wv, 58 - abs(u)]], [3.4, 4.4, 3.2, .4], hair, { lw: 1.3 });
       if (o.hat === 'hood') lump([[-20, 20], [-20, -8], [-10, -28], [6, -30], [19, -14], [20, 10], [13, 4], [12, -10], [2, -16], [-10, -10], [-11, 12]], sh(c, -.3)); else if (o.hat === 'straw') { lump([[-34, -11], [-14, -22], [2, -36], [18, -22], [38, -11], [16, -9], [0, -12], [-16, -9]], '#c8a862', { fn: () => { for (let i = -4; i < 5; i++) ink([[2, -34], [2 + i * 9, -8]], 1, '#7a5a28', .7); } }); } else { lump([[-15, -4], [-15, -14], [-6, -24], [8, -25], [16, -14], [15, -8], [6, -16], [-7, -13]], hair); lump([[-5, -24], [-7, -33], [2, -39], [10, -33], [8, -24]], hair, { lw: 1.6 }); poly([[-8, -23], [-9, -33], [-3, -29], [1, -38], [6, -29], [12, -33], [10, -23]], t, 1.5); ink([[-15, -28], [18, -31]], 2.4, gold[2]); } if (o.horn) for (const q of [-1, 1]) horn(q * 10 + 2, -18, -1.57 + q * .55, 26, '#4a3038', 4.6, q * -.4); }); for (let i = 0; i < N; i++) gem(i, N, false); });
 
-  // ========== biển: của Loạn Tinh ==========
+  // ========== biển: của Toái Tinh Đảo ==========
   const muc = fam(o => { const c = o.c, l = o.l, d = lunge(), s = sin(ph); const arm = (i, n, far) => { const t = i / (n - 1) * 2 - 1, k = sin(ph + i * 1.3) * 7, lift = i === n - 1 && (wind || hit) ? 40 : 0; limb([[t * 14, -34], [t * 34 + k * .4, -14 - lift * .6], [t * 54 + k, -4 - lift], [t * 66 + k * 1.6 + (lift ? d * 1.5 : 0), -16 - lift + k]], [10, 8, 5.4, .8], far ? sh(c, -.25) : c, { fn: P => { if (!far) for (let j = 3; j < P.length; j += 3) dot(P[j][0] - 1, P[j][1] + 5, 2.3, l, sh(c, -.4)); } }); }; for (let i = 0; i < 5; i++) arm(i, 5, 1); lump([[-30, -46], [-34, -78 + s * 2], [-20, -108], [6, -116 - s * 2], [28, -100], [34, -72], [27, -44], [0, -34]], c, { lw: 2.2, belly: l, fn: () => { for (const [x, y, r] of [[-18, -90, 6], [4, -102, 7], [18, -84, 5], [-22, -68, 4], [-4, -84, 4]]) { dot(x, y, r, sh(c, -.25)); dot(x, y, r * .55, sh(c, .3)); } } }); eye(4, -58, 5, 0, .2); eye(24, -57, 4, 0, -.1); ink([[-6, -66], [8, -68], [14, -61]], 3.4); ink([[20, -65], [30, -66]], 3); for (let i = 0; i < 6; i++) arm(i, 6, 0); });
   // đăng ngư: a lantern in the dark, and teeth behind it
   const dang = fam(o => { const c = o.c, l = o.l, d = lunge(), s = sin(ph) * 3, j = hit ? 15 : wind ? 12 : 6; g.translate(d * .6, -12 + s); blob(0, -44, 54, '#2a5a8a', .25); const fin = (P, k) => { lump(P, sh(c, k), { lw: 1.7 }); }; fin([[-44, -44], [-74, -70 + s * 2], [-66, -44], [-78, -20 - s * 2], [-44, -36]], -.1); for (let i = 0; i < 6; i++) ink([[-46, -42], [-72, -64 + i * 9 + s]], 1.1, sh(c, .4), .7); for (let i = 0; i < 7; i++) horn(-30 + i * 9, -70 - 8 * sin(i / 6 * PI), -1.9 + i * .06, 20, sh(c, .25), 3.4, .1);
@@ -176,7 +176,7 @@
     // lão quái
     lt_t: ['lao', { c: '#2f6a9a', t: '#e0c060', a: '#6ad0ff', w: 'bead', seat: 'lotus', sc: '#8ad0e0' }], hc_t: ['lao', { c: '#8a2418', t: '#ffc24a', a: '#ff7a2a', w: 'dinh', h: '#3a2420', horn: 1, seat: 'cloud', sc: '#e0703a', skin: '#c88a6a' }],
     laohuyet: ['lao', { c: '#7a1620', t: '#1c1a22', a: '#ff3a3a', w: 'flag', seat: 'skull', hat: 'hood', skin: '#c8c0b0' }], laokiem: ['lao', { c: '#e4e2d8', t: '#3a5a8a', a: '#8ad8ff', w: 'sword', n: 7, hat: 'straw' }],
-    // chương III (KE-HOACH-CHUONG-3.md): mã cố định, số liệu ở src/ch3.js. Sở Quốc mây biển và miếu cổ; Tuyết Vực băng; hai phụ bản
+    // chương III (KE-HOACH-CHUONG-3.md): mã cố định, số liệu ở src/ch3.js. Sở Quốc mây biển và miếu cổ; Băng Nguyên băng; hai phụ bản
     sq_giao: ['serpent', { dragon: 1, c: '#5a8ab8', l: '#eef2f4', mane: '#dfe8f0', e: '#ffe040' }, .82], sq_v: ['serpent', { dragon: 1, c: '#2f5a9a', l: '#f4f0dc', mane: '#ffd86a', e: '#ff4a2a' }, .82],
     sq_phong: ['trung', { c: '#c8a02a', n: 12 }], sq_hon: ['oan', { c: '#6a5a7a', a: '#c88aff', skull: 1, chain: 1, t: '#3a2a4a' }],
     sq_t: ['lao', { c: '#3a2a4a', t: '#c8a04a', a: '#c88aff', w: 'flag', seat: 'skull', hat: 'hood', skin: '#b8b0a8' }],
@@ -191,7 +191,7 @@
     hb_lang: ['quad', { h: 'wolf', t: 'bush', c: '#7a9ab8', m: '#4a6a8a', e: '#8af0ff', l: '#e8f4fa', leg: 1.1, hs: 1.1 }],
     hb_khoi: ['golem', { c: '#9ab8cc', glow: '#6ae8ff', core: 1 }],
     hb_boss: ['phuong', { c: '#8ac0e4', b: '#eaf6ff' }],
-    // chương IV (src/ch4.js): Chu Tước và Lôi Tiên Điện
+    // chương IV (src/ch4.js): Xích Tước và Thiên Lôi Điện
     ck_lang: ['quad', { h: 'wolf', t: 'bush', c: '#c8482a', m: '#ffb040', e: '#ffe040', l: '#ffd890', leg: 1.05 }],
     ck_xa: ['serpent', { c: '#b8301c', l: '#ffb060', mane: '#ff8a30', e: '#ffe040' }, .8],
     ck_v: ['quad', { h: 'bear', t: 'bush', c: '#e07820', w: 1.4, hump: 6, th: 1.15, hs: 1.2, l: '#ffe0a0', e: '#ff3a1a', leg: 1 }],

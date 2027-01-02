@@ -23,7 +23,7 @@
     ['Kim Lân Bảo Y', 'g5', [3, 0], 'Bảo y lam thẫm vảy kim lân, dải lụa vàng quấn vai.',
       { robe: R('#141240', '#201e60', '#2e2c82', '#403ea4', '#5856c4'), inner: R('#8a6a18', '#c09a2c', '#f0d060'), trim: R('#4a3408', '#7a5a10', '#b08a1c', '#e8c040'), sash: R('#7a5a10', '#b08a1c', '#e8c040'), lower: R('#0e0c30', '#18164a', '#242264', '#32307e'), collar: '#f0d060', tassel: '#40c080' },
       { plate: ['#5a4008', '#a07810', '#e0b428', '#fff088'], chest: 2, hem: '#e8c040', belt: '#fff088', ribbon: ['#a07810', '#f0c830'], gem: '#40e090' }, [.18, 'kim', .2], { def: .1, mp: .06 }],
-    ['U Minh Quỷ Bào', 'g6', [3, 1], 'Bào đỏ đen của Thi Âm Tông, gai xương trên vai.',
+    ['U Minh Quỷ Bào', 'g6', [3, 1], 'Bào đỏ đen của Âm Phiến Phái, gai xương trên vai.',
       { robe: R('#1c0608', '#330a0e', '#4e1016', '#6e181e', '#92242a'), inner: R('#1a1014', '#2a1a20', '#40262e'), trim: R('#0a0406', '#14080a', '#200c10', '#301218'), sash: R('#14080a', '#2a0c10', '#4a1418'), lower: R('#14060a', '#240a0e', '#360e14', '#4a141a'), collar: '#a8303a', tassel: '#e04a4a' },
       { plate: ['#2a2024', '#5a4a4e', '#8a7a7c', '#d8ccc4'], spikes: 1, cape: ['#0e0608', '#1e0c10', '#6a1018'], hem: '#8a1820', belt: '#c8b8b0', tails: '#6a1018', wisps: '#e0303a' }, [.2], { def: .1, kill: .04, mpr: .2 }],
     ['Thiên Cương Chiến Giáp', 'g7', [3, 3], 'Chiến giáp đồng nâu cổ lông thú, ngọc lục trước ngực.',
@@ -74,10 +74,10 @@
     { plate: ['#1a3a5a', '#4a7ca8', '#9cc8e8', '#f0fcff'], spikes: 1, cape: ['#0e2440', '#1c3c60', '#a0e0ff'], frost: '#ffffff', hem: '#a0e0ff', belt: '#f0fcff', gem: '#60d0ff' }, [.36, 'thuy', .3, { def: .18, dodge: .12, mpr: .25, run: .15 }]],
   ].forEach(([n, key, line, look, mark, st], i) => { LOOK[key] = { ...look, cut: '', gear: mark }; OUTFITS[29 + i] = [n, key, 'drop', line]; OUT_ST[29 + i] = st; DROP_NEED[29 + i] = [5, 0]; });
   // chapter IV's two new robes (ch4.js gives them): places 31 and 32
-  [['Niết Bàn Hỏa Y', 'g18', 'Áo đỏ thêu phượng, tàn lửa bay quanh thân, ghép từ lông Chu Tước.',
+  [['Niết Bàn Hỏa Y', 'g18', 'Áo đỏ thêu phượng, tàn lửa bay quanh thân, ghép từ lông Xích Tước.',
     { robe: R('#3a0604', '#6a100a', '#a82010', '#e04418', '#ff8a30'), inner: R('#5a2a08', '#8a4a10', '#c07820'), trim: R('#4a2a04', '#8a5808', '#d09a20', '#ffe070'), sash: R('#2a0404', '#540a08', '#8a1810'), lower: R('#2a0604', '#480c08', '#6a160e', '#902818'), collar: '#ffd860', tassel: '#ff7a20' },
     { plate: ['#3a1004', '#8a3008', '#d06818', '#ffc050'], big: 1, cape: ['#4a0804', '#8a1808', '#ff8a20'], frost: '#ffb040', hem: '#ffd060', belt: '#ffe080', gem: '#ff5020' }, [.38, 'hoa', .3, { def: .2, mpr: .25, reflect: .14, kill: .04 }]],
-  ['Lôi Tiên Chiến Giáp', 'g19', 'Chiến giáp của Lôi Tiên Điện Chủ, sấm chạy dọc từng phiến.',
+  ['Thiên Lôi Chiến Giáp', 'g19', 'Chiến giáp của Thiên Lôi Điện Chủ, sấm chạy dọc từng phiến.',
     { robe: R('#140c2c', '#221650', '#382478', '#5438a8', '#7a58d8'), inner: R('#0c0818', '#181030', '#281c4c'), trim: R('#2a2048', '#4a3a80', '#8a78c8', '#d8ccff'), sash: R('#3a2a6a', '#5a44a0', '#8a70d8'), lower: R('#0c0820', '#181038', '#281a54', '#3a2874'), collar: '#d8ccff', tassel: '#a080ff' },
     { plate: ['#241850', '#4a34a0', '#8a6ae0', '#e4d8ff'], spikes: 1, big: 1, chest: 2, cape: ['#0c0820', '#201448', '#a080ff'], frost: '#c8b0ff', hem: '#b49aff', belt: '#f0e8ff', gem: '#ffffff' }, [.42, 'kim', .3, { def: .22, dodge: .14, reflect: .15, mpr: .3, run: .18 }]],
   ].forEach(([n, key, line, look, mark, st], i) => { LOOK[key] = { ...look, cut: '', gear: mark }; OUTFITS[31 + i] = [n, key, 'drop', line]; OUT_ST[31 + i] = st; DROP_NEED[31 + i] = [6, i]; });
@@ -111,8 +111,8 @@
   const ONLY3 = [
     ['g_sovuong', 'Sở Vương Cổ Kiếm', 'Tiên phẩm', 'Kiếm', 'Cổ kiếm của Sở Vương, chấp niệm còn rung trong lưỡi.', [5, 1], 60000, 'kiem', 12, 82, { mul: 5.6, pen: .15, leech: .006, boss: .2, el: ['kim', .12], slow: 1.2 }, '#ffd060', 'Sở Vương Chấp Niệm trong U Minh Sở Miếu (12%).'],
     ['g_bangphach', 'Băng Phách Hàn Thương', 'Địa phẩm', 'Trường thương', 'Thương băng ghép từ mười mảnh ngọc tuyết.', [5, 0], 42000, 'thuong', 34, 92, { mul: 5.2, pen: .1, slow: 2, el: ['thuy', .14], stun: .4 }, '#a0e8ff', 'Ghép 10 Mảnh Ngọc Tuyết ở Thợ rèn Sở Cổ.'],
-    ['g_chutuoc', 'Chu Tước Vũ Phiến', 'Tiên phẩm', 'Quạt', 'Quạt kết bằng lông đuôi Chu Tước, quạt một cái lửa lan.', [6, 0], 70000, 'quat', 7, 40, { mul: 6, spd: 1.15, el: ['hoa', .18], pen: .18, slow: 1.5, boss: .25, mp: .003 }, '#ffa040', 'Chu Tước Mộ Chủ trong Chu Tước Mộ (12%).'],
-    ['g_loithuong', 'Lôi Tiên Trượng', 'Tiên phẩm', 'Trường trượng', 'Trượng ghép từ mười mảnh tinh thạch sấm.', [6, 0], 60000, 'thuong', 34, 92, { mul: 6.2, el: ['kim', .16], pen: .12, stun: .5, boss: .2, beast: .15 }, '#c8a0ff', 'Ghép 10 Mảnh Lôi Tinh ở Thợ rèn Chu Tước.'],
+    ['g_chutuoc', 'Xích Tước Vũ Phiến', 'Tiên phẩm', 'Quạt', 'Quạt kết bằng lông đuôi Xích Tước, quạt một cái lửa lan.', [6, 0], 70000, 'quat', 7, 40, { mul: 6, spd: 1.15, el: ['hoa', .18], pen: .18, slow: 1.5, boss: .25, mp: .003 }, '#ffa040', 'Xích Tước Mộ Chủ trong Xích Tước Mộ (12%).'],
+    ['g_loithuong', 'Thiên Lôi Trượng', 'Tiên phẩm', 'Trường trượng', 'Trượng ghép từ mười mảnh tinh thạch sấm.', [6, 0], 60000, 'thuong', 34, 92, { mul: 6.2, el: ['kim', .16], pen: .12, stun: .5, boss: .2, beast: .15 }, '#c8a0ff', 'Ghép 10 Mảnh Lôi Tinh ở Thợ rèn Xích Tước.'],
   ];
   ONLY3.forEach(([k, , , , , at, price, kind, grip, h, g, col], j) => { W[k] = { i: 15 + j, at, price, kind, grip, h, g, col, only: 1 }; });
   window.GEAR_OPEN = 6; // the last realm whose gear is in the game; the rest waits, ready, for its chapter: raise this when chapter V opens (Ahn 31/12)

@@ -111,7 +111,7 @@ Bạn của Ahn báo: cầm trượng mà trên nhân vật không thấy, quái
 - Đã thử trên máy bằng script: bảy loại việc, tổng thưởng cả ngày và cả tuần, đổi việc, chuỗi ngày, dẫn đường từ thôn ra bãi và về thành, đặt vật trên 13 bãi (đứng được, đi tới được). Chưa thử: chơi tay cảm giác dài ngắn, điện thoại, qua ngày thật lúc 0 giờ, tổ đội.
 - Chưa làm: quầy đổi bằng bạc, đợt 2 tới 5.
 
-## Chương IV: Chu Tước, 2/1/2027 (đã lên main)
+## Chương IV: Xích Tước, 2/1/2027 (đã lên main)
 - Vấn Đỉnh khóa tới chương V: `breakTo()` trong `index.html` không cho đột phá qua cảnh giới `GEAR_OPEN` (nâng số đó là mở). Trước khi khóa, gom Vật phẩm tiên môn từ việc đấu lại tông là lên được Vấn Đỉnh dù chưa có nội dung.
 - File mới: `src/ch4.js`, nạp ngay sau `ch3night.js`. Bốn map (`chutuocquoc`, `chutuocson`, `chutuocmo`, `loidien`), ba võ đài tông (`vd_c4_*`), hai phụ bản, thợ rèn ghép mảnh, tám nhiệm vụ nối cuối `QUESTS` (`c4_ct` tới `c4_vm`).
 - `GEAR_OPEN = 6`: mở đồ Anh Biến. Đồ mới: áo `OUTFITS[31]`, `[32]`; vũ khí `g_chutuoc`, `g_loithuong`.
@@ -121,11 +121,11 @@ Bạn của Ahn báo: cầm trượng mà trên nhân vật không thấy, quái
 
 **Chưa có kịch bản chương IV. Mọi tên và số dưới đây Claude tự chọn, Ahn chưa xác nhận:**
 - Ba tông: Xích Diễm Tông (hệ hỏa), Thiên Kiếm Tông (kim), Bách Linh Cốc (mộc). Dùng lại ba võ đài cũ, nhuộm màu người. Phó cấp 26, Tông chủ cấp 28. Thắng lần đầu mỗi người được 2 Vật phẩm tiên môn; đấu lại được 1, mỗi ngày chỉ một lần tính chung cả ba tông.
-- Chu Tước Quốc cấp 27, 28 (từ Hóa Thần Viên Mãn), Núi Chu Tước cấp 29, 30 (từ Anh Biến Trung Kỳ). Hệ số linh thạch trung phẩm 10 và 12: săn đầy tu vi được khoảng 40% số cần, cộng thưởng nhiệm vụ gần một nửa. Giá đột phá giữ nguyên.
-- Chu Tước Mộ (cấp 28, Anh Biến Sơ Kỳ): lửa phun ở hành lang; thanh Hỏa Độc, đứng ở Tịnh Thủy Đàn để giải; cửa thứ hai mở khi ba đèn sáng cùng lúc; Mộ Chủ 2,8 triệu máu, gọi dơi ở 55%, Niết Bàn ở 20% (dập hai ngọn lửa trong 18 giây, không thì hồi lên 55%).
-- Lôi Tiên Điện (cấp 30, Anh Biến Hậu Kỳ): thanh Lôi Tích, đứng cạnh Trụ tiếp địa để xả; Điện Chủ 4,5 triệu máu, dựng Lôi thuẫn ở 66% và 33%, phá bằng cách dụ sét của hắn đánh trúng chính hắn. Lần nào hạ cũng được Lôi Tiên Ấn nếu chưa có.
+- Xích Tước Quốc cấp 27, 28 (từ Hóa Thần Viên Mãn), Núi Xích Tước cấp 29, 30 (từ Anh Biến Trung Kỳ). Hệ số linh thạch trung phẩm 10 và 12: săn đầy tu vi được khoảng 40% số cần, cộng thưởng nhiệm vụ gần một nửa. Giá đột phá giữ nguyên.
+- Xích Tước Mộ (cấp 28, Anh Biến Sơ Kỳ): lửa phun ở hành lang; thanh Hỏa Độc, đứng ở Tịnh Thủy Đàn để giải; cửa thứ hai mở khi ba đèn sáng cùng lúc; Mộ Chủ 2,8 triệu máu, gọi dơi ở 55%, Niết Bàn ở 20% (dập hai ngọn lửa trong 18 giây, không thì hồi lên 55%).
+- Thiên Lôi Điện (cấp 30, Anh Biến Hậu Kỳ): thanh Lôi Tích, đứng cạnh Trụ tiếp địa để xả; Điện Chủ 4,5 triệu máu, dựng Lôi thuẫn ở 66% và 33%, phá bằng cách dụ sét của hắn đánh trúng chính hắn. Lần nào hạ cũng được Thiên Lôi Ấn nếu chưa có.
 - Mỗi phụ bản mỗi ngày hạ trùm một lần, quá 30 phút bị đẩy ra. Chưa có tổ đội, chưa có nhạc riêng.
-- Đồ: Niết Bàn Hỏa Y (10 Lông Chu Tước), Lôi Tiên Chiến Giáp (Điện Chủ, 12%, đỏ), Chu Tước Vũ Phiến (Mộ Chủ, 12%), Lôi Tiên Trượng (10 Mảnh Lôi Tinh).
+- Đồ: Niết Bàn Hỏa Y (10 Lông Xích Tước), Thiên Lôi Chiến Giáp (Điện Chủ, 12%, đỏ), Xích Tước Vũ Phiến (Mộ Chủ, 12%), Thiên Lôi Trượng (10 Mảnh Lôi Tinh).
 - Ba món đang ẩn nay mở: Hư Không Phá Giới Đao và Hư Không Đạo Bào rơi từ boss ngoài bãi (đao còn bán ở Binh Khí Các như vũ khí theo bậc khác); Kim Bạch Chiến Bào tự mở khi lên Anh Biến và đã vào phái.
 
 ## Chương III phần cuối, 1/1/2027
@@ -139,7 +139,7 @@ Bạn của Ahn báo: cầm trượng mà trên nhân vật không thấy, quái
 
 **Claude tự chọn, Ahn chưa xác nhận:**
 - Chuỗi đêm: chỗ đặt năm gò đất và năm trụ; Đầu Lĩnh máu 12 lần quái thường (13,8 khi quá giờ), khiên ở 66% và 33%; mỗi bước thưởng 100 trung phẩm; xong bước 4 được 3 mảnh và 1 Bùa Kháng Tâm Ma (cao điểm 22:00–01:00: 60% được thêm 1 mảnh, bước 5 đồ hiếm rơi nhiều hơn 20%).
-- Việc ngày: nộp 6 nguyên liệu, được 1 Dấu Đêm, 1 Tàn phiến, 150 trung phẩm. Việc tuần Sở Quốc: hạ 2 Tinh Anh; Tuyết Vực: phá 3 ổ. Người giao: Đệ tử Vân Thiên Tông, Vệ binh Hàn Môn.
+- Việc ngày: nộp 6 nguyên liệu, được 1 Dấu Đêm, 1 Tàn phiến, 150 trung phẩm. Việc tuần Sở Quốc: hạ 2 Tinh Anh; Băng Nguyên: phá 3 ổ. Người giao: Đệ tử Vân Đan Tông, Vệ binh Hàn Môn.
 - Tâm ma: máu bằng boss hạng trung; chém 7% khí huyết mỗi 1,2 giây, ba vòng kiếm 22% (né được) mỗi 3,3 giây, lao tới 14% mỗi 5,5 giây. Ấn Ký Hàn Uyên giảm 25%, Bùa 25%, Đan Tĩnh Tâm 20% (nhân với nhau; bùa và đan mất khi tâm ma hiện, kể cả thua).
 - Ba việc ẩn: gom hai Tàn Niệm của hai Tinh Anh (đang làm thì săn 25 quái thường là chắc gọi ra), trấn ba bia, đánh bại bản ngã.
 - Thợ rèn Sở Cổ (đứng ở cả hai vùng): Bùa Kháng Tâm Ma = 6 Mảnh Lệnh Bài Tàn + 6 Tinh Thể Hàn Sương; Đan Tĩnh Tâm = 10 Bột Tro Linh.
@@ -223,12 +223,12 @@ Bạn của Ahn báo: cầm trượng mà trên nhân vật không thấy, quái
 - Sửa lỗi cũ: áo môn phái và áo boss rơi bị mất sau khi tải lại trang, do `outfits.js` không thấy bản lưu `S`.
 
 ## Chương II: Đại Chiến Nhị Phái, 31/12 (`src/ch2.js`, `tools/ch2/`)
-- Năm map: Động Hỏa Thú tầng 2 (cấp 15), Hỏa Quốc, Loạn Tinh (18), Cổ Thần Chi Địa (20), Đấu Tà phái. Hình dạng map ở `C2_MAPS`, 15 quái ở `C2_BEASTS`, linh thạch và yêu đan ở `C2_PAY`. Hình tự vẽ bằng `tools/ch2/beasts.py`, `marks.py`; không dùng ảnh trong file RAR.
+- Năm map: Động Hỏa Thú tầng 2 (cấp 15), Hỏa Quốc, Toái Tinh Đảo (18), Vẫn Thần Cốc (20), Cuồng Tà Môn. Hình dạng map ở `C2_MAPS`, 15 quái ở `C2_BEASTS`, linh thạch và yêu đan ở `C2_PAY`. Hình tự vẽ bằng `tools/ch2/beasts.py`, `marks.py`; không dùng ảnh trong file RAR.
 - Mỗi bãi có Quái Vương (3 phút hiện lại) và Tinh Anh: 0,6% mỗi lần hạ quái thường, ở lại 5 phút (`C2_ELITE`). Hai Chưởng môn 15 phút hiện lại, chắc chắn rơi Anh Nguyên Quả, Hóa Thần Lệnh (`C2_CHIEF`).
 - Giá đột phá từ Trúc Cơ Viên Mãn tính theo bậc sắp lên, đúng bảng GDD (`cost` trong `src/rules.js`). Kết Kim Thảo đã bỏ khỏi game.
 - Vũ khí và y phục chia theo chương: chương I 5 cặp (thêm Trấn Nhạc Đồng Chùy, Trấn Nhạc Thổ Linh Bào), chương II 6 cặp. Tỉ lệ rơi: xem mục Phẩm chất và tỉ lệ rơi. Đồ từ bậc Hóa Thần vẫn mua ở tiệm vì chưa có map chương III.
 - Bãi săn chung giữ nguyên bảng rơi và luật Firebase; Tinh phẩm, Vương phẩm và đồ giao dịch được chỉ có ở đó.
-- Thương nhân ở Thành Triệu Quốc và Hỏa Quốc thu đồ săn, giá ở `C2_SELL`.
+- Thương nhân ở Thành Lương Quốc và Hỏa Quốc thu đồ săn, giá ở `C2_SELL`.
 - Nhiệm vụ chương II nằm cuối `QUESTS`; bản lưu nhớ vị trí theo số thứ tự nên không chèn giữa.
 
 ## Bí tịch, dọn vật phẩm, sửa lag, 31/12 (`src/wskill.js`)
@@ -306,7 +306,7 @@ File thiếu hình Huyết Kích, Linh Tiên, Phá Giới Đao (đang vẽ tạm
 - `src/yao.js`: 13 họ quái mới (rết, rùa Huyền Vũ, nhện, bọ cạp, trùng bầy, cự ngạc, dị điểu, ma vật, oán linh, giáp linh, khôi lỗi, lão quái, hải quái). Nạp sau `brute.js`, gọi `BRUTE.add(họ, loài, cao, khung)`. Thêm một con: thêm một dòng vào bảng `K`.
 - `YAO_GROUPS` / `yaoGroup(k)`: nhóm của từng con (Yêu thú, Hung thú viễn cổ, Ma vật, Khôi lỗi, Oán linh, Lão quái). Nhãn trên đầu quái và bách khoa đọc từ đây.
 - Mã quái (`nh_*`, `vm_*`, `lt_*`...) giữ nguyên, chỉ đổi tên hiện ra và cỡ khung ở `nguhanh.js`, `ch2.js`.
-- Boss mới: `b_laohuyet` (Mộ Địa Âm Phiến, cấp 17), `b_laokiem` (Cổ Thần Chi Địa, cấp 23). Tinh Anh Loạn Tinh và Động Hỏa Thú tầng 2 là lão quái.
+- Boss mới: `b_laohuyet` (Mộ Địa Âm Phiến, cấp 17), `b_laokiem` (Vẫn Thần Cốc, cấp 23). Tinh Anh Toái Tinh Đảo và Động Hỏa Thú tầng 2 là lão quái.
 - Nam nữ: `face.js` (`hero*`, `heroine*`) và `figure.js`. `FACE.round` là avatar tròn.
 - `miniPaint`: bản đồ nhỏ vẽ từ hình mới, mỗi lượt tối đa vài ms. Bách khoa dùng `gearRobeIcon` cho áo.
 - Ảnh avatar và ArtStation Ahn gửi có bản quyền: chỉ học kiểu, không có file nào trong repo.
@@ -393,7 +393,7 @@ Theo 7 ảnh mẫu và các gói itch.io Ahn gửi. Chỉ học nét: các gói 
 - Bản lưu chỉ nhớ thôn hay Hằng Hà Phái, không nhớ bãi quái, nên không cần chuyển bản lưu.
 
 ## Hoán Phát Lộ (đổi tóc), 1/1/2027
-- Ahn muốn vật phẩm đổi kiểu tóc, màu tóc, bán ở Thương nhân Thành Triệu Quốc, 100 bạc. Mã `hoanphat` (`src/rules.js`), bán trong `openTrade` khi NPC có `toc: 1` (chỉ Thương nhân Thành Triệu, `src/city2.js`). Ai cũng mua được, kể cả Phàm Nhân; bán đồ săn vẫn cần Trúc Cơ Viên Mãn.
+- Ahn muốn vật phẩm đổi kiểu tóc, màu tóc, bán ở Thương nhân Thành Lương Quốc, 100 bạc. Mã `hoanphat` (`src/rules.js`), bán trong `openTrade` khi NPC có `toc: 1` (chỉ Thương nhân Thành Lương, `src/city2.js`). Ai cũng mua được, kể cả Phàm Nhân; bán đồ săn vẫn cần Trúc Cơ Viên Mãn.
 - Bấm bình trong túi mở `openHair`: chọn kiểu tóc và màu có sẵn lúc tạo nhân vật (`HSTY`, `HCOL`), xem trước, bấm "Đổi tóc" mới mất 1 bình. Giới tính giữ nguyên. Người khác thấy tóc mới qua `S.look` như cũ.
 
 ### Tường thành đứng lên trong góc chéo (1/1/2027)
@@ -456,3 +456,8 @@ Theo 7 ảnh mẫu và các gói itch.io Ahn gửi. Chỉ học nét: các gói 
 - Mảnh cắt giữ thêm canvas: đủ 64 con khoảng 26 MB, một map 1 đến 3 MB. Lần đầu vẽ mỗi loại mất 12 đến 33 ms (máy thử); bản đổi màu (trúng đòn, đóng băng) đổ màu vào mảnh đã cắt.
 - Chưa thử điện thoại. Mép cắt làm mềm bằng `ctx.filter`; trình duyệt không có thì mép sắc hơn, không lỗi.
 - Số đo bộ nhớ theo lộ trình dao động mạnh vì chờ dọn rác: cao nhất 210 MB có khớp, 254 MB tắt khớp.
+
+## Hạ rơi đồ tím, thương nhân mua mọi thứ, 2/1/2027
+- Tỉ lệ ở `src/loot.js` (`KING_CH`, `KING_GOLD`, `ELITE_Q`, `GOLD_SURE` 15 thành 25) và `src/wskill.js` (`BT_KING`, `BT_KING_GOLD`, `BT_ELITE`). Bãi săn chung dùng chung các số này; assert `shared odds` trong `src/coop.js` đã sửa khoảng cho khớp.
+- Thương nhân (`openTrade` trong `src/index.html`): giá vật phẩm ở `itemPrice` (`C2_SELL` cũ, rồi `SELL_MORE`, `SELL_ROBE`, bí tịch theo màu `SELL_BT`, tâm pháp theo phẩm `SELL_TP`, đồ tiệm một phần mười giá mua, còn lại 3). Vũ khí `wepPrice`, y phục `robePrice` theo giá vũ khí cùng món. `NO_SELL` giữ vật của cốt truyện.
+- Đã thử: Playwright `?acct=test`, tạo nhân vật, nhét đồ vào túi, `dbg.openTrade`, bán bằng linh thạch và bạc, vũ khí mất khỏi túi đúng. Console chỉ còn 3 lỗi có từ trước.

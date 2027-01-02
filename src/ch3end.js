@@ -5,15 +5,15 @@
 
 // ---------- things ----------
 Object.assign(ITEM, {
-  manhgiap: ['Mảnh Giáp Sở Cổ', 'crystal', '10 mảnh ghép thành Sở Cổ Chiến Giáp ở Thợ rèn Sở Cổ (Sở Quốc, Tuyết Vực). Rơi từ Tinh Anh Sở Quốc và U Minh Sở Miếu (25%).'],
-  manhngoc: ['Mảnh Ngọc Tuyết', 'crystal', '10 mảnh ghép thành Băng Phách Hàn Thương ở Thợ rèn Sở Cổ. Rơi từ Tinh Anh Tuyết Vực và Hàn Uyên Băng Cốc (25%).'],
+  manhgiap: ['Mảnh Giáp Sở Cổ', 'crystal', '10 mảnh ghép thành Sở Cổ Chiến Giáp ở Thợ rèn Sở Cổ (Sở Quốc, Băng Nguyên). Rơi từ Tinh Anh Sở Quốc và U Minh Sở Miếu (25%).'],
+  manhngoc: ['Mảnh Ngọc Tuyết', 'crystal', '10 mảnh ghép thành Băng Phách Hàn Thương ở Thợ rèn Sở Cổ. Rơi từ Tinh Anh Băng Nguyên và Hàn Uyên Băng Cốc (25%).'],
   tantrang: ['Tàn Trang Hóa Thần Quyết', 'scroll', '3 trang ghép thành bí tịch Hóa Thần Quyết (đỏ). Rơi từ Hàn Uyên Băng Hoàng (3%; 30 lần liền không ra thì chắc ra).'],
   ankytro: ['Ấn Ký Tro Tàn', 'talisman', 'Có được khi hạ Sở Vương lần đầu. Mang theo thì Hàn Ý trong Băng Cốc tăng chậm đi một phần ba.'],
   ankyhan: ['Ấn Ký Hàn Uyên', 'talisman', 'Có được khi hạ Băng Hoàng lần đầu. Mang theo thì đòn của tâm ma yếu đi một phần tư.'],
   tnso: ['Tàn Niệm Sở Cung', 'core', 'Chấp niệm còn sót lại của Sở Cung Lão Quỷ. Mang cho Người Bí Ẩn.'],
   tnbang: ['Tàn Niệm Băng Phách', 'core', 'Chấp niệm còn sót lại của Băng Phách Lão Tổ. Mang cho Người Bí Ẩn.'],
   manhlenh: ['Mảnh Lệnh Bài Tàn', 'jade', 'Quái Sở Quốc rơi (45%). Nộp cho nhiệm vụ ngày, hoặc 6 mảnh cùng 6 Tinh Thể Hàn Sương ghép Bùa Kháng Tâm Ma.'],
-  tinhthe: ['Tinh Thể Hàn Sương', 'crystal', 'Quái Tuyết Vực rơi (50%). Nộp cho nhiệm vụ ngày, hoặc ghép Bùa Kháng Tâm Ma.'],
+  tinhthe: ['Tinh Thể Hàn Sương', 'crystal', 'Quái Băng Nguyên rơi (50%). Nộp cho nhiệm vụ ngày, hoặc ghép Bùa Kháng Tâm Ma.'],
   botro: ['Bột Tro Linh', 'herb', 'Quái Sở Quốc rơi (30%). 10 phần luyện một Đan Tĩnh Tâm.'],
   buakhang: ['Bùa Kháng Tâm Ma', 'talisman', 'Tự dùng khi tâm ma hiện: đòn của nó yếu đi một phần tư.'],
   dantinh: ['Đan Tĩnh Tâm', 'pill_b', 'Tự uống khi tâm ma hiện: đòn của nó yếu đi một phần năm.'],
@@ -150,11 +150,11 @@ C3.ghostDown = w => { if (C3.self && C3.self.mon === w) { const A = C3.api, q = 
 // ---------- the three hidden tasks (after Hóa Thần Hậu Kỳ, so always at the end of QUESTS: a save holds its place in this list by number) ----------
 const C3_AN = (id, title, text, goal, more) => ({ id: 'c3_' + id, from: 'Người Bí Ẩn', to: 'Người Bí Ẩn', title, text, goal, pay: { stone2: 300 }, ...more });
 QUESTS.push(
-  C3_AN('an1', 'Người đội nón đen', 'Người Bí Ẩn (Sở Quốc hoặc Tuyết Vực) có việc nhờ. Hạ Sở Cung Lão Quỷ và Băng Phách Lão Tổ, mỗi con giữ một Tàn Niệm.', { collect: { tnso: 1, tnbang: 1 } },
+  C3_AN('an1', 'Người đội nón đen', 'Người Bí Ẩn (Sở Quốc hoặc Băng Nguyên) có việc nhờ. Hạ Sở Cung Lão Quỷ và Băng Phách Lão Tổ, mỗi con giữ một Tàn Niệm.', { collect: { tnso: 1, tnbang: 1 } },
     { take: true, end: 'Người Bí Ẩn: "Chấp niệm của người khác thì ngươi đã gom được. Còn ba tấm bia."' }),
   C3_AN('an2', 'Trấn ba bia', 'Ở Sở Quốc, đứng cạnh từng bia cổ bấm F: oán linh trong bia ra, hạ hết thì bia yên. Trấn đủ ba bia.', { ev: 'tran', n: 3 },
     { end: 'Người Bí Ẩn: "Bia đã yên. Việc cuối cùng không ai làm thay ngươi được."' }),
-  C3_AN('an3', 'Đối diện bản ngã', 'Gặp Người Bí Ẩn ở Tuyết Vực, bấm F, đánh bại chính mình.', { ev: 'banga', n: 1 },
+  C3_AN('an3', 'Đối diện bản ngã', 'Gặp Người Bí Ẩn ở Băng Nguyên, bấm F, đánh bại chính mình.', { ev: 'banga', n: 1 },
     { pay: { items: { anhbienngoc: 1 } }, end: 'Người Bí Ẩn tháo nón: "Năm xưa ta không thắng nổi trận này. Ngọc này là của ngươi."' }),
   C3_Q('vm', 'Hóa Thần Viên Mãn', 'Đầy tu vi Hóa Thần Hậu Kỳ, đủ 3 Tàn phiến, linh thạch trung phẩm và Anh Biến Ngọc thì bấm B đột phá.', { realm: [5, 3] }));
 console.assert(QUESTS.findIndex(q => q.id === 'c3_an1') === QUESTS.findIndex(q => q.id === 'c3_hk') + 1, 'chapter III tasks come after its last');

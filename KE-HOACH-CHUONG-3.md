@@ -1,4 +1,4 @@
-# Kế hoạch Chương III: Sở Quốc và Tuyết Vực
+# Kế hoạch Chương III: Sở Quốc và Băng Nguyên
 
 Cập nhật 1/1/2027. Bản gốc Claude soạn, Ahn đã chốt 10 câu hỏi (mục cuối).
 
@@ -10,8 +10,8 @@ Kịch bản viết theo kiểu game online lớn (cấp 80, phụ kiện, cư�
 
 | Điểm | Kịch bản v2 | Game hiện tại | Đề xuất |
 | --- | --- | --- | --- |
-| Hóa Thần Lệnh | Phần thưởng cuối chương III, mở đột phá Nguyên Anh lên Hóa Thần | Hạ Chưởng môn Đấu Tà (cuối chương II) là có; cần để lên Nguyên Anh Viên Mãn | Vật của chương II đổi tên thành Đấu Tà Lệnh, giữ nguyên công dụng (ai đang giữ không mất gì). Hóa Thần Lệnh thành vật mới của chương III, cần cho bước Nguyên Anh Viên Mãn lên Hóa Thần Sơ Kỳ |
-| Cấp | Nguyên Anh Viên Mãn = lv.80+ | Nguyên Anh Viên Mãn = cấp 22, Hóa Thần = cấp 23 tới 26 | Dùng cấp của game: Sở Quốc cấp 22 tới 24, Tuyết Vực cấp 24 tới 26 |
+| Hóa Thần Lệnh | Phần thưởng cuối chương III, mở đột phá Nguyên Anh lên Hóa Thần | Hạ Chưởng môn Cuồng Tà (cuối chương II) là có; cần để lên Nguyên Anh Viên Mãn | Vật của chương II đổi tên thành Cuồng Tà Lệnh, giữ nguyên công dụng (ai đang giữ không mất gì). Hóa Thần Lệnh thành vật mới của chương III, cần cho bước Nguyên Anh Viên Mãn lên Hóa Thần Sơ Kỳ |
+| Cấp | Nguyên Anh Viên Mãn = lv.80+ | Nguyên Anh Viên Mãn = cấp 22, Hóa Thần = cấp 23 tới 26 | Dùng cấp của game: Sở Quốc cấp 22 tới 24, Băng Nguyên cấp 24 tới 26 |
 | Chương III dài tới đâu | Kết thúc khi có Hóa Thần Lệnh; Thiên Kiếp để chương IV | Chương III = cả cảnh giới Hóa Thần; 3 vũ khí, 3 áo, 4 bí tịch Hóa Thần đã làm sẵn và đang ẩn | Chuỗi đêm là nửa đầu (ở Nguyên Anh Viên Mãn). Nửa sau là 4 bước Hóa Thần, săn ở hai vùng và phụ bản. Chuỗi ẩn Người Bí Ẩn cho Anh Biến Ngọc (vật cần cho bước cuối Hóa Thần) |
 | Tên bậc quái | Tinh Anh yếu hơn Boss Vương | Ngược lại: Tinh Anh mạnh và hiếm hơn Quái Vương | Giữ tên Tinh Anh; trùm cuối hai phụ bản gọi là Boss phụ bản, khỏi lẫn với Quái Vương ngoài bãi |
 | Màu đồ | Lam, Tím (Sử Thi), Cam (Truyền Thuyết), Đỏ (Cực Phẩm) | 5 màu theo số tính năng; từ Nguyên Anh trở lên chỉ có tím và vàng | Cam thành vàng, Lam bỏ (vật phẩm nhiệm vụ không có màu). Đỏ Cực Phẩm: thêm màu thứ sáu, đỏ cho món từ 6 tính năng (Ahn chốt) |
@@ -21,10 +21,10 @@ Kịch bản viết theo kiểu game online lớn (cấp 80, phụ kiện, cư�
 
 Người chơi vào chương III ngay sau nhiệm vụ cuối chương II (Nguyên Anh Viên Mãn) và ra khỏi nó ở Hóa Thần Viên Mãn. Các nhiệm vụ mới nối vào cuối danh sách nhiệm vụ, sau nhiệm vụ Nguyên Anh Viên Mãn, để bản lưu cũ không hỏng.
 
-1. **Mở đường** (Nguyên Anh Sơ Kỳ trở lên): Sở Quốc và Tuyết Vực trên bản đồ thế giới bỏ chữ “mở ở chương 3”. Vào được sớm để săn và làm nhiệm vụ ngày, nhưng chuỗi đêm chỉ nhận khi đã Nguyên Anh Viên Mãn, như kịch bản.
+1. **Mở đường** (Nguyên Anh Sơ Kỳ trở lên): Sở Quốc và Băng Nguyên trên bản đồ thế giới bỏ chữ “mở ở chương 3”. Vào được sớm để săn và làm nhiệm vụ ngày, nhưng chuỗi đêm chỉ nhận khi đã Nguyên Anh Viên Mãn, như kịch bản.
 2. **Nhiệm vụ một lần** (Sở-03, Tuyết-03): giải 3 bia đá cổ, thắp 4 lò sưởi. Nhiệm vụ chính dẫn người chơi làm hai việc này trước khi vào phụ bản.
 3. **Chuỗi đêm Sở Quốc**, 5 bước như bảng 1.1 của kịch bản: tìm 3 Tín Vật, hạ toán truy sát, giải 5 trụ, hạ Đầu Lĩnh, vào U Minh Sở Miếu hạ Sở Vương Chấp Niệm lấy Lõi Hồn.
-4. **Chuỗi đêm Tuyết Vực**, 5 bước giống vậy, bước 5 là Hàn Uyên Băng Cốc và Lõi Băng Hoàng. Hai vùng làm thứ tự nào cũng được; Ấn Ký Tro Tàn (Sở Quốc) giúp Tuyết Vực dễ hơn nên nhiệm vụ gợi ý đi Sở Quốc trước.
+4. **Chuỗi đêm Băng Nguyên**, 5 bước giống vậy, bước 5 là Hàn Uyên Băng Cốc và Lõi Băng Hoàng. Hai vùng làm thứ tự nào cũng được; Ấn Ký Tro Tàn (Sở Quốc) giúp Băng Nguyên dễ hơn nên nhiệm vụ gợi ý đi Sở Quốc trước.
 5. **Hóa Thần Lệnh**: đủ hai lõi thì nộp cho Người Bí Ẩn, nhận Hóa Thần Lệnh và danh hiệu Dạ Hành Giả.
 6. **Độ kiếp lên Hóa Thần**: 12 đạo lôi như game đang có, rồi thêm một đợt **tâm ma**: bản sao của chính nhân vật (dùng lại code đấu võ đài) đánh trong 30 giây. Ấn Ký Hàn Uyên, Bùa Kháng Tâm Ma, đan từ Bột Tro Linh giảm sát thương đợt này. Đây là đề xuất của Claude để các vật “kháng tâm ma” trong kịch bản có chỗ dùng.
 7. **Hóa Thần Sơ Kỳ tới Hậu Kỳ**: săn hai vùng, đi lại phụ bản mỗi ngày để lấy đồ. Tàn phiến (mỗi bước cần 3, hiện chưa có nguồn) rơi từ Tinh Anh ngoài bãi và quà nhiệm vụ ngày.
@@ -40,12 +40,12 @@ Chương III cần 4 bản đồ mới (2 vùng, 2 phụ bản) và khoảng 17 
 | --- | --- | --- | --- | --- |
 | Sở Quốc (vùng) | 22–24 | 3 loài, 16.700–18.600 | Vương 5 lần, Tinh Anh 15 lần quái thường, như chương II | 3 bia đá Sở-03, cổng U Minh Sở Miếu, nơi Người Bí Ẩn hiện ban đêm |
 | U Minh Sở Miếu (phụ bản) | 24 | Quỷ Sai Tuần Tra | Âm Vệ Hộ Môn, Phán Quan Giấy: khoảng 280.000 (40 giây mỗi con). Sở Vương Chấp Niệm: khoảng 1,7 triệu (3 phút một mình) | 3 khu: đèn lồng, bia triện, chính điện bát giác; 30 phút |
-| Tuyết Vực (vùng) | 24–26 | 3 loài, 18.600–20.600 | Như trên | 4 lò sưởi Tuyết-03, 3 ổ yêu thú Tuyết-02, cổng Hàn Uyên Băng Cốc |
+| Băng Nguyên (vùng) | 24–26 | 3 loài, 18.600–20.600 | Như trên | 4 lò sưởi Tuyết-03, 3 ổ yêu thú Tuyết-02, cổng Hàn Uyên Băng Cốc |
 | Hàn Uyên Băng Cốc (phụ bản) | 26 | Sói tuyết (gọi ra) | Phong Lang Vệ Trưởng, Băng Giáp Khôi Lỗi: khoảng 310.000. Hàn Uyên Băng Hoàng: khoảng 3,1 triệu | Thanh Hàn Ý, Hỏa Linh Trụ, bão tuyết 12 giây mỗi 60 giây; 30 phút |
 
 Tổ đội trong phụ bản: máu boss nhân 1 + 0,8 cho mỗi người thêm (4 người là 3,4 lần), máu dùng chung qua Firebase như bãi săn chung. Đợt đầu chỉ làm một mình; xem phần chia việc.
 
-Hình cần vẽ: 6 quái thường, 2 Quái Vương, 2 Tinh Anh ngoài bãi, Quỷ Sai, 4 Tinh Anh phụ bản, 2 boss phụ bản, Người Bí Ẩn Đội Nón Đen. Tên 6 quái thường kịch bản chưa có; Claude đề xuất lấy từ Bách khoa sẵn có (Tuyết vực bạo hùng, Giao long con, Độc phong vương) và thêm ba con nữa.
+Hình cần vẽ: 6 quái thường, 2 Quái Vương, 2 Tinh Anh ngoài bãi, Quỷ Sai, 4 Tinh Anh phụ bản, 2 boss phụ bản, Người Bí Ẩn Đội Nón Đen. Tên 6 quái thường kịch bản chưa có; Claude đề xuất lấy từ Bách khoa sẵn có (Tuyết nguyên bạo hùng, Giao long con, Độc phong vương) và thêm ba con nữa.
 
 ## Nhịp chơi
 
@@ -58,7 +58,7 @@ Chương III có 4 thanh tu vi phải đầy, mỗi thanh khoảng 65–72 phút
 | Trung Kỳ lên Hậu Kỳ | 5,76 triệu | 492 | 70 | 4.000 | 3 Tàn phiến |
 | Hậu Kỳ lên Viên Mãn | 7,92 triệu | 504 | 72 | 5.000 | 3 Tàn phiến, Anh Biến Ngọc |
 
-Linh thạch: game đang giữ luật “săn đầy thanh chỉ được khoảng nửa số linh thạch cần, nửa còn lại từ boss và nhiệm vụ” (Cổ Thần Chi Địa hiện được 55%). Giữ tỉ lệ đó thì độ giàu của bãi là Sở Quốc 3,5 và Tuyết Vực 5,5 (Cổ Thần Chi Địa là 2,6). Tổng chương cần 14.000 trung phẩm; chuỗi đêm, nhiệm vụ ngày và boss phụ bản chia nhau khoảng 7.000.
+Linh thạch: game đang giữ luật “săn đầy thanh chỉ được khoảng nửa số linh thạch cần, nửa còn lại từ boss và nhiệm vụ” (Vẫn Thần Cốc hiện được 55%). Giữ tỉ lệ đó thì độ giàu của bãi là Sở Quốc 3,5 và Băng Nguyên 5,5 (Vẫn Thần Cốc là 2,6). Tổng chương cần 14.000 trung phẩm; chuỗi đêm, nhiệm vụ ngày và boss phụ bản chia nhau khoảng 7.000.
 
 So với chương II (8 thanh), chương III ngắn bằng nửa phần săn, nhưng chuỗi đêm kéo dài theo ngày thật (phần sau). Claude thấy vậy là vừa, không cần tăng tu vi.
 
@@ -108,10 +108,10 @@ Tổ đội dùng hệ số đã có ở bãi săn chung (4 người được 1,
 
 Làm thành 5 đợt, mỗi đợt một PR chơi thử được ngay, theo thứ tự dưới đây. Phụ bản là phần nặng nhất vì game chưa có bản đồ kiểu phụ bản, boss nhiều giai đoạn hay cơ chế môi trường.
 
-1. **Nền chương III**: mở Sở Quốc và Tuyết Vực (bản đồ, 6 quái, 2 Vương, 2 Tinh Anh), đổi tên Đấu Tà Lệnh, Hóa Thần Lệnh mới, hiện đồ và bí tịch Hóa Thần đang ẩn, nguồn Tàn phiến, nhiệm vụ chính dẫn đường. Xong đợt này là săn được tới Hóa Thần nếu tạm cho Hóa Thần Lệnh rơi từ Tinh Anh.
+1. **Nền chương III**: mở Sở Quốc và Băng Nguyên (bản đồ, 6 quái, 2 Vương, 2 Tinh Anh), đổi tên Cuồng Tà Lệnh, Hóa Thần Lệnh mới, hiện đồ và bí tịch Hóa Thần đang ẩn, nguồn Tàn phiến, nhiệm vụ chính dẫn đường. Xong đợt này là săn được tới Hóa Thần nếu tạm cho Hóa Thần Lệnh rơi từ Tinh Anh.
 2. **Nhiệm vụ ngày, tuần và giờ thật**: Sở-01 tới 03, Tuyết-01 tới 03, Dấu Đêm, Người Bí Ẩn hiện 21:00–03:00 theo giờ máy chủ, phân thân, chuỗi đêm bước 1–4 (La Bàn Linh Khí, vật giả, toán truy sát, 5 trụ, Đầu Lĩnh và khiên nguyên tố), phạt quá giờ.
 3. **Phụ bản U Minh Sở Miếu**: 3 khu, đèn đỏ xanh, bia triện và thắp hương, thanh Chấp Niệm, 2 Tinh Anh, Sở Vương 3 giai đoạn với thanh phá giáp và 4 trụ phong ấn, 30 phút, vé, bước 5 chuỗi đêm Sở Quốc.
-4. **Phụ bản Hàn Uyên Băng Cốc**: thanh Hàn Ý, Hỏa Linh Trụ, bão tuyết đẩy lùi và vách băng để nấp, 2 Tinh Anh, Băng Hoàng 3 giai đoạn, bước 5 chuỗi đêm Tuyết Vực, Hóa Thần Lệnh và Dạ Hành Giả.
+4. **Phụ bản Hàn Uyên Băng Cốc**: thanh Hàn Ý, Hỏa Linh Trụ, bão tuyết đẩy lùi và vách băng để nấp, 2 Tinh Anh, Băng Hoàng 3 giai đoạn, bước 5 chuỗi đêm Băng Nguyên, Hóa Thần Lệnh và Dạ Hành Giả.
 5. **Đồ và kết chương**: 4 món mới, ghép mảnh ở NPC, bí tịch Chấp Niệm Kiếm, Tàn Trang, tâm ma khi độ kiếp Hóa Thần, chuỗi ẩn Người Bí Ẩn và Anh Biến Ngọc, nhạc nền hai vùng.
 
 Tổ đội trong phụ bản (máu boss dùng chung) làm sau đợt 5, vì phải thêm luật Firebase và Ahn phải dán tay như lần bãi săn chung. Trước đó mỗi người vào phụ bản riêng.
@@ -142,7 +142,7 @@ Ahn đã trả lời đủ 10 câu ngày 1/1/2027. Cột cuối là cách sẽ l
 
 | Việc | Ahn chốt | Sẽ làm |
 | --- | --- | --- |
-| Hóa Thần Lệnh | Theo ý Claude | Vật của Chưởng môn Đấu Tà đổi tên thành Đấu Tà Lệnh, vẫn dùng để lên Nguyên Anh Viên Mãn, ai đang giữ không mất gì. Hóa Thần Lệnh là vật mới của chương III, cần cho bước lên Hóa Thần Sơ Kỳ |
+| Hóa Thần Lệnh | Theo ý Claude | Vật của Chưởng môn Cuồng Tà đổi tên thành Cuồng Tà Lệnh, vẫn dùng để lên Nguyên Anh Viên Mãn, ai đang giữ không mất gì. Hóa Thần Lệnh là vật mới của chương III, cần cho bước lên Hóa Thần Sơ Kỳ |
 | Chương III dài tới đâu | Theo đề xuất | Tới Hóa Thần Viên Mãn |
 | Tên quái, Vương, Tinh Anh ngoài bãi | Claude đặt | Claude đặt, ghi vào Bách khoa |
 | Giờ thật | Claude xử | 2 Dấu Đêm gọi phân thân 30 phút, tối đa 1 lần mỗi ngày; giờ Việt Nam lấy từ máy chủ |
@@ -159,7 +159,7 @@ Những đề xuất khác trong bản này (độ giàu linh thạch, máu boss
 
 Đề xuất của Claude, Ahn và người cùng làm có thể đổi. Nguyên tắc là mỗi người giữ file riêng để khỏi đè nhau.
 
-1. **Đợt 1 (nền chương III)** làm trước, một người làm: tạo `src/ch3.js` theo khuôn `src/ch2.js` (bản đồ, quái, nhiệm vụ chính, Đấu Tà Lệnh, Hóa Thần Lệnh, `GEAR_OPEN = 5`). Các đợt sau đều dựa vào file này.
+1. **Đợt 1 (nền chương III)** làm trước, một người làm: tạo `src/ch3.js` theo khuôn `src/ch2.js` (bản đồ, quái, nhiệm vụ chính, Cuồng Tà Lệnh, Hóa Thần Lệnh, `GEAR_OPEN = 5`). Các đợt sau đều dựa vào file này.
 2. **Song song với đợt 1**, người kia vẽ hình: 17 hình quái, boss, NPC ở mục "Bản đồ, quái và boss", đặt công cụ vẽ ở `tools/ch3/` như `tools/ch2/`. Hình tự vẽ bằng mã hoặc CC0, không lấy hình có bản quyền.
 3. **Sau đợt 1**, chia đôi: một người làm đợt 2 và 3 (nhiệm vụ ngày, giờ thật, phụ bản U Minh Sở Miếu), người kia làm đợt 4 (phụ bản Hàn Uyên Băng Cốc) trong file riêng, ví dụ `src/ch3-bangcoc.js`. Đợt 5 làm khi cả hai xong.
 
@@ -184,11 +184,11 @@ Quy tắc tránh đụng nhau:
 | `sq_hon` | Sở miếu du hồn | Quái thường | kim | Sở Quốc |
 | `sq_v` | Vân Hải Giao Vương | Quái Vương | thuy | Sở Quốc |
 | `sq_t` | Sở Cung Lão Quỷ | Tinh Anh | kim | Sở Quốc |
-| `tv_hung` | Tuyết vực bạo hùng | Quái thường | thuy | Tuyết Vực |
-| `tv_lang` | Băng nguyên lang | Quái thường | thuy | Tuyết Vực |
-| `tv_hon` | Hàn băng oán linh | Quái thường | kim | Tuyết Vực |
-| `tv_v` | Tuyết Mãng Vương | Quái Vương | thuy | Tuyết Vực |
-| `tv_t` | Băng Phách Lão Tổ | Tinh Anh | thuy | Tuyết Vực |
+| `tv_hung` | Tuyết nguyên bạo hùng | Quái thường | thuy | Băng Nguyên |
+| `tv_lang` | Băng nguyên lang | Quái thường | thuy | Băng Nguyên |
+| `tv_hon` | Hàn băng oán linh | Quái thường | kim | Băng Nguyên |
+| `tv_v` | Tuyết Mãng Vương | Quái Vương | thuy | Băng Nguyên |
+| `tv_t` | Băng Phách Lão Tổ | Tinh Anh | thuy | Băng Nguyên |
 | `um_quy` | Quỷ Sai Tuần Tra | Quái phụ bản | kim | U Minh Sở Miếu |
 | `um_amve` | Âm Vệ Hộ Môn | Tinh Anh | kim | U Minh Sở Miếu |
 | `um_phan` | Phán Quan Bùa Giấy | Tinh Anh | hoa | U Minh Sở Miếu |
@@ -197,7 +197,7 @@ Quy tắc tránh đụng nhau:
 | `hb_lang` | Phong Lang Vệ Trưởng | Tinh Anh | thuy | Hàn Uyên Băng Cốc |
 | `hb_khoi` | Băng Giáp Khôi Lỗi | Tinh Anh | tho | Hàn Uyên Băng Cốc |
 | `hb_boss` | Hàn Uyên Băng Hoàng | Boss phụ bản | thuy | Hàn Uyên Băng Cốc |
-| `nonden` | Người Bí Ẩn Đội Nón Đen | NPC | | Sở Quốc, Tuyết Vực |
+| `nonden` | Người Bí Ẩn Đội Nón Đen | NPC | | Sở Quốc, Băng Nguyên |
 
 ### Hình đã vẽ (PR vẽ hình chương III)
 

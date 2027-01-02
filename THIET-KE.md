@@ -1,6 +1,6 @@
 # Thiết kế NGHỊCH: những điều đã chốt
 
-File này gom các quyết định thiết kế Ahn đã chốt, để người cùng làm (và Claude của họ) biết **vì sao** game như bây giờ, không chỉ biết code làm gì. Chi tiết kỹ thuật từng đợt sửa nằm ở `GHI-CHU-CAP-NHAT.md`. Cập nhật tới 1/1/2027.
+File này gom các quyết định thiết kế Ahn đã chốt, để người cùng làm (và Claude của họ) biết **vì sao** game như bây giờ, không chỉ biết code làm gì. Chi tiết kỹ thuật từng đợt sửa nằm ở `GHI-CHU-CAP-NHAT.md`. Cập nhật tới 2/1/2027.
 
 Ghi "Claude chọn" nghĩa là Claude đã chọn và Ahn chưa xác nhận. Điều đó có thể đổi, nên hỏi Ahn trước khi dựa vào.
 
@@ -33,7 +33,7 @@ Ghi "Claude chọn" nghĩa là Claude đã chọn và Ahn chưa xác nhận. Đi
 - Cấp quái tính như cấp người: cấp 11–14 là Trúc Cơ, 15–18 Kết Đan, 19–22 Nguyên Anh, 23–26 Hóa Thần.
 - Ahn thấy linh thạch rơi nhiều, đột phá quá dễ, nên luật hiện tại là: **săn đầy thanh tu vi ở bãi đúng cấp chỉ được khoảng nửa số linh thạch cần**, phần còn lại lấy từ boss và nhiệm vụ. Ngồi thiền rất chậm.
 - Chương I dùng linh thạch hạ phẩm, từ Kết Đan (chương II) dùng trung phẩm.
-- Bước cuối mỗi cảnh giới cần một bảo vật: Anh Nguyên Quả (Chưởng môn Hỏa Quốc), Hóa Thần Lệnh (Chưởng môn Đấu Tà, sẽ đổi tên thành Đấu Tà Lệnh ở chương III).
+- Bước cuối mỗi cảnh giới cần một bảo vật: Anh Nguyên Quả (Chưởng môn Hỏa Quốc), Hóa Thần Lệnh (Chưởng môn Cuồng Tà, sẽ đổi tên thành Cuồng Tà Lệnh ở chương III).
 
 ## Trang bị, màu, tỉ lệ rơi
 
@@ -41,24 +41,25 @@ Ghi "Claude chọn" nghĩa là Claude đã chọn và Ahn chưa xác nhận. Đi
 - Vũ khí giữ mọi thứ về đánh (sát thương, hút máu, lên boss); áo giữ mọi thứ về sống (khí huyết, giảm sát thương, né, phản đòn, linh lực).
 - **Màu theo số tính năng**, không theo tên: 1 trắng, 2 xanh lá, 3 xanh dương, 4 tím, 5 vàng. Từ chương III thêm **6 trở lên là đỏ (cực phẩm)**. Khí huyết, sát thương, tốc đánh không tính là tính năng. Từ Nguyên Anh trở lên chỉ có tím trở lên.
 - Trang bị chia đều theo chương, theo file Excel của Ahn (chương I 5 món, chương II 6 món, chương III 7 món). Đồ chương sau làm sẵn nhưng ẩn (`GEAR_OPEN` trong `src/gear.js`).
-- Tỉ lệ rơi ở `src/loot.js`. Ahn muốn: Tinh Anh rơi mạnh, Quái Vương vừa, quái thường ít. Đồ vàng chỉ từ Vương và Tinh Anh, tỉ lệ thấp. 15 Tinh Anh liền không ra vàng thì con thứ 15 chắc ra (Claude chọn).
+- Tỉ lệ rơi ở `src/loot.js`. Ahn muốn: Tinh Anh rơi mạnh, Quái Vương vừa, quái thường ít. Đồ vàng chỉ từ Vương và Tinh Anh, tỉ lệ thấp. 25 Tinh Anh liền không ra vàng thì con thứ 25 chắc ra (Claude chọn). Ngày 2/1/2027 Ahn thấy đồ tím trở lên vẫn rơi nhanh: mọi tỉ lệ tím, vàng (trang bị và bí tịch, cả bãi săn chung) hạ khoảng 40% (Claude chọn mức), Vương rơi tím còn 15–21%.
+- **Thương nhân mua mọi thứ trong túi** (Ahn 2/1/2027, Claude đặt giá), trả linh thạch hạ phẩm hoặc gấp ba số đó bằng bạc. Vũ khí, y phục trả bằng giá Sư huynh thu đồ (một phần mười giá thợ rèn). Không mua vũ khí đang cầm, áo đang mặc, và vài vật của cốt truyện (Thư Tử Vân, Tàn Niệm, Ấn Ký) để chuỗi nhiệm vụ không bị kẹt.
 - Trong game **Tinh Anh mạnh và hiếm hơn Quái Vương**.
 - Vũ khí không kèm chiêu. Chiêu học từ **bí tịch**: nhặt vào túi, bấm để học, học xong sách mất. Gán chiêu vào 5 ô phím 1–5 ở bảng Chiêu Thức (phím L). Chiêu tốn linh lực tính bằng điểm, không có hồi chiêu. Choáng và trói giảm nửa lên boss.
 - Vũ khí phái (đoạt từ Phó chưởng môn) là tím, 4 tính năng.
 
 ## Chương
 
-- 5 chương theo cảnh giới: I Triệu Quốc (tới Trúc Cơ), II Đại Chiến Nhị Phái (Kết Đan, Nguyên Anh), III Sở Quốc (Hóa Thần), IV Chu Tước (Anh Biến), V Thiên Vận (Vấn Đỉnh).
+- 5 chương theo cảnh giới: I Lương Quốc (tới Trúc Cơ), II Đại Chiến Nhị Phái (Kết Đan, Nguyên Anh), III Sở Quốc (Hóa Thần), IV Xích Tước (Anh Biến), V Thiên Diễn (Vấn Đỉnh).
 - Bãi Ngũ Hành (Trúc Cơ) chỉ còn 5 map, mỗi map hai bầy cấp 13 và 14 (Ahn 1/1/2027: 10 map trùng, gộp lại). Thú Cốc đã bỏ, thú của nó ở Rừng củi Hằng Hà.
-- Chương II ở `src/ch2.js`: Động Hỏa Thú tầng 2, Hỏa Quốc, Loạn Tinh, Cổ Thần Chi Địa, Đấu Tà phái. Hai Chưởng môn từng quá trâu, đã giảm.
+- Chương II ở `src/ch2.js`: Động Hỏa Thú tầng 2, Hỏa Quốc, Toái Tinh Đảo, Vẫn Thần Cốc, Cuồng Tà Môn. Hai Chưởng môn từng quá trâu, đã giảm.
 
 ### Chương III (đã làm, còn nhạc hai vùng, tổ đội phụ bản, và Người Bí Ẩn vẫn đứng cả ngày; bản kế hoạch: `KE-HOACH-CHUONG-3.md`, chỗ Claude tự chọn: `GHI-CHU-CAP-NHAT.md`)
 
 Theo kịch bản `Kich_Ban_Game_Chuong_3_v2` của Ahn, Ahn chốt ngày 1/1/2027:
 
-- Hai vùng Sở Quốc (cấp 22–24) và Tuyết Vực (cấp 24–26), hai phụ bản U Minh Sở Miếu và Hàn Uyên Băng Cốc.
+- Hai vùng Sở Quốc (cấp 22–24) và Băng Nguyên (cấp 24–26), hai phụ bản U Minh Sở Miếu và Hàn Uyên Băng Cốc.
 - Chuỗi đêm 5 bước ở mỗi vùng. Người Bí Ẩn Đội Nón Đen chỉ hiện 21:00–03:00 giờ Việt Nam (lấy giờ từ máy chủ). Ban ngày làm nhiệm vụ ngày được Dấu Đêm; 2 Dấu Đêm gọi phân thân 30 phút, tối đa 1 lần mỗi ngày. "5/5 chuỗi đêm" là 5 bước của một chuỗi, mỗi vùng làm một lần.
-- Xong hai chuỗi được **Hóa Thần Lệnh** (vật mới), cần để đột phá lên Hóa Thần. Vật cũ của Chưởng môn Đấu Tà đổi tên thành Đấu Tà Lệnh, công dụng giữ nguyên.
+- Xong hai chuỗi được **Hóa Thần Lệnh** (vật mới), cần để đột phá lên Hóa Thần. Vật cũ của Chưởng môn Cuồng Tà đổi tên thành Cuồng Tà Lệnh, công dụng giữ nguyên.
 - Chương III kéo tới Hóa Thần Viên Mãn. Độ kiếp lên Hóa Thần có thêm **tâm ma**: đánh bản sao của chính mình.
 - 7 món đồ: 3 món Excel rơi ngoài bãi, 4 món mới từ phụ bản và ghép mảnh.
 - 3 Tàn Trang Hóa Thần Quyết ghép thành một bí tịch đỏ.
@@ -67,7 +68,7 @@ Theo kịch bản `Kich_Ban_Game_Chuong_3_v2` của Ahn, Ahn chốt ngày 1/1/20
 
 ### Chương IV (đã lên main, **Claude tự đề xuất, Ahn chưa xác nhận**; bản kế hoạch: `KE-HOACH-CHUONG-4.md`, tên và số cụ thể: `GHI-CHU-CAP-NHAT.md`)
 
-- Chu Tước, Anh Biến: hai vùng, hai phụ bản, võ đài ba tông cho Vật phẩm tiên môn, Điện Chủ Lôi Tiên Điện giữ Lôi Tiên Ấn.
+- Xích Tước, Anh Biến: hai vùng, hai phụ bản, võ đài ba tông cho Vật phẩm tiên môn, Điện Chủ Thiên Lôi Điện giữ Thiên Lôi Ấn.
 - Có kịch bản của Ahn thì làm theo kịch bản, sửa lại các chỗ trên.
 
 ## Nhiệm vụ ngày (đã lên main, **Claude tự đề xuất, Ahn chưa xác nhận**; bản kế hoạch: `KE-HOACH-NHIEM-VU.md`)
@@ -101,3 +102,9 @@ Theo kịch bản `Kich_Ban_Game_Chuong_3_v2` của Ahn, Ahn chốt ngày 1/1/20
 - Mọi máy vẽ cọ mịn 1,5 lần (trước card thường 2, Intel 1,5), để bộ nhớ card gần trần 200 MB (Ahn chốt 1/1/2027). `?net=2` để xem bản 2 lần. Không có chỗ nào hiện hình pixel; pixel chỉ là khung để cọ tô lên, không viết lại để bỏ khung (việc rất lớn, lợi ít).
 - Card Intel, hoặc máy từng bị lỗi card, tự vẽ mọi hình 2D trong RAM thay vì trên card (Ahn thử `?cpu=1` 1/1/2027: hết lỗi). `?cpu=0` để tắt hẳn, `?cpu=1` để bật trên máy khác. Game không tự bật toàn màn hình nữa (F11 hoặc `?full=1`).
 - Bình máu (Ahn 1/1/2027): mỗi chặng cảnh giới một bình, hồi số máu cố định: Hồi Xuân 80 (Ngưng Khí tầng đầu), Hồi Huyết 200 (Ngưng Khí tầng cao), Đại Hoàn 400 (Trúc Cơ), Huyết Linh 700 (Kết Đan), Cửu Chuyển 1200 (Nguyên Anh, Hóa Thần). Giá 15/35/80/200/400 bạc. Số do Claude chọn theo bể máu (100 + 35 mỗi tầng, áo thêm tới 1/3).
+
+## Tên riêng (Ahn chốt 2/1/2027)
+- Game **không dựa theo truyện nào**. Không dùng tên nước, tông, vùng, nhân vật hay bảo vật lấy thẳng từ truyện có tác giả (trước đây là Tiên Nghịch). Tên mới đặt phải tự nghĩ, không lấy từ Tiên Nghịch, Phàm Nhân Tu Tiên, Tru Tiên, Đấu Phá.
+- Đã đổi: Triệu Quốc → Lương Quốc (Thành Lương Quốc), Tu Ma Hải → Vạn Yêu Hải, Loạn Tinh → Toái Tinh Đảo, Cổ Thần Chi Địa → Vẫn Thần Cốc, Đấu Tà → Cuồng Tà Môn (Cuồng Tà Lệnh), Tuyết Vực → Băng Nguyên, Vân Thiên Tông → Vân Đan Tông, Chu Tước → Xích Tước (chương IV), Lôi Tiên Điện → Thiên Lôi Điện (Thiên Lôi Ấn), Thiên Vận → Thiên Diễn (chương V), Hang viên châu → Hang bia cổ.
+- Giữ: thuật ngữ chung của thể loại (Trúc Cơ, Kết Đan...), tên cảnh giới **Anh Biến, Vấn Đỉnh** (Ahn chọn giữ), Sở Quốc, Hỏa Quốc, ba phái Hằng Hà, Huyệt Phù, Âm Phiến, tên thần thoại.
+- Bách khoa chỉ ghi những gì game có (tới Vấn Đỉnh). Mã nội bộ (`hangnhac`, `chutuoc`, `loantinh`...) giữ nguyên để không hỏng bản lưu.
