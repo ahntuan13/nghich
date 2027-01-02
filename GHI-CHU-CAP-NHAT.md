@@ -1,5 +1,12 @@
 # Ghi chú cập nhật NGHỊCH
 
+## Mỗi chiêu một hình riêng, 2/1/2027 (PR 68)
+Ahn: tách nốt các chiêu còn chung hình. Sau PR 67 còn 15 chiêu dùng chung hình với chiêu khác (chỉ khác màu). Nay không còn hình nào hai chiêu dùng chung (chạy thử: nhóm `WSK` theo cột 7, không nhóm nào quá 1). Chiêu đầu mỗi nhóm giữ hình cũ, các chiêu sau có hình mới trong `strokes.js`:
+- Vòng quanh mục tiêu (`tr-`): Xích Viêm Bạo Phù `tr-phu` (8 lá bùa cháy lần lượt rồi nổ), Vạn Quỷ Dạ Hành `tr-quy` (đoàn quỷ đi ngang), Chấp Niệm Kiếm `tr-niem` (hai vòng chém đỏ, kiếm treo giữa), Hậu Thổ Bất Động `tr-khien` (bia đá mọc vòng rồi đổ vào), Huyền Thiết Đoạn Nhạc `tr-doan` (lưỡi kiếm lớn rơi, đất nứt ngang), Tử Lôi Liên Phù `tr-loiphu` (ba lá bùa, sét đánh lần lượt), Thái Bạch Kiếm Trận `tr-kiemtran` (bốn phi kiếm bay vòng rồi đâm vào), Hóa Thần Quyết `tr-thanhon` (mắt thần trên cao, ba lượt cột sáng rộng dần), Phần Thiên Hỏa Hải `tr-haihoa` (biển lửa phủ kín), Chấn Nhạc Nhất Kích `tr-chan` (ba nhịp sóng đất, đá bật lên), Huyền Thủy Băng Ấn `tr-bangan` (ấn băng hình bông tuyết, gai băng rồi vỡ).
+- Từ tay ra (`dt-`): Đạp Thiên Nhất Kiếm `dt-thien` (kiếm to kèm bóng mờ), Canh Kim Phù Kiếm `dt-phu` (bùa cháy, phi kiếm vàng kéo vệt chữ).
+- Huyết Sát Đoạt Mệnh `melee-blood-slash` (vết chém đỏ, giọt máu bay lên). Bạch Kim Tam Long Phá (quạt, hình chính là ba con rồng) nay nổ `impacts-magic-hit` khi trúng.
+- Hàm mới `charm` (lá bùa giấy). Các khóa mới đăng ký độ dài trong vòng `for` cuối `strokes.js`. Chỉ vẽ bằng mã, không thêm ảnh hay canvas.
+
 ## Cử động mềm cho quái và mọi người, game chạy khi ẩn tab, chiêu không trùng hình, 2/1/2027 (PR 67)
 Ahn: tranh thủy mặc mà người và quái cử động cứng. Quái đã có khớp từ 1/1 (`tranhkhop.js`), chỗ cứng nằm ở nhịp:
 - `tranhdong.js` `pose`: trước đây `walk` chỉ 0 hoặc 1 và pha bước là `w.t * (đi ? 10 : 2,6)`, nên lúc quái dừng hay chạy thì chân nhảy sang chỗ khác. Nay `walk` tăng giảm dần (khoảng 0,15 giây), pha bước cộng dồn theo thời gian nên chạy liền. Thêm `jig`: một lò xo lỏng theo sau thân, để đuôi và đầu lắc trễ rồi lắng lại.
