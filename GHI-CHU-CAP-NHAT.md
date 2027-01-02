@@ -1,5 +1,10 @@
 # Ghi chú cập nhật NGHỊCH
 
+
+## Linh thảo và người cơ duyên có hình riêng, 2/1/2027
+Ahn: vài linh thảo không có tạo hình; thương nhân lạ, tu sĩ trọng thương, đồng môn nhập định không thấy tạo hình.
+- Linh thảo ngoài bãi: trước bốn loại (linh chi, Thanh Diệp thảo, Huyết sâm, Tuyết nấm) dùng chung hình linh chi. Nay mỗi loại một hình (`THING.herbthanh`, `herbsam`, `herbnam` trong `things.js`), chọn theo `h.k` qua `herbPic()`, vẽ to 28×22. Linh thảo nhiệm vụ (`nvHerb`) dùng hình Thanh Diệp.
+- Người: `nvMan` giờ vẽ hình người thật của game (`window.C3FIG`, gán mỗi khung trong `render`, gọi `drawP`). Tu sĩ trọng thương `v5` ngồi gục, thương nhân lạ `v3` đứng cạnh vò hàng, đồng môn nhập định theo phái (`disciple`, `hd1`, `ta1`), người luận đạo `scholar`.
 ## Một chiêu một hình, 2/1/2027 (PR 71)
 Ahn: một chiêu ra hai hình lạc nhau (trói dây rồi còn hoa sen). Nguyên nhân: chiêu ngũ hành (phím chiêu `sk`) vẽ hình của nó (`SKF`), rồi với vũ khí phái còn gọi `giftHit` trên từng con, vẽ thêm hình quà (dây leo, băng, cột lửa, gai đất); cộng thêm vòng trận phép và quả nổ. Đã sửa:
 - `castSkill` gọi `giftHit(..., quiet)`: quà vẫn có tác dụng nhưng không vẽ (`fxQuiet` trong `sheet`).

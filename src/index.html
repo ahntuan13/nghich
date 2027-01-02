@@ -1483,7 +1483,8 @@ const VZONE = [[170, 760, 120, 'Thung linh chi']];
 const ROAD_END = [
   { x: V2_HH[0], y: V2_HH[1], n: 'Sơn đạo lên Hằng Hà Phái', go: () => { const w = WORLD.find(w => w[0] === 'hangnhac'), ok = S.r > w[4][0] || (S.r === w[4][0] && S.s >= w[4][1]); ok ? teleport('hangnhac') : toast('Sơn đạo dốc đứng, phàm nhân không lên nổi. Đạt Ngưng Khí rồi hãy lên núi.'); } },
 ];
-const HN = [herbNode(false), herbNode(true)].map((c, ripe) => asThing(c, 'herbnode', { ripe }));
+const HNK = { linhchi: 'herbnode', thanhdiep: 'herbthanh', huyetsam: 'herbsam', tuyetnam: 'herbnam' }, HN = {}; for (const [k, t] of Object.entries(HNK)) HN[k] = [herbNode(false), herbNode(true)].map((c, ripe) => asThing(c, t, { ripe })); // each herb its own picture
+const herbPic = window.herbPic = h => (HN[h.k] || HN.linhchi)[h.t > 0 ? 0 : 1];
 const gain = (k, n = 1, quiet) => { if (ROBE_DROP[k] != null && (S.robes || []).includes(ROBE_DROP[k])) { S.spare = S.spare || {}; S.spare[k] = (S.spare[k] || 0) + n; toast(`Thêm một ${OUTFITS[ROBE_DROP[k]][0]} (đã có): đem đổi linh thạch ở Sư huynh thu đồ.`); save(); return; } if (ROBE_DROP[k] != null) { S.robes = [...new Set([...(S.robes || []), ROBE_DROP[k]])]; showBanner('Y phục mới: ' + OUTFITS[ROBE_DROP[k]][0]); toast('Nhận ' + OUTFITS[ROBE_DROP[k]][0] + '. Mặc trong Hành Trang (I).'); save(); return; } // a robe from a boss goes to the wardrobe, not the bag
   S.items[k] = (S.items[k] || 0) + n; floats.push({ x: hero.x, y: hero.y - 70, s: `+${n} ${ITEM[k][0]}`, c: '#9ae87a', t: 0 }); learnBooks(); renderBag(); updQuest(); };
 // a manual (tâm pháp, thân pháp) in the bag is learned as soon as the realm allows
@@ -2866,7 +2867,7 @@ function sectDraw(D, inView, cx, cy) {
   const T2 = W.T, vf = S ? today().vf : 0;
   T2.vats.forEach((v, i) => { if (inView(v.x, v.y)) D.push([v.y, () => g.drawImage(VAT[(vf >> i) & 1], Math.round(v.x - 11 - cx), Math.round(v.y - 18 - cy))]); });
   for (const t of T2.trees) if (inView(t.x, t.y)) { const k = t.k + t.z + (t.v || 0) + season, im = t.cut > 0 ? STUMP : (TRS[k] || (TRS[k] = tree(season, t.k, t.z, t.v || 0))); D.push([t.y, () => g.drawImage(im, Math.round(t.x - im.width / 2 - cx), Math.round(t.y - im.height + (t.cut > 0 ? 4 : 2) - cy))]); }
-  for (const h of T2.herbs) if (inView(h.x, h.y)) D.push([h.y, () => g.drawImage(HN[h.t > 0 ? 0 : 1], Math.round(h.x - 9 - cx), Math.round(h.y - 14 - cy))]);
+  for (const h of T2.herbs) if (inView(h.x, h.y)) D.push([h.y, () => g.drawImage(herbPic(h), Math.round(h.x - 14 - cx), Math.round(h.y - 22 - cy), 28, 22)]);
 }
 function sectAct() {
   const T2 = W.T, d = (p, r) => Math.hypot(hero.x - p[0], hero.y - p[1]) < r;
@@ -3460,7 +3461,8 @@ function renderView() {
   const draw = (c, x, y, f) => g.drawImage(f < 0 ? flipped(c) : c, Math.round(x - c.width / 2 - cx), Math.round(y - c.height - cy));
   TALL.pz = W.T.portal ? [W.T.portal[0] - cx, W.T.portal[1] - cy] : null;
   const drawP = (who, pose, fr, v, x, y, f, o) => { const t = LOOK[who] && tallSprite(LOOK[who], pose, fr, v); if (t) tallQ(g, t, Math.round(x - cx), Math.round(y - cy), f, VW, VH, null, o && MUC.on && pose !== 'fly' ? figSoft(o, pose === 'cheer' ? 'stand' : pose, pose === 'strike' || pose === 'cast' ? [.05, .2, .25, .4][fr] || .4 : 0, v) : undefined); else draw(P_(who, pose, fr, v), x, y, f); }; // everyone tall on the people layer
-  for (const h of vil() ? HERBS : W.field ? W.T.herbs : []) if (inView(h.x, h.y)) D.push([h.y, () => g.drawImage(HN[h.t > 0 ? 0 : 1], Math.round(h.x - 9 - cx), Math.round(h.y - 14 - cy))]);
+  window.C3FIG = (who, pose, X, Y, f = 1, v = 'front', fr = 0) => drawP(who, pose, fr, v, X + cx, Y + cy, f); // the quest and chance folk (nhiemvu.js, coduyen.js) drawn as the game's own people
+  for (const h of vil() ? HERBS : W.field ? W.T.herbs : []) if (inView(h.x, h.y)) D.push([h.y, () => g.drawImage(herbPic(h), Math.round(h.x - 14 - cx), Math.round(h.y - 22 - cy), 28, 22)]);
   if (W.sect) sectDraw(D, inView, cx, cy);
   for (const o of W.c3 || []) if (inView(o.x, o.y)) D.push([o.y, () => o.draw(g, o.x - cx, o.y - cy)]); // chapter III's tablets, stoves, pillars and gates
   if (vil()) for (const f of FIELDS) if (inView(f.x, f.y)) D.push([f.y - 50, W.iso ? () => { g.save(); g.translate(f.x - cx, f.y - cy); g.transform(1, .5, -1, .5, 0, 0); g.drawImage(FS(f.stage), -40, -52); g.restore(); } : () => g.drawImage(FS(f.stage), Math.round(f.x - 40 - cx), Math.round(f.y - 52 - cy))]); // laid on the ground in the slanting view
