@@ -41,7 +41,7 @@ function cdStart(k) {
   const mine = () => CD.set === T; // the panel may outlive what it was about
   if (k === 'mat') { const o = T.eye = nvAdd(T, x, y, 'cdEye', { sit: 0, left: CD_SIT, got: 0, act: () => o.sit ? null : 'F  Ngồi hấp linh khí', go: () => { A.stopAuto(); o.sit = 1; h.med = 1; h.tx = h.path = null; A.toast('Ngồi yên 2 phút: tu vi vào gấp ba. Linh khí che khí tức, yêu thú không tìm tới.'); } }, 'Linh nhãn'); }
   if (k === 'thuong') { const o = nvAdd(T, x, y, 'cdHurt', { act: () => 'F  Xem tu sĩ trọng thương', go: () => {
-      const S = A.S, have = ['hoixuan', 'daihoan', 'hoihuyet3', 'hoihuyet4'].find(p => S.items[p] > 0), p = nvPay(.01), bac = 20 * A.heroLv(); p.tv = 0;
+      const S = A.S, have = ['hoixuan', 'hoihuyet2', 'daihoan', 'hoihuyet3', 'hoihuyet4'].find(p => S.items[p] > 0), p = nvPay(.01), bac = 20 * A.heroLv(); p.tv = 0;
       cdAsk('Tu sĩ trọng thương', have ? '"Đạo hữu... cho ta xin một viên đan hồi máu."' : '"Đạo hữu... có đan hồi máu không?" Bạn không còn viên nào.', [
         ['Cho một viên', !!have, () => { if (!mine() || !(S.items[have] > 0)) return; S.items[have]--; nvGive(p, bac); nvRemove(T, o); CD.set = null; A.say('Tu sĩ', 'Đa tạ cứu mạng. Chút lễ mọn xin đạo hữu nhận cho.'); A.toast(`Nhận ${nvPayText(p, bac)}.`); A.save(); }],
         ['Để sau', true]]); } }, 'Tu sĩ trọng thương'); }

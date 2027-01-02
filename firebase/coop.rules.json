@@ -69,7 +69,7 @@
     "trade": {
       "$t": {
         ".read": "auth != null && (!data.exists() || data.child('a').val() === auth.uid || data.child('b').val() === auth.uid)",
-        ".write": "(auth != null) && (!data.exists()) && (newData.child('a').val() === auth.uid) && (newData.child('b').isString() && newData.child('b').val() !== auth.uid) && (newData.child('st').val() === 'ask') && (!newData.child('oa').exists() && !newData.child('ob').exists() && !newData.child('ao').exists() && !newData.child('bo').exists())",
+        ".write": "(auth != null) && (!data.exists()) && (newData.child('a').val() === auth.uid) && (newData.child('b').isString() && newData.child('b').val() !== auth.uid) && (newData.child('st').val() === 'ask') && (!newData.child('oa').exists() && !newData.child('ob').exists() && !newData.child('ao').exists() && !newData.child('bo').exists() && !newData.child('ab').exists() && !newData.child('bb').exists())",
         "an": {
           ".validate": "newData.isString() && newData.val().length <= 16"
         },
@@ -93,6 +93,16 @@
         "bo": {
           "$id": {
             ".write": "(auth != null) && (data.parent().parent().child('b').val() === auth.uid) && (newData.val() === true) && (newData.parent().parent().child('st').val() === 'open') && (!newData.parent().parent().child('oa').exists() && !newData.parent().parent().child('ob').exists()) && (newData.parent().parent().parent().parent().child('gear/' + $id).child('lk').val() === $t) && (newData.parent().parent().parent().parent().child('gear/' + $id).child('o').val() === auth.uid)"
+          }
+        },
+        "ab": {
+          "$k": {
+            ".write": "(auth != null) && (data.parent().parent().child('a').val() === auth.uid) && ($k.length <= 40) && (newData.isNumber() && newData.val() >= 1 && newData.val() <= 1000000000) && (!data.exists() || newData.val() > data.val()) && (newData.parent().parent().child('st').val() === 'open') && (!newData.parent().parent().child('oa').exists() && !newData.parent().parent().child('ob').exists())"
+          }
+        },
+        "bb": {
+          "$k": {
+            ".write": "(auth != null) && (data.parent().parent().child('b').val() === auth.uid) && ($k.length <= 40) && (newData.isNumber() && newData.val() >= 1 && newData.val() <= 1000000000) && (!data.exists() || newData.val() > data.val()) && (newData.parent().parent().child('st').val() === 'open') && (!newData.parent().parent().child('oa').exists() && !newData.parent().parent().child('ob').exists())"
           }
         }
       }

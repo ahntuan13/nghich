@@ -401,6 +401,10 @@ Theo 7 ảnh mẫu và các gói itch.io Ahn gửi. Chỉ học nét: các gói 
 - File lỗi Firebase 1/1 tối: card Intel reset ngay phút đầu ở thôn, cả bản vẽ 1,5 (canvas ~200 MB kể cả hình chờ dọn). `tall.js` `tallPixels` từng để lại mấy khung 2704x1590 (17 MB mỗi cái) lúc mở game: nay đọc bằng CPU rồi thả ngay. Thêm `?cpu=1` (nhớ lại cho lần sau, `?cpu=0` để tắt): mọi canvas 2D nằm ở RAM, card reset không xóa được; báo lỗi ghi thêm chữ `cpu`. Chưa đo tốc độ trên máy thật.
 - Game thôi tự bật toàn màn hình lúc vào chơi (lỗi card hay hiện ngay sau đó, Ahn đề nghị thử). Trang vẫn lấp đầy cửa sổ; muốn toàn màn hình thì F11 hoặc `?full=1`.
 - Ahn thử `?cpu=1` trên card Intel: ổn. Nay tự bật khi tên card có Intel (dò một lần đầu trang, trước mọi canvas) hoặc khi trang từng bị `contextlost` (lưu `nghich_cpu=1`). `nghich_cpu=0` (mở `?cpu=0`) thì không bao giờ tự bật.
+- Bình máu: `HPPOT` trong index.html giữ [mã, số máu]; `drinkPot` chọn bình nhỏ nhất đủ lấp chỗ thiếu, không có thì bình lớn nhất. Bình mới `hoihuyet2` (Hồi Huyết Đan) ở MED, SHOP, rules.js, items2.js.
+- Giao dịch mọi món (coop.js): đồ săn vẫn qua sổ `gear/` như cũ; đồ trong bản lưu đi theo lòng tin: đưa vào là rời túi ngay, nằm chờ ở `S.esc[mã giao dịch]`, danh sách ở `trade/$t/ab|bb` (số chỉ tăng, khóa khi một bên đồng ý). Hủy thì trả lại; xong thì mỗi bên nhận danh sách bên kia một lần (`S.tdone`). Tab đóng giữa chừng thì lần đăng nhập sau `recover` tự gỡ. Luật mới ở `firebase/gen.py` (`bag`), thử bằng `firebase/test.mjs` và `firebase/trade.mjs`. Người chơi sửa bản lưu thì vẫn gian được, như mọi thứ khác trong bản lưu.
+- Bệ trận truyền tống ba phái (things.js `dais`) vẽ số cố định cho K=2; từ khi vẽ 1,5 thì tràn khung và bị cắt vuông. Nay co theo W/352.
+- Lúc gộp với main (2/1/2027): phím J đã thuộc Sổ nhiệm vụ trên main, nên bảng Giao dịch dời sang phím U.
 
 ## Quái cử động theo khớp (1/1/2027 khuya)
 - Cả 64 tranh quái được cắt rời chân, tay, vũ khí, đầu, cánh, đuôi; mỗi phần xoay quanh khớp của nó. Thân rồng rắn và vạt áo uốn theo vài điểm kéo.

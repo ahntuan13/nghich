@@ -84,7 +84,7 @@ Theo kịch bản `Kich_Ban_Game_Chuong_3_v2` của Ahn, Ahn chốt ngày 1/1/20
 ## Online
 
 - Firebase (gói miễn phí, không Cloud Functions): lưu mây, thấy nhau cùng map, thấy chiêu của nhau, chat, tỷ thí, Sinh Tử Đài.
-- Bãi săn chung (Sơn đạo): mỗi bãi 1 Tinh Anh và 5 Boss Vương, máu dùng chung, đồ thuộc người kết liễu, có Tinh phẩm và Vương phẩm, giao dịch được. Chỉ đồ rơi ở bãi chung mới giao dịch được.
+- Bãi săn chung (Sơn đạo): mỗi bãi 1 Tinh Anh và 5 Boss Vương, máu dùng chung, đồ thuộc người kết liễu, có Tinh phẩm và Vương phẩm, giao dịch được. Giao dịch (Ahn 1/1/2027, thay luật cũ "chỉ đồ bãi chung"): được mọi thứ trong túi (vật phẩm, vũ khí, y phục, bạc, linh thạch, đồ săn), trừ vũ khí đang cầm và y phục đang mặc; bảng riêng phím U (J đã là Sổ nhiệm vụ), tách khỏi tổ đội (O).
 - Luật RTDB ở `firebase/`. **Ahn phải tự dán luật vào Firebase Console** mỗi khi luật đổi, và phải dán trước khi gộp PR.
 - Quái thường ở mọi bãi dùng chung khi đã dán luật mới; boss màu, Tinh Anh chương II, võ đài vẫn chạy riêng từng máy. Chưa có máy chủ phân xử.
 
@@ -98,3 +98,4 @@ Theo kịch bản `Kich_Ban_Game_Chuong_3_v2` của Ahn, Ahn chốt ngày 1/1/20
 - Góc nghiêng vẫn còn trong code, chỉ bật khi mở với `?goc=xien` (để thử, không phải bản chính).
 - Mọi máy vẽ cọ mịn 1,5 lần (trước card thường 2, Intel 1,5), để bộ nhớ card gần trần 200 MB (Ahn chốt 1/1/2027). `?net=2` để xem bản 2 lần. Không có chỗ nào hiện hình pixel; pixel chỉ là khung để cọ tô lên, không viết lại để bỏ khung (việc rất lớn, lợi ít).
 - Card Intel, hoặc máy từng bị lỗi card, tự vẽ mọi hình 2D trong RAM thay vì trên card (Ahn thử `?cpu=1` 1/1/2027: hết lỗi). `?cpu=0` để tắt hẳn, `?cpu=1` để bật trên máy khác. Game không tự bật toàn màn hình nữa (F11 hoặc `?full=1`).
+- Bình máu (Ahn 1/1/2027): mỗi chặng cảnh giới một bình, hồi số máu cố định: Hồi Xuân 80 (Ngưng Khí tầng đầu), Hồi Huyết 200 (Ngưng Khí tầng cao), Đại Hoàn 400 (Trúc Cơ), Huyết Linh 700 (Kết Đan), Cửu Chuyển 1200 (Nguyên Anh, Hóa Thần). Giá 15/35/80/200/400 bạc. Số do Claude chọn theo bể máu (100 + 35 mỗi tầng, áo thêm tới 1/3).
