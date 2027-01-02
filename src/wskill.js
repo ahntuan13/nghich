@@ -99,7 +99,7 @@ function wskFan(L, w, h) {
 
 // ---------- where the books fall ----------
 const wskQ = k => WSK[k][9], wskLvAt = k => heroLvOf(...WSK[k][10]), wskSoon = k => WSK[k][10][0] > GEAR_OPEN; // the rest waits, ready, with its chapter
-const BT_MOB = [.012, .006, .002], BT_KING = [.08, .14], BT_KING_GOLD = [.01, .02], BT_ELITE = [[.03, .06], [.10, .16]]; // a common beast's white, green, blue book; a king's purple; an elite's gold, then purple
+const BT_MOB = [.012, .006, .002], BT_KING = [.05, .085], BT_KING_GOLD = [.006, .012], BT_ELITE = [[.02, .035], [.06, .10]]; /* purple and up cut by about 40% on 2/1/2027, like the gear (loot.js) */ // a common beast's white, green, blue book; a king's purple; an elite's gold, then purple
 // have: { id: tầng }. A book of colour q for a beast of level L: one not yet at its last tầng if there is any. null: none of that colour at that level
 function wskPick(L, q, have, rnd = Math.random) {
   const P = Object.keys(WSK).filter(k => (wskQ(k) === q || (q === 4 && wskQ(k) === 5)) && !BT_ONLY[k] && !wskSoon(k) && wskLvAt(k) <= L + 2), T = P.filter(k => (have[k] | 0) < WSK_MAX), N = T.length ? T : P; return N.length ? N[rnd() * N.length | 0] : null;

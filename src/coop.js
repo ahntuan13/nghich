@@ -46,7 +46,7 @@ function coExtra(w, n, rnd, bt = {}) {
   return { book: rnd() < each ? wskRoll(el ? 2 : 1, P.lv, bt, rnd) : null, gear: r < gold ? P.two[1] : r < gold + pur ? P.two[0] : -1, items: kiepRow([], el ? 1 : 0, w.lv).filter(([, ch]) => rnd() < ch * each).map(([it]) => [it, 1]), st2: rnd() < byLv(...KING_CH, w.lv) * each ? Math.round(lvPow(w.lv) / 2) * (el ? 4 : 1) : 0 };
 }
 { let gear = 0, king = 0; for (let s = 1798e9; s < 1798e9 + 4000; s++) { const a = coRead({ g: 'co_ket', m: 't1', s }), b = coRead({ g: 'co_ket', m: 'v', s }); if (!a.mat) gear++; if (b.q === 2) king++; if (b.mat) console.assert(0, 'the big one always dropped gear'); } CO_MEMO.clear();
-  let g4 = 0, g3 = 0, k3 = 0; for (let s = CO_NEW; s < CO_NEW + 4000; s++) { const a = coRead({ g: 'co_ket', m: 'v', s }), b = coRead({ g: 'co_ket', m: 't1', s }); if (a.c === 4) g4++; if (a.c === 3) g3++; if (b.c === 3) k3++; } CO_MEMO.clear(); console.assert(g4 > 160 && g4 < 320 && g3 > 290 && g3 < 450 && k3 > 1150 && k3 < 1500, 'shared odds', g4, g3, k3);
+  let g4 = 0, g3 = 0, k3 = 0; for (let s = CO_NEW; s < CO_NEW + 4000; s++) { const a = coRead({ g: 'co_ket', m: 'v', s }), b = coRead({ g: 'co_ket', m: 't1', s }); if (a.c === 4) g4++; if (a.c === 3) g3++; if (b.c === 3) k3++; } CO_MEMO.clear(); console.assert(g4 > 120 && g4 < 230 && g3 > 150 && g3 < 280 && k3 > 680 && k3 < 900, 'shared odds', g4, g3, k3);
  
   console.assert(gear > 650 && gear < 950 && king > 1450 && king < 1750 && !coItem({ g: 'toString', m: 'v', s: 1 }), 'drop odds', gear, king); }
 

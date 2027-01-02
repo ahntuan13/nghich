@@ -436,3 +436,8 @@ Theo 7 ảnh mẫu và các gói itch.io Ahn gửi. Chỉ học nét: các gói 
 - Mảnh cắt giữ thêm canvas: đủ 64 con khoảng 26 MB, một map 1 đến 3 MB. Lần đầu vẽ mỗi loại mất 12 đến 33 ms (máy thử); bản đổi màu (trúng đòn, đóng băng) đổ màu vào mảnh đã cắt.
 - Chưa thử điện thoại. Mép cắt làm mềm bằng `ctx.filter`; trình duyệt không có thì mép sắc hơn, không lỗi.
 - Số đo bộ nhớ theo lộ trình dao động mạnh vì chờ dọn rác: cao nhất 210 MB có khớp, 254 MB tắt khớp.
+
+## Hạ rơi đồ tím, thương nhân mua mọi thứ, 2/1/2027
+- Tỉ lệ ở `src/loot.js` (`KING_CH`, `KING_GOLD`, `ELITE_Q`, `GOLD_SURE` 15 thành 25) và `src/wskill.js` (`BT_KING`, `BT_KING_GOLD`, `BT_ELITE`). Bãi săn chung dùng chung các số này; assert `shared odds` trong `src/coop.js` đã sửa khoảng cho khớp.
+- Thương nhân (`openTrade` trong `src/index.html`): giá vật phẩm ở `itemPrice` (`C2_SELL` cũ, rồi `SELL_MORE`, `SELL_ROBE`, bí tịch theo màu `SELL_BT`, tâm pháp theo phẩm `SELL_TP`, đồ tiệm một phần mười giá mua, còn lại 3). Vũ khí `wepPrice`, y phục `robePrice` theo giá vũ khí cùng món. `NO_SELL` giữ vật của cốt truyện.
+- Đã thử: Playwright `?acct=test`, tạo nhân vật, nhét đồ vào túi, `dbg.openTrade`, bán bằng linh thạch và bạc, vũ khí mất khỏi túi đúng. Console chỉ còn 3 lỗi có từ trước.
