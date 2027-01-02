@@ -25,8 +25,8 @@ HAIR.grey = HAIR.grey || HAIR.white;
 for (const [k, o] of Object.entries({ v1: { short: 1, hat: 'non', tool: 'hoe' }, v2: { basket: 1 }, v3: { tool: 'cane' }, v4: { short: 1, hat: 'non', tool: 'hoe' }, v5: { short: 1 },
   smith: { short: 1, apron: 1, tool: 'hammer' }, mother: { basket: 1 }, father: { short: 1, tool: 'axe' }, hunter: { short: 1, bow: 1 }, chief: { tool: 'cane' } })) Object.assign(LOOK[k], { pham: 1, trim: LOOK[k].robe.map(c => mixv(c, [24, 18, 12], .45)) }, o); // plain hems, no gold
 LOOK.tieuphu = { ...LOOK.elder, trim: LOOK.elder.robe.map(c => mixv(c, [24, 18, 12], .45)), pham: 1, short: 1, bundle: 1, tool: 'axe' }; // Lão tiều phu (LOOK.elder itself stays the sects' elder)
-// townsfolk of Thành Triệu: the same faces in town clothes, nothing from the fields
-// townsfolk of Thành Triệu: the same faces, but town clothes (Ahn: trang phục thôn khác Thành): long robes of dyed silk and
+// townsfolk of Thành Lương: the same faces in town clothes, nothing from the fields
+// townsfolk of Thành Lương: the same faces, but town clothes (Ahn: trang phục thôn khác Thành): long robes of dyed silk and
 // cotton in indigo, rose, teal, mustard and pale grey, a cloth cap on the men, no nón lá, no tools from the fields
 { const town = (k, robe, extra) => { const { hat, tool, basket, short, ...rest } = LOOK[k]; return { ...rest, pham: 1, robe, trim: robe.map(c => mixv(c, [16, 12, 10], .5)), inner: R5('#8a8270', '#d0c8b2', '#f4efe2'), sash: R5('#14100c', '#2a2018', '#46382a'), ...extra }; };
   LOOK.t1 = town('v1', R5('#141a2e', '#1e2844', '#2c3a60', '#40507e', '#5a6c9a'), { cap: 'khan' });

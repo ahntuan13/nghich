@@ -19,4 +19,5 @@ PY
 mkdir -p "$R/audio" && cp "$R"/src/audio/*.mp3 "$R/audio/"
 mkdir -p "$R/img/quai" && cp "$R"/src/img/quai/*.webp "$R/img/quai/"
 mkdir -p "$R/img/tranh" && cp -r "$R"/src/img/tranh/. "$R/img/tranh/"
+mkdir -p "$R/img/fxk" && cp -r "$R"/src/img/fxk/. "$R/img/fxk/"
 cat version.txt; echo

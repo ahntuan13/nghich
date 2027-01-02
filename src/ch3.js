@@ -1,4 +1,4 @@
-// Chapter III (KE-HOACH-CHUONG-3.md, KICH-BAN-CHUONG-3.md): two lands, Sở Quốc and Tuyết Vực, and their two instances,
+// Chapter III (KE-HOACH-CHUONG-3.md, KICH-BAN-CHUONG-3.md): two lands, Sở Quốc and Băng Nguyên, and their two instances,
 // U Minh Sở Miếu and Hàn Uyên Băng Cốc. The beasts are drawn by yao.js; the maps are painted by c2Map (ch2.js).
 // The night chain, daily and weekly tasks and tickets are in ch3night.js; the new pieces, tâm ma and the last tasks in ch3end.js.
 'use strict';
@@ -6,7 +6,7 @@
 // [code, name, frame w, h, element, cấp, floats]; the codes and names are fixed in KE-HOACH-CHUONG-3.md
 const C3_BEASTS = {
   soquoc: { mob: [['sq_giao', 'Vân hải giao', 140, 104, 'thuy', 22], ['sq_phong', 'Độc vân phong', 110, 92, 'moc', 23, 8], ['sq_hon', 'Sở miếu du hồn', 110, 116, 'kim', 24, 6]], king: ['sq_v', 'Vân Hải Giao Vương', 230, 180, 'thuy', 23], elite: ['sq_t', 'Sở Cung Lão Quỷ', 220, 180, 'kim', 24] },
-  tuyetvuc: { mob: [['tv_hung', 'Tuyết vực bạo hùng', 140, 106, 'thuy', 24], ['tv_lang', 'Băng nguyên lang', 136, 90, 'thuy', 25], ['tv_hon', 'Hàn băng oán linh', 110, 116, 'kim', 26, 6]], king: ['tv_v', 'Tuyết Mãng Vương', 230, 180, 'thuy', 25], elite: ['tv_t', 'Băng Phách Lão Tổ', 220, 184, 'thuy', 26] },
+  tuyetvuc: { mob: [['tv_hung', 'Tuyết nguyên bạo hùng', 140, 106, 'thuy', 24], ['tv_lang', 'Băng nguyên lang', 136, 90, 'thuy', 25], ['tv_hon', 'Hàn băng oán linh', 110, 116, 'kim', 26, 6]], king: ['tv_v', 'Tuyết Mãng Vương', 230, 180, 'thuy', 25], elite: ['tv_t', 'Băng Phách Lão Tổ', 220, 184, 'thuy', 26] },
 };
 const C3_INSIDE = [['um_quy', 'Quỷ Sai Tuần Tra', 104, 112, 'kim', 24], ['um_amve', 'Âm Vệ Hộ Môn', 190, 180, 'kim', 24], ['um_phan', 'Phán Quan Bùa Giấy', 200, 180, 'hoa', 24, 4], ['um_boss', 'Sở Vương Chấp Niệm', 280, 260, 'kim', 24],
   ['hb_soi', 'Sói tuyết', 130, 86, 'thuy', 26], ['hb_lang', 'Phong Lang Vệ Trưởng', 200, 136, 'thuy', 26], ['hb_khoi', 'Băng Giáp Khôi Lỗi', 200, 184, 'tho', 26], ['hb_boss', 'Hàn Uyên Băng Hoàng', 300, 240, 'thuy', 26, 8]];
@@ -14,9 +14,9 @@ const C3_INSIDE = [['um_quy', 'Quỷ Sai Tuần Tra', 104, 112, 'kim', 24], ['um
 const C3_FIELDS = {
   soquoc: { n: 'Sở Quốc', land: 1, lv: 22, req: [4, 0], w: 2200, h: 1600, tp: 3.5, npc: [
     { who: 'nonden', x: 1250, y: 1440, n: 'Người Bí Ẩn', line: 'Muốn hóa thần thì phải lấy được hai lõi: một chấp niệm đã chết, một hàn ý còn sống.' },
-    { who: 't4', x: 960, y: 900, n: 'Đan sư Vân Thiên', shop: 'med', line: '' }, { who: 't2', x: 1260, y: 900, ...C2_TRADER },
-    { who: 'ta1', x: 1100, y: 380, n: 'Đệ tử Vân Thiên Tông', line: 'Miếu Sở Vương ở ngay sau lưng ta. Chưa Nguyên Anh Viên Mãn thì đừng vào.' }] },
-  tuyetvuc: { n: 'Tuyết Vực', land: 1, lv: 24, req: [4, 0], w: 2400, h: 1500, tp: 5.5, npc: [
+    { who: 't4', x: 960, y: 900, n: 'Đan sư Vân Đan', shop: 'med', line: '' }, { who: 't2', x: 1260, y: 900, ...C2_TRADER },
+    { who: 'ta1', x: 1100, y: 380, n: 'Đệ tử Vân Đan Tông', line: 'Miếu Sở Vương ở ngay sau lưng ta. Chưa Nguyên Anh Viên Mãn thì đừng vào.' }] },
+  tuyetvuc: { n: 'Băng Nguyên', land: 1, lv: 24, req: [4, 0], w: 2400, h: 1500, tp: 5.5, npc: [
     { who: 'nonden', x: 1360, y: 1320, n: 'Người Bí Ẩn', line: 'Băng Hoàng đã tỉnh. Lò sưởi tắt hết thì cả băng nguyên này không còn ai sống.' },
     { who: 't4', x: 880, y: 1270, n: 'Dược sư Hàn Môn', shop: 'med', line: '' }, { who: 't2', x: 1000, y: 1290, ...C2_TRADER },
     { who: 'linhgac', x: 1200, y: 330, n: 'Vệ binh Hàn Môn', line: 'Dưới cốc lạnh cắt xương. Thắp Hỏa Linh Trụ mà sưởi, bão tới thì nấp sau vách băng.' }] },
@@ -46,7 +46,7 @@ Object.assign(C2_MAPS, {
     road: q => { c3Ways(q, 40, [[[1100, 1600], [1100, 930], [1100, 200]], [[1100, 930], [430, 1100], [420, 560]], [[1100, 930], [1770, 1100], [1780, 560]]]); q.el(1100, 930, 210, 110); }, ring: 1,
     props: [['jade', 760, 860, 26], ['jade', 1440, 860, 26], ['jade', 760, 1040, 26], ['jade', 1440, 1040, 26], ['jade', 930, 300, 26], ['jade', 1270, 300, 26], ['forge', 1680, 520, 50], ['forge', 1880, 620, 50], ['forge', 520, 520, 50], ['totem', 960, 220, 20], ['totem', 1240, 220, 20], ['stele', 990, 1420, 20]],
     bits: ['tree', 'c:#ffd860', 'tree', 'c:#5ad8a0'], air: ['jelly', 0], rings: [[1100, 930, 160, 84]], king: [440, 1090],
-    halls: [[420, 470, 150, 0, 'Đan Phòng'], [1780, 470, 150, 0, 'Vân Thiên Các']], towers: [[250, 1060], [1950, 1060]] },
+    halls: [[420, 470, 150, 0, 'Đan Phòng'], [1780, 470, 150, 0, 'Vân Đan Các']], towers: [[250, 1060], [1950, 1060]] },
   // a wide white plain walled with ice, frozen lakes in it, bones of old beasts
   tuyetvuc: { floor: ramp('#8aa0b4', '#a4bacc', '#bcd0de', '#d4e2ec', '#eef6fa'), pave: ramp('#4a6078', '#62809a', '#7c9cb4', '#9cbace', '#c4dce8'), cliff: ramp('#2c4868', '#48688a', '#6c8cac', '#98b4cc', '#cce0ee'), walls: 54, liq: ICE_R, sky: 'rock', glow: '#9ae8ff', wob: 24,
     ground: q => { for (const [x, y, rx, ry] of [[1200, 880, 1000, 500], [560, 620, 420, 270], [1860, 640, 400, 270], [420, 1130, 300, 210], [1990, 1130, 300, 210], [1200, 210, 240, 120]]) q.el(x, y, rx, ry); c3Ways(q, 190, [[[1200, 1500], [1200, 1100]], [[1200, 600], [1200, 210]]]); },
@@ -150,7 +150,7 @@ const c3Day = () => new Date(c3Now()).toISOString().slice(0, 10);
 const c3Calm = i => { const q = C3.api.Q(); return !!q && q.id === 'c3_an2' && C3.api.qActive() && !(C3.api.S.c3tran >> i & 1); };
 const C3_BITS = { bia: 'c3bia', lo: 'c3lo', tran: 'c3tran' };
 const c3Bite = w => (lvPow(w.lv) * 4 + 2) * (w.boss.bite || BOSS_TIER[w.boss.tier][2]);
-// the Người Bí Ẩn's tasks: he stands only in Sở Quốc and Tuyết Vực, so from anywhere else the way there; a core, the way to its instance once the night chain opens it
+// the Người Bí Ẩn's tasks: he stands only in Sở Quốc and Băng Nguyên, so from anywhere else the way there; a core, the way to its instance once the night chain opens it
 const C3_CORE = { loihon: ['soquoc', 'umieu'], loibang: ['tuyetvuc', 'bangcoc'], tnso: ['soquoc'], tnbang: ['tuyetvuc'] };
 function c3Stranger2(q, S, W, fieldId, wayTo) {
   const A = C3.api, col = q.goal.collect, lands = ['soquoc', 'tuyetvuc'];
@@ -252,9 +252,9 @@ const C3_Q = (id, title, text, goal, more) => ({ id: 'c3_' + id, from: null, to:
 QUESTS.push(
   C3_Q('sq', 'Biển mây Sở Quốc', 'Bấm M hai lần, qua Sở Quốc phía đông bắc, diệt 8 Vân hải giao trên các thềm đá.', { kill: 'sq_giao', n: 8 }),
   C3_Q('bia', 'Ba bia đá cổ', 'Ba tấm bia ở Sở Quốc ghi chuyện Sở Vương. Đứng cạnh từng bia, bấm F.', { ev: 'bia', n: 3 }),
-  C3_Q('tv', 'Băng nguyên phía nam', 'Qua Tuyết Vực, diệt 8 Băng nguyên lang.', { kill: 'tv_lang', n: 8 }),
-  C3_Q('lo', 'Bốn lò sưởi', 'Bốn lò sưởi ở Tuyết Vực đã tắt. Thắp lại cả bốn (F).', { ev: 'lo', n: 4 }),
+  C3_Q('tv', 'Băng nguyên phía nam', 'Qua Băng Nguyên, diệt 8 Băng nguyên lang.', { kill: 'tv_lang', n: 8 }),
+  C3_Q('lo', 'Bốn lò sưởi', 'Bốn lò sưởi ở Băng Nguyên đã tắt. Thắp lại cả bốn (F).', { ev: 'lo', n: 4 }),
   C3_Q('um', 'Lõi Hồn Sở Miếu', 'Tu tới Nguyên Anh Viên Mãn, làm xong chuỗi đêm Sở Quốc (ở Sở Quốc từ 21:00 tới 03:00), rồi vào U Minh Sở Miếu hạ Sở Vương, mang Lõi Hồn về.', { collect: { loihon: 1 } }, { from: 'Người Bí Ẩn', to: 'Người Bí Ẩn', take: true, end: 'Người Bí Ẩn: "Chấp niệm đã tan. Còn hàn ý ở phía nam."' }),
-  C3_Q('bc', 'Lõi Băng Hoàng', 'Làm xong chuỗi đêm Tuyết Vực, vào Hàn Uyên Băng Cốc ở phía bắc, hạ Hàn Uyên Băng Hoàng, mang lõi về cho Người Bí Ẩn.', { collect: { loibang: 1 } }, { from: 'Người Bí Ẩn', to: 'Người Bí Ẩn', take: true, pay: { items: { hoathan3: 1 } }, end: 'Người Bí Ẩn: "Đủ hai lõi. Hóa Thần Lệnh này là của ngươi."' }),
+  C3_Q('bc', 'Lõi Băng Hoàng', 'Làm xong chuỗi đêm Băng Nguyên, vào Hàn Uyên Băng Cốc ở phía bắc, hạ Hàn Uyên Băng Hoàng, mang lõi về cho Người Bí Ẩn.', { collect: { loibang: 1 } }, { from: 'Người Bí Ẩn', to: 'Người Bí Ẩn', take: true, pay: { items: { hoathan3: 1 } }, end: 'Người Bí Ẩn: "Đủ hai lõi. Hóa Thần Lệnh này là của ngươi."' }),
   C3_Q('ht', 'Hóa Thần', 'Đầy tu vi Nguyên Anh Viên Mãn, đủ 3 Tàn phiến (Tinh Anh, Quái Vương hai vùng) và linh thạch trung phẩm thì bấm B độ kiếp (12 đạo lôi).', { realm: [5, 0] }, { ground: 'soquoc' }), // ground: where G hunts while the bar fills (Tàn phiến drop there)
   C3_Q('hk', 'Hóa Thần Hậu Kỳ', 'Săn hai vùng và đi phụ bản mỗi ngày, tu tới Hóa Thần Hậu Kỳ. Mỗi bước cần 3 Tàn phiến.', { realm: [5, 2] }, { ground: 'tuyetvuc' }));

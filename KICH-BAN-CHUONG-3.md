@@ -4,7 +4,7 @@
 
 ## Cốt truyện
 
-Hạ Chưởng môn Đấu Tà xong, người chơi nghe tin dưới biển mây Sở Quốc có ngôi miếu cổ thờ một vị Sở Vương chết mà chấp niệm không tan. Cùng lúc, băng nguyên Tuyết Vực lạnh bất thường: Hàn Uyên Băng Hoàng dưới đáy vực đã tỉnh. Một người đội nón đen (nay đã bỏ nón) đi giữa hai nơi, nói rằng muốn hóa thần thì phải lấy được lõi của cả hai: một bên là chấp niệm đã chết, một bên là hàn ý còn sống. Nộp đủ hai lõi, người ấy trao Hóa Thần Lệnh.
+Hạ Chưởng môn Cuồng Tà xong, người chơi nghe tin dưới biển mây Sở Quốc có ngôi miếu cổ thờ một vị Sở Vương chết mà chấp niệm không tan. Cùng lúc, băng nguyên Băng Nguyên lạnh bất thường: Hàn Uyên Băng Hoàng dưới đáy vực đã tỉnh. Một người đội nón đen (nay đã bỏ nón) đi giữa hai nơi, nói rằng muốn hóa thần thì phải lấy được lõi của cả hai: một bên là chấp niệm đã chết, một bên là hàn ý còn sống. Nộp đủ hai lõi, người ấy trao Hóa Thần Lệnh.
 
 ## Bốn nơi
 
@@ -12,7 +12,7 @@ Hạ Chưởng môn Đấu Tà xong, người chơi nghe tin dưới biển mây
 | --- | --- | --- | --- |
 | Sở Quốc | Thành đá vàng nổi trên biển mây, các thềm đá nối bằng cầu, đi dần lên cửa miếu ở phía bắc | Đá vàng, ngọc xanh, mây trắng | 22–24 |
 | U Minh Sở Miếu | Ba khu nối thẳng: hành lang đèn, điện bia, chính điện bát giác | Đá đen, đỏ tối | 24 |
-| Tuyết Vực | Băng nguyên rộng, hồ đóng băng, vách băng bao quanh, bốn lò sưởi ở bốn phía | Trắng, xanh băng, tuyết rơi | 24–26 |
+| Băng Nguyên | Băng nguyên rộng, hồ đóng băng, vách băng bao quanh, bốn lò sưởi ở bốn phía | Trắng, xanh băng, tuyết rơi | 24–26 |
 | Hàn Uyên Băng Cốc | Khe băng uốn khúc đi lên, cuối khe là vực tròn | Xanh đêm, băng phát sáng | 26 |
 
 ### Sở Quốc
@@ -34,10 +34,10 @@ Thanh **Chấp Niệm**: đầy 100 thì mất 35% khí huyết, thanh về 40.
    - 66%: dựng giáp chấp niệm (không mất máu), gọi Quỷ Sai. Thắp đủ 4 trụ phong ấn thì vỡ giáp, boss đứng sững 5 giây. Mỗi trụ bớt 15 Chấp Niệm.
    - 33%: dựng giáp lần nữa, sau đó nổi giận: đánh mạnh hơn, dồn đòn dày hơn.
 
-### Tuyết Vực
+### Băng Nguyên
 
 - Vào cần Nguyên Anh Sơ Kỳ.
-- Quái: Tuyết vực bạo hùng (24), Băng nguyên lang (25), Hàn băng oán linh (26). Quái Vương Tuyết Mãng Vương. Tinh Anh Băng Phách Lão Tổ.
+- Quái: Tuyết nguyên bạo hùng (24), Băng nguyên lang (25), Hàn băng oán linh (26). Quái Vương Tuyết Mãng Vương. Tinh Anh Băng Phách Lão Tổ.
 - Bốn lò sưởi (nhiệm vụ Tuyết-03), ba ổ yêu thú. Cửa Hàn Uyên Băng Cốc ở phía bắc.
 
 ### Hàn Uyên Băng Cốc
@@ -64,14 +64,14 @@ Nối sau nhiệm vụ "Nguyên Anh Viên Mãn" của chương II.
 | 1 | Biển mây Sở Quốc | Diệt 8 Vân hải giao |
 | 2 | Ba bia đá cổ | Đọc 3 bia ở Sở Quốc |
 | 3 | Băng nguyên phía nam | Diệt 8 Băng nguyên lang |
-| 4 | Bốn lò sưởi | Thắp 4 lò ở Tuyết Vực |
+| 4 | Bốn lò sưởi | Thắp 4 lò ở Băng Nguyên |
 | 5 | Lõi Hồn Sở Miếu | Gặp Người Bí Ẩn, vào miếu hạ Sở Vương, mang lõi về |
 | 6 | Lõi Băng Hoàng | Vào Băng Cốc hạ Băng Hoàng, mang lõi về, nhận **Hóa Thần Lệnh** |
 | 7 | Hóa Thần | Độ kiếp 12 đạo lôi |
 | 8 | Hóa Thần Hậu Kỳ | Săn hai vùng, gom Tàn phiến từ Tinh Anh, Quái Vương và boss phụ bản |
 | 9 | Người đội nón đen | Lấy Tàn Niệm của Sở Cung Lão Quỷ và Băng Phách Lão Tổ |
 | 10 | Trấn ba bia | Trấn oán linh ở ba bia Sở Quốc |
-| 11 | Đối diện bản ngã | Đánh bại chính mình ở Tuyết Vực, nhận **Anh Biến Ngọc** |
+| 11 | Đối diện bản ngã | Đánh bại chính mình ở Băng Nguyên, nhận **Anh Biến Ngọc** |
 | 12 | Hóa Thần Viên Mãn | Đột phá bằng Anh Biến Ngọc và 3 Tàn phiến |
 
 ## Chuỗi đêm (21:00–03:00, giờ Việt Nam)
@@ -85,6 +85,6 @@ Sau 12 đạo lôi lên Hóa Thần, bản sao của chính mình hiện ra. Tr�
 ## Chưa làm trong bản này
 
 - Đá Phá Trận, Hỏa Thạch Tinh Khiết.
-- Nhạc riêng cho Sở Quốc và Tuyết Vực.
+- Nhạc riêng cho Sở Quốc và Băng Nguyên.
 - Tổ đội trong phụ bản.
 - Người Bí Ẩn chỉ hiện ban đêm (hiện đang đứng cả ngày lẫn đêm, chờ Ahn chốt ban ngày trả nhiệm vụ thế nào).

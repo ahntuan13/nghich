@@ -42,7 +42,7 @@ const WSK = {
   bt30: ['Xích Viêm Bạo Phù', 'Trận phù lửa nổ lan, thiêu đốt 4 giây, giảm 10% phòng thủ.', 'hoa', 'ring', 245, 1, 70, 'tr-phu', { dot: [20, 4], weak: [.1, 4] }, 0, [3, 2]],
   bt31: ['Trấn Nhạc Thạch Ấn', 'Ấn đá từ trên cao đè xuống, choáng 1 giây, bớt 15% sát thương nhận trong 3 giây.', 'tho', 'ring', 210, 1, 64, 'tr-an', { stun: 1, guard: [.15, 3] }, 0, [3, 3]],
   bt32: ['Vạn Tượng Đồng Quy', 'Năm linh châu hợp nhất nổ đa hệ, hồi 5% khí huyết và linh lực, bớt 25% sát thương nhận trong 3 giây.', 'tinh', 'ring', 84, 5, 100, 'tr-amduong', { heal: .05, mp: .05, guard: [.25, 3] }, 0, [6, 0]],
-  bt33: ['Bạch Kim Tam Long Phá', 'Ba luồng chưởng hình rồng bạch kim lao theo hình quạt hẹp, xuyên qua mục tiêu, mỗi mục tiêu sau yếu đi 30%. Toái Giáp: địch chịu thêm 15% sát thương trong 4 giây; chí mạng xuyên thêm giáp. Cả ba rồng trúng một mục tiêu thì nó bị khựng, đẩy lùi và nổ kiếm khí ra xung quanh.', 'kim', 'fan', 110, 1, 24, 'impacts-magic-hit', { weak: [.15, 4], crit: .2, crush: .3, stun: .6, push: 26, blast: [60, 56] }, 0, [4, 0]],
+  bt33: ['Bạch Kim Tam Long Phá', 'Ba luồng chưởng hình rồng bạch kim lao theo hình quạt hẹp, xuyên qua mục tiêu, mỗi mục tiêu sau yếu đi 30%. Toái Giáp: địch chịu thêm 15% sát thương trong 4 giây; chí mạng xuyên thêm giáp. Cả ba rồng trúng một mục tiêu thì nó bị khựng, đẩy lùi và nổ kiếm khí ra xung quanh.', 'kim', 'fan', 110, 1, 24, 'xf-tamlong-no', { weak: [.15, 4], crit: .2, crush: .3, stun: .6, push: 26, blast: [60, 56] }, 0, [4, 0]],
   bt34: ['Liên Hoàn Tam Trảm', 'Ba nhát kiếm nối nhau.', 'kim', 'one', 45, 3, 0, 'melee-x-slash', {}, 0, [1, 1], 'thanhcuong'],
   bt35: ['Xích Đồng Phá Quân', 'Kiếm quang xẻ một đường thẳng, để lại vết cháy.', 'hoa', 'line', 150, 1, 26, 'dt-arrow', { dot: [10, 2] }, 0, [1, 3], 'xichdong'],
   bt36: ['Huyền Thiết Đoạn Nhạc', 'Kiếm khí nặng bổ xuống, đất quanh mục tiêu nứt ra.', 'tho', 'ring', 165, 1, 60, 'tr-doan', { stun: .8 }, 0, [1, 6], 'huyenthiet'],
@@ -99,7 +99,7 @@ function wskFan(L, w, h) {
 
 // ---------- where the books fall ----------
 const wskQ = k => WSK[k][9], wskLvAt = k => heroLvOf(...WSK[k][10]), wskSoon = k => WSK[k][10][0] > GEAR_OPEN; // the rest waits, ready, with its chapter
-const BT_MOB = [.012, .006, .002], BT_KING = [.08, .14], BT_KING_GOLD = [.01, .02], BT_ELITE = [[.03, .06], [.10, .16]]; // a common beast's white, green, blue book; a king's purple; an elite's gold, then purple
+const BT_MOB = [.012, .006, .002], BT_KING = [.05, .085], BT_KING_GOLD = [.006, .012], BT_ELITE = [[.02, .035], [.06, .10]]; /* purple and up cut by about 40% on 2/1/2027, like the gear (loot.js) */ // a common beast's white, green, blue book; a king's purple; an elite's gold, then purple
 // have: { id: tầng }. A book of colour q for a beast of level L: one not yet at its last tầng if there is any. null: none of that colour at that level
 function wskPick(L, q, have, rnd = Math.random) {
   const P = Object.keys(WSK).filter(k => (wskQ(k) === q || (q === 4 && wskQ(k) === 5)) && !BT_ONLY[k] && !wskSoon(k) && wskLvAt(k) <= L + 2), T = P.filter(k => (have[k] | 0) < WSK_MAX), N = T.length ? T : P; return N.length ? N[rnd() * N.length | 0] : null;

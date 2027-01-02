@@ -5,7 +5,7 @@
 const C2_BEASTS = {
   hoadong2: { mob: [['hc_cot', 'Hỏa cốt thú', 132, 92, 'hoa'], ['hc_bung', 'Dung nham quái', 136, 108, 'hoa'], ['hc_thach', 'Hỏa thạch nhân', 120, 78, 'tho']], king: ['hc_v', 'Phần Thiên Hỏa Vương', 196, 166, 'hoa', 4], elite: ['hc_t', 'Viêm Giác Lão Ma', 236, 184, 'hoa'] },
   loantinh: { mob: [['lt_ngu', 'Đăng ngư nhân', 116, 100, 'thuy'], ['lt_muc', 'Ma mực tinh', 120, 100, 'thuy'], ['lt_sao', 'Hàn hải giao', 140, 92, 'tho']], king: ['lt_v', 'Lam Tinh Giải Vương', 220, 146, 'thuy'], elite: ['lt_t', 'Triều Sinh Lão Tổ', 204, 166, 'thuy'] },
-  cothan: { mob: [['ct_thi', 'Cổ thi', 112, 104, 'moc'], ['ct_mat', 'Bách nhãn ma', 124, 98, 'hoa', 6], ['ct_tram', 'Hắc sát ma', 140, 92, 'kim', 6]], king: ['ct_v', 'Cổ Thần Thủ Vương', 200, 188, 'tho'], elite: ['ct_t', 'U Minh Quỷ Tướng', 200, 162, 'kim'] },
+  cothan: { mob: [['ct_thi', 'Cổ thi', 112, 104, 'moc'], ['ct_mat', 'Bách nhãn ma', 124, 98, 'hoa', 6], ['ct_tram', 'Hắc sát ma', 140, 92, 'kim', 6]], king: ['ct_v', 'Vẫn Thần Thủ Vương', 200, 188, 'tho'], elite: ['ct_t', 'U Minh Quỷ Tướng', 200, 162, 'kim'] },
 };
 // how rich each ground is: tp, linh thạch trung phẩm against a plain beast's; core, the yêu đan of its realm and how often a common beast leaves one;
 // weapons and robes fall by their colour (loot.js)
@@ -23,11 +23,11 @@ const C2_CHIEF = { c2_hoa: { title: 'Cường địch', tp: 60, back: 900 }, c2_
     gear: { plate: ['#4a2c08', '#8a5c14', '#c89028', '#f4cc60'], big: 1, chest: 1, hem: '#ffb040', belt: '#ffe080', tails: '#c42a20', wisps: '#ff7a30' } };
   LOOK.c2_ta = { g: 'nam', hair: 'black', long: 2, cap: 'sat', wep: 'g_sat', robe: c('#0c0616', '#180c28', '#26143e', '#381e58', '#503078'), inner: c('#5a1420', '#8a2030', '#c03848'), trim: c('#2a0a3a', '#4c1666', '#7a2aa0', '#b860e0'), sash: c('#3a0a14', '#6a1424', '#a02238'), lower: c('#08040e', '#100818', '#1a0e28', '#26163a'), collar: '#b860e0', tassel: '#d080ff',
     gear: { plate: ['#1a1024', '#3c2654', '#6a4690', '#c0a0e8'], big: 1, spikes: 1, hem: '#9a40d0', belt: '#c03848', tails: '#4c1666', wisps: '#b060ff', gem: '#ff4060' } };
-  for (const [k, n] of [['c2_hoa', 'Chưởng môn Hỏa Quốc'], ['c2_ta', 'Chưởng môn Đấu Tà']]) BEAST[k] = { w: 36, h: 64, sh: 10, label: 70, name: n, eyes: [] };
+  for (const [k, n] of [['c2_hoa', 'Chưởng môn Hỏa Quốc'], ['c2_ta', 'Chưởng môn Cuồng Tà']]) BEAST[k] = { w: 36, h: 64, sh: 10, label: 70, name: n, eyes: [] };
   const beast1 = beast; beast = (kind, f = 4) => C2_CHIEF[kind] ? duelSprite(kind, f) : beast1(kind, f); }
 NH_KIND.c2_hoa = 'hoa'; NH_KIND.c2_ta = 'kim';
 
-// people of the two sects' towns; the merchant buys what beasts leave (also in Thành Triệu, city2.js)
+// people of the two sects' towns; the merchant buys what beasts leave (also in Thành Lương, city2.js)
 const C2_TRADER = { n: 'Thương nhân', shop: 'thuong', line: '' };
 const C2_FIELDS = {
   hoadong2: { n: 'Động Hỏa Thú tầng 2', from: 'hoadong', door: [930, 118], back: [930, 176], lava: 1, lv: 15, req: [2, 3], w: 1960, h: 1400 },
@@ -36,13 +36,13 @@ const C2_FIELDS = {
     { who: 'linhgac', x: 1020, y: 1230, n: 'Vệ binh Hỏa Quốc', line: 'Thành này xây trên dung nham. Đi đường cầu, đừng bước xuống kênh.' },
     { who: 't4', x: 640, y: 1070, n: 'Dược sư Hỏa Quốc', shop: 'med', line: '' }, { who: 't2', x: 1260, y: 1070, ...C2_TRADER },
     { who: 'smith', x: 1300, y: 690, n: 'Thợ đúc Hỏa Quốc', line: 'Phượng Hoàng Đài giữ lửa cho cả nước. Lửa tắt thì nước cũng mất.' },
-    { who: 't3', x: 590, y: 690, n: 'Dân Hỏa Quốc', line: 'Đấu Tà phái ở tận trong Cổ Thần Chi Địa, mà năm nào cũng sang cướp linh mạch.' }] },
-  loantinh: { n: 'Loạn Tinh', land: 1, lv: 18, req: [3, 3], w: 1500, h: 2100 },
-  cothan: { n: 'Cổ Thần Chi Địa', land: 1, lv: 20, req: [4, 0], w: 2100, h: 1500 },
-  dauta: { n: 'Đấu Tà phái', from: 'cothan', door: [1830, 262], back: [1790, 330], chief: 'c2_ta', req: [4, 0], w: 2000, h: 1500, npc: [
-    { who: 'ta1', x: 940, y: 1330, n: 'Đệ tử Đấu Tà', line: 'Chưởng môn ở đấu trường giữa đảo. Ngươi muốn chết thì cứ lên.' },
+    { who: 't3', x: 590, y: 690, n: 'Dân Hỏa Quốc', line: 'Cuồng Tà Môn ở tận trong Vẫn Thần Cốc, mà năm nào cũng sang cướp linh mạch.' }] },
+  loantinh: { n: 'Toái Tinh Đảo', land: 1, lv: 18, req: [3, 3], w: 1500, h: 2100 },
+  cothan: { n: 'Vẫn Thần Cốc', land: 1, lv: 20, req: [4, 0], w: 2100, h: 1500 },
+  dauta: { n: 'Cuồng Tà Môn', from: 'cothan', door: [1830, 262], back: [1790, 330], chief: 'c2_ta', req: [4, 0], w: 2000, h: 1500, npc: [
+    { who: 'ta1', x: 940, y: 1330, n: 'Đệ tử Cuồng Tà', line: 'Chưởng môn ở đấu trường giữa đảo. Ngươi muốn chết thì cứ lên.' },
     { who: 'ta2', x: 420, y: 700, n: 'Đệ tử hái thuốc', line: 'Hai phái đánh nhau mấy trăm năm, chỉ thuốc trị thương là không bao giờ đủ.' },
-    { who: 'ta1', x: 1560, y: 700, n: 'Thợ rèn Đấu Tà', line: 'Kiếm khổng lồ ngoài Cổ Thần Chi Địa, tổ sư ta từng thử rút lên. Không nhúc nhích.' }] },
+    { who: 'ta1', x: 1560, y: 700, n: 'Thợ rèn Cuồng Tà', line: 'Kiếm khổng lồ ngoài Vẫn Thần Cốc, tổ sư ta từng thử rút lên. Không nhúc nhích.' }] },
 };
 for (const id in C2_BEASTS) { const F = C2_FIELDS[id], B = C2_BEASTS[id]; Object.assign(F, { hp: NH_HP(F.lv), mon: B.mob.map(([k, n]) => [k, 9, n]) }, C2_PAY[id]);
   for (const [k, n, w, h, el, fly] of [...B.mob, B.king, B.elite]) { const W = Math.round(w / 1.5), H = Math.round(h / 1.5);
@@ -60,7 +60,7 @@ BOSSES.push(
   ['e_ct', 'ct_t', C2_BEASTS.cothan.elite[1], 22, 'cothan', 0, 0, 1, [['tuyetnam', .5], ['tp_thaihu', .12], ['huyenvu3', .1], ['robe_tu', .1]], 3],
   ['b_laokiem', 'laokiem', 'Vô Danh Kiếm Tẩu', 23, 'cothan', 0, 0, 1.6, [['yeudan4', 1], ['tuyetnam', .5], ['tp_thaihu', .12], ['robe_tu', .1]], 3], // lão quái: an old swordsman, the hardest thing in the chapter
   ['b_hoaquoc', 'c2_hoa', 'Chưởng môn Hỏa Quốc', 17, 'hoaquoc', 0, 0, 1, [['anhnguyen', 1], ['tp_tunguyen', .1]], 2],
-  ['b_dauta', 'c2_ta', 'Chưởng môn Đấu Tà', 21, 'dauta', 0, 0, 1, [['hoathanlenh', 1], ['tp_thaihu', .1]], 2]);
+  ['b_dauta', 'c2_ta', 'Chưởng môn Cuồng Tà', 21, 'dauta', 0, 0, 1, [['hoathanlenh', 1], ['tp_thaihu', .1]], 2]);
 
 // what the merchant pays, in linh thạch hạ phẩm; in bạc three times that. Nothing here can be bought or brewed for less (rules.js, brew)
 const C2_SELL = { yeudan1: 3, yeudan3: 40, yeudan4: 150, anhnguyen: 500, hoathanlenh: 1500, tuyetnam: 4, huyetsam: 3, dasoi: 1, nanhsoi: 1 }, C2_BAC = 3;
@@ -114,7 +114,7 @@ const C2_MAPS = {
     bridge: q => { q.way(54, [1000, 1330], [1000, 860]); q.way(54, [1000, 860], [1000, 330]); for (const [a, b] of [[380, 640], [1620, 640], [420, 1150], [1580, 1150]]) q.way(46, [1000, 860], [a, b]); q.way(46, [380, 640], [420, 1150]); q.way(46, [1620, 640], [1580, 1150]); },
     road: q => { q.el(1000, 860, 250, 138); q.el(1000, 370, 250, 90); q.way(50, [1000, 1500], [1000, 1330]); q.el(420, 1150, 120, 66); },
     props: [['totem', 760, 800, 20], ['totem', 1240, 800, 20], ['totem', 800, 980, 20], ['totem', 1200, 980, 20], ['totem', 880, 710, 20], ['totem', 1120, 710, 20], ['boat', 1330, 1420, 0], ['boat', 660, 1440, 0], ['forge', 1690, 640, 50], ['forge', 1580, 590, 50], ['skull', 910, 1290, 40], ['skull', 1090, 1290, 40], ['stele', 330, 1110, 20], ['stele', 510, 1110, 20]], bits: ['tree', 'tree', 'c:#b060ff'], rings: [[420, 1150, 96, 48], [1000, 860, 170, 90]], king: [1000, 840],
-    halls: [[1000, 290, 260, 1, 'Đấu Tà Điện'], [720, 340, 110, 0, 'Tà Kinh Các'], [1280, 340, 110, 0, 'Luyện Hồn Thất'], [330, 580, 104, 0, 'Dược Viên'], [1560, 1110, 104, 0, 'Đệ Tử Xá'], [1700, 1140, 92]], towers: [[1480, 560]] },
+    halls: [[1000, 290, 260, 1, 'Cuồng Tà Điện'], [720, 340, 110, 0, 'Tà Kinh Các'], [1280, 340, 110, 0, 'Luyện Hồn Thất'], [330, 580, 104, 0, 'Dược Viên'], [1560, 1110, 104, 0, 'Đệ Tử Xá'], [1700, 1140, 92]], towers: [[1480, 560]] },
 };
 function c2Map(id, E) {
   const F = E.F, M = C2_MAPS[id], w = F.w, h = F.h, s = E.season, EX = E.exit; SEED = 900 + id.length * 7 + id.charCodeAt(0);

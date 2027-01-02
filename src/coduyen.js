@@ -11,9 +11,9 @@ const CD = { set: null };
 Object.assign(C3_DRAW, {
   cdEye: (o, g, x, y, t) => { c3Glow(g, x, y - 6, 56, 'rgba(110,240,220,.55)'); g.save(); g.setLineDash([9, 8]); g.lineDashOffset = -t * 14; g.lineWidth = 2; g.strokeStyle = 'rgba(160,255,235,.85)'; g.beginPath(); g.ellipse(x, y, CD_RING, CD_RING * .6, 0, 0, 7); g.stroke(); g.restore();
     g.beginPath(); g.ellipse(x, y - 4, 22, 11, 0, 0, 7); g.fillStyle = '#1f5a56'; g.fill(); c3Ink(g); g.beginPath(); g.ellipse(x, y - 4, 9 + Math.sin(t * 3) * 2, 5, 0, 0, 7); g.fillStyle = '#d8fff4'; g.fill(); c3Ink(g, 1.5); },
-  cdHurt: (o, g, x, y, t) => { c3Glow(g, x, y - 16, 30, 'rgba(255,130,120,.4)'); g.save(); g.translate(x, y); g.rotate(-.34); nvMan(g, 0, 0, '#8a8272', '#5a544a'); g.restore();
+  cdHurt: (o, g, x, y, t) => { c3Glow(g, x, y - 16, 30, 'rgba(255,130,120,.4)'); g.save(); g.translate(x, y); g.rotate(-.22); nvMan(g, 0, 0, '#8a8272', '#5a544a', 'v5'); g.restore();
     g.beginPath(); g.ellipse(x + 13, y - 2, 9, 4, 0, 0, 7); g.fillStyle = 'rgba(150,30,30,.75)'; g.fill(); },
-  cdBuon: (o, g, x, y, t) => { c3Glow(g, x, y - 24, 30, 'rgba(255,220,130,.45)'); nvMan(g, x, y, '#4a6a52', '#2e463a'); g.beginPath(); g.ellipse(x + 19, y - 13, 11, 13, .2, 0, 7); g.fillStyle = '#a8844a'; g.fill(); c3Ink(g); c3Box(g, x + 14, y - 29, 10, 5, '#6a4a2a'); },
+  cdBuon: (o, g, x, y, t) => { c3Glow(g, x, y - 24, 30, 'rgba(255,220,130,.45)'); nvMan(g, x, y, '#4a6a52', '#2e463a', 'v3', 'stand'); g.beginPath(); g.ellipse(x + 19, y - 13, 11, 13, .2, 0, 7); g.fillStyle = '#a8844a'; g.fill(); c3Ink(g); c3Box(g, x + 14, y - 29, 10, 5, '#6a4a2a'); },
 });
 
 function cdState() { const N = nvState(), D = c3Day(); if (!N.cd || N.cd.day !== D) N.cd = { day: D, used: [], last: N.cd ? N.cd.last : 0 }; return N.cd; }

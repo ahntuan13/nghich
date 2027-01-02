@@ -17,8 +17,8 @@ const qName = (q, n) => `<span style="color:${QUAL[q][2]}">${n}</span>`;
 
 const byLv = (lo, hi, lv) => lo + (hi - lo) * Math.max(0, Math.min(1, (lv - 1) / 21)); // "theo cấp map": the low end at level 1, the high end at 22
 const PURSE = [.18, .25], HERB = [.16, .20], MOB_Q = [.04, .02, .008]; /* cut twice on 31/12 (Ahn: rớt dễ quá), the better the colour the more */ // a common beast: bạc with linh thạch; a herb; a white, green, blue piece
-const KING_CH = [.25, .35], KING_GOLD = [.01, .02], ELITE_Q = [[.03, .07], [.06, .10]], KIEP_CH = .12; // a king: trung phẩm, and a purple piece, gold seldom (Ahn 31/12: vàng chỉ Vương, Tinh Anh, tỉ lệ thấp); an elite: gold, then purple; an elite's tribulation treasures
-const GOLD_SURE = 15; // the fifteenth elite in a row without gold leaves it for certain, so a long dry run ends
+const KING_CH = [.15, .21], KING_GOLD = [.006, .012], ELITE_Q = [[.02, .045], [.035, .06]], KIEP_CH = .12; /* purple and up cut by about 40% on 2/1/2027 (Ahn: vẫn còn nhanh lắm) */ // a king: trung phẩm, and a purple piece, gold seldom (Ahn 31/12: vàng chỉ Vương, Tinh Anh, tỉ lệ thấp); an elite: gold, then purple; an elite's tribulation treasures
+const GOLD_SURE = 25; // the twenty-fifth elite in a row without gold leaves it for certain, so a long dry run ends
 // a party on a shared ground: all its tu vi, and all its rolls for treasure, against one player's; the sheet's own ranges, by members 1..5
 const PT_XP = [0, 1, 1.3, 1.4, 1.6, 1.75], PT_DROP = [0, 1, 1.35, 1.55, 1.75, 2.1];
 

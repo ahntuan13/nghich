@@ -1,8 +1,8 @@
 # NGHỊCH
 
-Game tu tiên 2D pixel chơi trên trình duyệt, viết dựa theo bộ truyện *Tiên Nghịch* của Nhĩ Căn.
+Game tu tiên tranh thủy mặc chơi trên trình duyệt, do nhóm bạn tự viết.
 
-Đây là game do người hâm mộ làm, không bán, không thu tiền. Tên nhân vật, môn phái và cốt truyện thuộc về tác giả truyện gốc.
+Game làm để chơi với nhau, không bán, không thu tiền. Thế giới, tên người, môn phái và cốt truyện là của game tự đặt.
 
 **Chơi ngay:** mở trang GitHub Pages của repo này.
 
@@ -23,7 +23,7 @@ Người cùng làm: đọc `THIET-KE.md` (các quyết định thiết kế đ�
   - `chars.js`, `tall.js`, `outfits.js`: người (dáng chibi của NPC, nhân vật cao của người chơi), trang phục theo bậc.
   - `beasts*.js`, `xbeasts.js`: quái và boss. `items.js`, `rules.js`: vật phẩm, boss, luật chơi, cấp và cảnh giới.
   - `items2.js`: hình vật phẩm, vũ khí, trang phục. `lands.js`: cây, đá, vách núi, mái ngói, núi xa.
-  - `village2.js`, `city2.js`, `sect.js`, `sect2.js`, `world.js`, `worldmap.js`: thôn, Thành Triệu Quốc, môn phái, bản đồ thế giới.
+  - `village2.js`, `city2.js`, `sect.js`, `sect2.js`, `world.js`, `worldmap.js`: thôn, Thành Lương Quốc, môn phái, bản đồ thế giới.
   - `polish.js`: lớp làm đẹp chung: bóng đổ, cỏ hoa, ánh sáng viền, linh khí, mây.
   - `farm.js`, `linhthu.js`: hình vật nuôi và cây Linh Lực vẽ sẵn. `cloud.js`: lưu lên mây (Firebase). `coop.js`: bãi săn chung, tổ đội, giao dịch.
   - `img/`, `audio/`, `fonts/`: hình, nhạc nền, phông chữ.

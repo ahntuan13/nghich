@@ -17,7 +17,7 @@ function c3Clock() { // the server's clock, so that turning a phone's clock does
 const C3_LAND = {
   soquoc: { dg: 'umieu', n: 'Sở Quốc', core: 'loihon', quest: 'c3_um', shard: 'manhgiap', daily: 'manhlenh', ticket: 'vesomieu', boss: ['sq_t', 'Dạ Hành Đầu Lĩnh'], mobs: ['sq_giao', 'sq_phong', 'sq_hon'],
     spots: [[520, 1180], [1900, 1130], [300, 560], [1700, 480], [1260, 300]], ring: [340, 620] },
-  tuyetvuc: { dg: 'bangcoc', n: 'Tuyết Vực', core: 'loibang', quest: 'c3_bc', shard: 'manhngoc', daily: 'tinhthe', ticket: 'vebangcoc', boss: ['tv_t', 'Hàn Dạ Đầu Lĩnh'], mobs: ['tv_hung', 'tv_lang', 'tv_hon'],
+  tuyetvuc: { dg: 'bangcoc', n: 'Băng Nguyên', core: 'loibang', quest: 'c3_bc', shard: 'manhngoc', daily: 'tinhthe', ticket: 'vebangcoc', boss: ['tv_t', 'Hàn Dạ Đầu Lĩnh'], mobs: ['tv_hung', 'tv_lang', 'tv_hon'],
     spots: [[640, 520], [1850, 760], [560, 1050], [1850, 1010], [1200, 300]], ring: [1180, 700] },
 };
 const C3_PILLARS = [['moc', '木', '#3a9a48'], ['hoa', '火', '#d83a1c'], ['tho', '土', '#9a6a34'], ['kim', '金', '#c89a20'], ['thuy', '水', '#2a78d8']]; // in the order each gives birth to the next
@@ -120,7 +120,7 @@ function c3NightStep(dt) {
   c3Note(`Chuỗi đêm ${N.b + 1}/5: ${C3_SAY[N.b]}${more}${c3Double(S) && !c3Night() ? ` · phân thân còn ${c3Double(S)} phút` : ''}`);
 }
 
-// ---------- the weekly nests of Tuyết Vực ----------
+// ---------- the weekly nests of Băng Nguyên ----------
 const c3Task = S => { const D = c3Day(), W = c3Week(); S.c3nv = S.c3nv || {}; if (S.c3nv.day !== D) Object.assign(S.c3nv, { day: D, done: {} }); if (S.c3nv.week !== W) Object.assign(S.c3nv, { week: W, won: {}, elite: 0, nest: 0 }); return S.c3nv; };
 const C3_NESTS = [[620, 760], [1720, 560], [1450, 1250]];
 function c3Nests(M, land) {
@@ -146,11 +146,11 @@ function c3Board(land, n) {
 }
 
 // ---------- talking to the people of the chapter ----------
-const C3_BOARDS = { 'Đệ tử Vân Thiên Tông': 'soquoc', 'Vệ binh Hàn Môn': 'tuyetvuc' };
+const C3_BOARDS = { 'Đệ tử Vân Đan Tông': 'soquoc', 'Vệ binh Hàn Môn': 'tuyetvuc' };
 function c3Stranger(n) { // the Người Bí Ẩn: the last hidden task, the night chain, or his double
   const A = C3.api, S = A.S, M = A.W, land = M.field, q = A.Q();
   if (q && q.id === 'c3_an3' && A.qActive() && (S.qc | 0) < 1) {
-    if (land !== 'tuyetvuc') return { t: 'F  Nói chuyện · ' + n.n, go: () => A.say(n.n, 'Đối diện bản ngã thì qua Tuyết Vực, ở đó tâm tĩnh hơn.') };
+    if (land !== 'tuyetvuc') return { t: 'F  Nói chuyện · ' + n.n, go: () => A.say(n.n, 'Đối diện bản ngã thì qua Băng Nguyên, ở đó tâm tĩnh hơn.') };
     return C3.self ? null : { t: 'F  Đối diện bản ngã', go: C3.faceSelf };
   }
   const C = land && C3_LAND[land] && c3Chain(S, land);
@@ -158,7 +158,7 @@ function c3Stranger(n) { // the Người Bí Ẩn: the last hidden task, the nig
     if (c3Awake(S)) return { t: 'F  Hỏi chuyện đêm · ' + n.n, go: () => A.say(n.n, `Đêm nay: ${C3_SAY[C.b].toLowerCase()}. Đi đi, trước giờ Sửu.`) };
     const used = S.c3pt && S.c3pt.day === c3Day(), marks = S.items.daudem || 0;
     return { t: 'F  Gọi phân thân · 2 Dấu Đêm', go: () => { if (used) return A.say(n.n, 'Hôm nay ta đã hiện một lần. Chờ đêm, hoặc mai.');
-      if (marks < 2) return A.say(n.n, `Chuyện này của ban đêm, từ 21 giờ. Muốn làm ban ngày thì mang 2 Dấu Đêm (đang có ${marks}); Đệ tử Vân Thiên Tông và Vệ binh Hàn Môn có việc ngày.`);
+      if (marks < 2) return A.say(n.n, `Chuyện này của ban đêm, từ 21 giờ. Muốn làm ban ngày thì mang 2 Dấu Đêm (đang có ${marks}); Đệ tử Vân Đan Tông và Vệ binh Hàn Môn có việc ngày.`);
       if (!(S.items.daudem -= 2)) delete S.items.daudem; S.c3pt = { day: c3Day(), till: c3Now() + 30 * 60000 }; A.renderBag(); A.save(); A.banner('Phân thân', '#c8a0ff'); A.toast('Người Bí Ẩn để lại phân thân: 30 phút làm chuyện đêm.'); } };
   }
   return { t: 'F  Nói chuyện · ' + n.n, go: () => A.say(n.n, n.line) };
