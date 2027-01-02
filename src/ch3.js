@@ -150,11 +150,23 @@ const c3Day = () => new Date(c3Now()).toISOString().slice(0, 10);
 const c3Calm = i => { const q = C3.api.Q(); return !!q && q.id === 'c3_an2' && C3.api.qActive() && !(C3.api.S.c3tran >> i & 1); };
 const C3_BITS = { bia: 'c3bia', lo: 'c3lo', tran: 'c3tran' };
 const c3Bite = w => (lvPow(w.lv) * 4 + 2) * (w.boss.bite || BOSS_TIER[w.boss.tier][2]);
+// the Người Bí Ẩn's tasks: he stands only in Sở Quốc and Tuyết Vực, so from anywhere else the way there; a core, the way to its instance once the night chain opens it
+const C3_CORE = { loihon: ['soquoc', 'umieu'], loibang: ['tuyetvuc', 'bangcoc'], tnso: ['soquoc'], tnbang: ['tuyetvuc'] };
+function c3Stranger2(q, S, W, fieldId, wayTo) {
+  const A = C3.api, col = q.goal.collect, lands = ['soquoc', 'tuyetvuc'];
+  if (!A.qActive() || (col ? Object.entries(col).every(([k, n]) => (S.items[k] | 0) >= n) : (S.qc | 0) >= q.goal.n)) return lands.includes(fieldId) ? undefined : wayTo(q.id === 'c3_bc' || q.id === 'c3_an3' ? 'tuyetvuc' : 'soquoc'); // to him, to take or hand in
+  const k = col && Object.keys(col).find(k => !(S.items[k] > 0) && C3_CORE[k]); if (!k) return;
+  const [land, dg] = C3_CORE[k];
+  if (dg && fieldId === dg) { const B = W.dg && W.dg.boss; return B && !B.dead ? [B.x, B.y] : null; } // inside: its master, not the way out
+  if (dg && !C3.nightRefuse(dg, S)) return wayTo(dg);
+  return fieldId === land ? null : wayTo(land); // the night chain (its own note shows the steps) or the elite that holds the remnant
+}
 const C3 = { api: null,
   // a map of this chapter gets its tablets, stoves, gates and bosses once it is painted
   built: (id, M) => { if (C3_FIELDS[id]) c3Build(id, M, C3.api); return M; },
   // where the main quest points: a tablet or a stove still cold, or the way to its land; undefined leaves it to the game
   target(q, S, W, fieldId, wayTo) {
+    if (q.from === 'Người Bí Ẩn') { const t = c3Stranger2(q, S, W, fieldId, wayTo); if (t !== undefined) return t; }
     const ev = q.goal.ev; if (ev === 'banga') return (S.qc | 0) >= 1 ? undefined : fieldId === 'tuyetvuc' ? [1360, 1320] : wayTo('tuyetvuc');
     if (!C3_BITS[ev] || (ev === 'tran' && (S.qc | 0) >= q.goal.n)) return;
     const land = ev === 'lo' ? 'tuyetvuc' : 'soquoc', got = S[C3_BITS[ev]] | 0;
@@ -244,5 +256,5 @@ QUESTS.push(
   C3_Q('lo', 'Bốn lò sưởi', 'Bốn lò sưởi ở Tuyết Vực đã tắt. Thắp lại cả bốn (F).', { ev: 'lo', n: 4 }),
   C3_Q('um', 'Lõi Hồn Sở Miếu', 'Tu tới Nguyên Anh Viên Mãn, làm xong chuỗi đêm Sở Quốc (ở Sở Quốc từ 21:00 tới 03:00), rồi vào U Minh Sở Miếu hạ Sở Vương, mang Lõi Hồn về.', { collect: { loihon: 1 } }, { from: 'Người Bí Ẩn', to: 'Người Bí Ẩn', take: true, end: 'Người Bí Ẩn: "Chấp niệm đã tan. Còn hàn ý ở phía nam."' }),
   C3_Q('bc', 'Lõi Băng Hoàng', 'Làm xong chuỗi đêm Tuyết Vực, vào Hàn Uyên Băng Cốc ở phía bắc, hạ Hàn Uyên Băng Hoàng, mang lõi về cho Người Bí Ẩn.', { collect: { loibang: 1 } }, { from: 'Người Bí Ẩn', to: 'Người Bí Ẩn', take: true, pay: { items: { hoathan3: 1 } }, end: 'Người Bí Ẩn: "Đủ hai lõi. Hóa Thần Lệnh này là của ngươi."' }),
-  C3_Q('ht', 'Hóa Thần', 'Đầy tu vi Nguyên Anh Viên Mãn, đủ 3 Tàn phiến (Tinh Anh, Quái Vương hai vùng) và linh thạch trung phẩm thì bấm B độ kiếp (12 đạo lôi).', { realm: [5, 0] }),
-  C3_Q('hk', 'Hóa Thần Hậu Kỳ', 'Săn hai vùng và đi phụ bản mỗi ngày, tu tới Hóa Thần Hậu Kỳ. Mỗi bước cần 3 Tàn phiến.', { realm: [5, 2] }));
+  C3_Q('ht', 'Hóa Thần', 'Đầy tu vi Nguyên Anh Viên Mãn, đủ 3 Tàn phiến (Tinh Anh, Quái Vương hai vùng) và linh thạch trung phẩm thì bấm B độ kiếp (12 đạo lôi).', { realm: [5, 0] }, { ground: 'soquoc' }), // ground: where G hunts while the bar fills (Tàn phiến drop there)
+  C3_Q('hk', 'Hóa Thần Hậu Kỳ', 'Săn hai vùng và đi phụ bản mỗi ngày, tu tới Hóa Thần Hậu Kỳ. Mỗi bước cần 3 Tàn phiến.', { realm: [5, 2] }, { ground: 'tuyetvuc' }));

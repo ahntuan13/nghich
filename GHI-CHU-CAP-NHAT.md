@@ -436,3 +436,14 @@ Theo 7 ảnh mẫu và các gói itch.io Ahn gửi. Chỉ học nét: các gói 
 - Mảnh cắt giữ thêm canvas: đủ 64 con khoảng 26 MB, một map 1 đến 3 MB. Lần đầu vẽ mỗi loại mất 12 đến 33 ms (máy thử); bản đổi màu (trúng đòn, đóng băng) đổ màu vào mảnh đã cắt.
 - Chưa thử điện thoại. Mép cắt làm mềm bằng `ctx.filter`; trình duyệt không có thì mép sắc hơn, không lỗi.
 - Số đo bộ nhớ theo lộ trình dao động mạnh vì chờ dọn rác: cao nhất 210 MB có khớp, 254 MB tắt khớp.
+
+## Rà điều hướng nhiệm vụ (2/1/2027)
+Cho script chơi từ lúc tạo nhân vật qua thôn, ba phái và Ngưng Khí bằng nút tự làm (G), rồi đặt thẳng từng nhiệm vụ từ Ngưng Khí tới hết chương IV, đứng ở thôn, Thành Triệu và phái, xem mũi tên, nút bấm dòng nhiệm vụ và G có dẫn đúng không. Đã sửa:
+- **Cống Hiến Đường ở Hằng Hà kẹt**: việc `doi` dẫn tới Chấp sự cống hiến, nhưng nói chuyện với ông chỉ được "Xong việc rồi hẵng quay lại", G đứng đó mãi. Nay Chấp sự Hằng Hà mở bảng đổi đồ như Chấp sự hai phái kia (`shop: 'cong'`).
+- **Đứng im trước trận truyền tống**: việc ở vùng khác mà không phải săn (ba bia, bốn lò sưởi, việc Người Bí Ẩn) thì G đi tới trận rồi đứng trước bản đồ. `wayTo` nay ghi `wayDest` (nơi trận phải đưa tới), `autoQuest` tự đi khi đứng trên trận.
+- **Việc của Người Bí Ẩn không có đường**: ngoài Sở Quốc và Tuyết Vực thì không có mũi tên, bấm dòng nhiệm vụ ra "làm ngay tại chỗ". Nay dẫn tới vùng có ông (`c3Stranger2` trong ch3.js); đang làm Lõi Hồn, Lõi Băng thì dẫn tới cửa phụ bản khi chuỗi đêm đã mở, trong phụ bản chỉ vào boss thay vì lối ra. Chuỗi đêm và Lão Quỷ vẫn làm tay; G dừng và nhắc lại lời việc.
+- **Đột phá mà ngồi thiền hàng giờ**: việc đột phá có ghi bãi (Kết Đan, Nguyên Anh, và nay Hóa Thần, Anh Biến: trường `ground`) thì G đi săn ở bãi đó trong lúc thanh tu vi chưa đầy, vì yêu đan, Tàn phiến, Vật phẩm tiên môn chỉ rơi ở đó. Trước đây G ngồi thiền gần 2 giờ rồi mới đi săn. Việc không ghi bãi vẫn ngồi thiền như cũ.
+- **Bấm dòng nhiệm vụ khi không có chỗ để đi**: trước luôn ra "Việc này làm ngay tại chỗ". Nay: việc ngồi thiền thì tự đi tới am thờ hoặc chỗ bế quan; việc đột phá thì nói đầy tu vi chưa, bấm B; còn lại nhắc lời việc.
+- Về Hằng Hà lúc nào cũng hiện "Lên bậc đá tới ngoại viện, gặp Quản sự tạp vụ", cả khi đã Kết Đan. Nay chỉ hiện khi việc đang chờ là của Quản sự.
+
+Chưa thử: chơi tay, điện thoại, chuỗi đêm chương III lúc 21:00 thật, phụ bản và võ đài chương IV bằng G (G có vào, đánh tới đâu thì tùy sức).

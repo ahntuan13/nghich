@@ -1832,10 +1832,11 @@ function npcAct(n) {
   if (q && q.from === n.n && !S.qtake) return { t: `F  Nhận việc · ${n.n}`, go: () => { S.qtake = true; S.qc = 0; toast(`${n.n}: "${q.text}"`); updQuest(); save(); } };
   if (q && q.to === n.n && qDone()) return { t: `F  Trả việc · ${n.n}`, go: finishQuest };
   { const t = teachAct(n); if (t) return t; }
+  if (n.shop === 'cong') return { t: 'F  Đổi đồ bằng bạc · ' + n.n, go: openShop }; // the quest 'doi' sends the player to this very person
   return { t: `F  Nói chuyện · ${n.n}`, go: () => toast(`${n.n}: "${q && q.to === n.n && S.qtake ? 'Xong việc rồi hẵng quay lại.' : CHAT[n.n] || 'Chào cháu.'}"`) };
 }
 const qTarget = () => {
-  const q = Q(); if (!q) return null; { const t = C3.target(q, S, W, fieldId, wayTo); if (t !== undefined) return t; } const npc = nm => { const n = W.npc.find(k => k.n === nm); return n ? [n.x, n.y] : null; };
+  wayDest = null; const q = Q(); if (!q) return null; if (qActive() && need2(q)) return null; /* a realm first: nothing to walk to yet */ { const t = C3.target(q, S, W, fieldId, wayTo); if (t !== undefined) return t; } const npc = nm => { const n = W.npc.find(k => k.n === nm); return n ? [n.x, n.y] : null; };
   { const home = S.sect === 'huyendao' ? 'hdt' : S.sect === 'thiam' ? 'tat' : null, cave = S.sect === 'huyendao' ? 'hdcoc' : 'tacoc';
     if (q.sect && home && fieldId !== home && fieldId !== cave && ((q.from && !S.qtake) || qDone() || (q.where === 'cave' && qActive()))) return vil() && W.T.portal ? W.T.portal : null; // a sect task is given and handed in up the mountain
     if (q.where === 'cave' && home && fieldId === home && qActive() && !qDone()) return FIELD[cave].door;
@@ -1863,8 +1864,10 @@ const qTarget = () => {
 };
 // which beast ground a kind of beast lives on, and the next step towards it from where the hero stands
 const groundOf = k => Object.keys(FIELD).find(id => FIELD[id].lv && FIELD[id].mon && FIELD[id].mon.some(m => m[0] === k)) || Object.keys(FIELD).find(id => FIELD[id].chief === k) || null;
-const wayTo = gid => { const F = FIELD[gid]; if (!F) return null; if (F.from && FIELD[F.from] && FIELD[F.from].lv) return fieldId === F.from ? F.door : wayTo(F.from); if (F.land) return W.T.portal || W.T.exit || null; if (GEN.includes(gid) || F.from && GEN.includes(F.from)) { if (F.from && fieldId === F.from) return F.door; const sd = sondaoHere(); if (sd) return sd; return fieldId && FIELD[fieldId].lv ? W.T.exit : W.T.portal || null; }
-  return doorHere(F) ? F.door : fieldId && FIELD[fieldId].lv ? W.T.exit : W.T.portal || null; };
+// wayDest: where the gate should send the hero when the way is the portal itself (autoQuest travels there instead of opening the map)
+let wayDest = null;
+const wayTo = gid => { const F = FIELD[gid]; if (!F) return null; if (F.from && FIELD[F.from] && FIELD[F.from].lv) return fieldId === F.from ? F.door : wayTo(F.from); if (F.land) return (wayDest = gid, W.T.portal) || W.T.exit || null; if (GEN.includes(gid) || F.from && GEN.includes(F.from)) { if (F.from && fieldId === F.from) return F.door; const sd = sondaoHere(); if (sd) return sd; return fieldId && FIELD[fieldId].lv ? W.T.exit : (wayDest = S.sect, W.T.portal) || null; }
+  return doorHere(F) ? F.door : fieldId && FIELD[fieldId].lv ? W.T.exit : (wayDest = !F.from ? 'village' : { hdt: 'huyendao', tat: 'thiam' }[F.from] || F.from, W.T.portal) || null; };
 // where a quest's beasts are, said in words, when they are on another map (Ahn 27/12: báo user biết bãi nằm ở đâu)
 function questHint() { const q = Q(); if (!q || !qActive() || qDone() || !q.goal.kill) return ''; const gid = groundOf(q.goal.kill); if (!gid || fieldId === gid) return ''; const F = FIELD[gid];
   if (vil() && q.goal.kill === 'grey' && W.mon.some(w => w.k === 'grey')) return '';
@@ -1889,7 +1892,12 @@ function updQuest() {
   col.addEventListener('click', e => { if (!e.isTrusted) return; /* the quest book presses these by code: that still goes */ const q = e.target.closest('.quest'); if (e.target === head) ui.fold = ui.fold ? 0 : 1;
     else if (!q) return; else if (!q.classList.contains('open')) ui.open = q.id; else if (e.target.tagName === 'B') ui.open = ''; else return; e.stopPropagation(); put(); }, true);
   new MutationObserver(lines).observe(col, { subtree: true, childList: true, characterData: true }); lines(); put(); }
-document.getElementById('questBox').onclick = () => { const t = qTarget(), h = questHint(); if (h) toast(h); if (t) { stopMed(); demo = false; goTo(t[0], t[1] + 18); } else if (!h) toast('Việc này làm ngay tại chỗ.'); };
+document.getElementById('questBox').onclick = () => { const t = qTarget(), h = questHint(); if (h) toast(h); if (t) { stopMed(); demo = false; goTo(t[0], t[1] + 18); } else if (!h) noTarget(); };
+// nothing to walk to: say what the task wants instead of "làm ngay tại chỗ" for a task that wants a seat or the B panel
+function noTarget() { const q = Q(); if (!q) return toast('Đã hết nhiệm vụ chính. Săn quái, gom linh thạch chờ bản sau.');
+  if (q.goal.full && !qDone()) return hero.med ? toast('Đang ngồi thiền, chờ đầy thanh tu vi.') : toggleMed(); // walks to the shrine by itself
+  if (q.goal.realm || need2(q)) return toast(S.tv >= needTv(S.r, S.s) ? 'Tu vi đã đầy: bấm B mở bảng Tu luyện, đủ linh thạch và vật phẩm thì đột phá.' : `Cần đầy tu vi trước: ${S.r === 1 ? 'săn quái ở bãi hợp sức' : 'săn quái hoặc ngồi thiền (Q)'}, bấm G để tự làm. Đầy rồi bấm B đột phá.`);
+  toast(qActive() ? q.text : `Gặp ${q.from} để nhận việc.`); } // the task's own words say where better than 'làm ngay tại chỗ'
 // doing the quest by itself: walk to whoever or whatever the quest points at, then do what F would do there
 let autoOn = false, autoT = 0, autoSig = '', autoActT = 0;
 const autoBtn = document.getElementById('autoB');
@@ -2028,7 +2036,8 @@ function cultStep(q) {
     if (ok || (hasSt(c) && !q.ground)) { setAuto(false); return toast(ok ? 'Tu vi đầy, đủ linh thạch và vật phẩm: bấm B để đột phá.' : 'Tu vi đầy, đủ linh thạch. Bấm B xem còn thiếu vật phẩm gì.'); } } // short of stones: go hunting below
   // with the slow bar, seclusion is the way up; the beasts are for linh thạch, so hunt only once the bar is full and the stones fall short
   // Ngưng Khí climbs by hunting (Ahn: chủ yếu nhiệm vụ, đánh quái); the realms above still by seclusion
-  if (S.tv < needTv(S.r, S.s) && (q.goal.full || S.r !== 1)) { if (W.cave || (fieldId && FIELD[fieldId].lv)) return walkOut(); if (!hero.med) toggleMed(); return; }
+  // a quest naming its ground (Kết Đan, Nguyên Anh) wants yêu đan that only drop there: hunt there while the bar fills, as its text says
+  if (S.tv < needTv(S.r, S.s) && (q.goal.full || (S.r !== 1 && !(q.ground && fieldOpen(FIELD[q.ground]))))) { if (W.cave || (fieldId && FIELD[fieldId].lv)) return walkOut(); if (!hero.med) toggleMed(); return; }
   let fit = q.goal.full ? [] : q.ground && fieldOpen(FIELD[q.ground]) ? [q.ground] : fitGrounds().filter(id => fieldOpen(FIELD[id]));
   { const bad = id => (FIELD[id].mon || []).every(m => KHAC[kindNh(m[0])] === heMain()), lv0 = fit.length && FIELD[fit[0]].lv; // its beasts overcome the hero's element: the next ground down too, as the herb kings are picked
     if (!q.ground && fit.length && fit.every(bad)) { const lo = Object.keys(FIELD).filter(id => FIELD[id].lv === lv0 - 1 && !FIELD[id].co && fieldOpen(FIELD[id]) && !bad(id)); if (lo.length) fit = lo; } }
@@ -2061,12 +2070,14 @@ function autoQuest(dt) {
     else { const b = W.mon.find(w => w.boss && w.boss.key === bk); if (b && !b.dead) { pick(b); if (Math.hypot(b.x - hero.x, b.y - hero.y) > 60) goTo(b.x, b.y); return; }
       const w = near(3000); if (w && Math.hypot(w.x - hero.x, w.y - hero.y) > 60) goTo(w.x, w.y); return; } } // its king is down: hunt the pack till it comes back
   if (qActive() && !qDone() && atPortal()) { if (q.goal.ev === 'sach' && !need2(q) && placeId() !== S.sect) return travel(S.sect); if (q.goal.ev === 'ban' && fieldId !== 'thanh' && fieldId !== 'hoaquoc') return travel('thanh'); }
-  { const gid = qActive() && !qDone() ? (q.goal.kill ? groundOf(q.goal.kill) : q.where === 'grey' ? 'soi' : null) : null, F = gid && FIELD[gid], go = F && (GEN.includes(gid) ? gid : GEN.includes(F.from) ? F.from : F.c2 ? gid : null);
+  { const gid = qActive() && !qDone() && !need2(q) ? (q.goal.kill ? groundOf(q.goal.kill) : q.where === 'grey' ? 'soi' : null) : null, F = gid && FIELD[gid], go = F && (GEN.includes(gid) ? gid : GEN.includes(F.from) ? F.from : F.c2 ? gid : null);
     if (go && fieldId !== gid && !(vil() && gid === 'soi') && goGround(fieldId === F.from ? [gid] : [go])) return; } // a hunt below a Sơn đạo: travel to the sect, walk to the Sơn đạo and pick the ground, without the menus
   let t = qTarget();
+  if (t && t === W.T.portal && wayDest && atPortal()) return travel(wayDest); // the way lies through this gate: go, rather than stand before the map
   if (!t && qActive() && !qDone() && (q.goal.full || q.goal.realm || need2(q))) return cultStep(q);
   if (!t && q.goal.kill && qActive() && !qDone() && fieldId && fieldId === groundOf(q.goal.kill)) return void hunt(0, true); // its master is down: hunt here till it comes back
   if (!t && q.goal.kill && qActive() && !qDone() && goGround(Object.keys(FIELD).filter(id => (FIELD[id].mon || []).some(m => m[0] === q.goal.kill) && fieldOpen(FIELD[id])))) return; // a hunt with no one to report to: the beasts' own ground
+  if (!t && q.from === 'Người Bí Ẩn' && qActive() && !qDone()) { setAuto(false); return toast(q.text); } // the night chain and the elites are played by hand (its note shows the steps)
   if (!t && (W.cave || W.field)) t = [W.T.exit[0], W.T.exit[1] + 2]; // the one to report to is outside
   if (!t && q.goal.kill) { const w = W.mon.find(w => w.k === q.goal.kill && w.dead); if (w && Math.hypot(w.hx - hero.x, w.hy - hero.y) > 60) goTo(w.hx, w.hy); return; } // wait at the den for them to come back
   if (!t && !q.to && qDone()) return; // finished, handed in by itself in a moment
@@ -2787,7 +2798,7 @@ const SECT_NPC = [
   { who: 'quansu', x: 450, y: 1816, n: 'Quản sự tạp vụ' },
   { who: 'chapsu', x: 840, y: 1444, n: 'Chấp sự nhiệm vụ' },
   { who: 'elder', x: 1000, y: 600, n: 'Trưởng lão truyền công' },
-  { who: 'chapsu', x: 1680, y: 1144, n: 'Chấp sự cống hiến' }, { who: 'disciple', x: 1592, y: 1160, n: 'Sư huynh thu đồ', shop: 'sell' }, // spare weapons and robes for linh thạch (Ahn 27/12)
+  { who: 'chapsu', x: 1680, y: 1144, n: 'Chấp sự cống hiến', shop: 'cong' }, { who: 'disciple', x: 1592, y: 1160, n: 'Sư huynh thu đồ', shop: 'sell' }, // spare weapons and robes for linh thạch (Ahn 27/12)
   { who: 'scholar', x: 640, y: 836, n: 'Đan sư' },
   { who: 'dttim', x: 1560, y: 836, n: 'Trưởng lão Tàng Kinh' },
   { who: 'dtdo', x: 1100, y: 1290, n: 'Đại đệ tử Hằng Hà', teach: 'phong', sk: 'hangnhac' }, // teaches the flying volleys (Ahn 27/12)
@@ -3091,7 +3102,7 @@ function travel(id) {
   if (id === 'huyendao' || id === 'thiam') { inCave = false; inSect = false; W = surf; enterField(id === 'thiam' ? 'tat' : 'hdt'); if (fieldId === (id === 'thiam' ? 'tat' : 'hdt')) onPad(); updQuest(); save(); return; }
   if (id === 'village') { inCave = false; inSect = false; W = surf; onPad(); toast('Về thôn dưới núi.'); }
   else if (id === 'hangnhac' && !SECTW[season]) { showBanner('Đang lên núi…'); setTimeout(() => { sectWorld(season); travel(id); }, 60); return; }
-  else if (id === 'hangnhac') { inCave = false; inSect = true; W = sectWorld(season); hero.x = HN_IN[0]; hero.y = HN_IN[1]; hero.view = 'back'; onPad(); showBanner('Hằng Hà Phái'); setTimeout(() => toast(S.invite === 'hangnhac' && !S.sect ? 'Đệ tử tiếp dẫn đứng dưới cổng sơn môn. Trình thư tiến cử cho hắn.' : member() ? 'Lên bậc đá tới ngoại viện, gặp Quản sự tạp vụ.' : 'Bạn tới làm khách. Việc tông môn chỉ dành cho đệ tử Hằng Hà.'), 1500); }
+  else if (id === 'hangnhac') { inCave = false; inSect = true; W = sectWorld(season); hero.x = HN_IN[0]; hero.y = HN_IN[1]; hero.view = 'back'; onPad(); showBanner('Hằng Hà Phái'); setTimeout(() => { const q = Q(), m = S.invite === 'hangnhac' && !S.sect ? 'Đệ tử tiếp dẫn đứng dưới cổng sơn môn. Trình thư tiến cử cho hắn.' : member() ? (q && q.from === 'Quản sự tạp vụ' && !S.qtake ? 'Lên bậc đá tới ngoại viện, gặp Quản sự tạp vụ.' : '') : 'Bạn tới làm khách. Việc tông môn chỉ dành cho đệ tử Hằng Hà.'; if (m) toast(m); }, 1500); } // the chores' first step only: it used to greet a Kết Đan elder with it too
   updQuest(); save();
 }
 const mapKey = () => pvpBack ? 'vd_pvp_' + pvpBack.id : inCave ? 'cave' : fieldId || (inSect ? 'hangnhac' : 'thon'); // other players are seen only on the same map

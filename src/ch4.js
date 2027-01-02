@@ -225,16 +225,16 @@ function c4Forge() {
 
 // ---------- the main quests (always added at the end: a save holds its place in this list by number) ----------
 const C4_EV = { c4pho: S => c4Won(S, 'pho'), c4cm: S => c4Won(S, 'cm'), c4mo: S => S.c4mo | 0, c4loi: S => S.c4loi | 0 };
-const C4_Q = (id, title, text, goal) => ({ id: 'c4_' + id, from: null, to: null, title, text, goal, pay: { stone2: 600 } });
+const C4_Q = (id, title, text, goal, more) => ({ id: 'c4_' + id, from: null, to: null, title, text, goal, pay: { stone2: 600 }, ...more });
 QUESTS.push(
   C4_Q('ct', 'Đường lên phương bắc', 'Bấm M hai lần, qua Chu Tước Quốc ở phương bắc, diệt 10 Địa hồn ngưu.', { kill: 'ck_nguu', n: 10 }),
   C4_Q('pho', 'Ba tông thử sức', 'Đầu bắc Chu Tước Quốc có người tiếp dẫn của ba tông. Lên võ đài thắng đủ ba Phó.', { ev: 'c4pho', n: 3 }),
-  C4_Q('ab', 'Anh Biến', 'Đầy tu vi Hóa Thần Viên Mãn, đủ 3 Vật phẩm tiên môn và linh thạch trung phẩm thì bấm B độ kiếp (15 đạo lôi).', { realm: [6, 0] }),
+  C4_Q('ab', 'Anh Biến', 'Đầy tu vi Hóa Thần Viên Mãn, đủ 3 Vật phẩm tiên môn và linh thạch trung phẩm thì bấm B độ kiếp (15 đạo lôi).', { realm: [6, 0] }, { ground: 'chutuocquoc' }),
   C4_Q('mo', 'Chu Tước Mộ', 'Vào Chu Tước Mộ ở phía đông Chu Tước Quốc, hạ Mộ Chủ.', { ev: 'c4mo', n: 1 }),
-  C4_Q('son', 'Núi lửa Chu Tước', 'Tu tới Anh Biến Trung Kỳ, lên Núi Chu Tước (bấm M), diệt 10 Hỏa lân giao.', { kill: 'cs_giao', n: 10 }),
+  C4_Q('son', 'Núi lửa Chu Tước', 'Tu tới Anh Biến Trung Kỳ, lên Núi Chu Tước (bấm M), diệt 10 Hỏa lân giao.', { kill: 'cs_giao', n: 10 }, { need: [6, 1], ground: 'chutuocquoc' }), // need: G cultivates first instead of standing at a gate that refuses
   C4_Q('cm', 'Ba vị Tông chủ', 'Trở lại ba tông ở Chu Tước Quốc, thắng đủ ba Tông chủ.', { ev: 'c4cm', n: 3 }),
-  C4_Q('loi', 'Lôi Tiên Điện', 'Tu tới Anh Biến Hậu Kỳ, vào Lôi Tiên Điện trên đỉnh Núi Chu Tước, hạ Điện Chủ lấy Lôi Tiên Ấn.', { ev: 'c4loi', n: 1 }),
-  C4_Q('vm', 'Anh Biến Viên Mãn', 'Đầy tu vi Anh Biến Hậu Kỳ, đủ 3 Vật phẩm tiên môn, Lôi Tiên Ấn và linh thạch trung phẩm thì bấm B đột phá.', { realm: [6, 3] }));
+  C4_Q('loi', 'Lôi Tiên Điện', 'Tu tới Anh Biến Hậu Kỳ, vào Lôi Tiên Điện trên đỉnh Núi Chu Tước, hạ Điện Chủ lấy Lôi Tiên Ấn.', { ev: 'c4loi', n: 1 }, { need: [6, 2], ground: 'chutuocson' }),
+  C4_Q('vm', 'Anh Biến Viên Mãn', 'Đầy tu vi Anh Biến Hậu Kỳ, đủ 3 Vật phẩm tiên môn, Lôi Tiên Ấn và linh thạch trung phẩm thì bấm B đột phá.', { realm: [6, 3] }, { ground: 'chutuocson' }));
 console.assert(QUESTS.findIndex(q => q.id === 'c4_ct') === QUESTS.findIndex(q => q.id === 'c3_vm') + 1, 'chapter IV tasks come after chapter III\'s last');
 
 // ---------- hanging it on chapter III's hooks ----------
