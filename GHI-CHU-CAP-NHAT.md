@@ -18,6 +18,7 @@ Ahn chê nét cọ khô (vòng xám dưới chiêu, vệt mực dưới chém) v
 - Rồng va quái: `xf-tamlong-no` thành vụ nổ lửa vàng (bộ nổ lửa, vòng sáng, đá văng). Ba con rồng giữ nguyên.
 - Hình riêng, hết trùng với bí tịch: dấu đòn boss `boss-cotlua` (hệ Hỏa), `boss-loi`, `boss-gai`; chiêu trưởng lão tỷ thí `duel-hangnhac`, `duel-huyendao`, `duel-thiam` (`DUEL_FX`).
 - Ảnh cho Ahn duyệt: `/mnt/project-files/chieu-rieng/hieu-ung-moi-*.jpg`, `trong-game-kiem-rong.jpg`.
+- Lần 2 theo ảnh mẫu của Ahn (chỉ học kiểu, tự vẽ bằng mã): `dt-kiem` thành thanh kiếm vàng chạm trổ bay tới (`sword()`), đất nứt sáng chỗ cắm; `dt-flame` ba vệt lửa chạy đua, đầu sóng to; `melee-blade-beam-slash` trăng khuyết đỏ thẫm to; `melee-x-slash` nhiều vệt tím mảnh cắt nhau; `ng-thuy` lồng băng và lưỡi nước xoáy; `ng-tho` núi đá trồi lên, khe nứt sáng; `ng-moc` bụi tre (`culm()`).
 
 ## Trả về bản trước PR 69, 2/1/2027 (PR 70)
 Ahn thấy hình PR 69 (chiêu ngũ hành, quà vũ khí phái, dấu boss vẽ mới, trúng đòn bằng bản nhỏ của chiêu, khựng khi trúng) xấu hơn bản trước. Đã trả nguyên về như sau PR 68. Bài học: đừng bỏ vòng trận và quả nổ chung khi chưa có gì đẹp hơn thay vào; hình mới phải cho Ahn xem ảnh trước khi gộp.
