@@ -1,16 +1,16 @@
 // What falls, by Ahn's sheet "phân bổ" (31/12): the colour of every weapon and robe, how often each colour falls from whom, and what a party adds.
 // Every number to tune is in this file. The same numbers are written in the sheet's own columns "Phẩm chất" and "Tỷ lệ rơi mẫu".
 'use strict';
-const QUAL = [['thường', 'trắng', '#f4f4f0'], ['tốt', 'xanh lá', '#6ade7a'], ['siêu tốt', 'xanh dương', '#6ab0ff'], ['hiếm', 'tím', '#c48aff'], ['siêu hiếm', 'vàng', '#ffd040']];
-// the colour of a piece is the number of its gifts and nothing else (Ahn 31/12): 1 trắng, 2 xanh lá, 3 xanh dương, 4 tím, 5 and more vàng. Khí huyết, sát thương and tốc đánh are plain numbers every piece has, not gifts.
+const QUAL = [['thường', 'trắng', '#f4f4f0'], ['tốt', 'xanh lá', '#6ade7a'], ['siêu tốt', 'xanh dương', '#6ab0ff'], ['hiếm', 'tím', '#c48aff'], ['siêu hiếm', 'vàng', '#ffd040'], ['cực phẩm', 'đỏ', '#ff4a4a']];
+// the colour of a piece is the number of its gifts and nothing else (Ahn 31/12): 1 trắng, 2 xanh lá, 3 xanh dương, 4 tím, 5 vàng, 6 and more đỏ (Ahn 1/1/2027). Khí huyết, sát thương and tốc đánh are plain numbers every piece has, not gifts.
 // The gifts themselves are in gear.js and outfits.js, as many as the sheet's "Số tính năng"; so from Nguyên Anh on there is only tím and vàng, as he asked
-const byN = n => Math.max(0, Math.min(4, n - 1)), robeN = st => (st[1] ? 1 : 0) + Object.keys(st[3] || {}).length, wepN = g => Object.keys(g).filter(k => k !== 'mul' && k !== 'spd').length;
+const byN = n => Math.max(0, Math.min(5, n - 1)), robeN = st => (st[1] ? 1 : 0) + Object.keys(st[3] || {}).length, wepN = g => Object.keys(g).filter(k => k !== 'mul' && k !== 'spd').length;
 const GEAR_Q = GEAR14.map(G => byN(wepN(GEAR_WEP[G.wep].g)));
 const GEAR_CHAP = GEAR14.map(({ at }) => at[0] <= 2 ? 1 : at[0] <= 4 ? 2 : at[0] === 5 ? 3 : 4), GEAR_LV = GEAR14.map(({ at }) => heroLvOf(...at));
 const ROBE_Q = OUT_ST.map(st => byN(robeN(st))); for (const i of [0, 1]) { const { out, at } = GEAR14[i]; OUTFITS[out][2] = 'drop'; DROP_NEED[out] = at; } /* the first two robes fall from beasts as well now; whoever had them keeps them (S.gv in index.html) */
 // the three sect weapons won from the Phó chưởng môn: two gifts of their own besides +30% on the element one overcomes and their skill from the Chưởng môn's book, so four: purple, like the best of chapter I (Ahn 31/12: they were gold with almost nothing)
 const SECT_W = { tulong: { g: { pen: .08, boss: .1 } }, phuto: { g: { slow: 1.2, mp: .003 } }, amthi: { g: { leech: .004, beast: .1 } } }, sectN = k => 2 + wepN(SECT_W[k].g);
-const wepQ = k => GEAR_WEP[k] ? GEAR_Q[GEAR_WEP[k].i] : SECT_W[k] ? byN(sectN(k)) : 0; // a sect's shop weapons have strength but no gift
+const wepQ = k => GEAR_WEP[k] ? byN(wepN(GEAR_WEP[k].g)) : SECT_W[k] ? byN(sectN(k)) : 0; // a sect's shop weapons have strength but no gift
 console.assert(Object.values(SECTS).every(s => SECT_W[s.wep]) && ['tulong', 'phuto', 'amthi'].every(k => wepQ(k) === 3), 'sect weapons');
 const qText = (q, n) => `Phẩm chất ${QUAL[q][0]}, màu ${QUAL[q][1]}${n ? ` (${n} tính năng)` : ''}`;
 const qName = (q, n) => `<span style="color:${QUAL[q][2]}">${n}</span>`;
@@ -23,13 +23,13 @@ const GOLD_SURE = 15; // the fifteenth elite in a row without gold leaves it for
 const PT_XP = [0, 1, 1.3, 1.4, 1.6, 1.75], PT_DROP = [0, 1, 1.35, 1.55, 1.75, 2.1];
 
 // the piece of colour q for a beast of level L in chapter ch: the highest one its hunters can soon wear, or null; two a level apart share (u: 0..1)
-const gearPick = (ch, L, q, u = 0) => { const P = GEAR_Q.map((g, i) => i).filter(i => GEAR_Q[i] === q && GEAR_CHAP[i] === ch && GEAR_LV[i] <= L), top = Math.max(...P.map(i => GEAR_LV[i])), N = P.filter(i => GEAR_LV[i] >= top - 1); return N.length ? N[u * N.length | 0] : null; };
+const gearPick = (ch, L, q, u = 0) => { const P = GEAR_Q.map((g, i) => i).filter(i => (GEAR_Q[i] === q || (q === 4 && GEAR_Q[i] === 5)) /* red falls where gold does */ && GEAR_CHAP[i] === ch && GEAR_LV[i] <= L), top = Math.max(...P.map(i => GEAR_LV[i])), N = P.filter(i => GEAR_LV[i] >= top - 1); return N.length ? N[u * N.length | 0] : null; };
 // rank 0 common, 1 king, 2 elite. A place in GEAR14, or -1. dry: elites since the last gold
 function gearRoll(ch, rank, L, r, dry = 0) {
   if (!rank) { for (let q = 0; q < 3; q++) { if (r < MOB_Q[q]) { const i = gearPick(ch, L + 1, q); return i === null ? -1 : i; } r -= MOB_Q[q]; } return -1; }
   const best = q => { for (; q >= 0; q--) { const i = gearPick(ch, L + 2, q, r * 1e4 % 1); if (i !== null) return i; } return -1; }; // a low map's king has no purple of its own: the best its map can give
   if (rank === 1) { const g = byLv(...KING_GOLD, L), top = gearPick(ch, L + 2, 4, r * 1e4 % 1); if (r < g) return top === null ? -1 : top; r -= g; return r < byLv(...KING_CH, L) ? best(3) : -1; } // a map with no gold of its own gives nothing on that roll
-  const gold = byLv(...ELITE_Q[0], L), top = best(4); if (r < gold || (dry >= GOLD_SURE - 1 && GEAR_Q[top] === 4)) return top; // no sure gold where the map has none to give
+  const gold = byLv(...ELITE_Q[0], L), top = best(4); if (r < gold || (dry >= GOLD_SURE - 1 && GEAR_Q[top] >= 4)) return top; // no sure gold where the map has none to give
   return r < gold + byLv(...ELITE_Q[1], L) ? best(3) : -1;
 }
 // herbs instead of odds and ends: whatever herbs a beast had, all together, now fall as often as its map's level says; one with none gets its level's
@@ -50,7 +50,7 @@ const gearFrom = i => { const q = GEAR_Q[i], c = `chương ${['', 'I', 'II', 'II
 { const n = [0, 0, 0, 0, 0], N = 20000; for (let k = 0; k < N; k++) { const i = gearRoll(1, 0, 13, (k + .5) / N); if (i >= 0) n[GEAR_Q[i]]++; }
   console.assert(MOB_Q.every((p, q) => Math.abs(n[q] / N - p) < .001) && !n[3] && !n[4], 'common drops', n);
   for (const ch of [1, 2]) console.assert(new Set(GEAR_Q.filter((q, i) => GEAR_CHAP[i] === ch)).size >= 3, 'colours in chapter', ch);
-  console.assert(GEAR14.every((G, i) => ROBE_Q[G.out] === GEAR_Q[i] && (G.at[0] < 4 || GEAR_Q[i] >= 3)) && GEAR_Q.join() === '0,1,1,2,2,2,3,3,3,4,4,4,4,4,3' && OUT_ST.every((st, i) => i < 13 || i > 20 || ROBE_Q[i] >= 1), 'colour by gifts', GEAR_Q.join(), ROBE_Q.join());
+  console.assert(GEAR14.every((G, i) => ROBE_Q[G.out] === GEAR_Q[i] && (G.at[0] < 4 || GEAR_Q[i] >= 3)) && GEAR_Q.join() === '0,1,1,2,2,2,3,3,3,4,4,4,5,5,3' && OUT_ST.every((st, i) => i < 13 || i > 20 || ROBE_Q[i] >= 1), 'colour by gifts', GEAR_Q.join(), ROBE_Q.join());
   console.assert(gearRoll(1, 0, 1, 0) === 0 && gearRoll(1, 0, 1, .2) === -1 && gearRoll(2, 0, 18, 0) === -1 && gearRoll(1, 1, 14, .03) === 14 && gearRoll(1, 1, 14, 0) === -1 && gearRoll(2, 1, 19, 0) === 9 && gearRoll(1, 2, 13, 0) === 14 && gearRoll(2, 1, 16, .03) === 6 && gearRoll(2, 2, 20, .99, GOLD_SURE - 1) === 9 && gearRoll(2, 2, 17, .99, 40) === -1 && gearRoll(2, 1, 16, .5) === -1 && gearRoll(1, 1, 2, .03) === 0, 'gear roll');
   console.assert(Math.abs(herbRow([['yeudan1', .2], ['linhchi', .3], ['thanhdiep', .24]], 1).reduce((a, h) => a + h[1], 0) - .36) < .002, 'herbs'); }
 

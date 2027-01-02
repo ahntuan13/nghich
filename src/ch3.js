@@ -1,6 +1,6 @@
 // Chapter III (KE-HOACH-CHUONG-3.md, KICH-BAN-CHUONG-3.md): two lands, Sở Quốc and Tuyết Vực, and their two instances,
 // U Minh Sở Miếu and Hàn Uyên Băng Cốc. The beasts are drawn by yao.js; the maps are painted by c2Map (ch2.js).
-// Not here yet: the night chain on the real clock, daily and weekly quests, tickets, the four new pieces, tâm ma.
+// The night chain, daily and weekly tasks and tickets are in ch3night.js; the new pieces, tâm ma and the last tasks in ch3end.js.
 'use strict';
 
 // [code, name, frame w, h, element, cấp, floats]; the codes and names are fixed in KE-HOACH-CHUONG-3.md
@@ -108,9 +108,10 @@ function c3Build(id, M, E) {
   const chief = (key, k, x, y, hp, title, drops) => { const o = E.BOSS_MON([key, k, BEAST[k].name, F.lv, id, x, y, 1, kiepRow(drops, true, F.lv), 3]); o.max = hp; Object.assign(o.boss, { title, once: 1, back: 1e9 }); M.mon.push(o); return o; };
   const A = () => C3.api, S = () => C3.api.S;
   if (id === 'soquoc' || id === 'tuyetvuc') { for (const o of M.mon) if (!o.boss) { const m = C3_BEASTS[id].mob.find(m => m[0] === o.k); o.lv = m[5]; o.max = NH_HP(o.lv); } }
-  if (id === 'soquoc') C3_STELES.forEach(([x, y], i) => { M.T.names.push([x, y, 'Bia cổ', 58]); M.c3.push(c3Thing(x, y, 'tablet', { mark: ['一', '二', '三'][i], on: () => !!(S().c3bia >> i & 1), act: () => 'F  Đọc bia cổ', go: () => { S().c3bia |= 1 << i; A().toast(`Bia ${C3_BIA[i][0]}: ${C3_BIA[i][1]}`); A().save(); } })); });
+  if (id === 'soquoc') C3_STELES.forEach(([x, y], i) => { M.T.names.push([x, y, 'Bia cổ', 58]); M.c3.push(c3Thing(x, y, 'tablet', { mark: ['一', '二', '三'][i], on: () => !!(S().c3bia >> i & 1), act: () => c3Calm(i) ? 'F  Trấn bia' : 'F  Đọc bia cổ', go: () => { if (c3Calm(i)) return C3.tran(i, M, x, y); S().c3bia |= 1 << i; A().toast(`Bia ${C3_BIA[i][0]}: ${C3_BIA[i][1]}`); A().save(); } })); });
   if (id === 'tuyetvuc') C3_STOVES.forEach(([x, y], i) => { M.T.names.push([x, y, 'Lò sưởi', 52]); M.c3.push(c3Thing(x, y, 'stove', { on: () => !!(S().c3lo >> i & 1), act: () => S().c3lo >> i & 1 ? null : 'F  Thắp lò sưởi', go: () => { S().c3lo |= 1 << i; A().toast(`Lò sưởi cháy lại (${c3Count(S().c3lo)}/4).`); A().save(); } })); });
-  if (F.dg) { M.T.herbs.length = 0; M.dg = { id, t: 0, bar: 0, phase: 1, marks: [], next: 6, done: 0 }; }
+  if (F.dg) { M.T.herbs.length = 0; M.dg = { id, t: 0, bar: 0, phase: 1, marks: [], next: 6, done: 0 };
+    const t = id === 'umieu' ? 'vesomieu' : 'vebangcoc'; if ((S().c3day || {})[id] === c3Day() && S().items[t] > 0) { if (!--S().items[t]) delete S().items[t]; A().toast('Dùng một vé: vào thêm một lượt.'); A().save(); } } // a weekly ticket
   if (id === 'umieu') c3Temple(M, mon, chief);
   if (id === 'bangcoc') c3Gorge(M, mon, chief);
 }
@@ -144,27 +145,36 @@ function c3Gorge(M, mon, chief) {
 }
 
 // ---------- playing them ----------
-const c3Day = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10); // the day in Việt Nam (the player's clock, for now)
+const c3Now = () => Date.now() + (window.c3Skew || 0) + 7 * 3600e3; // Việt Nam's time, by the server's clock once signed in (ch3night.js)
+const c3Day = () => new Date(c3Now()).toISOString().slice(0, 10);
+const c3Calm = i => { const q = C3.api.Q(); return !!q && q.id === 'c3_an2' && C3.api.qActive() && !(C3.api.S.c3tran >> i & 1); };
+const C3_BITS = { bia: 'c3bia', lo: 'c3lo', tran: 'c3tran' };
 const c3Bite = w => (lvPow(w.lv) * 4 + 2) * (w.boss.bite || BOSS_TIER[w.boss.tier][2]);
 const C3 = { api: null,
   // a map of this chapter gets its tablets, stoves, gates and bosses once it is painted
   built: (id, M) => { if (C3_FIELDS[id]) c3Build(id, M, C3.api); return M; },
   // where the main quest points: a tablet or a stove still cold, or the way to its land; undefined leaves it to the game
   target(q, S, W, fieldId, wayTo) {
-    const ev = q.goal.ev; if (ev !== 'bia' && ev !== 'lo') return;
-    const land = ev === 'bia' ? 'soquoc' : 'tuyetvuc', got = (ev === 'bia' ? S.c3bia : S.c3lo) | 0;
-    return fieldId === land ? (ev === 'bia' ? C3_STELES : C3_STOVES).find((p, i) => !(got >> i & 1)) || null : wayTo(land);
+    const ev = q.goal.ev; if (ev === 'banga') return (S.qc | 0) >= 1 ? undefined : fieldId === 'tuyetvuc' ? [1360, 1320] : wayTo('tuyetvuc');
+    if (!C3_BITS[ev] || (ev === 'tran' && (S.qc | 0) >= q.goal.n)) return;
+    const land = ev === 'lo' ? 'tuyetvuc' : 'soquoc', got = S[C3_BITS[ev]] | 0;
+    return fieldId === land ? (ev === 'lo' ? C3_STOVES : C3_STELES).find((p, i) => !(got >> i & 1)) || null : wayTo(land);
   },
   // why an instance stays shut today, or nothing
-  refuse: (id, S) => C3_FIELDS[id] && C3_FIELDS[id].dg && (S.c3day || {})[id] === c3Day() ? `Hôm nay bạn đã hạ boss ở ${C3_FIELDS[id].n}. Mai quay lại.` : null,
+  refuse(id, S) {
+    if (!(C3_FIELDS[id] && C3_FIELDS[id].dg)) return null; const shut = C3.nightRefuse(id, S); if (shut) return shut;
+    return (S.c3day || {})[id] === c3Day() && !(S.items[id === 'umieu' ? 'vesomieu' : 'vebangcoc'] > 0) ? `Hôm nay bạn đã hạ boss ở ${C3_FIELDS[id].n}. Mai quay lại, hoặc dùng vé tuần.` : null;
+  },
   inside: id => !!(C3_FIELDS[id] && C3_FIELDS[id].dg),
   // the thing within reach that F would use
   act(M, hero) { for (const o of M.c3 || []) if (o.act && Math.hypot(o.x - hero.x, o.y - hero.y) < 44) { const t = o.act(); if (t) return { x: o.x, y: o.y - 72, t, go: o.go }; } return null; },
   mark(x, y, r, wait, dmg) { C3.api.W.dg.marks.push({ x, y, r, t: wait, dmg }); C3.api.sheet('telegraphs-aoe-circle-warn', x, y, { s: r / 46 }); },
   step(dt) {
     const A = C3.api, M = A.W, S = A.S, hero = A.hero; if (!S) return c3Hud(null);
-    const q = A.Q(); if (q && A.qActive() && (q.goal.ev === 'bia' || q.goal.ev === 'lo')) { const n = c3Count((q.goal.ev === 'bia' ? S.c3bia : S.c3lo) | 0); if (n !== S.qc) { S.qc = n; A.updQuest(); A.save(); } }
+    const q = A.Q(); if (q && A.qActive() && C3_BITS[q.goal.ev]) { const n = c3Count(S[C3_BITS[q.goal.ev]] | 0); if (n !== S.qc) { S.qc = n; A.updQuest(); A.save(); } }
+    C3.frame(dt);
     const D = M.dg; if (!D) return c3Hud(null);
+    if (D.run) { c3Hud(null); return D.run(dt); } // a later chapter's instance (ch4.js)
     if ((D.t += dt) > 1800) { A.toast('Hết 30 phút, trận pháp đẩy bạn ra ngoài.'); return A.leave(); }
     for (const w of M.mon) if (w.dead > 0 && w.dead < 1e8) w.dead = 1e9; // nothing comes back during a run
     for (const w of M.mon) if (!w.dead && w.boss && !w.aggro && Math.hypot(w.x - hero.x, w.y - hero.y) < 130) w.provoked = 1;
@@ -172,7 +182,7 @@ const C3 = { api: null,
     if (D.id === 'umieu') c3TempleStep(dt, A, M, D, hero); else c3GorgeStep(dt, A, M, D, hero);
     for (const m of D.marks) if ((m.t -= dt) <= 0) { A.sheet(D.id === 'umieu' ? 'nature-earth-spike' : 'ice-frost-nova', m.x, m.y, { s: m.r / 46 }); if (!hero.fly && Math.hypot(hero.x - m.x, (hero.y - m.y) / .6) < m.r) A.hit(Math.round(m.dmg)); }
     D.marks = D.marks.filter(m => m.t > 0);
-    const B = D.boss; if (B.dead && !D.done) { D.done = 1; B.ward = false; (S.c3day || (S.c3day = {}))[D.id] = c3Day(); A.banner('Phụ bản hoàn thành'); A.toast('Ra cửa ở đầu phụ bản để về.'); A.save(); }
+    const B = D.boss; if (B.dead && !D.done) { D.done = 1; B.ward = false; (S.c3day || (S.c3day = {}))[D.id] = c3Day(); A.banner('Phụ bản hoàn thành'); A.toast('Ra cửa ở đầu phụ bản để về.'); C3.nightDungeon(D.id); A.save(); }
     c3Hud(D);
   },
 };
@@ -198,7 +208,7 @@ function c3GorgeStep(dt, A, M, D, hero) {
   if (D.storm && !was) A.banner('Bão tuyết', '#bfe8ff');
   const hid = D.walls.some(([x, y]) => Math.abs(hero.x - x) < 52 && hero.y > y && hero.y < y + 56), warm = D.fires.some(f => f.left > 0 && Math.hypot(f.x - hero.x, f.y - hero.y) < 95);
   if (D.storm && !hid) { const y = hero.y + 46 * dt; if (A.walkable(hero.x | 0, y | 0)) hero.y = y; }
-  D.bar = Math.max(0, Math.min(100, D.bar + (warm ? -18 : D.storm && !hid ? 7 : 2) * dt));
+  D.bar = Math.max(0, Math.min(100, D.bar + (warm ? -18 : (D.storm && !hid ? 7 : 2) * (A.S.items.ankytro > 0 ? 2 / 3 : 1)) * dt));
   if (D.bar >= 100 && (D.bite = (D.bite || 0) + dt) > 1) { D.bite = 0; A.hit(Math.round(A.hpMax() * .06)); }
   if (B.dead) return;
   if (D.phase === 1 && B.hp <= .66) { D.phase = 2; c3Summon(M, 'hb_soi', B.x, B.y + 80, 4); A.banner('Băng Hoàng gọi bầy', '#9ae8ff'); }
@@ -232,7 +242,7 @@ QUESTS.push(
   C3_Q('bia', 'Ba bia đá cổ', 'Ba tấm bia ở Sở Quốc ghi chuyện Sở Vương. Đứng cạnh từng bia, bấm F.', { ev: 'bia', n: 3 }),
   C3_Q('tv', 'Băng nguyên phía nam', 'Qua Tuyết Vực, diệt 8 Băng nguyên lang.', { kill: 'tv_lang', n: 8 }),
   C3_Q('lo', 'Bốn lò sưởi', 'Bốn lò sưởi ở Tuyết Vực đã tắt. Thắp lại cả bốn (F).', { ev: 'lo', n: 4 }),
-  C3_Q('um', 'Lõi Hồn Sở Miếu', 'Tu tới Nguyên Anh Viên Mãn, vào U Minh Sở Miếu ở thềm bắc Sở Quốc, hạ Sở Vương Chấp Niệm, mang Lõi Hồn về cho Người Bí Ẩn.', { collect: { loihon: 1 } }, { from: 'Người Bí Ẩn', to: 'Người Bí Ẩn', take: true, end: 'Người Bí Ẩn: "Chấp niệm đã tan. Còn hàn ý ở phía nam."' }),
-  C3_Q('bc', 'Lõi Băng Hoàng', 'Vào Hàn Uyên Băng Cốc ở phía bắc Tuyết Vực, hạ Hàn Uyên Băng Hoàng, mang lõi về cho Người Bí Ẩn.', { collect: { loibang: 1 } }, { from: 'Người Bí Ẩn', to: 'Người Bí Ẩn', take: true, pay: { items: { hoathan3: 1 } }, end: 'Người Bí Ẩn: "Đủ hai lõi. Hóa Thần Lệnh này là của ngươi."' }),
+  C3_Q('um', 'Lõi Hồn Sở Miếu', 'Tu tới Nguyên Anh Viên Mãn, làm xong chuỗi đêm Sở Quốc (ở Sở Quốc từ 21:00 tới 03:00), rồi vào U Minh Sở Miếu hạ Sở Vương, mang Lõi Hồn về.', { collect: { loihon: 1 } }, { from: 'Người Bí Ẩn', to: 'Người Bí Ẩn', take: true, end: 'Người Bí Ẩn: "Chấp niệm đã tan. Còn hàn ý ở phía nam."' }),
+  C3_Q('bc', 'Lõi Băng Hoàng', 'Làm xong chuỗi đêm Tuyết Vực, vào Hàn Uyên Băng Cốc ở phía bắc, hạ Hàn Uyên Băng Hoàng, mang lõi về cho Người Bí Ẩn.', { collect: { loibang: 1 } }, { from: 'Người Bí Ẩn', to: 'Người Bí Ẩn', take: true, pay: { items: { hoathan3: 1 } }, end: 'Người Bí Ẩn: "Đủ hai lõi. Hóa Thần Lệnh này là của ngươi."' }),
   C3_Q('ht', 'Hóa Thần', 'Đầy tu vi Nguyên Anh Viên Mãn, đủ 3 Tàn phiến (Tinh Anh, Quái Vương hai vùng) và linh thạch trung phẩm thì bấm B độ kiếp (12 đạo lôi).', { realm: [5, 0] }),
   C3_Q('hk', 'Hóa Thần Hậu Kỳ', 'Săn hai vùng và đi phụ bản mỗi ngày, tu tới Hóa Thần Hậu Kỳ. Mỗi bước cần 3 Tàn phiến.', { realm: [5, 2] }));

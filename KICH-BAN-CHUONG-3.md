@@ -69,10 +69,22 @@ Nối sau nhiệm vụ "Nguyên Anh Viên Mãn" của chương II.
 | 6 | Lõi Băng Hoàng | Vào Băng Cốc hạ Băng Hoàng, mang lõi về, nhận **Hóa Thần Lệnh** |
 | 7 | Hóa Thần | Độ kiếp 12 đạo lôi |
 | 8 | Hóa Thần Hậu Kỳ | Săn hai vùng, gom Tàn phiến từ Tinh Anh, Quái Vương và boss phụ bản |
+| 9 | Người đội nón đen | Lấy Tàn Niệm của Sở Cung Lão Quỷ và Băng Phách Lão Tổ |
+| 10 | Trấn ba bia | Trấn oán linh ở ba bia Sở Quốc |
+| 11 | Đối diện bản ngã | Đánh bại chính mình ở Tuyết Vực, nhận **Anh Biến Ngọc** |
+| 12 | Hóa Thần Viên Mãn | Đột phá bằng Anh Biến Ngọc và 3 Tàn phiến |
+
+## Chuỗi đêm (21:00–03:00, giờ Việt Nam)
+
+Mỗi vùng làm một lần, từ Nguyên Anh Viên Mãn: đào năm gò đất tìm 3 Tín Vật (2 gò là giả), diệt toán truy sát, thắp năm trụ theo thứ tự Mộc, Hỏa, Thổ, Kim, Thủy, hạ Đầu Lĩnh (khiên hệ nào thì dẫn khí từ trụ khắc hệ đó), hạ chủ phụ bản. Quá 03:00 thì bọn truy sát mạnh thêm 15% (một lần), Đầu Lĩnh thêm đòn gai đất. Ban ngày: 2 Dấu Đêm gọi phân thân Người Bí Ẩn 30 phút, mỗi ngày một lần. Danh hiệu Dạ Hành Giả đi cùng Hóa Thần Lệnh.
+
+## Tâm ma
+
+Sau 12 đạo lôi lên Hóa Thần, bản sao của chính mình hiện ra. Trụ 30 giây hoặc hạ nó; gục thì độ kiếp thất bại.
 
 ## Chưa làm trong bản này
 
-- Chuỗi đêm theo giờ thật, Dấu Đêm, phân thân, nhiệm vụ ngày và tuần, vé. Người Bí Ẩn hiện đang đứng cả ngày lẫn đêm.
-- 4 món đồ mới, ghép mảnh, bí tịch Chấp Niệm Kiếm, Tàn Trang, màu đỏ.
-- Tâm ma khi độ kiếp, chuỗi ẩn và Anh Biến Ngọc. Vì vậy Hóa Thần mới lên được tới Hậu Kỳ.
+- Đá Phá Trận, Hỏa Thạch Tinh Khiết.
+- Nhạc riêng cho Sở Quốc và Tuyết Vực.
 - Tổ đội trong phụ bản.
+- Người Bí Ẩn chỉ hiện ban đêm (hiện đang đứng cả ngày lẫn đêm, chờ Ahn chốt ban ngày trả nhiệm vụ thế nào).

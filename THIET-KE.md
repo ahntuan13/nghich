@@ -50,7 +50,7 @@ Ghi "Claude chọn" nghĩa là Claude đã chọn và Ahn chưa xác nhận. Đi
 - Bãi Ngũ Hành (Trúc Cơ) chỉ còn 5 map, mỗi map hai bầy cấp 13 và 14 (Ahn 1/1/2027: 10 map trùng, gộp lại). Thú Cốc đã bỏ, thú của nó ở Rừng củi Hằng Hà.
 - Chương II ở `src/ch2.js`: Động Hỏa Thú tầng 2, Hỏa Quốc, Loạn Tinh, Cổ Thần Chi Địa, Đấu Tà phái. Hai Chưởng môn từng quá trâu, đã giảm.
 
-### Chương III (đang lên kế hoạch, chưa làm; bản đầy đủ và cách chia việc: `KE-HOACH-CHUONG-3.md`)
+### Chương III (đã làm, còn nhạc hai vùng, tổ đội phụ bản, và Người Bí Ẩn vẫn đứng cả ngày; bản kế hoạch: `KE-HOACH-CHUONG-3.md`, chỗ Claude tự chọn: `GHI-CHU-CAP-NHAT.md`)
 
 Theo kịch bản `Kich_Ban_Game_Chuong_3_v2` của Ahn, Ahn chốt ngày 1/1/2027:
 
@@ -63,10 +63,28 @@ Theo kịch bản `Kich_Ban_Game_Chuong_3_v2` của Ahn, Ahn chốt ngày 1/1/20
 - Chuỗi ẩn Người Bí Ẩn 3 việc, cuối chuỗi được Anh Biến Ngọc.
 - Làm 5 đợt: nền và hai vùng; nhiệm vụ ngày và giờ thật; phụ bản Sở Miếu; phụ bản Băng Cốc; đồ, tâm ma, kết chương. Tổ đội trong phụ bản làm sau.
 
+### Chương IV (đã lên main, **Claude tự đề xuất, Ahn chưa xác nhận**; bản kế hoạch: `KE-HOACH-CHUONG-4.md`, tên và số cụ thể: `GHI-CHU-CAP-NHAT.md`)
+
+- Chu Tước, Anh Biến: hai vùng, hai phụ bản, võ đài ba tông cho Vật phẩm tiên môn, Điện Chủ Lôi Tiên Điện giữ Lôi Tiên Ấn.
+- Có kịch bản của Ahn thì làm theo kịch bản, sửa lại các chỗ trên.
+
+## Nhiệm vụ ngày (đã lên main, **Claude tự đề xuất, Ahn chưa xác nhận**; bản kế hoạch: `KE-HOACH-NHIEM-VU.md`)
+
+- Từ Trúc Cơ: Lệnh Tông Môn 10 việc mỗi ngày, làm đủ được 15% thanh tu vi và 15% linh thạch đột phá của bậc đang đứng; đủ 4 ngày trong tuần thêm 10%. Việc này làm game nhanh hơn: muốn chậm lại thì hạ `NV_PART`, `NV_MARK`, `NV_WEEK` trong `src/nhiemvu.js`.
+- Truy Sát Lệnh (đã lên main): mỗi ngày thêm tối đa 3% thanh tu vi và 3% linh thạch, mỗi tuần thêm 5% và 5% (`TS_PART`, `TS_PART_WEEK` trong `src/truysat.js`). Cơ duyên: mỗi loại một lần một ngày, cộng lại tối đa khoảng 8% tu vi và 3% linh thạch một ngày (`src/coduyen.js`). Mục tiêu và boss cơ duyên không rơi đồ, nên tỉ lệ rơi đồ giữ nguyên.
+
+## Phụ tuyến (đã lên main, **Claude tự viết, Ahn chưa xác nhận**)
+
+- Kết Đan: **Đan phương cổ** (đường tu cẩn trọng, bạn đường phản trắc, động phủ cổ tu). Nguyên Anh: **Hóa Phàm** (sống như người phàm để ngộ, rồi đấu tâm ma). Mỗi mạch làm một lần.
+- Hóa Thần: **Nhân quả** (em gái của Tề Vân tìm tới; kẻ giật dây là đồ đệ của Khô Mộc). Anh Biến: **Mộng trung đạo** (giấc mộng nơi không ai phải chết; chân và giả).
+- Bốn mạch là một chuỗi: Nhân quả mở khi xong hai mạch đầu, Mộng trung đạo mở sau Nhân quả. Lựa chọn cũ đổi người gặp và lời nói về sau (đan cho ai, thật hay dối, giết hay tha); không đổi thưởng, trừ mạch Đan phương cổ.
+- Không chép cốt truyện, tên người hay vật của truyện nào. Không thêm vật phẩm mới, không phụ kiện, không cường hóa, không danh vọng.
+- Số thưởng ở `PP_STEP`, `PP_END` trong `src/phutuyen.js`, nhận một lần mỗi mạch, tính theo một bậc Trung Kỳ: Đan phương cổ 32% thanh tu vi và 23% linh thạch đột phá, Hóa Phàm 28% và 20%, Nhân quả 36% và 26%, Mộng trung đạo 40% và 29%.
+
 ## Online
 
 - Firebase (gói miễn phí, không Cloud Functions): lưu mây, thấy nhau cùng map, thấy chiêu của nhau, chat, tỷ thí, Sinh Tử Đài.
-- Bãi săn chung (Sơn đạo): mỗi bãi 1 Tinh Anh và 5 Boss Vương, máu dùng chung, đồ thuộc người kết liễu, có Tinh phẩm và Vương phẩm, giao dịch được. Giao dịch (Ahn 1/1/2027, thay luật cũ "chỉ đồ bãi chung"): được mọi thứ trong túi (vật phẩm, vũ khí, y phục, bạc, linh thạch, đồ săn), trừ vũ khí đang cầm và y phục đang mặc; bảng riêng phím J, tách khỏi tổ đội (O).
+- Bãi săn chung (Sơn đạo): mỗi bãi 1 Tinh Anh và 5 Boss Vương, máu dùng chung, đồ thuộc người kết liễu, có Tinh phẩm và Vương phẩm, giao dịch được. Giao dịch (Ahn 1/1/2027, thay luật cũ "chỉ đồ bãi chung"): được mọi thứ trong túi (vật phẩm, vũ khí, y phục, bạc, linh thạch, đồ săn), trừ vũ khí đang cầm và y phục đang mặc; bảng riêng phím U (J đã là Sổ nhiệm vụ), tách khỏi tổ đội (O).
 - Luật RTDB ở `firebase/`. **Ahn phải tự dán luật vào Firebase Console** mỗi khi luật đổi, và phải dán trước khi gộp PR.
 - Quái thường ở mọi bãi dùng chung khi đã dán luật mới; boss màu, Tinh Anh chương II, võ đài vẫn chạy riêng từng máy. Chưa có máy chủ phân xử.
 

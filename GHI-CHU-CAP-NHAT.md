@@ -1,5 +1,113 @@
 # Ghi chú cập nhật NGHỊCH
 
+## Boss chung đứng ở 0,1% máu, và bảng nhiệm vụ gọn lại, 2/1/2027 (đã lên main)
+
+- Bãi săn chung: luật máy chủ chỉ cho mỗi nhịp 0,45 giây trừ tối đa 1% máu Boss Tinh Anh, 6% máu Boss Vương. Game trừ ngay toàn bộ sát thương đang chờ nên người đánh mạnh thấy boss còn 0,1% rất lâu, tưởng đánh hụt. Nay thanh máu chỉ trừ nhịp đang gửi lên, sát thương chờ tối đa 100% máu, và có một câu báo khi đòn vượt mức. Luật và con số giữ nguyên (muốn hạ nhanh hơn thì Ahn phải sửa cả `firebase/coop.rules.json` lẫn `HUNT.cap`).
+- Bảng nhiệm vụ: thành danh sách, mỗi lúc mở một việc, việc khác một dòng kèm tiến độ; bấm chữ "Nhiệm vụ" để đóng cả bảng. Bấm dòng đóng thì mở, bấm tiêu đề việc đang mở thì đóng, bấm phần mô tả vẫn tự đi. Nhớ trong `localStorage` (`nghich.qbox`).
+
+## Vũ khí cầm tay và cỡ quái, 2/1/2027 (đã lên main)
+
+Bạn của Ahn báo: cầm trượng mà trên nhân vật không thấy, quái nhỏ và trong suốt nên không rõ hình.
+
+- Độ trong: `tools/tranh/ro.py` làm đặc thân hình, thêm một nét viền tối mảnh; đã chạy **một lần** cho `src/img/quai` và `src/img/tranh/vk` (chạy lại sẽ gắt thêm). Cắt hình mới thì chạy `ro.py` cho đúng các hình mới.
+- Vũ khí: `HELD_S` trong `src/index.html` to hơn (trái với lần thu nhỏ 28/12 và 31/12, vì hình vẽ mảnh nên thu nhỏ là mất hút), lơ lửng xa thân hơn, có quầng sáng theo màu vũ khí (`tranhdo.js`). Bảng nhân vật cũng vẽ vũ khí đang cầm.
+- Cỡ quái (`src/tranh.js`, sau bảng `TALL`): nhân vật cao khoảng 115; quái đi hai chân cao ít nhất 115, rồng ít nhất 122, dơi 80, còn lại to thêm một phần mười; trên 165 giữ nguyên. Quái vẽ mới thuộc dạng người hay rồng thì thêm vào `MAN` / `DRAGON`.
+- Trùm: `bossSc(code, sc)` để trùm to hơn quái thường cùng hình ít nhất 1,2 lần, tối đa 170 (con nào vốn to hơn thì giữ). Ô bấm chọn quái rộng theo hình (`tranhGrow`).
+- 9 hình nhỏ quá so với cỡ mới (daotinh, thachnhan, thomoc, nh_kim, nh_tho, nh_moc, thuyquy, c2_hoa, c2_ta) đã cắt lại từ tranh gốc.
+- Quái vẽ bằng mã (chương IV, sự kiện) không đổi: loại dạng người vốn đã cao cỡ 120.
+
+## Nút chiêu xếp lại thành vòng cung, 2/1/2027 (đã lên main)
+- Theo hình người giao việc gửi: chiêu 1 tới 4 ôm quanh nút Space, chiêu 5 nằm ngoài bên trái. Chiêu 54 px, Space 80 px (bản đầu 62 và 106, bản trước 46 cả). Vị trí ở `.sk.hit`, `.sk.k0` tới `.k4` trong `index.html`.
+- Cửa sổ thấp (`#frame.short`, cao dưới 725 px sau khi tính thu phóng): menu mở xếp 4 nút một hàng để không đè lên chiêu.
+- Đo ở 1366×760, 1280×720, 1280×600, 812×375: chiêu không chạm menu, bình thuốc, mép màn. Chưa thử điện thoại thật.
+
+## Tranh vẽ mới đợt hai và bốn sửa giao diện, 2/1/2027 (đã lên main)
+- Nguồn: thư mục `hinh anh (update)` của người giao việc. Cắt bằng `tools/tranh/do.py` (vũ khí, y phục nữ, chân dung, hiệu ứng, bản đồ thế giới, xoáy nền, sân tạo nhân vật) và `tools/tranh/quai.py` (48 quái). Ra `src/img/tranh/**`, `src/img/quai/*.webp`; bảng tra ở `src/tranhdo.js`. `tools/build_game.sh` chép thêm `img/tranh`.
+- 48 quái mới đã cắt khớp (`src/tranhxuong.js`, khối "the second lot"). Đã dựng thử các tư thế, chưa xem từng con trong trận.
+- Xóa `src/img/xp/crbg.png` (thay bằng sân vẽ mới). Màn tạo nhân vật: chữ cột trái nằm trên nền tối cho dễ đọc.
+- Chưa dùng: `ava.png`, `ava_map.png`, `faces.png` (bảng ghép), `cover1`, `cover2` (game không gọi), vài chân dung chưa có nhân vật nào trùng (`bang`, `c2_ta`, `g7` tới `g10`, `luc`, `ta2`, `t5`, `dtdo3`, `dtvang2`). Y phục nam chưa có tranh.
+- **Mất đầu nhân vật (lỗi có sẵn):** hình vẽ nét cao hơn ô 104×106 tới khoảng 27 đơn vị. `tallFig` nới lề `p` 14 → 28; `MUC.fig(c, k)` trong `hd.js` cho bảng lớn (bảng nhân vật, màn tạo), `MUC.pic` thu vừa ô cho chỗ nhỏ. Đo 48 tư thế của một bộ đồ: không chạm mép.
+- Bảng nhân vật: ô trang bị 56 → 44 px, cột hình co theo bề ngang.
+- Đồ săn: hai nút nhỏ, xếp dọc ở mép phải, chữ được phần còn lại. Thử bằng dòng dựng giả (bãi săn chung cần đăng nhập Google).
+- Nút chiêu: 62 và 106 px → 46 px như nút Thiền, hai hàng ở góc phải dưới (2 3 4 trên, 5 1 Space dưới).
+- Bản đồ khu vực: bấm để tự đi tới (`amC` trong `index.html`), vạch đường và cờ đích. Bấm trúng chấm người thì đi tới nói chuyện; tới nơi có việc để làm (người, cổng) thì bản đồ tự đóng.
+- Chưa thử trên điện thoại thật, chưa thử chơi nhóm.
+
+## Phụ tuyến Kết Đan và Nguyên Anh (một phần đợt 4 của KE-HOACH-NHIEM-VU.md), 2/1/2027 (đã lên main)
+- File mới: `src/phutuyen.js`, nạp sau `coduyen.js`. Hai mạch: **Đan phương cổ** (mở từ Kết Đan, 12 bước) và **Hóa Phàm** (mở từ Nguyên Anh, 12 bước). Cốt, người và lời thoại là viết mới, chỉ mượn không khí truyện tu tiên. **Mọi con số và lời thoại do Claude viết, Ahn chưa xác nhận.**
+- Lưu ở `S.nv.pp` = `{cur, arcs: {dan: {i, got, flag}, pham: {...}}}`. `i` là số bước, nên **chỉ thêm bước mới vào cuối mạch**, không chèn giữa. `QUESTS` không đổi.
+- Các loại bước: `talk` (hội thoại, có thể có lựa chọn), `kill`, `gather`, `guard`, `seal`, `duel`, `sit`. Bước `gather` và `seal` dùng lại `nvBuild` / `nvTick` / `nvDrop` tách ra từ `nhiemvu.js`.
+- Thưởng: mỗi bước phải ra tay được 4% thanh tu vi và 3% linh thạch của Trung Kỳ cảnh giới mở mạch, cộng bạc; xong mạch được thêm 12% và 8% (`PP_STEP`, `PP_END`). Chọn cứu Khô Mộc thì linh thạch cuối còn một nửa, đổi lại bạc gấp đôi và 5 Đại Hoàn Đan.
+- Trùm đấu tay đôi trong truyện có một nửa máu trùm thường (`PP_DUEL`). Ngã giữa chừng thì quay lại đấu tiếp, các bước đã xong vẫn giữ.
+- Thẻ **Phụ tuyến** trong sổ (`J`) xem cả hai mạch và đổi mạch đang theo; bảng theo dõi thứ ba ở góc trái. Màn hình thấp (cao tối đa 640 px) thì mô tả trong ba bảng tự thu gọn.
+- **Sửa lỗi tìm đường có sẵn** (`src/path.js`, `src/index.html`): tự đi từ Sơn đạo xuống Động Hỏa Thú có thể kẹt ở góc đá trong Hẻm núi đông rồi đứng mãi. Nay ô xuất phát ưu tiên ô đi thẳng tới được, và nhân vật đứng đúng điểm ngoặt rồi mới rẽ. Thử 200 đường ngẫu nhiên giống nhau trên 5 bản đồ: bản cũ hỏng 3, bản mới không hỏng.
+- Đã thử bằng script trên máy: chạy trọn cả hai mạch, 7 loại việc ngày sau khi tách code, màn hình 1280×720 và 812×375. Chưa chơi tay, chưa thử chơi nhóm, chưa thử trên điện thoại thật. Độ khó hai trận đấu chưa đo với đồ thật của người chơi.
+
+## Phụ tuyến Hóa Thần và Anh Biến, 2/1/2027 (đã lên main)
+- File mới: `src/phutuyen2.js` (nạp sau `phutuyen.js`): **Nhân quả** (`nq`, Hóa Thần, 14 bước) và **Mộng trung đạo** (`mong`, Anh Biến, 16 bước). Cốt, người và lời thoại Claude tự viết, Ahn chưa xác nhận.
+- Thêm vào máy chạy (`src/phutuyen.js`): `need` (mạch phải xong trước), `on` / `by` (đổi người gặp, trùm, lời nói theo lựa chọn cũ), `key` (lưu lựa chọn riêng từng chỗ), bước `escort` (hộ tống, người đi chỉ bước khi mình ở cạnh, quái chặn ở 30% và 65%), `loot` (quái rơi đồ nhiệm vụ), `clues` (vật nhặt lên có lời), `dream` (phủ màu `#ppDream`), `mark` (vẽ con suối ở đích).
+- Lưu thêm `ke`, `mac` (mạch `nq`) và `di` (mạch `mong`) trong `S.nv.pp.arcs`.
+- **Sửa khi thử:** bước hộ tống không bắt đầu được vì câu chào đè nút "Lên đường"; bước ngồi cho bấm `F` ở chỗ bị tính là ngoài vòng nên đứng dậy ngay (giờ vòng ngồi là vòng tròn).
+- Đã thử bằng script trên máy: chạy trọn cả hai mạch một nhánh lựa chọn; các nhánh còn lại chỉ kiểm dữ liệu (đủ người, đủ lời, đủ trùm); nạp lại giữa đoạn hộ tống giữ đúng tiến độ. Trùm đấu bằng vũ khí thử `g_lien`: Mạc Cửu khoảng 23 giây, Mộng Chủ khoảng 1 phút. Người giao việc chơi thử thấy ổn trước khi đẩy. Chưa thử chơi nhóm, chưa thử điện thoại thật, chưa cân độ khó với đồ thật.
+
+## Truy Sát Lệnh và Cơ duyên (đợt 2 của KE-HOACH-NHIEM-VU.md), 2/1/2027 (đã lên main)
+- File mới: `src/truysat.js` và `src/coduyen.js`, nạp ngay sau `nhiemvu.js`. Cả hai mở từ Trúc Cơ. **Mọi con số bên dưới do Claude chọn, Ahn chưa xác nhận.**
+- Truy sát (thẻ mới trong sổ `J`): mỗi ngày 3 mục tiêu (2 tà tu, 1 yêu vương), mỗi tuần 1 đại mục tiêu mang 2 tính chất. Chúng đứng ở bãi cao nhất người vào được, không tự đánh; bấm chuột hoặc `F` để khiêu chiến. Tính chất: Phân thân (còn nửa máu gọi 2 bóng), Hút máu (mỗi đòn áp sát hồi 0,4% máu), Độn thổ (7 giây trồi lên sát người).
+- Máu mục tiêu lấy `bossHp` sẵn có của game theo cấp bãi (ngày x1, tuần x2,5), sát thương x1,1 và x1,5. Thưởng ngày mỗi mục tiêu 1% thanh tu vi, 1% linh thạch đột phá, 10 × cấp bạc; tuần 5%, 5%, 60 × cấp.
+- Cơ duyên: đang săn trên bãi riêng, cách lần trước 6 phút thì mỗi con hạ được có 5% gặp. Mỗi loại tối đa một lần một ngày, chờ 3 phút rồi mất, rời bãi cũng mất. Linh nhãn (ngồi 2 phút, tu vi gấp ba thiền thường, quái không tìm tới), tu sĩ trọng thương (cho 1 đan hồi máu, nhận 1% linh thạch và 20 × cấp bạc), thương nhân lạ (3 Đại Hoàn Đan + 3 Trung Hồi Linh Đan giá 225 bạc), thiên tượng dị biến (boss, 2% tu vi, 2% linh thạch, 20 × cấp bạc).
+- Sửa của đợt 1: tán tu ở việc Luận đạo có máu bằng 4 quái thường, gấp đôi phó chưởng môn võ đài; nay lấy `bossHp` theo cấp. Bản lưu có bãi không còn trong game thì đổi việc khác thay vì lỗi.
+- Móc vào `index.html`: `NV.api` thêm `pick`, `fx`, `float`; `beastAct` coi chỗ ngồi linh nhãn là đất an toàn và gọi `w.onBite`.
+- Đã thử trên máy bằng script (nhân vật Trúc Cơ Sơ Kỳ, kiếm thường, không kỹ năng, máu được bơm đầy liên tục): hạ đủ 4 mục tiêu (ngày 80 đến 100 giây, tuần 200 giây), phân thân, hút máu, độn thổ, thưởng; cả bốn cơ duyên, hết giờ, rời bãi, giãn cách và giới hạn ngày; dẫn đường từ thôn tới mục tiêu. Chưa thử: chơi tay xem khó hay dễ khi không bơm máu, cảnh giới cao, điện thoại, qua ngày và qua tuần thật, tổ đội.
+
+## Sổ nhiệm vụ và việc ngày (đợt 1 của KE-HOACH-NHIEM-VU.md), 2/1/2027 (đã lên main)
+- File mới: `src/nhiemvu.js`, nạp ngay sau `ch4.js`. Phím `J` hoặc nút Nhiệm vụ trong Menu mở sổ (Chính tuyến, Hằng ngày, Tuần). Dòng việc ngày nằm dưới bảng nhiệm vụ chính, bấm vào để được dẫn đường.
+- Mở từ Trúc Cơ. Mỗi ngày 10 việc, làm lần lượt: trừ yêu, hái linh thảo, tuần sơn, đưa ngọc giản, hộ pháp, luận đạo, phá cấm chế. Đổi việc 3 lần mỗi ngày. Bãi lấy theo cấp người (bãi riêng cao nhất vào được, không tính bãi hợp sức và phụ bản).
+- Thưởng: mỗi việc 1% thanh tu vi và 1% linh thạch đột phá của bậc đang đứng, việc thứ 5 và 10 thêm 2,5%, cả ngày đúng 15%. Đủ 10 việc trong 4 ngày của tuần: thêm 10%. Bạc 5 × cấp mỗi việc (mốc gấp 5); chuỗi 7 ngày liền thêm 100 × cấp. **Số do Claude chọn, Ahn chưa xác nhận.**
+- Ngày và tuần theo giờ máy chủ như chương III. Lưu ở `S.nv`, không đụng `QUESTS`. Quái do việc gọi ra không cho thưởng gì và không hiện lại.
+- Móc vào `index.html`: `NV.api`, `kill` (đếm và quái gọi ra), `placeAct` (giao ngọc giản), vòng lặp, phím `J`. Vật của việc nằm trong `M.c3` nên vẽ và bấm `F` theo đường sẵn của chương III.
+- Đã thử trên máy bằng script: bảy loại việc, tổng thưởng cả ngày và cả tuần, đổi việc, chuỗi ngày, dẫn đường từ thôn ra bãi và về thành, đặt vật trên 13 bãi (đứng được, đi tới được). Chưa thử: chơi tay cảm giác dài ngắn, điện thoại, qua ngày thật lúc 0 giờ, tổ đội.
+- Chưa làm: quầy đổi bằng bạc, đợt 2 tới 5.
+
+## Chương IV: Chu Tước, 2/1/2027 (đã lên main)
+- Vấn Đỉnh khóa tới chương V: `breakTo()` trong `index.html` không cho đột phá qua cảnh giới `GEAR_OPEN` (nâng số đó là mở). Trước khi khóa, gom Vật phẩm tiên môn từ việc đấu lại tông là lên được Vấn Đỉnh dù chưa có nội dung.
+- File mới: `src/ch4.js`, nạp ngay sau `ch3night.js`. Bốn map (`chutuocquoc`, `chutuocson`, `chutuocmo`, `loidien`), ba võ đài tông (`vd_c4_*`), hai phụ bản, thợ rèn ghép mảnh, tám nhiệm vụ nối cuối `QUESTS` (`c4_ct` tới `c4_vm`).
+- `GEAR_OPEN = 6`: mở đồ Anh Biến. Đồ mới: áo `OUTFITS[31]`, `[32]`; vũ khí `g_chutuoc`, `g_loithuong`.
+- Sửa chỗ dùng chung: `index.html` (đấu võ đài của tông), `ch3.js` (phụ bản chương sau tự chạy `D.run`), `tranh.js`, `tranhdong.js`, `tranhxuong.js` (`TRANH_SAME`: ba quái mới mặc tranh bull, bat, frost), `yao.js` (15 quái vẽ nét mực), `worldmap.js`, `wskill.js`, `gear.js`, `items2.js`.
+- Đã thử trên máy bằng script: tám nhiệm vụ, sáu trận tông, độ kiếp lên Anh Biến, Viên Mãn, hai phụ bản, ghép đồ, save cũ từ bản đang chạy. Chưa thử: chơi tay cho biết khó hay dễ, điện thoại, nhiều người chơi, giờ máy chủ Google.
+- Bộ nhớ hình, vòng thôn, thành, Hằng Hà: cao nhất khoảng 190 MB (bản đang chạy đo cùng cách: 198 MB). Bốn map chương IV đo từ lúc mới mở trang: 133 tới 161 MB.
+
+**Chưa có kịch bản chương IV. Mọi tên và số dưới đây Claude tự chọn, Ahn chưa xác nhận:**
+- Ba tông: Xích Diễm Tông (hệ hỏa), Thiên Kiếm Tông (kim), Bách Linh Cốc (mộc). Dùng lại ba võ đài cũ, nhuộm màu người. Phó cấp 26, Tông chủ cấp 28. Thắng lần đầu mỗi người được 2 Vật phẩm tiên môn; đấu lại được 1, mỗi ngày chỉ một lần tính chung cả ba tông.
+- Chu Tước Quốc cấp 27, 28 (từ Hóa Thần Viên Mãn), Núi Chu Tước cấp 29, 30 (từ Anh Biến Trung Kỳ). Hệ số linh thạch trung phẩm 10 và 12: săn đầy tu vi được khoảng 40% số cần, cộng thưởng nhiệm vụ gần một nửa. Giá đột phá giữ nguyên.
+- Chu Tước Mộ (cấp 28, Anh Biến Sơ Kỳ): lửa phun ở hành lang; thanh Hỏa Độc, đứng ở Tịnh Thủy Đàn để giải; cửa thứ hai mở khi ba đèn sáng cùng lúc; Mộ Chủ 2,8 triệu máu, gọi dơi ở 55%, Niết Bàn ở 20% (dập hai ngọn lửa trong 18 giây, không thì hồi lên 55%).
+- Lôi Tiên Điện (cấp 30, Anh Biến Hậu Kỳ): thanh Lôi Tích, đứng cạnh Trụ tiếp địa để xả; Điện Chủ 4,5 triệu máu, dựng Lôi thuẫn ở 66% và 33%, phá bằng cách dụ sét của hắn đánh trúng chính hắn. Lần nào hạ cũng được Lôi Tiên Ấn nếu chưa có.
+- Mỗi phụ bản mỗi ngày hạ trùm một lần, quá 30 phút bị đẩy ra. Chưa có tổ đội, chưa có nhạc riêng.
+- Đồ: Niết Bàn Hỏa Y (10 Lông Chu Tước), Lôi Tiên Chiến Giáp (Điện Chủ, 12%, đỏ), Chu Tước Vũ Phiến (Mộ Chủ, 12%), Lôi Tiên Trượng (10 Mảnh Lôi Tinh).
+- Ba món đang ẩn nay mở: Hư Không Phá Giới Đao và Hư Không Đạo Bào rơi từ boss ngoài bãi (đao còn bán ở Binh Khí Các như vũ khí theo bậc khác); Kim Bạch Chiến Bào tự mở khi lên Anh Biến và đã vào phái.
+
+## Chương III phần cuối, 1/1/2027
+- File mới: `src/ch3end.js` (đồ mới, thợ rèn ghép mảnh, tâm ma, ba nhiệm vụ ẩn) và `src/ch3night.js` (giờ thật, chuỗi đêm, phân thân, nhiệm vụ ngày và tuần, vé). Nạp ngay sau `ch3.js`, trước `items2.js`.
+- Nhiệm vụ mới nối cuối `QUESTS`: `c3_an1`, `c3_an2`, `c3_an3`, `c3_vm`. Bản lưu cũ không đổi vị trí nhiệm vụ.
+- Bản lưu đã qua nhiệm vụ "Lõi Hồn Sở Miếu" / "Lõi Băng Hoàng" (hoặc đang giữ lõi, đã hạ boss hôm nay, đã Hóa Thần) không bị khóa cửa phụ bản. Người chưa tới đó phải làm chuỗi đêm của vùng trước.
+- Giờ: đã đăng nhập Google thì lấy giờ máy chủ (`window.c3Skew`), chưa thì giờ máy đổi sang giờ Việt Nam.
+- Màu đỏ: thêm bậc thứ sáu. Món đang có từ 6 tính năng chuyển từ vàng sang đỏ: Tinh Thần Trượng, Hư Không Phá Giới Đao, Bạch Kim Tam Long Phá, Hư Không Đạo Bào, Tinh Thần Pháp Bào.
+- Đang độ kiếp thì phím F không làm gì (lúc đấu tâm ma nhân vật đi lại được, bấm nhầm F ở cổng sẽ mất kiếp).
+- Sửa lỗi có sẵn: người không có món chống kiếp nào thì bấm "Độ kiếp" không chạy (`kiepSlotsRead` tạo ra `[undefined]`).
+
+**Claude tự chọn, Ahn chưa xác nhận:**
+- Chuỗi đêm: chỗ đặt năm gò đất và năm trụ; Đầu Lĩnh máu 12 lần quái thường (13,8 khi quá giờ), khiên ở 66% và 33%; mỗi bước thưởng 100 trung phẩm; xong bước 4 được 3 mảnh và 1 Bùa Kháng Tâm Ma (cao điểm 22:00–01:00: 60% được thêm 1 mảnh, bước 5 đồ hiếm rơi nhiều hơn 20%).
+- Việc ngày: nộp 6 nguyên liệu, được 1 Dấu Đêm, 1 Tàn phiến, 150 trung phẩm. Việc tuần Sở Quốc: hạ 2 Tinh Anh; Tuyết Vực: phá 3 ổ. Người giao: Đệ tử Vân Thiên Tông, Vệ binh Hàn Môn.
+- Tâm ma: máu bằng boss hạng trung; chém 7% khí huyết mỗi 1,2 giây, ba vòng kiếm 22% (né được) mỗi 3,3 giây, lao tới 14% mỗi 5,5 giây. Ấn Ký Hàn Uyên giảm 25%, Bùa 25%, Đan Tĩnh Tâm 20% (nhân với nhau; bùa và đan mất khi tâm ma hiện, kể cả thua).
+- Ba việc ẩn: gom hai Tàn Niệm của hai Tinh Anh (đang làm thì săn 25 quái thường là chắc gọi ra), trấn ba bia, đánh bại bản ngã.
+- Thợ rèn Sở Cổ (đứng ở cả hai vùng): Bùa Kháng Tâm Ma = 6 Mảnh Lệnh Bài Tàn + 6 Tinh Thể Hàn Sương; Đan Tĩnh Tâm = 10 Bột Tro Linh.
+- Chỉ số: Sở Vương Cổ Kiếm, Băng Phách Hàn Thương (`gear.js`), Sở Cổ Chiến Giáp, Băng Hoàng Tuyết Bào, Chấp Niệm Kiếm, Hóa Thần Quyết (`wskill.js`).
+
+**Còn lệch với điều Ahn chốt:** `THIET-KE.md` ghi Người Bí Ẩn chỉ hiện 21:00–03:00, nhưng ông vẫn đứng cả ngày (như đợt 1), vì ban ngày còn phải trả nhiệm vụ cho ông và gọi phân thân qua ông. Chờ Ahn chốt.
+
+**Chưa làm:** Đá Phá Trận và Hỏa Thạch Tinh Khiết (kế hoạch chưa nói dùng làm gì), nhạc riêng hai vùng, tổ đội trong phụ bản.
+
+**Đã thử:** trong trình duyệt trên bản `src/` và bản build, bằng cách gọi thẳng hàm và đổi giờ giả, chưa chơi tay trọn đường. Console còn 3 lỗi có từ trước (`skills`, `skill rows and prices`, `items2: weapons keep their height`). Chưa thử trên điện thoại, chưa thử đăng nhập Google (giờ máy chủ).
+
 ## Sinh Tử Đài, võ đài đấu giữa người chơi, 1/1/2027
 - Cách vào như cũ: đứng cạnh người chơi khác, bấm F, người kia Nhận. Nay cả hai được đưa lên đài riêng (`vd_pvp`, `makePvp`), 5 giây sau bắt đầu, xong thì về đúng chỗ cũ (`pvpBack`, `pvpLeave`). Luật Firebase không đổi; phòng `pres/vd_pvp_{mã trận}` nên người ngoài không thấy.
 - Đối thủ không lên đài trong 12 giây sau khi bắt đầu (`PVP_WAIT`, ví dụ máy còn bản cũ) thì hòa, không ai mất gì.
@@ -296,3 +404,12 @@ Theo 7 ảnh mẫu và các gói itch.io Ahn gửi. Chỉ học nét: các gói 
 - Bình máu: `HPPOT` trong index.html giữ [mã, số máu]; `drinkPot` chọn bình nhỏ nhất đủ lấp chỗ thiếu, không có thì bình lớn nhất. Bình mới `hoihuyet2` (Hồi Huyết Đan) ở MED, SHOP, rules.js, items2.js.
 - Giao dịch mọi món (coop.js): đồ săn vẫn qua sổ `gear/` như cũ; đồ trong bản lưu đi theo lòng tin: đưa vào là rời túi ngay, nằm chờ ở `S.esc[mã giao dịch]`, danh sách ở `trade/$t/ab|bb` (số chỉ tăng, khóa khi một bên đồng ý). Hủy thì trả lại; xong thì mỗi bên nhận danh sách bên kia một lần (`S.tdone`). Tab đóng giữa chừng thì lần đăng nhập sau `recover` tự gỡ. Luật mới ở `firebase/gen.py` (`bag`), thử bằng `firebase/test.mjs` và `firebase/trade.mjs`. Người chơi sửa bản lưu thì vẫn gian được, như mọi thứ khác trong bản lưu.
 - Bệ trận truyền tống ba phái (things.js `dais`) vẽ số cố định cho K=2; từ khi vẽ 1,5 thì tràn khung và bị cắt vuông. Nay co theo W/352.
+- Lúc gộp với main (2/1/2027): phím J đã thuộc Sổ nhiệm vụ trên main, nên bảng Giao dịch dời sang phím U.
+
+## Quái cử động theo khớp (1/1/2027 khuya)
+- Cả 64 tranh quái được cắt rời chân, tay, vũ khí, đầu, cánh, đuôi; mỗi phần xoay quanh khớp của nó. Thân rồng rắn và vạt áo uốn theo vài điểm kéo.
+- `src/tranhkhop.js` là máy chạy, `src/tranhxuong.js` là đường cắt (tọa độ phần trăm trên tranh, mỗi phần một dòng, cách đọc ghi đầu file). Con nào cắt xấu chỉ sửa dòng của con đó. Tranh mới chưa có đường cắt vẫn cử động kiểu cũ (`tranhdong.js`).
+- Con có khớp thì tắt phần lắc, nhảy của game (`rig.calm`). Con biết bay treo tên cao hơn (`TRANH_BAY`).
+- Mảnh cắt giữ thêm canvas: đủ 64 con khoảng 26 MB, một map 1 đến 3 MB. Lần đầu vẽ mỗi loại mất 12 đến 33 ms (máy thử); bản đổi màu (trúng đòn, đóng băng) đổ màu vào mảnh đã cắt.
+- Chưa thử điện thoại. Mép cắt làm mềm bằng `ctx.filter`; trình duyệt không có thì mép sắc hơn, không lỗi.
+- Số đo bộ nhớ theo lộ trình dao động mạnh vì chờ dọn rác: cao nhất 210 MB có khớp, 254 MB tắt khớp.

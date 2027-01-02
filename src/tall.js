@@ -81,7 +81,7 @@ function tallTool(c, kind, v, col, work, f) {
 }
 const TALL_C = new WeakMap(); // per look object: a new look (new robe, new rank) starts a fresh cache
 // what the brush draws in place of a frame (figure.js, hd.js)
-function tallFig(c, L, p, f, view) { c.hdp = { p: 14, s: 5, f: (w, h, q) => { q.translate(-12, -8); FIG.draw(L, tallBody(L), p, f, view, q); } }; }
+function tallFig(c, L, p, f, view) { c.hdp = { p: 28, s: 5, fig: 1, f: (w, h, q) => { q.translate(-12, -8); FIG.draw(L, tallBody(L), p, f, view, q); } }; }
 // a frame of the tall figure for a look: pose 'walk' (f 0-11) or anything else (stand, f 0-3); view back shows the back, any other the front
 function tallSprite(L, pose, f, view) {
   if (!L || !TALL.ready() || TALL.off) return null;

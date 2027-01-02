@@ -6,13 +6,15 @@
   // how each one moves: four legs, upright, flying, serpent, many legs, floating
   const KIND = {};
   for (const [kind, list] of [
-    ['bon', 'baho baohao blood boar frost grey hacacau hb_soi ho hovuong hoathu nganmao tamkhuyen vm_moc_v vm_tho_v toad_v hc_v nh_thuy_v vm_thuy_v hoyeu tv_hung'],
-    ['nguoi', 'bear bull hinhthien hb_khoi hb_lang nh_kim_v nh_tho nh_tho_v nh_moc_v ct_t ct_v hc_t um_boss tamdien c2_hoa c2_ta laokiem'],
-    ['bay', 'bat hb_boss loidieu nh_hoa_v songduc vm_kim_v daxoa'],
-    ['ran', 'snake uminh tv_v thigiao thuonggiao sq_v sq_giao tuonglieu vm_hoa_v'],
-    ['nhieuchan', 'spider lt_v scorpion'],
-    ['lo', 'ct_mat khoiloi laohuyet lt_t tv_t sq_t kiemlinh_v']]) for (const k of list.split(' ')) KIND[k] = kind;
+    ['bon', 'baho baohao blood boar frost grey hacacau hb_soi ho hovuong hoathu nganmao tamkhuyen vm_moc_v vm_tho_v toad_v hc_v nh_thuy_v vm_thuy_v hoyeu tv_hung haclang hc_cot hohoa luchoa nh_thuy toad tv_lang vm_moc vm_tho vm_thuy xichhoa'],
+    ['nguoi', 'bear bull hinhthien hb_khoi hb_lang nh_kim_v nh_tho nh_tho_v nh_moc_v ct_t ct_v hc_t um_boss tamdien c2_hoa c2_ta laokiem ct_thi ct_tram daotinh hacquy hc_bung hc_thach hoama hoanguyen hoatinh jiangshi kiemlinh kimkiem lamthi lt_ngu nh_kim nh_moc thachnhan thima thomoc thuyquy um_amve um_phan um_quy'],
+    ['bay', 'bat hb_boss loidieu nh_hoa_v songduc vm_kim_v daxoa hacbuc mosquito nh_hoa sq_phong vm_kim'],
+    ['ran', 'snake uminh tv_v thigiao thuonggiao sq_v sq_giao tuonglieu vm_hoa_v lt_sao lucxa vm_hoa'],
+    ['nhieuchan', 'spider lt_v scorpion nhenbach lt_muc'],
+    ['lo', 'ct_mat khoiloi laohuyet lt_t tv_t sq_t kiemlinh_v oanhon sq_hon tv_hon tuthan']]) for (const k of list.split(' ')) KIND[k] = kind;
+  for (const [k, of] of Object.entries(window.TRANH_SAME || {})) KIND[k] = KIND[of];
 
+  const STILL = { ran: 1, lo: 1 };
   const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
   // what the beast is doing now: its step, how far it has drawn back (wind), how far into the blow (hit), and the blow's progress (p, -1 none)
@@ -29,13 +31,15 @@
       if (since >= 0 && since <= 1) { p = since; hit = since < .3 ? sm(0, .3, since) : 1 - sm(.3, 1, since); }
       else if (near && w.cd > 0 && w.cd < .4) wind = sm(0, 1, 1 - w.cd / .4); // it gathers itself just before a bite
     }
-    return { walk: mv || (sk && sk.ph === 'go') ? 1 : 0, ph: w.t * (mv ? 10 : 2.6) + (w.hx || 0), flap: w.t * (mv ? 11 : 7) + (w.hx || 0), wind, hit, p, flinch: w.hit > 0 ? Math.min(1, w.hit / .16) : 0 };
+    return { walk: mv || (sk && sk.ph === 'go') ? 1 : 0, ph: w.t * (mv ? 10 : 2.6) + (w.hx || 0), flap: w.t * (mv ? 11 : 7) + (w.hx || 0), wind, hit, p, flinch: w.hit > 0 ? Math.min(1, w.hit / .16) : 0, t: w.t + (w.hx || 0) };
   };
 
   // where the point (u, v) of the painting goes (u: tail 0 to head 1, v: top 0 to feet 1), in heights of the painting
   const move = (kind, s, u, v) => {
     const up = 1 - v, edge = Math.abs(u - .5) * 2, sin = Math.sin(s.ph), cos = Math.cos(s.ph);
-    let dx = (u - .5) * up * .022 * sin * (1 - s.walk) + .012 * Math.sin(s.ph * 1.6 + v * 7) * edge * edge * up; // breath, and the ink at its edges stirs
+    // a coiled or robed body: bent row by row it rippled like jelly (1/1/2027), so it moves in one piece: it breathes, leans back, strikes
+    if (STILL[kind]) return [up * (-.1 * s.wind + .17 * s.hit - .08 * s.flinch), up * (.05 * s.wind - .03 * s.hit - .014 * sin) + (kind === 'lo' ? .018 * Math.sin(s.ph * .9) : 0)];
+    let dx = (u - .5) * up * .022 * sin * (1 - s.walk); // breath
     let dy = -up * .025 * sin * (1 - s.walk);
     if (s.walk && (kind === 'bon' || kind === 'nguoi')) {
       const leg = sm(kind === 'bon' ? .5 : .55, .97, v), front = sm(kind === 'bon' ? .36 : .42, kind === 'bon' ? .68 : .58, u), a = kind === 'bon' ? .18 : .14;
@@ -47,16 +51,12 @@
     if (kind === 'bay') { const f = Math.sin(s.flap), wing = sm(.14, .8, edge) * (1 - sm(.68, .95, v));
       dy += -wing * .17 * f + .03 * Math.sin(s.flap - 1.3); dx -= (u - .5) * wing * .16 * f * f;
       dy += wing * (-.16 * s.wind + .2 * s.hit); }
-    if (kind === 'ran') { const a = s.walk ? .065 : .032;
-      dx += a * Math.sin(s.ph * (s.walk ? 1 : 1.25) - v * 8) * (1 - .8 * sm(.72, 1, v)); dy += .012 * Math.sin(s.ph + u * 8) * up; }
     if (kind === 'nhieuchan') { const leg = Math.max(sm(.42, .95, v), sm(.55, 1, edge) * sm(.2, .6, v)), t = s.ph * 1.4 + u * 15;
       dy -= leg * (s.walk ? .08 : .02) * Math.max(0, Math.sin(t)); dx += leg * (s.walk ? .045 : .012) * Math.cos(t); }
-    if (kind === 'lo') { dx += .045 * sm(.35, 1, v) * Math.sin(s.ph * 1.4 + v * 5); dy += .028 * Math.sin(s.ph * .9) + .01 * Math.sin(s.ph + u * 6) * edge; }
     // drawing back: the upper body goes back and down; the blow: it all goes forward, the front coming down
     dx += -up * .19 * s.wind - (u - .5) * .06 * s.wind; dy += up * .1 * s.wind;
-    const head = kind === 'ran' ? 1 - sm(.3, .85, v) : up;
-    dx += head * (kind === 'ran' ? .3 : .2) * s.hit + sm(.45, 1, u) * .15 * s.hit;
-    dy += -up * .04 * s.hit + sm(.55, 1, u) * (1 - sm(.5, .92, v)) * .1 * s.hit + (kind === 'ran' ? head * .1 * s.hit : 0);
+    dx += up * .2 * s.hit + sm(.45, 1, u) * .15 * s.hit;
+    dy += -up * .04 * s.hit + sm(.55, 1, u) * (1 - sm(.5, .92, v)) * .1 * s.hit;
     dx -= up * .09 * s.flinch;
     return [dx, dy];
   };
@@ -108,5 +108,7 @@
   };
 
   // for the game: the painter of beast w this frame
-  window.TRANH_DONG = (w, mv, near, col, art) => { const kind = KIND[w.k] || 'bon', s = pose(w, mv, near); return (g, c, F) => draw(g, c, F, kind, s, col || '#f2ead8', art); };
+  window.TRANH_DONG = (w, mv, near, col, art) => { const kind = KIND[w.k] || 'bon', s = pose(w, mv, near);
+    const joints = TRANH_KHOP(w.k, s, (g, c, F) => stroke(g, kind, s, c.width, c.height, F, col || '#f2ead8')); if (joints) { joints.calm = true; return joints; }
+    const paint = (g, c, F) => draw(g, c, F, kind, s, col || '#f2ead8', art); paint.calm = !!STILL[kind]; return paint; }; // calm: the game's own rocking and hopping are left off too
 }

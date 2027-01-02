@@ -4,13 +4,15 @@
 function findPath(block, Ww, Wh, x0, y0, x1, y1) {
   const bw = Ww >> 2, gw = Ww >> 3, gh = Wh >> 3;
   const free = (cx, cy) => { if (cx < 2 || cy < 2 || cx >= gw - 2 || cy >= gh - 2) return false; const i = cy * 2 * bw + cx * 2; return !block[i] && !block[i + 1] && !block[i + bw] && !block[i + bw + 1]; };
-  // a point on an obstacle snaps to the nearest open cell close by
-  const snap = (x, y) => {
+  // can the walker go straight from where they stand to the middle of that cell
+  const reach = (x, y, cx, cy) => { const dx = cx * 8 + 4 - x, dy = cy * 8 + 4 - y, n = Math.ceil(Math.hypot(dx, dy)); for (let k = 1; k <= n; k++) if (block[((y + dy * k / n) >> 2) * bw + ((x + dx * k / n) >> 2)]) return false; return true; };
+  // a point on an obstacle snaps to the nearest open cell close by; for the walker (me) one they can step to comes first
+  const snap = (x, y, me) => {
     const cx = x >> 3, cy = y >> 3; if (free(cx, cy)) return [cx, cy];
-    for (let r = 1; r <= 6; r++) { let b = null, bd = 1e9; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if ((Math.abs(i) === r || Math.abs(j) === r) && free(cx + i, cy + j)) { const d = i * i + j * j; if (d < bd) { bd = d; b = [cx + i, cy + j]; } } if (b) return b; }
+    for (let r = 1; r <= 6; r++) { let b = null, bd = 1e9; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if ((Math.abs(i) === r || Math.abs(j) === r) && free(cx + i, cy + j)) { const d = i * i + j * j + (me && !reach(me[0], me[1], cx + i, cy + j) ? 99 : 0); if (d < bd) { bd = d; b = [cx + i, cy + j]; } } if (b) return b; }
     return null;
   };
-  const s = snap(x0 | 0, y0 | 0), e = snap(x1 | 0, y1 | 0); if (!s || !e) return null;
+  const s = snap(x0 | 0, y0 | 0, [x0, y0]), e = snap(x1 | 0, y1 | 0); if (!s || !e) return null;
   const N = gw * gh, si = s[1] * gw + s[0], ei = e[1] * gw + e[0];
   const g = new Float32Array(N).fill(1e9), from = new Int32Array(N).fill(-1), shut = new Uint8Array(N);
   const H = [], F = [], push = (i, f) => { H.push(i); F.push(f); let k = H.length - 1; while (k) { const p = (k - 1) >> 1; if (F[p] <= F[k]) break; [H[p], H[k]] = [H[k], H[p]]; [F[p], F[k]] = [F[k], F[p]]; k = p; } };
@@ -42,7 +44,11 @@ function findPath(block, Ww, Wh, x0, y0, x1, y1) {
   const out = []; let a = pts[0];
   for (let k = 1; k < pts.length; k++) if (!clear(a, pts[k])) { a = pts[k - 1]; out.push(a); }
   const end = found && e[0] === x1 >> 3 && e[1] === y1 >> 3 ? [x1, y1] : pts[pts.length - 1];
-  out.push(end); return out;
+  out.push(end);
+  // the walker does not always stand where the search began (a cell half taken by a rock): step back to its open
+  // cell first, or they wedge against the corner and stay there
+  if (!clear([x0, y0], out[0])) out.unshift(pts[0]);
+  return out;
 }
 // self-check: a wall with one gap is walked round through the gap
 {
