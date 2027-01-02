@@ -1,5 +1,15 @@
 # Ghi chú cập nhật NGHỊCH
 
+## Một chiêu một hình, nét cọ cho cả game, 2/1/2027 (PR 71)
+Ahn: một chiêu ra hai hình lạc nhau (trói dây rồi còn hoa sen). Nguyên nhân: chiêu ngũ hành (phím chiêu `sk`) vẽ hình của nó (`SKF`), rồi với vũ khí phái còn gọi `giftHit` trên từng con, vẽ thêm hình quà (dây leo, băng, cột lửa, gai đất); cộng thêm vòng trận phép và quả nổ. Đã sửa:
+- `castSkill` gọi `giftHit(..., quiet)`: quà vẫn có tác dụng nhưng không vẽ (`fxQuiet` trong `sheet`).
+- Bỏ vòng trận phép dưới chiêu ngũ hành, bí tịch thường và bí tịch `dt-`. Giữ quả nổ màu (chỉ là ánh sáng).
+- Trúng đòn của bí tịch `tr-`, `dt-`: trước là `impacts-crit-hit` (hình của Cực Cảnh Diệt Hồn) và `melee-x-slash` (Liên Hoàn Tam Trảm), nay là tia trúng đòn chung `impacts-hit-spark` như đánh thường.
+- Chiêu ngũ hành Mộc, Thủy, Thổ mượn hình của bt9, bt4, bt3: vẽ mới `ng-moc`, `ng-thuy`, `ng-tho` theo kiểu ánh sáng như các trận lớn (`lit()`). Quà vũ khí phái khi đánh thường: `gift-mark` (vết mực loang theo màu hệ, giọt bắn ra) thay cho hình bí tịch. Tam Long Phá trúng đòn `xf-tamlong-no`; Ngũ Hành Quy Nhất bỏ `smallExplosion`; quái cắn người: tia trúng đòn thay móng hổ (hình của Vạn Thú Triệu Lai).
+- Quái chết: mực văng ra thành giọt rồi đọng thành vết (inkproto).
+- Thử tự động `tools/chieu_mot_hinh.js`: ra từng chiêu một (5 chiêu ngũ hành, 42 bí tịch), ghi mọi hình vẽ ra. Kết quả: mỗi chiêu đúng một hình riêng, chỉ tia trúng đòn là chung.
+- Còn chung, không phải chiêu người chơi: dấu đòn boss (cột lửa, sét, gai đất) trùng hình bt2, bt7; chiêu của trưởng lão tỷ thí (`DUEL_FX`) trùng bt1, bt28.
+
 ## Nét cọ khô dưới các chiêu, 2/1/2027 (PR 71)
 Ahn chọn trả về bản trước PR 69 rồi làm nét cọ. Học từ inkproto (repo không có giấy phép: chỉ học cách, không chép mã): nét cọ gồm nhiều sợi lông, nhấn vào, phình rồi nhả, gần cuối nét từng sợi khô và đứt để lộ giấy (phi bạch). `dry()` trong `strokes.js`. Dùng ở: vòng cọ (ensō) dưới mọi chiêu vòng `tr-` (`enso`), vệt mực dọc đường dưới chiêu `dt-` (`trail`), lớp mực dưới mọi vết chém `crescent` và `cut`. Không thêm canvas; mỗi nét khoảng 11 đường.
 
