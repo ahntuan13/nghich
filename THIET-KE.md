@@ -40,7 +40,8 @@ Ghi "Claude chọn" nghĩa là Claude đã chọn và Ahn chưa xác nhận. Đi
 - Vũ khí giữ mọi thứ về đánh (sát thương, hút máu, lên boss); áo giữ mọi thứ về sống (khí huyết, giảm sát thương, né, phản đòn, linh lực).
 - **Màu theo số tính năng**, không theo tên: 1 trắng, 2 xanh lá, 3 xanh dương, 4 tím, 5 vàng. Từ chương III thêm **6 trở lên là đỏ (cực phẩm)**. Khí huyết, sát thương, tốc đánh không tính là tính năng. Từ Nguyên Anh trở lên chỉ có tím trở lên.
 - Trang bị chia đều theo chương, theo file Excel của Ahn (chương I 5 món, chương II 6 món, chương III 7 món). Đồ chương sau làm sẵn nhưng ẩn (`GEAR_OPEN` trong `src/gear.js`).
-- Tỉ lệ rơi ở `src/loot.js`. Ahn muốn: Tinh Anh rơi mạnh, Quái Vương vừa, quái thường ít. Đồ vàng chỉ từ Vương và Tinh Anh, tỉ lệ thấp. 15 Tinh Anh liền không ra vàng thì con thứ 15 chắc ra (Claude chọn).
+- Tỉ lệ rơi ở `src/loot.js`. Ahn muốn: Tinh Anh rơi mạnh, Quái Vương vừa, quái thường ít. Đồ vàng chỉ từ Vương và Tinh Anh, tỉ lệ thấp. 25 Tinh Anh liền không ra vàng thì con thứ 25 chắc ra (Claude chọn). Ngày 2/1/2027 Ahn thấy đồ tím trở lên vẫn rơi nhanh: mọi tỉ lệ tím, vàng (trang bị và bí tịch, cả bãi săn chung) hạ khoảng 40% (Claude chọn mức), Vương rơi tím còn 15–21%.
+- **Thương nhân mua mọi thứ trong túi** (Ahn 2/1/2027, Claude đặt giá), trả linh thạch hạ phẩm hoặc gấp ba số đó bằng bạc. Vũ khí, y phục trả bằng giá Sư huynh thu đồ (một phần mười giá thợ rèn). Không mua vũ khí đang cầm, áo đang mặc, và vài vật của cốt truyện (Thư Tử Vân, Tàn Niệm, Ấn Ký) để chuỗi nhiệm vụ không bị kẹt.
 - Trong game **Tinh Anh mạnh và hiếm hơn Quái Vương**.
 - Vũ khí không kèm chiêu. Chiêu học từ **bí tịch**: nhặt vào túi, bấm để học, học xong sách mất. Gán chiêu vào 5 ô phím 1–5 ở bảng Chiêu Thức (phím L). Chiêu tốn linh lực tính bằng điểm, không có hồi chiêu. Choáng và trói giảm nửa lên boss.
 - Vũ khí phái (đoạt từ Phó chưởng môn) là tím, 4 tính năng.

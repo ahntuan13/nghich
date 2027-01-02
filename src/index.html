@@ -1245,7 +1245,7 @@ function fieldNpcAct(n) {
   if (n.shop === 'lt') return { t: 'F  Luyện linh thạch · ' + n.n, go: openRefine };
   if (n.shop === 'cong') return { t: 'F  Đổi đồ bằng bạc · ' + n.n, go: openShop };
   if (n.shop === 'sell') return { t: 'F  Đổi đồ dư lấy linh thạch · ' + n.n, go: openSell };
-  if (n.shop === 'thuong') return { t: 'F  Bán đồ săn được · ' + n.n, go: () => openTrade(n) };
+  if (n.shop === 'thuong') return { t: 'F  Bán đồ · ' + n.n, go: () => openTrade(n) };
   return { t: 'F  Nói chuyện · ' + n.n, go: () => say(n.n, n.line) };
 }
 // ---------- joining a sect: the village head writes a letter, the sect's greeter at the gate takes it ----------
@@ -2950,17 +2950,41 @@ function openSell() {
   m.querySelectorAll('[data-sr]').forEach(b => b.onclick = () => { const k = b.dataset.sr; S.spare[k]--; S.stone += SELL_ROBE[k]; toast(`Đổi ${OUTFITS[ROBE_DROP[k]][0]} lấy ${SELL_ROBE[k]} linh thạch.`); save(); openSell(); });
   m.querySelector('#cuX').onclick = () => m.hidden = true; m.hidden = false; stopMed();
 }
-// the merchant of chapter II: what beasts leave, for bạc or linh thạch as one likes (Ahn's sheet: thương nhân Thành Triệu)
-// the merchant in Thành Triệu also sells the hair dew to anyone (Ahn 1/1/2027: 100 bạc); buying what beasts leave waits for Trúc Cơ
+// the merchant of chapter II buys everything in the bag (Ahn 2/1/2027), for bạc or linh thạch as one likes; the hair dew is sold in Thành Triệu (Ahn 1/1/2027: 100 bạc); buying waits for Trúc Cơ
+// prices in linh thạch hạ phẩm, bạc three times that (C2_BAC). Weapons and robes pay what the Sư huynh pays (a tenth of the smith's price), so the two never differ
 const HAIR_COST = 100;
+const SELL_MORE = { tiloi1: 60, tiloi2: 150, tiloi3: 400, huyenvu1: 60, huyenvu2: 150, huyenvu3: 400, hoanphat: HAIR_COST / 10, trucco: 40, hoathan3: 500, tantrang: 150, manhgiap: 20, manhngoc: 20, longchutuoc: 20, manhloi: 20 };
+const SELL_BT = [3, 8, 20, 60, 200, 600], SELL_TP = [20, 80, 250, 800]; // bí tịch by colour; tâm pháp, thân pháp by grade
+const NO_SELL = new Set(['thutv', 'tnso', 'tnbang', 'ankytro', 'ankyhan']); // the story's own keepsakes: sold, the chain they belong to could never end
+function itemPrice(k) {
+  const sh = SHOP.find(r => r[0] === k), tp = PASSIVES.find(r => r[0] === k);
+  return C2_SELL[k] || SELL_MORE[k] || SELL_ROBE[k] || (WSK[k] ? SELL_BT[wskQ(k)] : tp ? SELL_TP[tp[2]] : /^chau_/.test(k) ? 200 : sh ? Math.max(1, Math.round(sh[1] / 10)) : 3);
+}
+const wepPrice = k => sellWepPrice(k) || 120; // a sect weapon won in the arena has no smith's price
+const robePrice = i => { const G = GEAR14.find(G => G.out === i); return G ? sellWepPrice(G.wep) : 50; };
+console.assert(Object.keys(ITEM).every(k => itemPrice(k) >= 1) && itemPrice('yeudan3') === 40 && itemPrice('hoixuan') === 2 && itemPrice('tiloi3') === 400 && robePrice(GEAR14[9].out) === sellWepPrice(GEAR14[9].wep), 'merchant prices');
 function openTrade(n) {
   const m = document.getElementById('cult'), toc = n && n.toc, low = S.r < 2 || (S.r === 2 && S.s < 3), lowTxt = `Đồ của phàm tục ta không thu. ${rname(2, 3)} rồi hẵng tới.`;
   if (low && !toc) return toast(`Thương nhân: "${lowTxt}"`);
-  const L = low ? [] : Object.keys(C2_SELL).filter(k => S.items[k] > 0);
-  m.innerHTML = `<h3>Thương nhân</h3>${toc ? `<ul><li><img src="${icoOf('hoanphat')}" width="28" height="28" alt=""><span style="flex:1">${ITEM.hoanphat[0]}${S.items.hoanphat > 0 ? ' · có ' + S.items.hoanphat : ''}<br><small>${ITEM.hoanphat[2]}</small></span><button id="buyToc" ${(S.bac || 0) < HAIR_COST ? 'disabled' : ''}>${bacHTML(HAIR_COST)}</button></li></ul>` : ''}${low ? `<p style="margin:0;font-size:13px">${lowTxt}</p><ul></ul>` : `<p style="margin:0;font-size:13px">Mỗi món bán được hoặc linh thạch hạ phẩm, hoặc bạc. Yêu đan, Anh Nguyên Quả, hai loại Lệnh còn dùng để đột phá, bán rồi phải săn lại.</p><ul>${L.map(k => `<li><img src="${icoOf(k)}" width="28" height="28" style="image-rendering:pixelated" alt=""><span style="flex:1">${ITEM[k][0]} · có ${S.items[k]}</span><button data-st="${k}">${stoneHTML(C2_SELL[k])}</button><button data-ba="${k}">${bacHTML(C2_SELL[k] * C2_BAC)}</button></li>`).join('') || '<li><span>Túi không có món nào ta cần.</span></li>'}</ul>`}<div class="row2"><button id="cuX">Đóng</button></div>`;
-  const sell = (k, bac) => { if (!(S.items[k] > 0)) return; S.items[k]--; const v = C2_SELL[k]; if (bac) S.bac = (S.bac || 0) + v * C2_BAC; else S.stone += v; toast(`Bán ${ITEM[k][0]} được ${bac ? v * C2_BAC + ' bạc' : v + ' linh thạch hạ phẩm'}.`); qEvent('ban'); renderBag(); save(); openTrade(n); };
+  // one row per thing: [kind, key, name, count, price, picture]
+  const L = low ? [] : [
+    ...Object.keys(S.items).filter(k => S.items[k] > 0 && ITEM[k] && !NO_SELL.has(k)).map(k => ['i', k, ITEM[k][0], S.items[k], itemPrice(k), `<img src="${icoOf(k)}" width="28" height="28" style="image-rendering:pixelated" alt="">`]),
+    ...Object.entries(S.spare || {}).filter(([k, c]) => c > 0 && SELL_ROBE[k]).map(([k, c]) => ['s', k, OUTFITS[ROBE_DROP[k]][0] + ' (dư)', c, SELL_ROBE[k], '']),
+    ...(S.weps || []).filter(k => k !== hero.weapon).map(k => ['w', k, qName(wepQ(k), wepName(k)), 1, wepPrice(k), `<canvas data-w="${k}" width="40" height="40" style="image-rendering:pixelated;width:28px;height:28px"></canvas>`]),
+    ...(S.robes || []).filter(i => i !== S.look.robe && OUTFITS[i]).map(i => ['r', i, qName(ROBE_Q[i] || 0, OUTFITS[i][0]), 1, robePrice(i), ''])];
+  m.innerHTML = `<h3>Thương nhân</h3>${toc ? `<ul><li><img src="${icoOf('hoanphat')}" width="28" height="28" alt=""><span style="flex:1">${ITEM.hoanphat[0]}${S.items.hoanphat > 0 ? ' · có ' + S.items.hoanphat : ''}<br><small>${ITEM.hoanphat[2]}</small></span><button id="buyToc" ${(S.bac || 0) < HAIR_COST ? 'disabled' : ''}>${bacHTML(HAIR_COST)}</button></li></ul>` : ''}${low ? `<p style="margin:0;font-size:13px">${lowTxt}</p><ul></ul>` : `<p style="margin:0;font-size:13px">Ta mua mọi thứ trong túi, trả linh thạch hạ phẩm hoặc bạc. Vũ khí đang cầm và áo đang mặc thì không. Yêu đan, Anh Nguyên Quả, các loại Lệnh còn dùng để đột phá, bán rồi phải săn lại.</p><ul>${L.map(([t, k, name, c, v, pic], j) => `<li>${pic}<span style="flex:1">${name}${c > 1 ? ' · có ' + c : ''}</span><button data-st="${j}">${stoneHTML(v)}</button><button data-ba="${j}">${bacHTML(v * C2_BAC)}</button></li>`).join('') || '<li><span>Túi trống.</span></li>'}</ul>`}<div class="row2"><button id="cuX">Đóng</button></div>`;
+  m.querySelectorAll('canvas[data-w]').forEach(c => putPic(c, weapon(c.dataset.w)));
+  const sell = (j, bac) => {
+    const [t, k, , , v] = L[j];
+    if (t === 'i') { if (!(S.items[k] > 0)) return; S.items[k]--; if (!S.items[k]) S.kiepSet = (S.kiepSet || []).filter(q => q !== k); } // a treasure sold off its slot
+    else if (t === 's') { if (!(S.spare[k] > 0)) return; S.spare[k]--; }
+    else if (t === 'w') { if (k === hero.weapon || !S.weps.includes(k)) return; S.weps = S.weps.filter(x => x !== k); }
+    else { if (k === S.look.robe || !S.robes.includes(k)) return; S.robes = S.robes.filter(x => x !== k); }
+    if (bac) S.bac = (S.bac || 0) + v * C2_BAC; else S.stone += v;
+    toast(`Bán ${L[j][2].replace(/<[^>]+>/g, '')} được ${bac ? v * C2_BAC + ' bạc' : v + ' linh thạch hạ phẩm'}.`); qEvent('ban'); renderBag(); save(); openTrade(n);
+  };
   { const b = m.querySelector('#buyToc'); if (b) b.onclick = () => { if ((S.bac || 0) < HAIR_COST) return; S.bac -= HAIR_COST; gain('hoanphat', 1); toast(`Mua ${ITEM.hoanphat[0]}. Mở túi đồ (I), bấm vào bình để đổi tóc.`); renderBag(); save(); openTrade(n); }; }
-  m.querySelectorAll('[data-st]').forEach(b => b.onclick = () => sell(b.dataset.st)); m.querySelectorAll('[data-ba]').forEach(b => b.onclick = () => sell(b.dataset.ba, 1));
+  m.querySelectorAll('[data-st]').forEach(b => b.onclick = () => sell(+b.dataset.st)); m.querySelectorAll('[data-ba]').forEach(b => b.onclick = () => sell(+b.dataset.ba, 1));
   m.querySelector('#cuX').onclick = () => m.hidden = true; m.hidden = false; stopMed();
 }
 // the hair dew: pick a style and a colour on a preview of yourself, one bottle per change; the sex stays as created
@@ -3693,7 +3717,7 @@ Coop.init({ wepName, S: () => S, W: () => W, T: () => T, hero, MON, kill, mobSha
     const tv = Math.round(killTv(S.r, S.s, w.lv) * x * PT_XP[N] * (1 + (robeGift().tv || 0)) / n), bc = last ? Math.round(lvPow(w.lv) * x) : 0; addTv(tv); S.bac = (S.bac || 0) + bc; if (fight) { fight.kills++; fight.tv += tv; }
     if (last) { if (robeGift().kill) hero.hp = Math.min(hpMax(), hero.hp + hpMax() * robeGift().kill); Snd.play('kill'); } floats.push({ x: w.x, y: w.y - 50, s: `+${tv} tu vi` + (n > 1 ? ` (chia ${n})` : '') + (bc ? `  ⬤${bc}` : ''), c: '#9ad0ff', t: 0 }); save(); } });
 document.getElementById('ptB').onclick = () => S && Coop.open(); document.getElementById('tdB').onclick = () => S && Coop.tradeOpen();
-window.dbg = { WFX, mobHit: (w, d) => hurt(w, d / (dmgMul() * heOut(w))), castWep: a => castWep(a), dropGear: i => dropGear(i), enter: id => enterField(id), duel: k => { duelKind = k; }, brew: () => brew(), refine: () => openRefine(), wepName: () => wepName(hero.weapon), walkable: (x, y) => walkable(x, y), qTarget: () => qTarget(), needTv: (r, s) => needTv(r, s), ff: sec => { for (let t = 0; t < sec; t += .05) { T += .05; hero.t += .05; step(.05); } }, cost: (r, s) => cost(r, s), kiep: () => kiep, autoOn: () => autoOn, W_, P_, WV, BLADE: () => BLADE, fid: () => fieldId, pvp: () => pvp, nearAct, near: r => near(r), shots: () => shots.length, atk: () => [hero.atk, hero.cast, hero.pose], rankUp, openShop, duelAsk, fieldW: () => FIELDW, enterField, leaveField, joinSect, openWepShop, openMed, drinkPot, FIELD, asc: () => asc, view: () => [VW, VH], buildLook, teleport, say, goTo, setAuto, auto: () => autoOn, hero, cam, setSeason, W: () => W, FIELDS, interact, prof: () => PROF, travel, openWorld, sectWorld: () => sectWorld(season), today: () => today(), S: () => S, Q: () => Q(), npcAct, kill, openCult, doBreak, startKiep, HERBS, NPC, toggleMed, demoOff: () => { demo = false; hero.tx = hero.path = null; } };
+window.dbg = { WFX, mobHit: (w, d) => hurt(w, d / (dmgMul() * heOut(w))), castWep: a => castWep(a), dropGear: i => dropGear(i), enter: id => enterField(id), duel: k => { duelKind = k; }, brew: () => brew(), refine: () => openRefine(), wepName: () => wepName(hero.weapon), walkable: (x, y) => walkable(x, y), qTarget: () => qTarget(), needTv: (r, s) => needTv(r, s), ff: sec => { for (let t = 0; t < sec; t += .05) { T += .05; hero.t += .05; step(.05); } }, cost: (r, s) => cost(r, s), kiep: () => kiep, autoOn: () => autoOn, W_, P_, WV, BLADE: () => BLADE, fid: () => fieldId, pvp: () => pvp, nearAct, near: r => near(r), shots: () => shots.length, atk: () => [hero.atk, hero.cast, hero.pose], rankUp, openShop, openTrade, duelAsk, fieldW: () => FIELDW, enterField, leaveField, joinSect, openWepShop, openMed, drinkPot, FIELD, asc: () => asc, view: () => [VW, VH], buildLook, teleport, say, goTo, setAuto, auto: () => autoOn, hero, cam, setSeason, W: () => W, FIELDS, interact, prof: () => PROF, travel, openWorld, sectWorld: () => sectWorld(season), today: () => today(), S: () => S, Q: () => Q(), npcAct, kill, openCult, doBreak, startKiep, HERBS, NPC, toggleMed, demoOff: () => { demo = false; hero.tx = hero.path = null; } };
 let PROF = 0;
 let rAcc = 0, slowT = 0, GAP = 0; // GAP: s between frames, which also shows a graphics card that cannot keep up
 // one bad frame is told and passed over: before, any error here ended the loop and the game stood still until F5
